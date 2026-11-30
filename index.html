@@ -4,151 +4,202 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Creative AI News</title>
-<meta name="description" content="Creative AI news from hundreds of sources: AI video, film and animation, images, music and audio, tutorials from AI creators, plus all other AI news.">
+<meta name="description" content="New AI video, image, music and 3D models the moment they come out, plus tutorials, workflows, tips and reviews from the best AI creators.">
 <script>try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
-  /* light mode (newspaper) */
-  :root { color-scheme:light; --bg:#ffffff; --paper:#f6f5f1; --card:#ffffff; --text:#1a1a1a; --body:#3a3a3a; --mute:#6b6b6b; --faint:#888888; --line:#e3e1db; --field:#cfccc4; --link:#0b4f8a; --red:#c0261d; --on:#ffffff; --chip:#333333; --count:#999999; --count-on:#bbbbbb; --ph:#aaa59a; }
-  /* dark mode: when the device is set to dark (unless Light was chosen), or when Dark was chosen */
+  /* studio look: a visual grid of cards, videos first, with tabs for the kind of story and chips for craft and tool */
+  :root { color-scheme:light; --bg:#f3f4f6; --card:#ffffff; --raise:#e8eaee; --text:#101216; --body:#3b404b; --mute:#666d7c; --line:#dfe2e8; --field:#c9cdd6;
+    --accent:#d9322a; --link:#2148c0; --on:#ffffff; --ph:#9aa0ad; --shadow:0 1px 2px rgba(16,18,22,.05), 0 6px 18px rgba(16,18,22,.06);
+    --k-new:#c2410c; --k-tut:#2346c8; --k-tip:#15803d; --k-rev:#0e7490; --k-show:#a21caf; --k-ind:#4b5563; --k-news:#5b6170; }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { color-scheme:dark; --bg:#121211; --paper:#24231f; --card:#1a1917; --text:#ebe8e2; --body:#c9c5bd; --mute:#a19d94; --faint:#8a867e; --line:#2e2c28; --field:#47443e; --link:#8ab8ea; --red:#ef6a5e; --on:#121211; --chip:#d6d2ca; --count:#8a867e; --count-on:#6b675f; --ph:#7d7970; }
+    :root:not([data-theme="light"]) { color-scheme:dark; --bg:#0b0c0f; --card:#14161b; --raise:#1d2027; --text:#eef0f4; --body:#c2c6cf; --mute:#8b91a0; --line:#252831; --field:#383c48;
+      --accent:#ff5146; --link:#93b1ff; --on:#0b0c0f; --ph:#5d6370; --shadow:none; }
   }
-  :root[data-theme="dark"] { color-scheme:dark; --bg:#121211; --paper:#24231f; --card:#1a1917; --text:#ebe8e2; --body:#c9c5bd; --mute:#a19d94; --faint:#8a867e; --line:#2e2c28; --field:#47443e; --link:#8ab8ea; --red:#ef6a5e; --on:#121211; --chip:#d6d2ca; --count:#8a867e; --count-on:#6b675f; --ph:#7d7970; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font:17px/1.55 Georgia, "Times New Roman", serif; }
-  header, .meta, .chip, button, select, input, .more, #info, .t, footer, .pic.none { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+  :root[data-theme="dark"] { color-scheme:dark; --bg:#0b0c0f; --card:#14161b; --raise:#1d2027; --text:#eef0f4; --body:#c2c6cf; --mute:#8b91a0; --line:#252831; --field:#383c48;
+    --accent:#ff5146; --link:#93b1ff; --on:#0b0c0f; --ph:#5d6370; --shadow:none; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing:antialiased; }
+  button, select, input { font:inherit; }
+  .wrap { max-width:1240px; margin:0 auto; padding:0 20px; }
+
+  /* header (sticky): logo, search, controls and the kind tabs */
   header { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); }
-  .bar { max-width:1100px; margin:0 auto; padding:12px 20px 8px; }
-  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-  h1 { margin:0 16px 0 0; font:700 30px/1 Georgia, serif; letter-spacing:-.01em; }
-  h1 span { color:var(--red); }
-  h1 small { font-size:inherit; }
-  input, select, button { background:var(--card); color:var(--text); border:1px solid var(--field); border-radius:6px; padding:7px 11px; font-size:14px; }
+  .row { display:flex; gap:10px; align-items:center; padding:12px 0 10px; flex-wrap:wrap; }
+  .logo { font-weight:800; font-size:24px; letter-spacing:-.03em; color:var(--text); text-decoration:none; white-space:nowrap; margin-right:6px; }
+  .logo span { color:var(--accent); } .logo small { font-size:inherit; font-weight:600; color:var(--mute); }
+  input, select, button { background:var(--card); color:var(--text); border:1px solid var(--field); border-radius:8px; padding:8px 12px; font-size:14px; }
   input { flex:1; min-width:180px; }
-  button { cursor:pointer; } button:hover { background:var(--paper); }
+  button { cursor:pointer; } button:hover { border-color:var(--mute); }
+  :focus-visible { outline:2px solid var(--link); outline-offset:2px; }
+  .controls { display:contents; }
+  .view { display:inline-flex; gap:4px; }
   .view button.on { background:var(--text); color:var(--on); border-color:var(--text); }
   #themeBtn { order:1; display:inline-flex; align-items:center; gap:6px; }
   #themeBtn svg { display:block; flex:none; }
-  #info { color:var(--mute); font-size:13px; margin-top:6px; }
-  #tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
-  .chip { border:1px solid var(--line); background:var(--card); border-radius:4px; padding:3px 10px; font-size:13px; cursor:pointer; user-select:none; color:var(--chip); }
-  .chip span { color:var(--count); margin-left:3px; }
-  .chip.pin { font-weight:700; border-color:var(--field); }
-  .chip.home { font-weight:700; border-color:var(--red); color:var(--red); }
-  .sep { flex:none; width:1px; background:var(--line); margin:2px 4px; }
-  .chip.on { background:var(--text); border-color:var(--text); color:var(--on); } .chip.on span { color:var(--count-on); }
-
-  main { max-width:1100px; margin:0 auto; padding:8px 20px 40px; }
-  .pic { display:block; overflow:hidden; background:var(--paper); border-radius:4px; }
-  .pic img { width:100%; height:100%; object-fit:cover; display:block; }
-  .pic.none { display:flex; align-items:center; justify-content:center; color:var(--ph); font-weight:700; font-size:14px; text-align:center; padding:10px; text-decoration:none; }
-
-  /* list: picture left, text right, one below the other */
-  main.list .item { display:flex; gap:22px; padding:22px 0; border-bottom:1px solid var(--line); }
-  main.list .pic { flex:0 0 240px; height:150px; }
-  main.list .txt { flex:1; min-width:0; }
-  main.list .title { font-size:22px; }
-
-  /* tiles: equal cards */
-  main.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:20px; padding-top:20px; }
-  main.grid .item { display:flex; flex-direction:column; border:1px solid var(--line); border-radius:6px; overflow:hidden; background:var(--card); }
-  main.grid .pic { height:170px; border-radius:0; flex:none; }
-  main.grid .txt { padding:12px 14px 14px; display:flex; flex-direction:column; flex:1; }
-  main.grid .title { font-size:18px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
-  main.grid .text { font-size:15px; -webkit-line-clamp:3; }
-  main.grid .foot { margin-top:auto; }
-  main.grid .t { display:none; }
-  main.grid > .end { grid-column:1/-1; }
-
-  .meta { font-size:12px; color:var(--mute); text-transform:uppercase; letter-spacing:.04em; margin-bottom:4px; }
-  .meta b { color:var(--red); font-weight:700; }
-  .title { line-height:1.25; font-weight:700; margin:0 0 6px; }
-  .title a { color:var(--text); text-decoration:none; } .title a:hover { color:var(--link); text-decoration:underline; }
-  .text { color:var(--body); font-size:16.5px; margin:0 0 8px; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
-  .foot { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
-  .more { color:var(--link); font-size:14px; font-weight:600; text-decoration:none; }
-  .more:hover { text-decoration:underline; }
-  .t { font-size:12px; color:var(--faint); }
-  .end { padding:40px 0; text-align:center; color:var(--mute); }
-  footer { max-width:1100px; margin:0 auto 40px; padding:16px 20px 0; border-top:1px solid var(--line); color:var(--mute); font-size:13px; line-height:1.6; }
-  footer li.bad { color:var(--red); }
-  .controls { display:contents; }
   #filtersBtn { display:none; }
+  .tabs { display:flex; gap:2px; overflow-x:auto; scrollbar-width:none; margin:0 -4px; }
+  .tabs::-webkit-scrollbar { display:none; }
+  .tab { flex:none; border:0; background:none; border-radius:0; padding:9px 12px 11px; font-weight:600; color:var(--mute); border-bottom:2px solid transparent; }
+  .tab:hover { color:var(--text); }
+  .tab.on { color:var(--text); border-bottom-color:var(--accent); }
+  .tab span, .chip span { margin-left:5px; font-weight:500; color:var(--mute); font-size:12px; font-variant-numeric:tabular-nums; }
 
-  /* phone: compact header, one swipeable row of tags, news-app style list */
+  /* craft and tool chips */
+  .filters { padding-top:14px; display:grid; gap:8px; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .chips .lbl { font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); margin-right:4px; min-width:44px; }
+  .chip { border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:999px; padding:5px 12px; font-size:13px; font-weight:500; }
+  .chip.on { background:var(--text); color:var(--on); border-color:var(--text); } .chip.on span { color:var(--on); opacity:.7; }
+  .chip.more { color:var(--link); border-style:dashed; }
+  #info { color:var(--mute); font-size:13px; padding:10px 0 2px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  #followBtn { padding:4px 10px; font-size:13px; border-radius:999px; }
+  #followBtn.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+
+  /* "out this week": the newest launches in a strip */
+  .rel { padding-top:18px; }
+  .rel h2, .sect { font-size:12px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--mute); margin:0 0 10px; }
+  .strip { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(220px, 1fr); gap:10px; overflow-x:auto; padding-bottom:6px; scrollbar-width:thin; }
+  .rc { display:grid; gap:6px; align-content:start; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; color:var(--text); text-decoration:none; box-shadow:var(--shadow); min-width:0; }
+  .rc:hover { border-color:var(--k-new); }
+  .rc .top { display:flex; gap:8px; align-items:center; }
+  .rc b { font-weight:800; font-size:15px; letter-spacing:-.01em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rc .rt { font-size:13.5px; line-height:1.35; color:var(--body); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .rc .rm { font-size:12px; color:var(--mute); }
+
+  /* badges for the kind of story */
+  .badge { display:inline-block; font-size:10.5px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:#fff; padding:4px 7px; border-radius:5px; line-height:1; background:var(--k-news); }
+  .k-new { background:var(--k-new); } .k-tut { background:var(--k-tut); } .k-tip { background:var(--k-tip); } .k-rev { background:var(--k-rev); } .k-show { background:var(--k-show); } .k-ind { background:var(--k-ind); }
+
+  /* the stories */
+  main { padding:18px 0 40px; }
+  .pic { position:relative; display:block; overflow:hidden; background:var(--raise); }
+  .pic img { width:100%; height:100%; object-fit:cover; display:block; }
+  .pic .ph { display:none; position:absolute; inset:0; align-items:center; justify-content:center; text-align:center; padding:12px; color:var(--ph); font-weight:800; font-size:15px; }
+  .pic.none .ph { display:flex; }
+  .pic .badge { position:absolute; left:10px; top:10px; }
+  .play { position:absolute; right:10px; bottom:10px; width:38px; height:38px; border-radius:50%; background:rgba(0,0,0,.6); }
+  .play::after { content:""; position:absolute; left:15px; top:11px; border-left:12px solid #fff; border-top:8px solid transparent; border-bottom:8px solid transparent; }
+  .meta { font-size:12px; color:var(--mute); margin-bottom:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .meta b { color:var(--text); font-weight:700; }
+  .title { font-size:16.5px; line-height:1.3; font-weight:700; letter-spacing:-.01em; margin:0 0 6px; }
+  .title a { color:var(--text); text-decoration:none; } .title a:hover { color:var(--link); }
+  .text { color:var(--body); font-size:14px; margin:0 0 8px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .tags { display:flex; gap:5px; flex-wrap:wrap; margin-top:auto; }
+  .tg { border:0; background:var(--raise); color:var(--body); border-radius:6px; padding:3px 8px; font-size:12px; font-weight:600; }
+  .tg:hover { color:var(--text); }
+  .tg.cr { background:none; color:var(--mute); padding-left:2px; padding-right:2px; font-weight:500; }
+
+  main.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:18px; }
+  main.grid .item { display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow:var(--shadow); min-width:0; }
+  main.grid .pic { aspect-ratio:16/9; max-width:100%; }
+  main.grid .txt { padding:12px 14px 14px; display:flex; flex-direction:column; flex:1; min-width:0; }
+  main.grid .title { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+
+  main.list .item { display:flex; gap:18px; padding:16px 0; border-bottom:1px solid var(--line); }
+  main.list .pic { flex:0 0 240px; aspect-ratio:16/9; border-radius:10px; align-self:flex-start; }
+  main.list .txt { flex:1; min-width:0; display:flex; flex-direction:column; }
+  main.list .title { font-size:18px; }
+  .end { grid-column:1/-1; padding:30px 0; text-align:center; color:var(--mute); display:grid; gap:12px; justify-items:center; }
+
+  footer { border-top:1px solid var(--line); color:var(--mute); font-size:13px; line-height:1.6; padding:16px 0 40px; }
+  footer p { margin:0 0 8px; max-width:80ch; }
+  footer li.bad { color:var(--accent); }
+
+  /* phone: compact header, everything scrolls sideways, one card per row */
   @media (max-width:700px) {
-    body { font-size:16px; }
-    .bar { padding:8px 12px 6px; }
-    .row { gap:8px; flex-wrap:nowrap; }
-    h1 { font-size:21px; margin:0; white-space:nowrap; }
-    h1 small { display:none; }
-    input { min-width:0; padding:7px 9px; font-size:16px; }
-    #filtersBtn { display:block; flex:none; padding:7px 10px; }
+    .wrap { padding:0 12px; }
+    .row { gap:8px; flex-wrap:nowrap; padding:8px 0 6px; }
+    .logo { font-size:20px; margin:0; } .logo small { display:none; }
+    input { min-width:0; padding:8px 10px; font-size:16px; }
+    #filtersBtn { display:block; flex:none; padding:8px 10px; }
     #filtersBtn[aria-expanded="true"] { background:var(--text); color:var(--on); border-color:var(--text); }
-    #themeBtn { order:0; flex:none; padding:7px 9px; }
-    #themeBtn .lbl { display:none; }
+    #themeBtn { order:0; flex:none; padding:8px 9px; } #themeBtn .lbl { display:none; }
     .controls { display:none; }
     .controls.open { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding-top:8px; flex:0 0 100%; }
-    .controls.open select { width:100%; min-width:0; }
-    .controls.open .view { display:flex; gap:8px; }
-    .controls.open .view button { flex:1; }
+    .controls.open select { width:100%; min-width:0; } .controls.open .view { display:flex; } .controls.open .view button { flex:1; }
     .row:has(.controls.open) { flex-wrap:wrap; }
-    #tags { flex-wrap:nowrap; overflow-x:auto; margin:8px -12px 0; padding:0 12px 2px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
-    #tags::-webkit-scrollbar { display:none; }
-    .chip { flex:none; padding:5px 11px; font-size:13.5px; }
-    #info { font-size:12px; margin-top:5px; }
-    main { padding:0 12px 30px; }
-    main.list .item { gap:12px; padding:14px 0; flex-direction:row-reverse; align-items:flex-start; }
-    main.list .pic { flex:0 0 104px; height:78px; }
-    main.list .pic.none { font-size:10px; padding:4px; }
-    main.list .title { font-size:16.5px; line-height:1.3; margin-bottom:4px; }
-    main.list .text { font-size:14px; -webkit-line-clamp:2; margin-bottom:4px; line-height:1.45; }
-    main.list .t { display:none; }
-    .meta { font-size:11px; margin-bottom:3px; }
-    .more { font-size:13px; }
-    main.grid { grid-template-columns:1fr; gap:14px; padding-top:14px; }
-    footer { padding:14px 12px 0; }
+    .tab { padding:8px 10px 10px; font-size:14px; }
+    .filters { padding-top:10px; gap:6px; }
+    .chips { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin:0 -12px; padding:0 12px 2px; }
+    .chips::-webkit-scrollbar { display:none; }
+    .chips .lbl { display:none; } .chip { flex:none; }
+    .strip { grid-auto-columns:78%; margin:0 -12px; padding:0 12px 6px; }
+    main { padding-top:14px; }
+    main.grid { grid-template-columns:1fr; gap:14px; }
+    main.list .item { gap:12px; padding:12px 0; }
+    main.list .pic { flex-basis:128px; }
+    main.list .title { font-size:15.5px; } main.list .text { display:none; }
   }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto !important; } }
 </style>
 </head>
 <body>
-<header><div class="bar">
+<header><div class="wrap">
   <div class="row">
-    <h1>Creative <span>AI</span><small> News</small></h1>
-    <input id="q" type="search" placeholder="Search, e.g. kling, comfyui, suno, midjourney">
+    <a class="logo" href="./">Creative <span>AI</span><small> News</small></a>
+    <input id="q" type="search" placeholder="Search a tool, model or technique" aria-label="Search">
     <button id="filtersBtn" aria-expanded="false">Filters</button>
     <button id="themeBtn" type="button"></button>
     <div class="controls">
-    <select id="when"><option value="0">Any time</option><option value="1">Today</option><option value="3">Last 3 days</option><option value="7" selected>This week</option></select>
-    <select id="src"><option value="">All sources</option></select>
-    <span class="view"><button data-v="list">☰ List</button> <button data-v="grid">▦ Tiles</button></span>
-    <button id="refresh">↻ Refresh</button>
+      <select id="when" aria-label="Time"><option value="1">Today</option><option value="3">Last 3 days</option><option value="7" selected>This week</option><option value="30">This month</option><option value="0">Any time</option></select>
+      <select id="src" aria-label="Source"><option value="">All sources</option></select>
+      <span class="view"><button data-v="grid" title="Tiles">▦ Tiles</button><button data-v="list" title="List">☰ List</button></span>
     </div>
   </div>
-  <div id="tags"></div>
-  <div id="info">Loading…</div>
+  <nav id="kinds" class="tabs" aria-label="Kind of story"></nav>
 </div></header>
-<main id="list" class="list"><div class="end">Loading…</div></main>
-<footer>
-  <p><b>About.</b> Creative AI News puts creative AI first (video, film, animation, images, music and audio) and also has all other AI news. It collects headlines and short excerpts from public news feeds and links to the original articles. All articles, excerpts and images belong to their publishers. Updated every 15 minutes.</p>
-  <p><b>Privacy.</b> This site uses no cookies, no tracking and no analytics. Your list/tiles and light/dark choices are stored only in your own browser. Article images are loaded directly from the publishers' websites.</p>
-  <details><summary>Sources</summary><ul id="status"></ul></details>
-</footer>
+
+<div class="wrap">
+  <div class="filters">
+    <div id="crafts" class="chips" aria-label="Craft"></div>
+    <div id="tools" class="chips" aria-label="Tool"></div>
+  </div>
+  <div id="info">Loading…</div>
+  <section id="rel" class="rel" hidden><h2>Out this week</h2><div id="strip" class="strip"></div></section>
+  <main id="list" class="grid"><div class="end">Loading…</div></main>
+  <footer>
+    <p><b>About.</b> Creative AI News follows creative AI only: new video, image, music and 3D models the moment they come out, tutorials, workflows, tips and reviews from AI creators, and what happens in film, music and design. It collects headlines and short excerpts from public feeds and YouTube channels and links to the originals. All articles, videos, excerpts and images belong to their makers. Updated every 15 minutes.</p>
+    <p><b>Privacy.</b> This site uses no cookies, no tracking and no analytics. Your view, light/dark choice and followed tools are stored only in your own browser. Images are loaded directly from the publishers' websites.</p>
+    <details><summary>Sources</summary><ul id="status"></ul></details>
+  </footer>
+</div>
+
 <script>
 const $ = (s) => document.querySelector(s);
-// the home page is "Creative" (video, images, music and the creative sources); "All AI news" has everything
-const HOME = "Creative", ALL = "All AI news", SUB = ["Video & Animation", "Images", "Music & Audio"];
-let data = null, active = HOME, shown = 60;
-let view = "list"; try { view = localStorage.getItem("view") || "list"; } catch {}
-const ago = (d) => { if (!d) return ""; const m = (Date.now() - new Date(d)) / 60000; if (m < 60) return Math.max(1, m | 0) + " min ago"; if (m < 1440) { const h = m / 60 | 0; return h + (h === 1 ? " hour ago" : " hours ago"); } const dd = m / 1440 | 0; return dd === 1 ? "yesterday" : dd + " days ago"; };
-const esc = (s = "") => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-// "Claude / ChatGPT" = everything about Claude and everything about ChatGPT/OpenAI together
-const BOTH = "Claude / ChatGPT";
-const has = (i, t) => t === BOTH ? i.tags.includes("Claude") || i.tags.includes("ChatGPT") : i.tags.includes(t);
-// every tag has its own link, e.g. #claude, #chatgpt, #claude-chatgpt
+const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const wanted = () => { const h = decodeURIComponent(location.hash.slice(1)).toLowerCase(); return h === "latest" ? slug(ALL) : h || slug(HOME); };
-let want = wanted();
+const ago = (d) => { if (!d) return ""; const m = (Date.now() - new Date(d)) / 60000; if (m < 60) return Math.max(1, m | 0) + " min ago"; if (m < 1440) { const h = m / 60 | 0; return h + (h === 1 ? " hour ago" : " hours ago"); } const dd = m / 1440 | 0; return dd === 1 ? "yesterday" : dd + " days ago"; };
+
+const KINDS = ["All", "New models", "Tutorials", "Tips & prompts", "Reviews", "Showcases", "Industry", "News"];
+const BADGE = { "New models": ["New", "k-new"], "Tutorials": ["Tutorial", "k-tut"], "Tips & prompts": ["Tips", "k-tip"], "Reviews": ["Review", "k-rev"], "Showcases": ["Showcase", "k-show"], "Industry": ["Industry", "k-ind"], "News": ["News", "k-news"] };
+const CRAFTS = ["Video", "Animation", "Image", "Audio & Music", "3D & VFX", "Design"];
+const LLM = ["Claude", "ChatGPT", "Gemini"];
+// old links from the previous version of the site keep working
+const ALIAS = { "music-audio": "audio-music", "images": "image", "video-animation": "video", "creative": "", "latest": "", "all-ai-news": "", "claude-chatgpt": "" };
+const KS = KINDS.map(slug), CS = CRAFTS.map(slug);
+const kindOf = (i) => i.kind || "News", craftsOf = (i) => i.crafts || [], toolsOf = (i) => i.tools || [];
+
+let data = null, shown = 48, moreTools = false, f = { kind: "all", craft: "", tool: "" };
+let view = "grid"; try { view = localStorage.getItem("view2") || "grid"; } catch {}
+let follow = []; try { follow = JSON.parse(localStorage.getItem("follow") || "[]"); } catch {}
+const wide = matchMedia("(min-width: 701px)");
+
+// filters live in the address, e.g. #tutorials,video,kling
+function readHash() {
+  f = { kind: "all", craft: "", tool: "" };
+  for (let s of decodeURIComponent(location.hash.slice(1)).toLowerCase().split(",")) {
+    s = s in ALIAS ? ALIAS[s] : s; if (!s) continue;
+    if (KS.includes(s)) f.kind = s; else if (CS.includes(s)) f.craft = s; else f.tool = s;
+  }
+}
+function writeHash() {
+  const p = [f.kind !== "all" ? f.kind : "", f.craft, f.tool].filter(Boolean);
+  history.replaceState(null, "", p.length ? "#" + p.join(",") : location.pathname + location.search);
+}
+const mk = (i) => f.kind === "all" || slug(kindOf(i)) === f.kind;
+const mc = (i) => !f.craft || craftsOf(i).some((c) => slug(c) === f.craft);
+const mt = (i) => !f.tool || toolsOf(i).some((t) => slug(t) === f.tool);
+const toolName = (s) => { for (const i of data.items) for (const t of toolsOf(i)) if (slug(t) === s) return t; return s; };
 
 async function load(q = "") {
   try { data = await (await fetch("news.json" + q, { cache: "no-cache" })).json(); } catch { if (!data) $("#info").textContent = "Could not load the news."; return; }
@@ -157,49 +208,89 @@ async function load(q = "") {
   $("#src").innerHTML = '<option value="">All sources (' + srcs.length + ')</option>' + srcs.map((s) => `<option ${s === cur ? "selected" : ""}>${esc(s)}</option>`).join("");
   $("#status").innerHTML = data.status.slice().sort((a, b) => a.name.localeCompare(b.name)).map((s) => `<li class="${s.ok ? "" : "bad"}">${esc(s.name)}: ${s.ok ? s.n + " items" : "unavailable (" + esc(s.error) + ")"}</li>`).join("");
   render();
-  if (data.busy) load("?wait");          // local server is fetching new items: update when done
+  if (data.busy) load("?wait");          // local server is fetching new stories: update when done
+}
+
+function card(i, n) {
+  const [bl, bc] = BADGE[kindOf(i)] || BADGE.News;
+  const tools = toolsOf(i).slice(0, 4), crafts = craftsOf(i).slice(0, 2), yt = i.yt || / · YouTube$/.test(i.source);
+  return `<article class="item">
+    <a class="pic ${i.img ? "" : "none"}" href="${esc(i.link)}" target="_blank" rel="noopener">${i.img ? `<img src="${esc(i.img)}" loading="${n < 6 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer" alt="" onerror="this.parentNode.classList.add('none');this.remove()">` : ""}<span class="ph">${esc(i.source.replace(/ · YouTube$/, ""))}</span><span class="badge ${bc}">${bl}</span>${yt ? '<span class="play" aria-hidden="true"></span>' : ""}</a>
+    <div class="txt">
+      <div class="meta"><b>${esc(i.source)}</b> · ${ago(i.date)}</div>
+      <h2 class="title"><a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title)}</a></h2>
+      ${i.text ? `<p class="text">${esc(i.text)}</p>` : ""}
+      ${tools.length || crafts.length ? `<div class="tags">${tools.map((t) => `<button class="tg" data-tool="${slug(t)}">${esc(t)}</button>`).join("")}${crafts.map((c) => `<button class="tg cr" data-craft="${slug(c)}">${esc(c)}</button>`).join("")}</div>` : ""}
+    </div>
+  </article>`;
 }
 
 function render() {
+  if (!data) return;
   const q = $("#q").value.trim().toLowerCase(), days = +$("#when").value, src = $("#src").value;
-  const base = data.items.filter((i) => (!days || (i.date && Date.now() - new Date(i.date) < days * 864e5)) && (!src || i.source === src) && (!q || (i.title + " " + i.text + " " + i.source).toLowerCase().includes(q)));
-  const counts = { [ALL]: base.length, [BOTH]: base.filter((i) => has(i, BOTH)).length };
-  base.forEach((i) => i.tags.forEach((t) => (counts[t] = (counts[t] || 0) + 1)));
-  // order: Creative and its parts first, a divider, then All AI news, Claude / ChatGPT and the other topics
-  const LAST = ["Other", "Dutch"], PIN = ["Claude", "ChatGPT", BOTH], FRONT = [HOME, ...SUB, ALL, ...PIN, ...LAST];
-  const names = [HOME, ...SUB.filter((k) => counts[k]), "|", ALL, ...PIN.filter((k) => counts[k]), ...Object.keys(counts).filter((k) => !FRONT.includes(k)).sort((a, b) => counts[b] - counts[a]), ...LAST.filter((k) => counts[k])];
-  if (want) { const m = names.find((n) => slug(n) === want); if (m) active = m; if (!data.partial) want = null; }
-  if (!counts[active]) active = counts[HOME] ? HOME : ALL;
-  $("#tags").innerHTML = names.map((n) => n === "|" ? '<span class="sep"></span>' : `<span class="chip ${n === active ? "on" : ""} ${n === HOME ? "home" : SUB.includes(n) || PIN.includes(n) ? "pin" : ""}" data-t="${esc(n)}">${esc(n)}<span>${counts[n] || 0}</span></span>`).join("");
-  const all = active === ALL ? base : base.filter((i) => has(i, active));
+  const base = data.items.filter((i) => (!days || (i.date && Date.now() - new Date(i.date) < days * 864e5)) && (!src || i.source === src)
+    && (!q || (i.title + " " + i.text + " " + i.source + " " + toolsOf(i).join(" ")).toLowerCase().includes(q)));
+  // the numbers on each button: how many stories you get when you click it (with the other filters kept)
+  const kc = {}, cc = {}, tc = {};
+  for (const i of base) {
+    const a = mk(i), b = mc(i), c = mt(i);
+    if (b && c) { kc.all = (kc.all || 0) + 1; const k = slug(kindOf(i)); kc[k] = (kc[k] || 0) + 1; }
+    if (a && c) for (const x of craftsOf(i)) cc[x] = (cc[x] || 0) + 1;
+    if (a && b) for (const x of toolsOf(i)) tc[x] = (tc[x] || 0) + 1;
+  }
+  $("#kinds").innerHTML = KINDS.map((k) => { const s = slug(k); return `<button class="tab ${f.kind === s ? "on" : ""}" data-kind="${s}">${esc(k)}<span>${kc[s] || 0}</span></button>`; }).join("");
+  $("#crafts").innerHTML = '<span class="lbl">Craft</span>' + CRAFTS.map((c) => `<button class="chip ${f.craft === slug(c) ? "on" : ""}" data-craft="${slug(c)}">${esc(c)}<span>${cc[c] || 0}</span></button>`).join("");
+  // tools: the ones you follow first, then the most talked about
+  let tools = Object.keys(tc).sort((a, b) => tc[b] - tc[a] || LLM.includes(a) - LLM.includes(b));
+  tools = [...tools.filter((t) => follow.includes(t)), ...tools.filter((t) => !follow.includes(t))];
+  if (f.tool && !tools.some((t) => slug(t) === f.tool)) tools.unshift(toolName(f.tool));
+  const LIMIT = 16, cut = wide.matches && !moreTools && tools.length > LIMIT + 2;
+  const vis = cut ? tools.slice(0, LIMIT) : tools;
+  if (cut && f.tool && !vis.some((t) => slug(t) === f.tool)) vis.push(toolName(f.tool));
+  $("#tools").innerHTML = '<span class="lbl">Tool</span>' + vis.map((t) => `<button class="chip ${slug(t) === f.tool ? "on" : ""}" data-tool="${slug(t)}">${follow.includes(t) ? "★ " : ""}${esc(t)}<span>${tc[t] || 0}</span></button>`).join("")
+    + (wide.matches && tools.length > LIMIT + 2 ? `<button class="chip more" id="moreTools">${moreTools ? "Fewer tools" : "+ " + (tools.length - LIMIT) + " more"}</button>` : "");
+
+  const all = base.filter((i) => mk(i) && mc(i) && mt(i));
+  // out this week: the newest launches (only on the "All" tab)
+  const rel = f.kind === "all" && !q ? data.items.filter((i) => kindOf(i) === "New models" && i.date && Date.now() - new Date(i.date) < 7 * 864e5 && mc(i) && mt(i) && (!src || i.source === src)).slice(0, 14) : [];
+  $("#rel").hidden = !rel.length;
+  $("#strip").innerHTML = rel.map((i) => { const t = toolsOf(i).find((x) => !LLM.includes(x)) || i.source.replace(/ · YouTube$/, ""); return `<a class="rc" href="${esc(i.link)}" target="_blank" rel="noopener"><span class="top"><span class="badge k-new">New</span><b>${esc(t)}</b></span><span class="rt">${esc(i.title)}</span><span class="rm">${esc(i.source)} · ${ago(i.date)}</span></a>`; }).join("");
+
   const items = all.slice(0, shown);
   $("#list").className = view;
   document.querySelectorAll(".view button").forEach((b) => b.classList.toggle("on", b.dataset.v === view));
-  $("#list").innerHTML = items.length ? items.map((i, n) => `
-    <article class="item">
-      <a class="pic ${i.img ? "" : "none"}" href="${esc(i.link)}" target="_blank" rel="noopener">${i.img ? `<img src="${esc(i.img)}" loading="${n < 8 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer" alt="" onerror="this.parentNode.classList.add('none');this.parentNode.textContent=this.parentNode.dataset.s" >` : esc(i.source)}</a>
-      <div class="txt">
-        <div class="meta"><b>${esc(i.source)}</b> · ${ago(i.date)}</div>
-        <h2 class="title"><a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title)}</a></h2>
-        ${i.text ? `<p class="text">${esc(i.text)}</p>` : ""}
-        <div class="foot"><a class="more" href="${esc(i.link)}" target="_blank" rel="noopener">Read more →</a><span class="t">${i.tags.map(esc).join(" · ")}</span></div>
-      </div>
-    </article>`).join("") + (all.length > shown ? `<div class="end"><button id="moreBtn">Load more (${all.length - shown})</button></div>` : "")
-    : '<div class="end">Nothing found with these filters.</div>';
-  document.querySelectorAll(".pic").forEach((p, k) => (p.dataset.s = items[k]?.source ?? ""));
-  if (data.partial) { $("#info").textContent = "Loading the rest…"; return; }
-  $("#info").textContent = `${all.length} stories · ${srcs()} sources · updated ${new Date(data.updated).toLocaleString("en-GB", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}${data.busy ? " · fetching new stories…" : ""}`;
-}
-const srcs = () => new Set(data.items.map((i) => i.source)).size;
+  $("#list").innerHTML = items.length ? items.map(card).join("") + (all.length > shown ? `<div class="end"><button id="moreBtn">Load more (${all.length - shown})</button></div>` : "")
+    : `<div class="end">${data.partial ? "Loading…" : 'Nothing found with these filters.<button id="clearBtn">Clear filters</button>'}</div>`;
 
-const reset = () => { shown = 60; render(); window.scrollTo(0, 0); };
-$("#tags").onclick = (e) => { const c = e.target.closest(".chip"); if (c) { active = c.dataset.t; want = null; history.replaceState(null, "", active === HOME ? location.pathname + location.search : "#" + slug(active)); reset(); } };
-window.onhashchange = () => { want = wanted(); reset(); };
+  const ft = f.tool ? toolName(f.tool) : "", on = follow.includes(ft);
+  const n = new Set(data.items.map((i) => i.source)).size;
+  $("#info").innerHTML = data.partial ? "Loading the rest…"
+    : `<span>${all.length} stories · ${n} sources · updated ${new Date(data.updated).toLocaleString("en-GB", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}${data.busy ? " · fetching new stories…" : ""}</span>`
+      + (ft ? `<button id="followBtn" class="${on ? "on" : ""}" title="Followed tools come first, in this browser only">${on ? "★ Following " : "☆ Follow "}${esc(ft)}</button>` : "");
+}
+
+const reset = () => { shown = 48; render(); window.scrollTo(0, 0); };
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-kind],[data-craft],[data-tool],#moreTools,#followBtn,#moreBtn,#clearBtn");
+  if (!b) return;
+  if (b.id === "moreTools") { moreTools = !moreTools; return render(); }
+  if (b.id === "moreBtn") { shown += 48; return render(); }
+  if (b.id === "followBtn") {
+    const t = toolName(f.tool); follow = follow.includes(t) ? follow.filter((x) => x !== t) : [...follow, t];
+    try { localStorage.setItem("follow", JSON.stringify(follow)); } catch {}
+    return render();
+  }
+  if (b.id === "clearBtn") { f = { kind: "all", craft: "", tool: "" }; $("#q").value = ""; $("#src").value = ""; $("#when").value = "7"; }
+  else if (b.dataset.kind) f.kind = b.dataset.kind;
+  else if (b.dataset.craft) f.craft = f.craft === b.dataset.craft && !b.classList.contains("tg") ? "" : b.dataset.craft;
+  else if (b.dataset.tool) f.tool = f.tool === b.dataset.tool && !b.classList.contains("tg") ? "" : b.dataset.tool;
+  writeHash(); reset();
+});
+window.onhashchange = () => { readHash(); reset(); };
 $("#q").oninput = $("#when").onchange = $("#src").onchange = reset;
-$("#list").onclick = (e) => { if (e.target.id === "moreBtn") { shown += 60; render(); } };
-document.querySelector(".view").onclick = (e) => { const b = e.target.closest("button"); if (b) { view = b.dataset.v; try { localStorage.setItem("view", view); } catch {} render(); } };
-$("#refresh").onclick = () => load("?refresh");
+document.querySelector(".view").onclick = (e) => { const b = e.target.closest("button"); if (b) { view = b.dataset.v; try { localStorage.setItem("view2", view); } catch {} render(); } };
 $("#filtersBtn").onclick = () => { const open = $(".controls").classList.toggle("open"); $("#filtersBtn").setAttribute("aria-expanded", open); };
+wide.addEventListener?.("change", render);
 
 // light / dark: follows the device setting until you click the button, then your choice is remembered
 const darkMq = matchMedia("(prefers-color-scheme: dark)");
@@ -218,6 +309,7 @@ darkMq.addEventListener?.("change", showTheme);
 showTheme();
 
 // the first stories are already inside the page: show them at once, load the rest right after
+readHash();
 const FIRST = /*FIRST*/null;
 if (FIRST) { data = FIRST; render(); }
 load();

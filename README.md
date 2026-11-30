@@ -1,6 +1,13 @@
-# AI News
+# Creative AI News
 
-All the latest AI news from hundreds of sources, sorted by topic.
+Creative AI only: new video, image, music and 3D models the moment they come out, plus tutorials, workflows, tips and reviews from about 90 AI creators on YouTube, tool changelogs, trade press and news searches.
+
+Every story gets three labels, all set in `server.mjs`:
+- **Kind** (`KINDS`): New models, Tutorials, Tips & prompts, Reviews, Showcases, Industry or News.
+- **Craft** (`CRAFTS`): Video, Animation, Image, Audio & Music, 3D & VFX, Design.
+- **Tools** (`TOOLS`): Kling, Seedance, Veo, MAGI, ComfyUI, Suno and so on.
+
+Sources are in `FEEDS`. General sources carry the `CR` flag, so only their creative stories are kept. A feed whose name ends in ` releases` is a changelog: its stories always count as New models, with the tool name in front of the title.
 
 Live: https://ainews.rodneybalai.workers.dev
 
