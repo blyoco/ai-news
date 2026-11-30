@@ -262,15 +262,95 @@ const FEEDS = [
   ["Bing", bn("Riffusion")],
   ["Bing", bn("AI music producer")],
   ["Bing", bn("AI podcast")],
+  // creatie: AI-makers op YouTube (video, film, beeld, 3D, ComfyUI) en de creatieve tools zelf
+  ["YT Artturi Jalli", "https://www.youtube.com/feeds/videos.xml?channel_id=UCHypZnXHuljzvLY8lCPJREw"],
+  ["YT Youri van Hofwegen", "https://www.youtube.com/feeds/videos.xml?channel_id=UCdR7eGozLjafYMTd2BFnJaQ"],
+  ["YT Dan Kieft", "https://www.youtube.com/feeds/videos.xml?channel_id=UCdNj_PP__5kKtjZabuEjbqA"],
+  ["YT Mickmumpitz", "https://www.youtube.com/feeds/videos.xml?channel_id=UCKBURc62w9crMI1BhzHRnvw"],
+  ["YT pixaroma", "https://www.youtube.com/feeds/videos.xml?channel_id=UCmMbwA-s3GZDKVzGZ-kPwaQ"],
+  ["YT Aitrepreneur", "https://www.youtube.com/feeds/videos.xml?channel_id=UCEAbqW0HFB_UxZoUDO0kJBw"],
+  ["YT enigmatic_e", "https://www.youtube.com/feeds/videos.xml?channel_id=UClSBolYONOzQjOzE4cMHfpw"],
+  ["YT Abandoned Films", "https://www.youtube.com/feeds/videos.xml?channel_id=UC1R2q_TrFkCJvDBucYdRMPg"],
+  ["YT Purz", "https://www.youtube.com/feeds/videos.xml?channel_id=UCzkUNNsV1TYuf6U_wGnMlnw", true],
+  ["YT Bilawal Sidhu", "https://www.youtube.com/feeds/videos.xml?channel_id=UC7bGK0A1weWfNaRfO0hGVdg", true],
+  ["YT Corridor Crew", "https://www.youtube.com/feeds/videos.xml?channel_id=UCSpFnDQr88xCZ80N-X7t0nQ", true],
+  ["YT Futurepedia", "https://www.youtube.com/feeds/videos.xml?channel_id=UC_RovKmk0OCbuZjA8f08opw"],
+  ["YT AI Search", "https://www.youtube.com/feeds/videos.xml?channel_id=UCIgnGlGkVRhd4qNFcEwLL4A"],
+  ["YT Midjourney", "https://www.youtube.com/feeds/videos.xml?channel_id=UCldFPBqAVrok5DPUQeSMEqQ"],
+  ["YT ComfyUI", "https://www.youtube.com/feeds/videos.xml?channel_id=UCsOXR1n2MR15vuK2htE5EkQ"],
+  ["YT Ideogram", "https://www.youtube.com/feeds/videos.xml?channel_id=UCCzxB2tPKnO3eb6Nk4Wiy5w"],
+  ["YT Krea", "https://www.youtube.com/feeds/videos.xml?channel_id=UC7Vnwia5cnhlbaA5bmZW-lA"],
+  ["YT Topaz Labs", "https://www.youtube.com/feeds/videos.xml?channel_id=UCRe2W-32N-_uStDULAEdyKA"],
+  ["YT Meshy", "https://www.youtube.com/feeds/videos.xml?channel_id=UCz9e8s9x8QbyyYTGftoXn2g"],
+  // creatie: blogs, Medium en ontwerp-, animatie- en filmsites (alleen hun AI-berichten)
+  ["Comfy Blog", "https://blog.comfy.org/feed", false, 10],
+  ["ElevenLabs Blog", "https://elevenlabs.io/blog/rss.xml", false, 15],
+  ["Medium AI Art", "https://medium.com/feed/tag/ai-art"],
+  ["Medium Midjourney", "https://medium.com/feed/tag/midjourney"],
+  ["Medium AI Video", "https://medium.com/feed/tag/ai-video"],
+  ["Medium ComfyUI", "https://medium.com/feed/tag/comfyui"],
+  ["Medium AI Filmmaking", "https://medium.com/feed/tag/ai-filmmaking"],
+  ["Creative Boom", "https://www.creativeboom.com/feed/", true],
+  ["designboom", "https://www.designboom.com/feed/", true],
+  ["Dezeen", "https://www.dezeen.com/feed/", true],
+  ["Digital Arts", "https://www.digitalartsonline.co.uk/rss", true],
+  ["Motionographer", "https://motionographer.com/feed/", true],
+  ["AWN", "https://www.awn.com/rss.xml", true],
+  ["BlenderNation", "https://www.blendernation.com/feed/", true],
+  ["80 Level", "https://80.lv/feed/", true],
+  ["Variety Digital", "https://variety.com/v/digital/feed/", true],
+  ["Hollywood Reporter Digital", "https://www.hollywoodreporter.com/c/business/digital/feed/", true],
+  ["Bing", bn("AI art")],
+  ["Bing", bn("AI design tool")],
+  ["Bing", bn("Canva AI OR Figma AI")],
+  ["Bing", bn("AI photography")],
+  ["Bing", bn("AI ad campaign")],
+  ["Bing", bn("AI storyboard")],
+  ["Bing", bn("AI creative tools")],
+  ["Bing", bn("AI music video generator")],
+  // Claude: nieuws, updates, code, skills, tips en prompts
+  ["Anthropic", "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_news.xml", false, 20],
+  ["Anthropic Engineering", "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_engineering.xml", false, 10],
+  ["Anthropic Research", "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_research.xml", false, 10],
+  ["Claude Code releases", "https://github.com/anthropics/claude-code/releases.atom", false, 10],
+  ["DEV Claude", "https://dev.to/feed/tag/claude"],
+  ["DEV Claude Code", "https://dev.to/feed/tag/claudecode"],
+  ["DEV Anthropic", "https://dev.to/feed/tag/anthropic"],
+  ["Medium Claude", "https://medium.com/feed/tag/claude-ai"],
+  ["Medium Claude Code", "https://medium.com/feed/tag/claude-code"],
+  ["Bing", bn("Claude AI")],
+  ["Bing", bn("Claude Code tips")],
+  ["Bing", bn("Claude prompts")],
+  ["Bing", bn("Claude skills Anthropic")],
+  ["Bing", bn("Claude Opus OR Claude Sonnet")],
+  // ChatGPT / OpenAI: nieuws, updates, tips en prompts
+  ["OpenAI Community", "https://community.openai.com/c/announcements/6.rss", false, 15],
+  ["DEV ChatGPT", "https://dev.to/feed/tag/chatgpt"],
+  ["DEV OpenAI", "https://dev.to/feed/tag/openai"],
+  ["Medium ChatGPT", "https://medium.com/feed/tag/chatgpt"],
+  ["Medium ChatGPT Prompts", "https://medium.com/feed/tag/chatgpt-prompts"],
+  ["Medium OpenAI", "https://medium.com/feed/tag/openai"],
+  ["Bing", bn("ChatGPT tips")],
+  ["Bing", bn("ChatGPT prompts")],
+  ["Bing", bn("ChatGPT new feature")],
+  ["Bing", bn("OpenAI new model")],
+  ["Bing", bn("ChatGPT agent")],
+  // prompts in het algemeen
+  ["DEV Prompt Engineering", "https://dev.to/feed/tag/promptengineering"],
+  ["Medium Prompt Engineering", "https://medium.com/feed/tag/prompt-engineering"],
+  ["Bing", bn("prompt engineering")],
   ["Bing NL", bnl("kunstmatige intelligentie")],
   ["Bing NL", bnl("AI")],
 ];
 
 // tags: naam -> trefwoorden (in titel + tekst)
 const TAGS = [
-  ["Video & Animation", /\b(runway|kling|pika|sora|veo|luma|dream machine|hailuo|minimax|seedance|higgsfield|wan ?2|ltx|animat\w*|text[- ]to[- ]video|image[- ]to[- ]video|video (generat|model|ai)|ai video|aivideo|vfx|filmmak\w*|motion capture|cgi|3d)\b/i],
-  ["Images", /\b(midjourney|stable diffusion|sdxl|flux|dall-?e|imagen|firefly|ideogram|comfyui|krea|recraft|nano banana|image (generat|model|edit)\w*|text[- ]to[- ]image|lora|photoshop)\b/i],
-  ["Music & Audio", /\b(suno|udio|elevenlabs|lyria|musicgen|stable audio|riffusion|mureka|music\w*|songs?|singers?|vocals?|audio|voices?|voice clon\w*|speech|text[- ]to[- ]speech|tts|podcasts?|sounds?|mastering|mixing|stems?|daw|ableton|fl studio|logic pro|plugins?|vst|synth\w*|music producers?|djs?|beat ?makers?|sample packs?|spotify|royalt\w*|record labels?|izotope|landr|splice|native instruments)\b/i],
+  ["Claude", /\b(anthropic|claude\.ai|claude\.md|(?<!jean[- ])claude(?! (monet|debussy|shannon|lelouch|makelele|chabrol|rains|van damme))|(opus|sonnet|haiku) [1-9](\.\d)?)\b/i],
+  ["ChatGPT", /\b(chatgpt|openai|gpt[- ]?[1-9]\w*(\.\d+)?|gpts?|sora|dall-?e|codex|sam altman)\b/i],
+  ["Prompts", /\b(prompts?|prompting|prompt engineering)\b/i],
+  ["Video & Animation", /\b(runway(?! (to|for|of|through|into|until)\b)|kling|pika|sora|google veo|veo[- ]?\d(\.\d)?|luma|dream machine|hailuo|minimax (hailuo|video|image|music|audio|speech)\w*|seedance|higgsfield|wan ?2|ltx|animat\w*|text[- ]to[- ]video|image[- ]to[- ]video|video (generat|model|ai)|ai video|aivideo|vfx|filmmak\w*|motion capture|cgi|3d (models?|modeling|generat\w*|animat\w*|assets?|artists?|worlds?|scenes?|characters?|renders?|rendering|printing|software)|text[- ]to[- ]3d|image[- ]to[- ]3d|gaussian splat\w*)\b/i],
+  ["Images", /\b(midjourney|stable diffusion|sdxl|(?<!in |of )flux|dall-?e|imagen|firefly|ideogram|comfyui|krea|recraft|nano banana|image (generat|model|edit)\w*|text[- ]to[- ]image|lora|photoshop)\b/i],
+  ["Music & Audio", /\b(suno|udio|elevenlabs|lyria|musicgen|stable audio|riffusion|mureka|music\w*|songs?|singers?|vocals?|audio|voice (clon\w*|actors?|over|models?|generat\w*|design)|voiceovers?|speech (models?|synthesis|generat\w*)|text[- ]to[- ]speech|tts|(ai|ai-generated) podcasts?|podcast generat\w*|notebooklm|sound (design|effects?|engineers?)|(audio|music|ai) mastering|mastering (engineers?|plugins?)|mixing (and|&) mastering|mix engineers?|stem (separation|splitt\w*)|daw|ableton|fl studio|logic pro|audio plugins?|vst|synths?|synthesi[sz]ers?|music producers?|djs?|beat ?makers?|sample packs?|spotify|royalt\w*|record labels?|izotope|landr|splice|native instruments)\b/i],
   ["Code", /\b(cod(e|ing|er)s?|developers?|programm\w*|cursor|copilot|github|claude code|codex|windsurf|replit|lovable|bolt|vibe coding|ide|sdk|api|open[- ]source|python|javascript)\b/i],
   ["Models & Chatbots", /\b(gpt[- ]?\d\w*|chatgpt|claude|gemini|llama|mistral|deepseek|qwen|grok|llms?|language models?|chatbots?|reasoning model|frontier model|opus|sonnet)\b/i],
   ["Agents & Automation", /\b(agents?|agentic|automat\w*|workflows?|mcp|computer use|assistants?)\b/i],
@@ -282,6 +362,23 @@ const TAGS = [
   ["Tutorials & Tips", /\b(how to|guide|tutorial|tips|explained|step[- ]by[- ]step|beginner)\b/i],
   ["Dutch", /\b(kunstmatige|het|een|de nieuwe|wordt|voor)\b/],
 ];
+// bronnen die helemaal over Claude of OpenAI gaan krijgen die tag altijd (ook als het woord niet in de titel staat);
+// bij de algemene DEV/Medium-feeds moet Claude of ChatGPT er echt in staan (daar zit anders veel ruis tussen)
+const SRC_TAG = { Claude: /^(anthropic|yt anthropic|claude code releases|(dev|medium) claude code)\b/i, ChatGPT: /^(openai|yt openai)\b/i };
+// "Creative" (de hoofdpagina) = alles over video, beeld en muziek, plus alles van de creatieve bronnen hieronder
+const CREATIVE = ["Video & Animation", "Images", "Music & Audio"];
+const CREATIVE_FEEDS = new Set([
+  "YT Theoretically Media", "YT Curious Refuge", "YT MattVidPro", "YT Olivio Sarikas", "YT Nerdy Rodent", "YT Sebastian Kamph", "YT Prompt Muse",
+  "YT Runway", "YT Luma AI", "YT Kling AI", "YT Higgsfield AI", "YT Pika", "YT Tao Prompts", "YT Suno", "YT Suno AI", "YT Udio", "YT ElevenLabs",
+  "YT Stability AI", "YT Andrew Huang", "YT Venus Theory", "YT Artturi Jalli", "YT Youri van Hofwegen", "YT Dan Kieft", "YT Mickmumpitz",
+  "YT pixaroma", "YT Aitrepreneur", "YT enigmatic_e", "YT Abandoned Films", "YT Purz", "YT Bilawal Sidhu", "YT Corridor Crew", "YT Midjourney",
+  "YT ComfyUI", "YT Ideogram", "YT Krea", "YT Topaz Labs", "YT Meshy", "Comfy Blog", "ElevenLabs Blog", "Medium AI Art", "Medium Midjourney",
+  "Medium AI Video", "Medium ComfyUI", "Medium AI Filmmaking", "CG Channel", "Cartoon Brew", "No Film School", "fxguide", "befores & afters",
+  "ProVideo Coalition", "CineD", "PetaPixel", "Creative Bloq", "Creative Boom", "designboom", "Dezeen", "Digital Arts", "Motionographer", "AWN",
+  "BlenderNation", "80 Level", "Variety Digital", "Hollywood Reporter Digital", "Music Business Worldwide", "Digital Music News", "MusicRadar",
+  "CDM", "Attack Magazine", "Music Ally", "MusicTech", "Billboard", "Rekkerd", "Synthtopia", "Mixmag", "DJ Mag", "DJ TechTools", "Sound On Sound",
+  "Gearnews", "YT LANDR", "YT iZotope", "YT Native Instruments", "YT Splice", "YT MusicTech", "YT DJ TechTools", "YT MusicRadar",
+]);
 const AI_RE = /\b(ai|a\.i\.|artificial intelligence|kunstmatige intelligentie|machine learning|neural|llms?|gpt\w*|chatgpt|claude|gemini|openai|anthropic|deepmind|generative|genai|copilot|midjourney|runway|stable diffusion|diffusion model|agents?|agentic)\b/i;
 
 const ent = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", hellip: "…", mdash: "—", ndash: "–", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“" };
@@ -318,12 +415,18 @@ function parse(xml, source, filter, max = 60) {
     if (source.startsWith("YT ")) { src = source.slice(3) + " · YouTube"; const vid = tag(b, "yt:videoId"); img = vid ? `https://i.ytimg.com/vi/${vid.trim()}/hqdefault.jpg` : img; text = strip(tag(b, "media:description") ?? "").slice(0, 280); }
     if (source.startsWith("BS ")) { src = source.slice(3) + " · Bluesky"; if (!title) { title = text.length > 110 ? text.slice(0, 107).replace(/\s+\S*$/, "") + "…" : text; text = text.length > 110 ? text : ""; } }
     if (source.startsWith("NL ")) src = source.slice(3);
+    if (source.startsWith("DEV ")) src = "DEV Community";
+    if (source.startsWith("Medium ")) src = "Medium";
+    if (source.endsWith(" releases")) { src = source; title = source.replace(/ releases$/, "") + " " + title; }   // "v2.1.3" -> "Claude Code v2.1.3"
     if (source.startsWith("r/")) text = text.replace(/submitted by .*$/i, "").trim();
     if (!title || !link) continue;
+    // Bing geeft ook Japanse blogposts (note.com) en Chinese/Russische/Koreaanse/Japanse berichten: die overslaan
+    if (source.startsWith("Bing") && (/^(note|vc\.ru)$/i.test(src) || /[Ѐ-ӿ぀-ヿ一-鿿가-힯]/.test(title + src))) continue;
     if (filter && !AI_RE.test(title + " " + text)) continue;
     const hay = title + " " + text;
-    const tags = TAGS.filter(([n, re]) => n === "Dutch" ? source.endsWith("NL") || source === "Bing NL" || source === "Tweakers" : re.test(hay)).map(([n]) => n);
+    const tags = TAGS.filter(([n, re]) => n === "Dutch" ? source.endsWith("NL") || source === "Bing NL" || source === "Tweakers" : SRC_TAG[n]?.test(source) || re.test(hay)).map(([n]) => n);
     const kind = source.startsWith("YT ") ? "YouTube" : source.startsWith("BS ") || source === "Product Hunt" || source === "Hacker News" ? "Social" : source.startsWith("NL ") ? "Newsletters" : null;
+    if (CREATIVE_FEEDS.has(source) || (source !== "arXiv cs.AI" && tags.some((t) => CREATIVE.includes(t)))) tags.unshift("Creative");
     if (!tags.length || (tags.length === 1 && tags[0] === "Dutch")) tags.push("Other");
     if (kind) tags.unshift(kind);
     out.push({ title, link, text, img: img.startsWith("http") ? img : "", source: src, feed: source, date: isNaN(date) ? null : date.toISOString(), tags });
@@ -397,7 +500,7 @@ const refresh = () => (busy ??= load().then(fillImages).catch((e) => console.err
 const news = (force) => { if (force || Date.now() - cacheAt > CACHE_MIN * 60e3) refresh(); return cache ?? busy; };
 
 const page = () => {
-  const first = cache ? JSON.stringify({ ...cache, items: cache.items.slice(0, 12), status: [], partial: true }).replace(/</g, "\\u003c") : "null";
+  const first = cache ? JSON.stringify({ ...cache, items: cache.items.filter((i) => i.tags.includes("Creative")).slice(0, 12), status: [], partial: true }).replace(/</g, "\\u003c") : "null";
   return fs.readFileSync(path.join(ROOT, "index.html"), "utf8").replace("/*FIRST*/null", first);
 };
 

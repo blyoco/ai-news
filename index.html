@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI News</title>
-<meta name="description" content="All the latest AI news from hundreds of sources, sorted by topic: video and animation, images, music, code, models, agents and more.">
+<title>Creative AI News</title>
+<meta name="description" content="Creative AI news from hundreds of sources: AI video, film and animation, images, music and audio, tutorials from AI creators, plus all other AI news.">
 <script>try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
   /* light mode (newspaper) */
@@ -22,6 +22,7 @@
   .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   h1 { margin:0 16px 0 0; font:700 30px/1 Georgia, serif; letter-spacing:-.01em; }
   h1 span { color:var(--red); }
+  h1 small { font-size:inherit; }
   input, select, button { background:var(--card); color:var(--text); border:1px solid var(--field); border-radius:6px; padding:7px 11px; font-size:14px; }
   input { flex:1; min-width:180px; }
   button { cursor:pointer; } button:hover { background:var(--paper); }
@@ -32,6 +33,9 @@
   #tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
   .chip { border:1px solid var(--line); background:var(--card); border-radius:4px; padding:3px 10px; font-size:13px; cursor:pointer; user-select:none; color:var(--chip); }
   .chip span { color:var(--count); margin-left:3px; }
+  .chip.pin { font-weight:700; border-color:var(--field); }
+  .chip.home { font-weight:700; border-color:var(--red); color:var(--red); }
+  .sep { flex:none; width:1px; background:var(--line); margin:2px 4px; }
   .chip.on { background:var(--text); border-color:var(--text); color:var(--on); } .chip.on span { color:var(--count-on); }
 
   main { max-width:1100px; margin:0 auto; padding:8px 20px 40px; }
@@ -77,6 +81,7 @@
     .bar { padding:8px 12px 6px; }
     .row { gap:8px; flex-wrap:nowrap; }
     h1 { font-size:21px; margin:0; white-space:nowrap; }
+    h1 small { display:none; }
     input { min-width:0; padding:7px 9px; font-size:16px; }
     #filtersBtn { display:block; flex:none; padding:7px 10px; }
     #filtersBtn[aria-expanded="true"] { background:var(--text); color:var(--on); border-color:var(--text); }
@@ -109,8 +114,8 @@
 <body>
 <header><div class="bar">
   <div class="row">
-    <h1><span>AI</span> News</h1>
-    <input id="q" type="search" placeholder="Search, e.g. runway, claude, suno">
+    <h1>Creative <span>AI</span><small> News</small></h1>
+    <input id="q" type="search" placeholder="Search, e.g. kling, comfyui, suno, midjourney">
     <button id="filtersBtn" aria-expanded="false">Filters</button>
     <button id="themeBtn" type="button"></button>
     <div class="controls">
@@ -125,16 +130,25 @@
 </div></header>
 <main id="list" class="list"><div class="end">Loading…</div></main>
 <footer>
-  <p><b>About.</b> AI News collects headlines and short excerpts from public news feeds and links to the original articles. All articles, excerpts and images belong to their publishers. Updated every 15 minutes.</p>
+  <p><b>About.</b> Creative AI News puts creative AI first (video, film, animation, images, music and audio) and also has all other AI news. It collects headlines and short excerpts from public news feeds and links to the original articles. All articles, excerpts and images belong to their publishers. Updated every 15 minutes.</p>
   <p><b>Privacy.</b> This site uses no cookies, no tracking and no analytics. Your list/tiles and light/dark choices are stored only in your own browser. Article images are loaded directly from the publishers' websites.</p>
   <details><summary>Sources</summary><ul id="status"></ul></details>
 </footer>
 <script>
 const $ = (s) => document.querySelector(s);
-let data = null, active = "Latest", shown = 60;
+// the home page is "Creative" (video, images, music and the creative sources); "All AI news" has everything
+const HOME = "Creative", ALL = "All AI news", SUB = ["Video & Animation", "Images", "Music & Audio"];
+let data = null, active = HOME, shown = 60;
 let view = "list"; try { view = localStorage.getItem("view") || "list"; } catch {}
 const ago = (d) => { if (!d) return ""; const m = (Date.now() - new Date(d)) / 60000; if (m < 60) return Math.max(1, m | 0) + " min ago"; if (m < 1440) { const h = m / 60 | 0; return h + (h === 1 ? " hour ago" : " hours ago"); } const dd = m / 1440 | 0; return dd === 1 ? "yesterday" : dd + " days ago"; };
 const esc = (s = "") => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// "Claude / ChatGPT" = everything about Claude and everything about ChatGPT/OpenAI together
+const BOTH = "Claude / ChatGPT";
+const has = (i, t) => t === BOTH ? i.tags.includes("Claude") || i.tags.includes("ChatGPT") : i.tags.includes(t);
+// every tag has its own link, e.g. #claude, #chatgpt, #claude-chatgpt
+const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const wanted = () => { const h = decodeURIComponent(location.hash.slice(1)).toLowerCase(); return h === "latest" ? slug(ALL) : h || slug(HOME); };
+let want = wanted();
 
 async function load(q = "") {
   try { data = await (await fetch("news.json" + q, { cache: "no-cache" })).json(); } catch { if (!data) $("#info").textContent = "Could not load the news."; return; }
@@ -149,13 +163,15 @@ async function load(q = "") {
 function render() {
   const q = $("#q").value.trim().toLowerCase(), days = +$("#when").value, src = $("#src").value;
   const base = data.items.filter((i) => (!days || (i.date && Date.now() - new Date(i.date) < days * 864e5)) && (!src || i.source === src) && (!q || (i.title + " " + i.text + " " + i.source).toLowerCase().includes(q)));
-  const counts = { Latest: base.length };
+  const counts = { [ALL]: base.length, [BOTH]: base.filter((i) => has(i, BOTH)).length };
   base.forEach((i) => i.tags.forEach((t) => (counts[t] = (counts[t] || 0) + 1)));
-  const LAST = ["Other", "Dutch"];
-  const names = ["Latest", ...Object.keys(counts).filter((k) => k !== "Latest" && !LAST.includes(k)).sort((a, b) => counts[b] - counts[a]), ...LAST.filter((k) => counts[k])];
-  if (!counts[active]) active = "Latest";
-  $("#tags").innerHTML = names.map((n) => `<span class="chip ${n === active ? "on" : ""}" data-t="${esc(n)}">${esc(n)}<span>${counts[n] || 0}</span></span>`).join("");
-  const all = active === "Latest" ? base : base.filter((i) => i.tags.includes(active));
+  // order: Creative and its parts first, a divider, then All AI news, Claude / ChatGPT and the other topics
+  const LAST = ["Other", "Dutch"], PIN = ["Claude", "ChatGPT", BOTH], FRONT = [HOME, ...SUB, ALL, ...PIN, ...LAST];
+  const names = [HOME, ...SUB.filter((k) => counts[k]), "|", ALL, ...PIN.filter((k) => counts[k]), ...Object.keys(counts).filter((k) => !FRONT.includes(k)).sort((a, b) => counts[b] - counts[a]), ...LAST.filter((k) => counts[k])];
+  if (want) { const m = names.find((n) => slug(n) === want); if (m) active = m; if (!data.partial) want = null; }
+  if (!counts[active]) active = counts[HOME] ? HOME : ALL;
+  $("#tags").innerHTML = names.map((n) => n === "|" ? '<span class="sep"></span>' : `<span class="chip ${n === active ? "on" : ""} ${n === HOME ? "home" : SUB.includes(n) || PIN.includes(n) ? "pin" : ""}" data-t="${esc(n)}">${esc(n)}<span>${counts[n] || 0}</span></span>`).join("");
+  const all = active === ALL ? base : base.filter((i) => has(i, active));
   const items = all.slice(0, shown);
   $("#list").className = view;
   document.querySelectorAll(".view button").forEach((b) => b.classList.toggle("on", b.dataset.v === view));
@@ -177,7 +193,8 @@ function render() {
 const srcs = () => new Set(data.items.map((i) => i.source)).size;
 
 const reset = () => { shown = 60; render(); window.scrollTo(0, 0); };
-$("#tags").onclick = (e) => { const c = e.target.closest(".chip"); if (c) { active = c.dataset.t; reset(); } };
+$("#tags").onclick = (e) => { const c = e.target.closest(".chip"); if (c) { active = c.dataset.t; want = null; history.replaceState(null, "", active === HOME ? location.pathname + location.search : "#" + slug(active)); reset(); } };
+window.onhashchange = () => { want = wanted(); reset(); };
 $("#q").oninput = $("#when").onchange = $("#src").onchange = reset;
 $("#list").onclick = (e) => { if (e.target.id === "moreBtn") { shown += 60; render(); } };
 document.querySelector(".view").onclick = (e) => { const b = e.target.closest("button"); if (b) { view = b.dataset.v; try { localStorage.setItem("view", view); } catch {} render(); } };
