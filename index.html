@@ -265,7 +265,7 @@ function render() {
   const ft = f.tool ? toolName(f.tool) : "", on = follow.includes(ft);
   const n = new Set(data.items.map((i) => i.source)).size;
   $("#info").innerHTML = data.partial ? "Loading the rest…"
-    : `<span>${all.length} stories · ${n} sources · updated ${new Date(data.updated).toLocaleString("en-GB", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}${data.busy ? " · fetching new stories…" : ""}</span>`
+    : `<span>${all.length} ${all.length === 1 ? "story" : "stories"} · ${n} ${n === 1 ? "source" : "sources"} · updated ${new Date(data.updated).toLocaleString("en-GB", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}${data.busy ? " · fetching new stories…" : ""}</span>`
       + (ft ? `<button id="followBtn" class="${on ? "on" : ""}" title="Followed tools come first, in this browser only">${on ? "★ Following " : "☆ Follow "}${esc(ft)}</button>` : "");
 }
 
