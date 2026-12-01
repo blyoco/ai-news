@@ -802,7 +802,7 @@ function card(i, n) {
   const fv = favLinks.has(i.link), fl = fv ? "Remove from favorites" : "Save to favorites";
   return `<article class="item">
     <button class="fav ${fv ? "on" : ""}" data-fav="${esc(i.link)}" aria-pressed="${fv}" aria-label="${fl}" title="${fl}">${HEART}</button>
-    <a class="pic ${i.img ? "" : "none"}" href="${esc(linkOf(i))}" target="_blank" rel="noopener" ${yt ? `data-play="${esc(i.link)}" title="Play here"` : ""}>${i.img ? `<img src="${esc(i.img)}" loading="${n < 6 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer" alt="" onerror="this.parentNode.classList.add('none');this.remove()">` : ""}<span class="ph">${esc(i.source.replace(/ · YouTube$/, ""))}</span><span class="badge ${bc}">${bl}</span>${yt ? '<span class="play" aria-hidden="true"></span>' : ""}</a>
+    <a class="pic ${i.img ? "" : "none"}" href="${esc(linkOf(i))}" target="_blank" rel="noopener" ${yt ? `data-play="${esc(i.link)}" title="Play here"` : ""}>${i.img ? `<img src="${esc(i.img)}" loading="${n < 6 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer" alt="">` : ""}<span class="ph">${esc(i.source.replace(/ · YouTube$/, ""))}</span><span class="badge ${bc}">${bl}</span>${yt ? '<span class="play" aria-hidden="true"></span>' : ""}</a>
     <div class="txt">
       <div class="meta">${f.scope !== FAV && isNew(i) ? '<span class="nd" title="New since your last visit"></span>' : ""}<b>${esc(i.source)}</b> · ${ago(i.date)}${i.n > 1 ? " · " + heat(i) : ""}</div>
       <h2 class="title"><a href="${esc(linkOf(i))}" target="_blank" rel="noopener">${esc(i.title)}</a></h2>
@@ -1003,6 +1003,9 @@ function showTheme() {
 $("#themeBtn").onclick = () => { const t = isDark() ? "light" : "dark"; document.documentElement.dataset.theme = t; try { localStorage.setItem("theme", t); } catch {} showTheme(); };
 darkMq.addEventListener?.("change", showTheme);
 showTheme();
+
+// a picture that does not load: show the source name instead (no code inside the HTML, so the strict security rules can forbid that)
+document.addEventListener("error", (e) => { const img = e.target; if (img?.tagName === "IMG" && img.parentNode?.classList?.contains("pic")) { img.parentNode.classList.add("none"); img.remove(); } }, true);
 
 // the contact address is put together here, so it is not written out in the page for spam bots to collect
 { const m = ["info", "bassfactor.com"].join("@"); $("#mail").href = "mailto:" + m; $("#mail").textContent = m; }

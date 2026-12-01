@@ -21,6 +21,13 @@ Sources are in `FEEDS`. Sources without a flag are creative sources: all their s
 - **Alerts**: browser notifications (Web Push) for new launches that fit My feed. `public/sw.js` shows them; the Worker sends an empty push every 15 minutes when `launches.json` has something new for a subscriber (VAPID keys made by the Worker itself and kept in KV). On iPhone this works after "Add to Home Screen".
 - **App**: `public/manifest.webmanifest` and icons, so the site can be installed.
 
+**Security**:
+- Everything from outside (feed titles and texts, synced lists, the AI summary) is shown as plain text, never as HTML; only `http(s)` links are kept and clickable.
+- Filters in the address are letters, digits and dashes only; a broken address never stops the page; a sync link asks before it connects.
+- `_headers` (written by the build) sets a strict Content-Security-Policy: the browser only runs the site's own scripts, recognised by their sha256 fingerprint, plus YouTube's player script. No inline event handlers in the page (`onerror` etc.), or the fingerprints would not be enough. Also no framing, nosniff, referrer and permissions policy.
+- The Worker only accepts known fields, keeps a stored list under 1 MB, only sends alerts to real push services, and rate-limits writes when a rate limit binding is present.
+- The build has read-only permissions and a pinned Wrangler version. Secrets live only in Cloudflare (`GITHUB_TOKEN`) and GitHub (`CLOUDFLARE_API_TOKEN`), never in the code.
+
 **My feed**: pick kinds, crafts, topics and tools (localStorage `mine`, e.g. `k:new-models`, `c:animation`, `t:claude`); My feed shows every story about any of them, and can be the page the site opens on. "Add to My feed" appears for whatever filter you are looking at. Tools you followed in the previous version are taken over.
 
 **Favorites**: the heart on every story saves a copy in the browser (localStorage `favs`). In Favorites you can create a sync code (10 characters) or enter one, to share the list and My feed between devices without an account. The Worker (`worker.js`, `/api/sync`) keeps each list in Workers KV (binding `FAVS`, created by Wrangler on the first deploy) under its code: only the stories and the My feed choices, no name, e-mail or IP address. Per story the newest action wins (saved or removed); a list that is not used for a year is deleted automatically. Test locally with `npx wrangler dev` (after `node server.mjs --build`).

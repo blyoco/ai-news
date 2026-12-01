@@ -621,13 +621,17 @@ const page = () => {
   return fs.readFileSync(path.join(ROOT, "index.html"), "utf8").replace("/*FIRST*/null", first).replace('/*V*/""', JSON.stringify(pageVersion()));
 };
 
-// beveiliging voor elke pagina en elk bestand: niet in te bedden op andere sites, geen scripts van vreemde sites (alleen YouTube voor de video's),
-// geen camera/microfoon/locatie, en de browser mag bestandstypes niet zelf raden
-const CSP = ["default-src 'self'", "script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com", "style-src 'self' 'unsafe-inline'", "img-src * data: blob:",
-  "frame-src https://www.youtube-nocookie.com https://www.youtube.com", "connect-src 'self'", "manifest-src 'self'", "worker-src 'self'", "media-src 'self'",
-  "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'"].join("; ");
-const SECURITY_HEADERS = "/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: strict-origin-when-cross-origin\n"
-  + "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()\n  Cross-Origin-Opener-Policy: same-origin-allow-popups\n  Content-Security-Policy: " + CSP + "\n";
+// Beveiliging voor elke pagina en elk bestand: niet in te bedden op andere sites, geen camera/microfoon/locatie, bestandstypes niet raden,
+// en vooral: de browser voert alleen scripts uit die van de site zelf zijn. De scripts in de pagina worden herkend aan hun vingerafdruk (sha256),
+// dus als er ooit door een fout toch code in de pagina belandt, voert de browser die niet uit. Van buiten alleen YouTube, voor de video's.
+const scriptHashes = (html) => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${crypto.createHash("sha256").update(m[1], "utf8").digest("base64")}'`);
+const securityHeaders = (html) => {
+  const csp = ["default-src 'self'", `script-src 'self' ${scriptHashes(html).join(" ")} https://www.youtube.com https://s.ytimg.com`, "style-src 'self' 'unsafe-inline'", "img-src * data: blob:",
+    "frame-src https://www.youtube-nocookie.com https://www.youtube.com", "connect-src 'self'", "manifest-src 'self'", "worker-src 'self'", "media-src 'self'",
+    "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'"].join("; ");
+  return "/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: strict-origin-when-cross-origin\n"
+    + "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()\n  Cross-Origin-Opener-Policy: same-origin-allow-popups\n  Content-Security-Policy: " + csp + "\n";
+};
 
 // node server.mjs --build  ->  statische site in dist/ (voor Cloudflare)
 if (process.argv.includes("--build")) {
@@ -636,11 +640,12 @@ if (process.argv.includes("--build")) {
   fs.writeFileSync(path.join(out, "news.json"), JSON.stringify({ ...cache, v: pageVersion() }));
   fs.writeFileSync(path.join(out, "today.json"), JSON.stringify(todayFile()));
   fs.writeFileSync(path.join(out, "launches.json"), JSON.stringify(launchesFile()));
-  fs.writeFileSync(path.join(out, "index.html"), page());
+  const html = page();
+  fs.writeFileSync(path.join(out, "index.html"), html);
   // vaste bestanden: de service worker (meldingen), het app-manifest en de pictogrammen
   for (const f of fs.readdirSync(path.join(ROOT, "public"))) fs.copyFileSync(path.join(ROOT, "public", f), path.join(out, f));
   // de pagina zelf altijd even nagaan bij de server (dan zie je na een update meteen de nieuwe versie); het nieuws mag 5 minuten bewaard worden
-  fs.writeFileSync(path.join(out, "_headers"), SECURITY_HEADERS + "/news.json\n  Cache-Control: public, max-age=300\n/today.json\n  Cache-Control: public, max-age=300\n/launches.json\n  Cache-Control: no-cache\n/\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n");
+  fs.writeFileSync(path.join(out, "_headers"), securityHeaders(html) + "/news.json\n  Cache-Control: public, max-age=300\n/today.json\n  Cache-Control: public, max-age=300\n/launches.json\n  Cache-Control: no-cache\n/\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n");
   console.log("dist/ klaar:", cache.count, "berichten"); process.exit(0);
 }
 
