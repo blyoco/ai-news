@@ -37,6 +37,7 @@
   button { cursor:pointer; } button:hover { border-color:var(--mute); }
   :focus-visible { outline:2px solid var(--link); outline-offset:2px; }
   .controls { display:contents; }
+  #src { max-width:170px; } #lang { max-width:150px; }
   .view { display:inline-flex; gap:4px; }
   .view button.on { background:var(--text); color:var(--on); border-color:var(--text); }
   #themeBtn { order:1; display:inline-flex; align-items:center; gap:6px; }
@@ -139,7 +140,7 @@
 
   /* Today: AI summary, top stories, rising tools */
   .today .brief { font-size:15px; line-height:1.55; color:var(--text); }
-  .today .ainote { font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--mute); white-space:nowrap; }
+  .today .ainote { display:block; margin-top:-4px; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--mute); white-space:nowrap; }
   .today .brief.loading { display:grid; gap:7px; }
   .today .brief.loading span { height:11px; border-radius:6px; background:linear-gradient(90deg, var(--raise), var(--line), var(--raise)); background-size:200% 100%; animation:shine 1.2s linear infinite; }
   .today .brief.loading span:last-child { width:60%; }
@@ -241,7 +242,7 @@
     #themeBtn { order:0; flex:none; padding:8px 9px; } #themeBtn .lbl { display:none; }
     .controls { display:none; }
     .controls.open { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding-top:8px; flex:0 0 100%; }
-    .controls.open select { width:100%; min-width:0; } .controls.open .view { display:flex; } .controls.open .view button { flex:1; }
+    .controls.open select { width:100%; min-width:0; max-width:none; } .controls.open .view { display:flex; } .controls.open .view button { flex:1; }
     .row:has(.controls.open) { flex-wrap:wrap; }
     .bar { flex-direction:column; align-items:stretch; gap:2px; }
     .scope { display:flex; margin-top:2px; } .scope button { flex:1 1 auto; padding:6px 8px; justify-content:center; }
@@ -249,6 +250,7 @@
     .scope button:not(.sf) span { display:none; }   /* phone: no numbers on Creative, All AI news and My feed, so four buttons fit */
     #info .m2 { display:none; }   /* phone: no "sources · updated" in the info line */
     .today .brief { font-size:14.5px; }
+    .today .brief:not(.open) { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; cursor:pointer; }
     .tool .tname { font-size:18px; }
     .tstats { gap:16px; } .tstats b { font-size:19px; }
     /* phone: the video on top, the list under it */
@@ -607,7 +609,7 @@ function todayHTML(pool) {
   const title = f.scope === ALL ? "Today in AI" : f.scope === MINE ? "Today in My feed" : "Today in creative AI";
   if (todayClosed()) return `<div class="st"><span>☀️ ${title}</span><button class="lnk" id="todayOpen">Show</button></div>`;
   const text = b?.loading ? '<p class="brief loading"><span></span><span></span><span></span></p>'
-    : b?.text ? `<p class="brief">${esc(b.text)} <span class="ainote" title="Written by AI from today's headlines: check the originals">AI summary</span></p>` : "";
+    : b?.text ? `<p class="brief" title="AI summary of today's headlines">${esc(b.text)}</p><span class="ainote">AI summary of today's headlines · check the originals</span>` : "";
   const rise = rising(pool), firstN = wide.matches ? 5 : 3;   // a phone shows 3, so the news itself starts soon
   return `<div class="st"><b>☀️ ${title}</b><span class="small">${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</span><button class="lnk close" id="todayClose">Hide today</button></div>${text}
     <ol class="tlist">${top.slice(0, todayMore ? 10 : firstN).map((i) => `<li><a href="${esc(linkOf(i))}" target="_blank" rel="noopener">${esc(i.title)}</a><span>${heat(i)}${i.n > 1 ? " · " : ""}${esc(i.source)} · ${ago(i.date)}</span></li>`).join("")}</ol>
@@ -941,6 +943,7 @@ document.addEventListener("click", async (e) => {
 // today, new since your last visit, watch mode, the sources list, alerts and language
 document.addEventListener("click", async (e) => {
   if (e.target.id === "sheet") return closeSheet();   // a tap next to the list closes it
+  if (e.target.closest(".today .brief")) e.target.closest(".brief").classList.add("open");   // phone: tap the summary to read all of it
   const b = e.target.closest("#todayClose,#todayOpen,#todayMore,#newBtn,#watchBtn,#pPrev,#pNext,#pClose,#sheetClose,#alertBtn,#alertOff,#alertTool,#langYes");
   if (!b) return;
   if (b.id === "todayClose") { try { localStorage.setItem("todayClosed", todayKey()); } catch {} return render(); }
