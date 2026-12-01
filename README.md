@@ -1,13 +1,17 @@
 # Creative AI News
 
-Creative AI only: new video, image, music and 3D models the moment they come out, plus tutorials, workflows, tips and reviews from about 90 AI creators on YouTube, tool changelogs, trade press and news searches.
+Creative AI first: new video, image, music and 3D models the moment they come out, plus tutorials, workflows, tips and reviews from about 90 AI creators on YouTube, tool changelogs, trade press and news searches. The switch **All AI news** shows everything else too: Claude, ChatGPT, coding, agents, business, research, chips, policy and Dutch AI news.
 
-Every story gets three labels, all set in `server.mjs`:
+Every story gets these labels, all set in `server.mjs`:
+- **Creative or not** (`cr`): the home page (Creative) only shows creative stories; All AI news shows all of them.
 - **Kind** (`KINDS`): New models, Tutorials, Tips & prompts, Reviews, Showcases, Industry or News.
 - **Craft** (`CRAFTS`): Video, Animation, Image, Audio & Music, 3D & VFX, Design.
-- **Tools** (`TOOLS`): Kling, Seedance, Veo, MAGI, ComfyUI, Suno and so on.
+- **Topics** (`TOPICS`, All AI news only): Code, Models & Chatbots, Agents & Automation, Business & Funding, Research, Hardware & Chips, Policy & Safety, Robotics, Prompts, plus YouTube, Social, Newsletters and Dutch.
+- **Tools** (`TOOLS`): Kling, Seedance, Veo, MAGI, ComfyUI, Suno, Claude, ChatGPT and so on.
 
-Sources are in `FEEDS`. General sources carry the `CR` flag, so only their creative stories are kept. A feed whose name ends in ` releases` is a changelog: its stories always count as New models, with the tool name in front of the title.
+Sources are in `FEEDS`. Sources without a flag are creative sources: all their stories count as creative. General sources carry the `CR` flag: a story only counts as creative when it is about creating (a craft, a creative tool, artists). `T` means only the title is checked (general YouTube channels, whose descriptions are full of sponsors). A feed whose name ends in ` releases` is a changelog: its stories always count as New models, with the tool name in front of the title.
+
+Filters live in the address, e.g. `#all-ai-news,new-models,claude` or `#tutorials,kling,this-month`. A refresh always comes back to the same filters (also in browsers that drop the `#` part when reloading).
 
 Live: https://ainews.rodneybalai.workers.dev
 

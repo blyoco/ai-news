@@ -1,5 +1,6 @@
-// Creative AI News: haalt creatief AI-nieuws op (YouTube-makers, changelogs, vakbladen, nieuwszoekopdrachten),
-// geeft elk bericht een soort, een vak en de tools die erin staan, en toont het op http://localhost:3333
+// Creative AI News: haalt AI-nieuws op (YouTube-makers, changelogs, vakbladen, nieuwsbrieven, nieuwszoekopdrachten),
+// geeft elk bericht een soort, een vak, onderwerpen en de tools die erin staan, en zegt of het creatief is.
+// De site toont "Creative" (alleen creatieve berichten) en "All AI news" (alles). Lokaal op http://localhost:3333
 // Starten: node server.mjs   (of dubbelklik start.bat). Geen installatie nodig, alleen Node.js.
 import http from "node:http";
 import fs from "node:fs";
@@ -7,9 +8,14 @@ import path from "node:path";
 
 const PORT = 3333, ROOT = import.meta.dirname, CACHE_MIN = 15;
 const bn = (q) => `https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss&setmkt=en-US&setlang=en&qft=sortbydate%3d%221%22`;
+const bnl = (q) => `https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss&setmkt=nl-NL`;
 const yt = (id) => `https://www.youtube.com/feeds/videos.xml?channel_id=${id}`;
-// filter: AI = alleen berichten die AI noemen (algemene vakbladen); CR = alleen creatieve berichten (algemene AI-bronnen en zoekopdrachten)
-const AI = 1, CR = 2;
+// filter: AI = alleen berichten die AI noemen (algemene vakbladen)
+//         CR = algemene bron: een bericht telt alleen als creatief als het zelf over creatie gaat (de rest staat onder All AI news)
+//         GEN = nooit creatief (wetenschappelijke papers)
+//         T = alleen de titel telt (algemene YouTube-kanalen: hun beschrijvingen staan vol sponsors en links)
+// Bronnen zonder CR of GEN zijn creatieve bronnen: al hun berichten staan onder Creative.
+const AI = 1, CR = 2, GEN = 4, T = 8;
 
 // [naam, adres, filter, max. aantal berichten, { kind, craft, tool }]
 // kind/craft = wat het bericht krijgt als de tekst zelf niets zegt; tool = deze tool hoort altijd bij de bron.
@@ -199,7 +205,7 @@ const FEEDS = [
   ["Sound On Sound", "https://www.soundonsound.com/rss.xml", AI, 60, { craft: "Audio & Music" }],
   ["Gearnews", "https://www.gearnews.com/feed/", AI, 60, { craft: "Audio & Music" }],
 
-  // algemeen AI-nieuws: alleen de creatieve berichten blijven over (lanceringen van Veo, Sora, Kling enz.)
+  // algemeen AI-nieuws: creatieve berichten (lanceringen van Veo, Sora, Kling enz.) ook onder Creative, de rest onder All AI news
   ["TechCrunch AI", "https://techcrunch.com/category/artificial-intelligence/feed/", CR],
   ["The Verge AI", "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", CR],
   ["Wired AI", "https://www.wired.com/feed/tag/ai/latest/rss", CR],
@@ -207,7 +213,7 @@ const FEEDS = [
   ["Ars Technica AI", "https://arstechnica.com/ai/feed/", CR],
   ["The Decoder", "https://the-decoder.com/feed/", CR],
   ["Unite.AI", "https://www.unite.ai/feed/", CR],
-  ["OpenAI", "https://openai.com/news/rss.xml", CR],
+  ["OpenAI", "https://openai.com/news/rss.xml", CR, 60, { tool: "ChatGPT" }],
   ["Google AI", "https://blog.google/technology/ai/rss/", CR],
   ["Google DeepMind", "https://deepmind.google/blog/rss.xml", CR],
   ["Hugging Face", "https://huggingface.co/blog/feed.xml", CR],
@@ -242,6 +248,104 @@ const FEEDS = [
     "AI audio plugin", "Ableton AI", "FL Studio AI", "Splice AI", "LANDR AI", "iZotope AI", "Mureka AI", "Riffusion", "AI music producer",
     "AI podcast",
   ].map((q) => ["Bing", bn(q), AI | CR]),
+
+  // ---- All AI news: het gewone AI-nieuws (creatieve berichten hieruit staan ook onder Creative) ----
+  ["AI News", "https://www.artificialintelligence-news.com/feed/", CR],
+  ["MarkTechPost", "https://www.marktechpost.com/feed/", CR],
+  ["KDnuggets", "https://www.kdnuggets.com/feed", CR],
+  ["AWS Machine Learning", "https://aws.amazon.com/blogs/machine-learning/feed/", CR],
+  ["GitHub Blog", "https://github.blog/feed/", AI | CR],
+  ["Simon Willison", "https://simonwillison.net/atom/everything/", AI | CR],
+  ["Hacker News", "https://hnrss.org/newest?q=AI+OR+LLM+OR+GPT+OR+Claude&points=40", CR],
+  ["Digital Trends", "https://www.digitaltrends.com/feed/", AI | CR],
+  ["arXiv cs.AI", "https://rss.arxiv.org/rss/cs.AI", GEN, 25],
+  ["Variety Digital", "https://variety.com/v/digital/feed/", AI],
+  ["Hollywood Reporter Digital", "https://www.hollywoodreporter.com/c/business/digital/feed/", AI],
+
+  // Claude en Anthropic
+  ["Anthropic", "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_news.xml", CR, 20, { tool: "Claude" }],
+  ["Anthropic Engineering", "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_engineering.xml", CR, 10, { tool: "Claude" }],
+  ["Anthropic Research", "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_research.xml", CR, 10, { tool: "Claude" }],
+  ["Claude Code releases", "https://github.com/anthropics/claude-code/releases.atom", CR, 10, { tool: "Claude" }],
+  ["YT Anthropic", yt("UCrDwWp7EBBv4NwvScIpBDOA"), CR | T, 60, { tool: "Claude" }],
+  ["DEV Claude", "https://dev.to/feed/tag/claude", CR],
+  ["DEV Claude Code", "https://dev.to/feed/tag/claudecode", CR, 60, { tool: "Claude" }],
+  ["DEV Anthropic", "https://dev.to/feed/tag/anthropic", CR],
+  ["Medium Claude", "https://medium.com/feed/tag/claude-ai", CR],
+  ["Medium Claude Code", "https://medium.com/feed/tag/claude-code", CR, 60, { tool: "Claude" }],
+  // ChatGPT en OpenAI
+  ["OpenAI Community", "https://community.openai.com/c/announcements/6.rss", CR, 15, { tool: "ChatGPT" }],
+  ["DEV ChatGPT", "https://dev.to/feed/tag/chatgpt", CR],
+  ["DEV OpenAI", "https://dev.to/feed/tag/openai", CR],
+  ["Medium ChatGPT", "https://medium.com/feed/tag/chatgpt", CR],
+  ["Medium ChatGPT Prompts", "https://medium.com/feed/tag/chatgpt-prompts", CR],
+  ["Medium OpenAI", "https://medium.com/feed/tag/openai", CR],
+  // prompts
+  ["DEV Prompt Engineering", "https://dev.to/feed/tag/promptengineering", CR],
+  ["Medium Prompt Engineering", "https://medium.com/feed/tag/prompt-engineering", CR],
+
+  // YouTube: algemene AI-kanalen
+  ["YT Matt Wolfe", yt("UChpleBmo18P08aKCIgti38g"), CR | T],
+  ["YT AI Explained", yt("UCNJ1Ymd5yFuUPtn21xtRbbw"), CR | T],
+  ["YT Wes Roth", yt("UCqcbQf6yw5KzRoDDcZ_wBSw"), CR | T],
+  ["YT Matthew Berman", yt("UCawZsQWqfGSbCI5yjkdVkTA"), CR | T],
+  ["YT bycloud", yt("UCgfe2ooZD3VJPB6aJAnuQng"), CR | T],
+  ["YT All About AI", yt("UCR9j1jqqB5Rse69wjUnbYwA"), CR | T],
+  ["YT The AI Advantage", yt("UCHhYXsLBEVVnbvsq57n1MTQ"), CR | T],
+  ["YT AICodeKing", yt("UC0m81bQuthaQZmFbXEY9QSw"), CR | T],
+  ["YT Cole Medin", yt("UCMwVTLZIRRUyyVrkjDpn4pA"), CR | T],
+  ["YT IndyDevDan", yt("UC_x36zCEGilGpB1m-V4gmjg"), CR | T],
+  ["YT Fireship", yt("UCsBjURrPoezykLs9EqgamOA"), AI | CR | T],
+  ["YT WorldofAI", yt("UC2WmuBuFq6gL08QYG-JjXKw"), CR | T],
+  ["YT TheAIGRID", yt("UCbY9xX3_jW5c2fjlZVBI4cg"), CR | T],
+  ["YT AI Search", yt("UCIgnGlGkVRhd4qNFcEwLL4A"), CR | T],
+  // YouTube: makers en muziek van de vorige versie
+  ["YT Prompt Muse", yt("UCP2RXiW0zYz7N2CnR9ANRCQ"), 0, 60],
+  ["YT Purz", yt("UCzkUNNsV1TYuf6U_wGnMlnw"), AI, 60, { craft: "Animation" }],
+  ["YT Udio", yt("UC4GZf6ElzDsCWiDN7ql9CZw"), 0, 60, { tool: "Udio", craft: "Audio & Music" }],
+  ["YT Venus Theory", yt("UCzsd4-oyHhNbAXfceOQ5HTw"), AI, 60, { craft: "Audio & Music" }],
+  ["YT MusicTech", yt("UCJuecBTF7-qEKzvNoe-9jDw"), AI, 60, { craft: "Audio & Music" }],
+  ["YT DJ TechTools", yt("UCkZQQVgNUToyz5bocyA-cog"), AI, 60, { craft: "Audio & Music" }],
+  ["YT MusicRadar", yt("UCxV9Giax10UB9CoMbRU0ZSw"), AI, 60, { craft: "Audio & Music" }],
+
+  // nieuwsbrieven
+  ["NL The Rundown AI", "https://www.therundown.ai/feed", CR],
+  ["NL Ben's Bites", "https://www.bensbites.com/feed", CR],
+  ["NL Latent Space", "https://latent.space/feed", CR],
+  ["NL Import AI", "https://importai.substack.com/feed", CR],
+  ["NL One Useful Thing", "https://www.oneusefulthing.org/feed", CR],
+  ["NL Last Week in AI", "https://lastweekin.ai/feed", CR],
+  ["NL Interconnects", "https://www.interconnects.ai/feed", CR],
+  ["NL Understanding AI", "https://www.understandingai.org/feed", CR],
+  ["NL TLDR AI", "https://tldr.tech/api/rss/ai", CR],
+  ["NL The Neuron", "https://www.theneurondaily.com/feed", CR],
+  // Bluesky
+  ["BS Simon Willison", "https://bsky.app/profile/simonwillison.net/rss", AI | CR],
+  ["BS Ethan Mollick", "https://bsky.app/profile/emollick.bsky.social/rss", AI | CR],
+  ["BS Nathan Lambert", "https://bsky.app/profile/natolambert.bsky.social/rss", AI | CR],
+  ["BS Gary Marcus", "https://bsky.app/profile/garymarcus.bsky.social/rss", AI | CR],
+  ["BS Hugging Face", "https://bsky.app/profile/huggingface.bsky.social/rss", AI | CR],
+  ["BS Jeremy Howard", "https://bsky.app/profile/howard.fm/rss", AI | CR],
+  // Nederlands
+  ["Tweakers", "https://tweakers.net/feeds/nieuws.xml", AI | CR],
+  ["Bing NL", bnl("kunstmatige intelligentie"), CR],
+  ["Bing NL", bnl("AI"), CR],
+
+  // nieuwszoekopdrachten: het gewone AI-nieuws
+  ...[
+    // Claude en ChatGPT
+    "Claude AI", "Claude Code", "Claude Code tips", "Claude prompts", "Claude skills Anthropic", "Claude Opus OR Claude Sonnet", "Anthropic Claude",
+    "Claude Anthropic new model", "OpenAI ChatGPT", "ChatGPT update", "ChatGPT tips", "ChatGPT prompts", "ChatGPT new feature", "ChatGPT agent",
+    "OpenAI new model", "OpenAI GPT", "OpenAI Codex", "prompt engineering",
+    // modellen en bedrijven
+    "Google Gemini", "Gemini update", "Meta Llama AI", "DeepSeek", "Mistral AI", "xAI Grok", "Hugging Face", "AI model release",
+    "open source AI model", "generative AI", "artificial intelligence",
+    // programmeren
+    "Cursor AI", "GitHub Copilot", "AI coding", "vibe coding", "Lovable OR Replit AI", "Windsurf AI coding", "AI developer tools",
+    // agents, zaken, chips, regels, onderzoek
+    "AI agents", "AI agents enterprise", "AI browser", "AI startup funding", "Nvidia AI", "AI chips", "AI data center", "AI regulation",
+    "EU AI Act", "AI safety", "AI robots humanoid", "AI research breakthrough",
+  ].map((q) => ["Bing", bn(q), CR]),
 ];
 
 // soort bericht (op de titel): de eerste regel die past wint
@@ -260,8 +364,8 @@ const CRAFTS = [
   ["Animation", /\b(animat\w*|anime|cartoons?|motion (graphics|design|control)|mocap|motion capture|character (animation|consistency)|consistent characters?|stop[- ]motion|rigg?ing|keyframes?)\b/i],
   ["Image", /\b((ai|ai-generated|generated|generate|generating|creat\w*|edit\w*) (images?|photos?|pictures?|portraits?|thumbnails?|art)|image (generat\w*|models?|edit\w*)|text[- ]to[- ]image|image[- ]to[- ]image|photography|photographers?|photo ?shoots?|photo edit\w*|photoshop|lightroom|illustrat(ion|ions|or|ors)|loras?|upscal\w*|ai art|art styles?|artwork|youtube thumbnails?)\b/i],
   ["Audio & Music", /\b(music\w*|songs?|singers?|vocals?|audio|voice (clon\w*|actors?|over|models?|generat\w*|design)|voiceovers?|speech (models?|synthesis|generat\w*)|text[- ]to[- ]speech|tts|(ai|ai-generated) podcasts?|podcast generat\w*|notebooklm|sound (design|effects?|engineers?)|(audio|music|ai) mastering|mastering (engineers?|plugins?)|mixing (and|&) mastering|mix engineers?|stem (separation|splitt\w*)|daw|ableton|fl studio|logic pro|audio plugins?|vst|synths?|synthesi[sz]ers?|music producers?|djs|dj (sets?|software|mix\w*|controllers?|tools?)|ai dj|beat ?makers?|sample packs?|record labels?)\b/i],
-  ["3D & VFX", /\b(3d (models?|modeling|generat\w*|animat\w*|assets?|artists?|art|worlds?|scenes?|characters?|renders?|rendering|printing|software|tools?|mesh(es)?|creation|reconstruction|environments?|objects?)|text[- ]to[- ]3d|image[- ]to[- ]3d|gaussian splat\w*|splats?|splatting|nerfs?|vfx|cgi|visual effects|blender|unreal engine|houdini|cinema 4d|zbrush|compositing|rotoscop\w*|relight\w*|virtual production|game assets?|photogrammetry)\b/i],
-  ["Design", /\b(graphic design\w*|designers|(ui|ux|web|motion|product|fashion) design(ers?)?|figma|canva|typograph\w*|fonts?|logos?|branding|posters?|flyers?|vector|packaging|ad creatives?|ai ads|video ads|ad campaigns?|advertising campaigns?|creative agenc\w*|product (photos?|photography|shots?|images?)|mockups?)\b/i],
+  ["3D & VFX", /\b(3d (models?|modeling|generat\w*|animat\w*|assets?|artists?|art|worlds?|scenes?|characters?|renders?|rendering|printing|software|tools?|mesh(es)?|creation|reconstruction|environments?|objects?)|text[- ]to[- ]3d|image[- ]to[- ]3d|gaussian splat\w*|splats?|splatting|neural radiance fields?|vfx|cgi|visual effects|blender|unreal engine|houdini|cinema 4d|zbrush|compositing|rotoscop\w*|relight\w*|virtual production|game assets?|photogrammetry)\b/i],
+  ["Design", /\b(graphic design\w*|designers|(ui|ux|web|motion|product|fashion) design(ers?)?|figma|canva|typograph\w*|fonts?|logos?|brand (design|identit\w*)|posters?|flyers?|vector (art|graphics?|illustrations?|design)|packaging|ad creatives?|ai ads|video ads|ad campaigns?|advertising campaigns?|creative agenc\w*|product (photos?|photography|shots?|images?)|mockups?)\b/i],
 ];
 // tools: de knoppen op de site (volgorde = belangrijkheid bij gelijk aantal)
 const TOOLS = [
@@ -278,9 +382,25 @@ const TOOLS = [
   ["Suno", /\bsuno\b/i], ["Udio", /\budio\b/i], ["ElevenLabs", /\beleven ?labs\b/i], ["Lyria", /\blyria\b/i], ["Moises", /\bmoises\b/i],
   ["Meshy", /\bmeshy\b/i], ["Tripo", /\btripo\b/i], ["World Labs", /\bworld labs\b/i],
   ["Gemini", /\bgemini\b/i], ["ChatGPT", /\b(chatgpt|openai)\b/i],
-  ["Claude", /\b(?<!jean[- ])claude(?! (monet|debussy|shannon|lelouch|makelele|chabrol|rains|van damme))\b/i],
+  ["Claude", /\b(anthropic|(?<!jean[- ])claude(?! (monet|debussy|shannon|lelouch|makelele|chabrol|rains|van damme)))\b/i],
+  ["Copilot", /\bcopilot\b/i], ["Cursor", /\b(cursor (ai|ide|editor|agents?|composer|cli|\d(\.\d+)?)|anysphere)\b/i], ["DeepSeek", /\bdeepseek\b/i],
+  ["Llama", /\b(llama[- ]?\d(\.\d)?|meta llama|meta ai)\b/i], ["Grok", /\b(grok[- ]?\d?(\.\d)?|xai)\b/i], ["Mistral", /\bmistral\b/i],
+  ["Perplexity", /\bperplexity\b/i], ["Qwen", /\bqwen(?![- ]?image)/i],
 ];
-const LLM = new Set(["Gemini", "ChatGPT", "Claude"]);   // alleen een chatbot noemen maakt een bericht nog niet creatief
+// chatbots en algemene AI: zo'n tool noemen maakt een bericht nog niet creatief
+const GENERAL = new Set(["Gemini", "ChatGPT", "Claude", "Copilot", "Cursor", "DeepSeek", "Llama", "Grok", "Mistral", "Perplexity", "Qwen"]);
+// onderwerpen voor All AI news (zoals op de vorige versie van de site)
+const TOPICS = [
+  ["Code", /\b(cod(e|ing|er)s?|developers?|programm\w*|cursor|copilot|github|claude code|codex|windsurf|replit|lovable|bolt|vibe coding|ide|sdk|api|open[- ]source|python|javascript)\b/i],
+  ["Models & Chatbots", /\b(gpt[- ]?\d\w*|chatgpt|claude|gemini|llama|mistral|deepseek|qwen|grok|llms?|language models?|chatbots?|reasoning model|frontier model|opus|sonnet)\b/i],
+  ["Agents & Automation", /\b(agents?|agentic|automat\w*|workflows?|mcp|computer use|assistants?)\b/i],
+  ["Business & Funding", /\b(funding|raises?|raised|acqui\w+|ipo|valuation|billion|million|invest\w*|startup|revenue|layoffs?|deal|partnership)\b/i],
+  ["Research", /\b(paper|research\w*|arxiv|benchmark|study|scientists?|breakthrough|dataset)\b/i],
+  ["Hardware & Chips", /\b(nvidia|gpus?|chips?|tpu|data ?cent(er|re)s?|semiconductor|amd|intel|blackwell)\b/i],
+  ["Policy & Safety", /\b(regulat\w*|laws?|ai act|safety|copyright|lawsuit|sued|court|policy|ethic\w*|privacy|deepfakes?|government|ban)\b/i],
+  ["Robotics", /\b(robot\w*|humanoid|self-driving|autonomous vehicles?|waymo|tesla)\b/i],
+  ["Prompts", /\b(prompts?|prompting|prompt engineering)\b/i],
+];
 const TOOL_CRAFT = {
   Kling: "Video", Seedance: "Video", Veo: "Video", Sora: "Video", Runway: "Video", MAGI: "Video", Luma: "Video", Hailuo: "Video", Wan: "Video",
   Higgsfield: "Video", Pika: "Video", LTX: "Video", Vidu: "Video", PixVerse: "Video", Moonvalley: "Video", Dreamina: "Video",
@@ -290,8 +410,8 @@ const TOOL_CRAFT = {
   Meshy: "3D & VFX", Tripo: "3D & VFX", "World Labs": "3D & VFX", Hunyuan: "3D & VFX",
 };
 // creatief zonder vak of tool: makers, de film- en muziekwereld, rechten
-const CREATIVE_HINT = /\b(artists?|musicians?|songwriters?|actors?|voice actors?|animators?|illustrators?|photographers?|filmmakers?|creators?|hollywood|record labels?|music industry|film industry|creative (industr\w*|work|professionals?|tools?|agenc\w*)|copyright)\b/i;
-const AI_RE = /\b(ai|a\.i\.|artificial intelligence|machine learning|neural|llms?|gpt\w*|chatgpt|claude|gemini|openai|anthropic|deepmind|generative|genai|copilot|midjourney|runway|stable diffusion|diffusion model|agents?|agentic)\b/i;
+const CREATIVE_HINT = /\b(artists?|musicians?|songwriters?|actors?|voice actors?|animators?|illustrators?|photographers?|filmmakers?|(content|video|youtube|tiktok|music|digital|ugc) creators?|creator economy|hollywood|record labels?|music industry|film industry|creative (industr\w*|work|professionals?|tools?|agenc\w*)|copyright)\b/i;
+const AI_RE = /\b(ai|a\.i\.|artificial intelligence|kunstmatige intelligentie|machine learning|neural|llms?|gpt\w*|chatgpt|claude|gemini|openai|anthropic|deepmind|generative|genai|copilot|midjourney|runway|stable diffusion|diffusion model|agents?|agentic)\b/i;
 
 const ent = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", hellip: "…", mdash: "—", ndash: "–", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“" };
 const decode = (s = "") => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
@@ -327,6 +447,7 @@ function parse(xml, source, filter = 0, max = 60, meta = {}) {
       const bi = decode(tag(b, "News:Image") ?? ""); if (bi) img = bi.replace(/^http:/, "https:") + "&w=640&h=360&c=14";
     }
     if (source.startsWith("YT ")) { src = source.slice(3) + " · YouTube"; const vid = tag(b, "yt:videoId"); img = vid ? `https://i.ytimg.com/vi/${vid.trim()}/hqdefault.jpg` : img; text = strip(tag(b, "media:description") ?? "").slice(0, 280); }
+    if (source.startsWith("BS ")) { src = source.slice(3) + " · Bluesky"; if (!title) { title = shorten(text, 110); text = text.length > 110 ? text : ""; } }
     if (source.startsWith("NL ")) src = source.slice(3);
     if (source.startsWith("DEV ")) src = "DEV Community";
     if (source.startsWith("Medium ")) src = "Medium";
@@ -336,21 +457,26 @@ function parse(xml, source, filter = 0, max = 60, meta = {}) {
       title = DATE_TITLE.test(title) && text ? `${name}: ${shorten(text, 90)}` : VERSION_TITLE.test(title) && text ? `${name} ${title}: ${shorten(text, 70)}` : `${name} ${title}`;
     }
     if (!title || !link) continue;
-    // Bing geeft ook blogposts van note.com en berichten in andere talen: die overslaan
-    if (source.startsWith("Bing") && (/^(note|vc\.ru)$/i.test(src) || OTHER_SCRIPT.test(title + src) || (title.match(OTHER_WORDS) ?? []).length >= 2)) continue;
-    const hay = title + " " + text;
+    // Bing geeft ook blogposts van note.com en berichten in andere talen: die overslaan (Bing NL is bewust Nederlands)
+    if (source.startsWith("Bing") && (/^(note|vc\.ru)$/i.test(src) || OTHER_SCRIPT.test(title + src) || (source === "Bing" && (title.match(OTHER_WORDS) ?? []).length >= 2))) continue;
+    const hay = filter & T ? title : title + " " + text;
     const tools = TOOLS.filter(([, re]) => re.test(hay)).map(([n]) => n);
     if (meta.tool && !tools.includes(meta.tool)) tools.unshift(meta.tool);
     // moet over AI gaan: het woord AI (of iets vergelijkbaars), of een creatieve AI-tool zoals Kling of Suno
-    if ((filter & AI) && !AI_RE.test(hay) && !tools.some((t) => !LLM.has(t))) continue;
+    if ((filter & AI) && !AI_RE.test(hay) && !tools.some((t) => !GENERAL.has(t))) continue;
     const set = new Set(CRAFTS.filter(([, re]) => re.test(hay)).map(([n]) => n));
     for (const t of tools) if (TOOL_CRAFT[t]) set.add(TOOL_CRAFT[t]);
     if (!set.size && meta.craft) set.add(meta.craft);
     const crafts = CRAFTS.map(([n]) => n).filter((n) => set.has(n));
-    // algemene bronnen: alleen houden wat echt over creatie gaat
-    if ((filter & CR) && !crafts.length && !tools.some((t) => !LLM.has(t)) && !CREATIVE_HINT.test(hay)) continue;
+    // creatief? creatieve bronnen altijd; bij algemene bronnen moet het bericht zelf over creatie gaan (een vak, een creatieve tool, makers)
+    const cr = !(filter & GEN) && (!(filter & CR) || crafts.length > 0 || tools.some((t) => !GENERAL.has(t)) || CREATIVE_HINT.test(hay));
+    const topics = TOPICS.filter(([, re]) => re.test(hay)).map(([n]) => n);
+    if (source.startsWith("YT ")) topics.push("YouTube");
+    else if (source.startsWith("BS ") || source === "Product Hunt" || source === "Hacker News") topics.push("Social");
+    else if (source.startsWith("NL ")) topics.push("Newsletters");
+    if (source === "Bing NL" || source === "Tweakers") topics.push("Dutch");
     const kind = source.endsWith(" releases") ? "New models" : (KINDS.find(([, re]) => re.test(title)) ?? [meta.kind ?? "News"])[0];
-    out.push({ title, link, text, img: img.startsWith("http") ? img : "", source: src, feed: source, date: isNaN(date) ? null : date.toISOString(), kind, crafts, tools, yt: source.startsWith("YT ") });
+    out.push({ title, link, text, img: img.startsWith("http") ? img : "", source: src, feed: source, date: isNaN(date) ? null : date.toISOString(), kind, crafts, tools, topics, cr, yt: source.startsWith("YT ") });
   }
   return out;
 }
@@ -390,6 +516,8 @@ async function load() {
       if (!old.img && it.img) old.img = it.img; if (!old.text && it.text) old.text = it.text;
       for (const t of it.tools) if (!old.tools.includes(t)) old.tools.push(t);
       for (const c of it.crafts) if (!old.crafts.includes(c)) old.crafts.push(c);
+      for (const t of it.topics) if (!old.topics.includes(t)) old.topics.push(t);
+      old.cr ||= it.cr;
     }
   }
   const items = [...seen.values()];
@@ -425,9 +553,11 @@ const refresh = () => (busy ??= load().then(fillImages).catch((e) => console.err
 // direct antwoorden met wat er al is; is het ouder dan 15 min, dan op de achtergrond verversen
 const news = (force) => { if (force || Date.now() - cacheAt > CACHE_MIN * 60e3) refresh(); return cache ?? busy; };
 
-// de eerste 16 berichten zitten al in de pagina, zodat die meteen iets laat zien
+// de eerste 16 creatieve berichten en de eerste 16 van alles zitten al in de pagina, zodat die meteen iets laat zien
 const page = () => {
-  const first = cache ? JSON.stringify({ ...cache, items: cache.items.slice(0, 16), status: [], partial: true }).replace(/</g, "\\u003c") : "null";
+  let c = 0;
+  const firstItems = cache ? cache.items.filter((i, n) => (i.cr && c++ < 16) || n < 16) : [];
+  const first = cache ? JSON.stringify({ ...cache, items: firstItems, status: [], partial: true }).replace(/</g, "\\u003c") : "null";
   return fs.readFileSync(path.join(ROOT, "index.html"), "utf8").replace("/*FIRST*/null", first);
 };
 
