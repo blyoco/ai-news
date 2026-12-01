@@ -37,26 +37,33 @@ function merge(a = [], b = []) {
 }
 const sig = (items) => items.map((x) => x.link + "|" + stamp(x)).sort().join("\n");
 
+// My feed: de gekozen soorten, vakken, onderwerpen en tools ("k:new-models", "c:animation", "p:code", "t:claude"); de nieuwste versie wint
+function cleanMine(m) {
+  if (!m || typeof m !== "object" || !Array.isArray(m.items)) return null;
+  return { items: [...new Set(m.items.filter((s) => typeof s === "string" && /^[kcpt]:[a-z0-9-]{1,60}$/.test(s)))].slice(0, 200), start: m.start === true, at: str(m.at, 40) };
+}
+const newerMine = (a, b) => (!b ? a : !a ? b : (b.at || "") > (a.at || "") ? b : a);
+
 class BadRequest extends Error {}
-async function readItems(request) {
+async function readBody(request) {
   const t = await request.text();
   if (t.length > MAX_BODY) throw new BadRequest("too big");
   let j; try { j = JSON.parse(t); } catch { throw new BadRequest("no json"); }
-  return (Array.isArray(j?.items) ? j.items : []).map(clean).filter(Boolean);
+  return { items: (Array.isArray(j?.items) ? j.items : []).map(clean).filter(Boolean), mine: cleanMine(j?.mine) };
 }
-const store = (env, code, items) => env.FAVS.put("fav:" + code, JSON.stringify({ items, updated: Date.now() }), { expirationTtl: KEEP_SECONDS });
+const store = (env, code, items, mine) => env.FAVS.put("fav:" + code, JSON.stringify({ items, mine, updated: Date.now() }), { expirationTtl: KEEP_SECONDS });
 
 async function sync(request, env, path) {
   if (!env.FAVS) return json({ error: "sync is not set up" }, 503);
   // nieuwe code: 10 willekeurige tekens (31^10 mogelijkheden, niet te raden)
   if (path === "/api/sync") {
     if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
-    const items = merge([], await readItems(request));
+    const body = await readBody(request), items = merge([], body.items);
     for (let n = 0; n < 5; n++) {
       const code = Array.from(crypto.getRandomValues(new Uint32Array(10)), (v) => ABC[v % ABC.length]).join("");
       if ((await env.FAVS.get("fav:" + code)) !== null) continue;
-      await store(env, code, items);
-      return json({ code, items }, 201);
+      await store(env, code, items, body.mine);
+      return json({ code, items, mine: body.mine }, 201);
     }
     return json({ error: "try again" }, 503);
   }
@@ -66,13 +73,13 @@ async function sync(request, env, path) {
   if (!cur) return json({ error: "unknown code" }, 404);
   if (request.method === "GET") {
     // af en toe opnieuw wegschrijven, zodat een lijst die alleen gelezen wordt niet na een jaar verdwijnt
-    if (Date.now() - (cur.updated || 0) > 30 * 864e5) await store(env, code, cur.items);
-    return json({ items: cur.items });
+    if (Date.now() - (cur.updated || 0) > 30 * 864e5) await store(env, code, cur.items, cur.mine);
+    return json({ items: cur.items, mine: cur.mine ?? null });
   }
   if (request.method === "PUT") {
-    const items = merge(cur.items, await readItems(request));
-    if (sig(items) !== sig(cur.items)) await store(env, code, items);
-    return json({ items });
+    const body = await readBody(request), items = merge(cur.items, body.items), mine = newerMine(cur.mine ?? null, body.mine);
+    if (sig(items) !== sig(cur.items) || mine !== (cur.mine ?? null)) await store(env, code, items, mine);
+    return json({ items, mine });
   }
   if (request.method === "DELETE") { await env.FAVS.delete("fav:" + code); return new Response(null, { status: 204 }); }
   return json({ error: "method not allowed" }, 405);
