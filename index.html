@@ -45,6 +45,11 @@
   .scope button:hover { color:var(--text); }
   .scope button.on { background:var(--text); color:var(--on); }
   .scope button span { margin-left:6px; font-size:12px; font-weight:500; opacity:.7; font-variant-numeric:tabular-nums; }
+  .scope button b { font-weight:inherit; }
+  .scope .sf { display:inline-flex; align-items:center; gap:5px; }
+  .scope .sf svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2.2; }
+  .scope .sf.on svg { fill:#ff4d6d; stroke:#ff4d6d; }
+  .scope .sf span { margin-left:0; }
   .bar .tabs { flex:1; min-width:0; }
   .tabs { display:flex; gap:2px; overflow-x:auto; scrollbar-width:none; margin:0 -4px; }
   .tabs::-webkit-scrollbar { display:none; }
@@ -74,6 +79,18 @@
   .rc b { font-weight:800; font-size:15px; letter-spacing:-.01em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .rc .rt { font-size:13.5px; line-height:1.35; color:var(--body); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
   .rc .rm { font-size:12px; color:var(--mute); }
+
+  /* the heart: save a story to Favorites */
+  .item { position:relative; }
+  .fav { position:absolute; top:8px; right:8px; z-index:1; width:36px; height:36px; padding:0; display:grid; place-items:center; border:0; border-radius:50%; background:rgba(0,0,0,.55); color:#fff; }
+  .fav:hover { background:rgba(0,0,0,.75); }
+  .fav svg { fill:none; stroke:currentColor; stroke-width:2.2; }
+  .fav.on { color:#ff4d6d; } .fav.on svg { fill:currentColor; }
+  main.list .fav { top:14px; right:0; background:var(--raise); color:var(--mute); }
+  main.list .fav.on { color:#e11d48; }
+  main.list .txt { padding-right:44px; }
+  .empty svg { width:34px; height:34px; fill:none; stroke:var(--mute); stroke-width:1.6; }
+  select:disabled { opacity:.45; cursor:not-allowed; }
 
   /* badges for the kind of story */
   .badge { display:inline-block; font-size:10.5px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:#fff; padding:4px 7px; border-radius:5px; line-height:1; background:var(--k-news); }
@@ -128,7 +145,9 @@
     .controls.open select { width:100%; min-width:0; } .controls.open .view { display:flex; } .controls.open .view button { flex:1; }
     .row:has(.controls.open) { flex-wrap:wrap; }
     .bar { flex-direction:column; align-items:stretch; gap:2px; }
-    .scope { display:flex; margin-top:2px; } .scope button { flex:1; padding:6px 8px; }
+    .scope { display:flex; margin-top:2px; } .scope button { flex:1 1 auto; padding:6px 8px; justify-content:center; }
+    .scope .sl { display:none; }
+    main.list .fav { top:10px; }
     .tab { padding:8px 10px 10px; font-size:14px; }
     .filters { padding-top:10px; gap:6px; }
     .chips { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin:0 -12px; padding:0 12px 2px; }
@@ -173,8 +192,8 @@
   <section id="rel" class="rel" hidden><h2>Out this week</h2><div id="strip" class="strip"></div></section>
   <main id="list" class="grid"><div class="end">Loading…</div></main>
   <footer>
-    <p><b>About.</b> Creative AI News puts creative AI first: new video, image, music and 3D models the moment they come out, tutorials, workflows, tips and reviews from AI creators, and what happens in film, music and design. Switch to <b>All AI news</b> for everything else: Claude, ChatGPT, coding, agents, business, research, chips, policy and Dutch AI news. It collects headlines and short excerpts from public feeds and YouTube channels and links to the originals. All articles, videos, excerpts and images belong to their makers. Updated every 15 minutes.</p>
-    <p><b>Privacy.</b> This site uses no cookies, no tracking and no analytics. Your view, light/dark choice, followed tools and last filters are stored only in your own browser. Images are loaded directly from the publishers' websites.</p>
+    <p><b>About.</b> Creative AI News puts creative AI first: new video, image, music and 3D models the moment they come out, tutorials, workflows, tips and reviews from AI creators, and what happens in film, music and design. Switch to <b>All AI news</b> for everything else: Claude, ChatGPT, coding, agents, business, research, chips, policy and Dutch AI news. Tap the heart on any story to keep it in <b>Favorites</b>. It collects headlines and short excerpts from public feeds and YouTube channels and links to the originals. All articles, videos, excerpts and images belong to their makers. Updated every 15 minutes.</p>
+    <p><b>Privacy.</b> This site uses no cookies, no tracking and no analytics. Your view, light/dark choice, followed tools, favorites and last filters are stored only in your own browser. Images are loaded directly from the publishers' websites.</p>
     <details><summary>Sources</summary><ul id="status"></ul></details>
   </footer>
 </div>
@@ -193,7 +212,9 @@ const TOPICS = ["Code", "Models & Chatbots", "Agents & Automation", "Business & 
 // chatbots and general AI: these belong to All AI news
 const GENERAL = ["Claude", "ChatGPT", "Gemini", "Copilot", "Cursor", "DeepSeek", "Llama", "Grok", "Mistral", "Perplexity", "Qwen"];
 const BOTH = "Claude / ChatGPT", PIN = ["Claude", "ChatGPT", BOTH];   // first in the tool row of All AI news
-const ALL = "all-ai-news", SCOPES = [["creative", "Creative"], [ALL, "All AI news"]];
+const ALL = "all-ai-news", FAV = "favorites";
+const HEART = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20.5s-7.3-4.4-9.3-8.9C1.2 8.2 3.3 4.5 7 4.5c2.1 0 3.9 1.1 5 2.8 1.1-1.7 2.9-2.8 5-2.8 3.7 0 5.8 3.7 4.3 7.1-2 4.5-9.3 8.9-9.3 8.9z"/></svg>';
+const SCOPES = [["creative", "Creative"], [ALL, "All AI news"], [FAV, HEART + '<b class="sl">Favorites</b>']];
 const WHEN = { "today": "1", "last-3-days": "3", "this-month": "30", "any-time": "0" };   // "This week" is the default
 // old links from the previous versions of the site keep working
 const ALIAS = { "music-audio": "audio-music", "images": "image", "video-animation": "video", "latest": ALL, "other": ALL, "tutorials-tips": "tutorials" };
@@ -207,23 +228,49 @@ let view = "grid"; try { view = localStorage.getItem("view2") || "grid"; } catch
 let follow = []; try { follow = JSON.parse(localStorage.getItem("follow") || "[]"); } catch {}
 const wide = matchMedia("(min-width: 701px)");
 
+// favorites: a copy of each saved story, kept in this browser (so it stays after it has left the news)
+let favs = []; try { favs = JSON.parse(localStorage.getItem("favs") || "[]"); } catch {}
+let favLinks = new Set(favs.map((x) => x.link));
+let ghosts = [];   // taken out while looking at Favorites: they stay visible with an empty heart, so a mis-tap is easy to undo
+function storeFavs() { favLinks = new Set(favs.map((x) => x.link)); try { localStorage.setItem("favs", JSON.stringify(favs)); } catch {} }
+function toggleFav(link) {
+  if (favLinks.has(link)) {
+    const x = favs.find((y) => y.link === link); favs = favs.filter((y) => y.link !== link);
+    if (f.scope === FAV) ghosts.push(x);
+  } else {
+    const g = ghosts.find((y) => y.link === link), i = g || data.items.find((y) => y.link === link); if (!i) return;
+    ghosts = ghosts.filter((y) => y.link !== link);
+    const { title, text, img, source, feed, date, kind, crafts, tools, topics, cr, yt } = i;
+    favs.unshift({ link, title, text, img, source, feed, date, kind, crafts, tools, topics, cr, yt, saved: g?.saved || new Date().toISOString() });
+  }
+  storeFavs(); render();
+}
+// newest saved first; the latest version of the story when it is still in the news
+function favItems() {
+  const by = new Map(data.items.map((i) => [i.link, i]));
+  return [...favs, ...ghosts].sort((a, b) => (b.saved || "").localeCompare(a.saved || "")).map((x) => ({ ...(by.get(x.link) || x), saved: x.saved }));
+}
+// saved in another tab of the same browser: show it here too
+addEventListener("storage", (e) => { if (e.key !== "favs") return; try { favs = JSON.parse(e.newValue || "[]"); } catch { favs = []; } favLinks = new Set(favs.map((x) => x.link)); render(); });
+
 // filters live in the address, e.g. #all-ai-news,new-models,claude or #tutorials,video,kling,this-month
 function readHash() {
   f = blank(); let scope = "", when = "7";
   for (let s of decodeURIComponent(location.hash.slice(1)).toLowerCase().split(",")) {
     s = s in ALIAS ? ALIAS[s] : s; if (!s) continue;
-    if (s === ALL || s === "creative") scope = s;
+    if (s === ALL || s === "creative" || s === FAV) scope = s;
     else if (s in WHEN) when = WHEN[s];
     else if (KS.includes(s)) f.kind = s; else if (CS.includes(s)) f.craft = s; else if (TS.includes(s)) f.topic = s; else f.tool = s;
   }
   // a link with a topic or a chatbot (like #claude from the previous version) opens All AI news
   f.scope = scope || (f.topic || GS.includes(f.tool) ? ALL : "creative");
-  if (f.scope !== ALL) f.topic = "";
+  if (f.scope === "creative") f.topic = "";
   $("#when").value = when;
+  ghosts = [];
 }
 function writeHash() {
   const w = Object.keys(WHEN).find((k) => WHEN[k] === $("#when").value) || "";
-  const sc = f.scope === ALL ? ALL : f.topic || GS.includes(f.tool) ? "creative" : "";
+  const sc = f.scope !== "creative" ? f.scope : f.topic || GS.includes(f.tool) ? "creative" : "";
   const p = [sc, f.kind !== "all" ? f.kind : "", f.craft, f.topic, f.tool, w].filter(Boolean);
   written = p.length ? "#" + p.join(",") : "";
   history.replaceState(null, "", written || location.pathname + location.search);
@@ -239,7 +286,7 @@ function restore() {
   if (s.hash !== location.hash) history.replaceState(null, "", s.hash || location.pathname + location.search);
   $("#q").value = s.q || ""; pendingSrc = s.src || "";
 }
-const ms = (i) => f.scope === ALL || isCr(i);
+const ms = (i) => f.scope !== "creative" || isCr(i);
 const mk = (i) => f.kind === "all" || slug(kindOf(i)) === f.kind;
 const mc = (i) => !f.craft || craftsOf(i).some((c) => slug(c) === f.craft);
 const mp = (i) => !f.topic || topicsOf(i).some((t) => slug(t) === f.topic);
@@ -260,8 +307,10 @@ async function load(q = "") {
 function card(i, n) {
   const [bl, bc] = BADGE[kindOf(i)] || BADGE.News;
   const tools = toolsOf(i).slice(0, 4), crafts = craftsOf(i).slice(0, 2), yt = i.yt || / · YouTube$/.test(i.source);
-  const topics = f.scope === ALL ? topicsOf(i).filter((t) => t !== "YouTube").slice(0, crafts.length ? 1 : 2) : [];
+  const topics = f.scope !== "creative" ? topicsOf(i).filter((t) => t !== "YouTube").slice(0, crafts.length ? 1 : 2) : [];
+  const fv = favLinks.has(i.link), fl = fv ? "Remove from favorites" : "Save to favorites";
   return `<article class="item">
+    <button class="fav ${fv ? "on" : ""}" data-fav="${esc(i.link)}" aria-pressed="${fv}" aria-label="${fl}" title="${fl}">${HEART}</button>
     <a class="pic ${i.img ? "" : "none"}" href="${esc(i.link)}" target="_blank" rel="noopener">${i.img ? `<img src="${esc(i.img)}" loading="${n < 6 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer" alt="" onerror="this.parentNode.classList.add('none');this.remove()">` : ""}<span class="ph">${esc(i.source.replace(/ · YouTube$/, ""))}</span><span class="badge ${bc}">${bl}</span>${yt ? '<span class="play" aria-hidden="true"></span>' : ""}</a>
     <div class="txt">
       <div class="meta"><b>${esc(i.source)}</b> · ${ago(i.date)}</div>
@@ -274,24 +323,27 @@ function card(i, n) {
 
 function render() {
   if (!data) return;
-  const q = $("#q").value.trim().toLowerCase(), days = +$("#when").value, src = $("#src").value || pendingSrc;
-  const base = data.items.filter((i) => (!days || (i.date && Date.now() - new Date(i.date) < days * 864e5)) && (!src || i.source === src)
-    && (!q || (i.title + " " + i.text + " " + i.source + " " + toolsOf(i).join(" ") + " " + topicsOf(i).join(" ")).toLowerCase().includes(q)));
+  const q = $("#q").value.trim().toLowerCase(), days = +$("#when").value, src = $("#src").value || pendingSrc, fav = f.scope === FAV;
+  const okTime = (i) => !days || (i.date && Date.now() - new Date(i.date) < days * 864e5);
+  const okSrcQ = (i) => (!src || i.source === src) && (!q || (i.title + " " + i.text + " " + i.source + " " + toolsOf(i).join(" ") + " " + topicsOf(i).join(" ")).toLowerCase().includes(q));
+  // favorites: everything you saved, however old (the time filter does not apply)
+  $("#when").disabled = fav;
+  const base = fav ? favItems().filter(okSrcQ) : data.items.filter((i) => okTime(i) && okSrcQ(i));
   // the numbers on each button: how many stories you get when you click it (with the other filters kept)
-  const sc = { creative: 0, [ALL]: 0 }, kc = {}, cc = {}, pc = {}, tc = {};
+  const sc = { creative: 0, [ALL]: 0, [FAV]: favs.length }, kc = {}, cc = {}, pc = {}, tc = {};
+  for (const i of data.items) if (okTime(i) && okSrcQ(i) && mk(i) && mc(i) && mp(i) && mt(i)) { sc[ALL]++; if (isCr(i)) sc.creative++; }
   for (const i of base) {
     const a = mk(i), b = mc(i), p = mp(i), c = mt(i);
-    if (a && b && p && c) { sc[ALL]++; if (isCr(i)) sc.creative++; }
     if (!ms(i)) continue;
     if (b && p && c) { kc.all = (kc.all || 0) + 1; const k = slug(kindOf(i)); kc[k] = (kc[k] || 0) + 1; }
     if (a && p && c) for (const x of craftsOf(i)) cc[x] = (cc[x] || 0) + 1;
     if (a && b && c) for (const x of topicsOf(i)) pc[x] = (pc[x] || 0) + 1;
     if (a && b && p) { const ts = toolsOf(i); for (const x of ts) tc[x] = (tc[x] || 0) + 1; if (ts.includes("Claude") || ts.includes("ChatGPT")) tc[BOTH] = (tc[BOTH] || 0) + 1; }
   }
-  $("#scope").innerHTML = SCOPES.map(([s, n]) => `<button class="${f.scope === s ? "on" : ""}" data-scope="${s}">${n}<span>${sc[s]}</span></button>`).join("");
+  $("#scope").innerHTML = SCOPES.map(([s, n]) => `<button class="${f.scope === s ? "on" : ""} ${s === FAV ? "sf" : ""}" data-scope="${s}" ${s === FAV ? 'aria-label="Favorites"' : ""}>${n}<span>${sc[s]}</span></button>`).join("");
   $("#kinds").innerHTML = KINDS.map((k) => { const s = slug(k); return `<button class="tab ${f.kind === s ? "on" : ""}" data-kind="${s}">${esc(k)}<span>${kc[s] || 0}</span></button>`; }).join("");
   $("#crafts").innerHTML = '<span class="lbl">Craft</span>' + CRAFTS.map((c) => `<button class="chip ${f.craft === slug(c) ? "on" : ""}" data-craft="${slug(c)}">${esc(c)}<span>${cc[c] || 0}</span></button>`).join("");
-  $("#topics").hidden = f.scope !== ALL;
+  $("#topics").hidden = f.scope === "creative";
   $("#topics").innerHTML = '<span class="lbl">Topic</span>' + TOPICS.filter((t) => pc[t] || f.topic === slug(t)).map((t) => `<button class="chip ${f.topic === slug(t) ? "on" : ""}" data-topic="${slug(t)}">${esc(t)}<span>${pc[t] || 0}</span></button>`).join("");
   // tools: under All AI news Claude, ChatGPT and Claude / ChatGPT first; then the ones you follow, then the most talked about
   let tools = Object.keys(tc).filter((t) => t !== BOTH).sort((a, b) => tc[b] - tc[a] || GENERAL.includes(a) - GENERAL.includes(b));
@@ -306,7 +358,7 @@ function render() {
 
   const all = base.filter((i) => ms(i) && mk(i) && mc(i) && mp(i) && mt(i));
   // out this week: the newest launches (only on the "All" tab)
-  const rel = f.kind === "all" && !q ? data.items.filter((i) => ms(i) && kindOf(i) === "New models" && i.date && Date.now() - new Date(i.date) < 7 * 864e5 && mc(i) && mp(i) && mt(i) && (!src || i.source === src)).slice(0, 14) : [];
+  const rel = !fav && f.kind === "all" && !q ? data.items.filter((i) => ms(i) && kindOf(i) === "New models" && i.date && Date.now() - new Date(i.date) < 7 * 864e5 && mc(i) && mp(i) && mt(i) && (!src || i.source === src)).slice(0, 14) : [];
   $("#rel").hidden = !rel.length;
   $("#strip").innerHTML = rel.map((i) => { const t = toolsOf(i).find((x) => !GENERAL.includes(x)) || toolsOf(i)[0] || i.source.replace(/ · YouTube$/, ""); return `<a class="rc" href="${esc(i.link)}" target="_blank" rel="noopener"><span class="top"><span class="badge k-new">New</span><b>${esc(t)}</b></span><span class="rt">${esc(i.title)}</span><span class="rm">${esc(i.source)} · ${ago(i.date)}</span></a>`; }).join("");
 
@@ -314,20 +366,24 @@ function render() {
   $("#list").className = view;
   document.querySelectorAll(".view button").forEach((b) => b.classList.toggle("on", b.dataset.v === view));
   $("#list").innerHTML = items.length ? items.map(card).join("") + (all.length > shown ? `<div class="end"><button id="moreBtn">Load more (${all.length - shown})</button></div>` : "")
-    : `<div class="end">${data.partial ? "Loading…" : 'Nothing found with these filters.<button id="clearBtn">Clear filters</button>'}</div>`;
+    : `<div class="end">${fav && !favs.length && !ghosts.length ? `<span class="empty">${HEART}</span>No favorites yet. Tap the heart on any story to keep it here.`
+      : data.partial && !fav ? "Loading…" : 'Nothing found with these filters.<button id="clearBtn">Clear filters</button>'}</div>`;
 
   const ft = f.tool ? toolName(f.tool) : "", on = follow.includes(ft);
   const n = new Set(data.items.map((i) => i.source)).size;
-  $("#info").innerHTML = data.partial ? "Loading the rest…"
-    : `<span>${all.length} ${all.length === 1 ? "story" : "stories"} · ${n} ${n === 1 ? "source" : "sources"} · updated ${new Date(data.updated).toLocaleString("en-GB", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}${data.busy ? " · fetching new stories…" : ""}</span>`
+  const nf = fav ? all.filter((i) => favLinks.has(i.link)).length : 0;
+  $("#info").innerHTML = (fav ? `<span>${nf} ${nf === 1 ? "favorite" : "favorites"} · saved in this browser</span>`
+    : data.partial ? "Loading the rest…"
+    : `<span>${all.length} ${all.length === 1 ? "story" : "stories"} · ${n} ${n === 1 ? "source" : "sources"} · updated ${new Date(data.updated).toLocaleString("en-GB", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}${data.busy ? " · fetching new stories…" : ""}</span>`)
       + (ft && ft !== BOTH ? `<button id="followBtn" class="${on ? "on" : ""}" title="Followed tools come first, in this browser only">${on ? "★ Following " : "☆ Follow "}${esc(ft)}</button>` : "");
-  document.title = f.scope === ALL ? "All AI news · Creative AI News" : "Creative AI News";
+  document.title = f.scope === ALL ? "All AI news · Creative AI News" : fav ? "Favorites · Creative AI News" : "Creative AI News";
 }
 
 const reset = () => { shown = 48; render(); window.scrollTo(0, 0); };
 document.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-scope],[data-kind],[data-craft],[data-topic],[data-tool],#moreTools,#followBtn,#moreBtn,#clearBtn");
+  const b = e.target.closest("[data-fav],[data-scope],[data-kind],[data-craft],[data-topic],[data-tool],#moreTools,#followBtn,#moreBtn,#clearBtn");
   if (!b) return;
+  if (b.dataset.fav) return toggleFav(b.dataset.fav);
   if (b.id === "moreTools") { moreTools = !moreTools; return render(); }
   if (b.id === "moreBtn") { shown += 48; return render(); }
   if (b.id === "followBtn") {
@@ -337,10 +393,10 @@ document.addEventListener("click", (e) => {
   }
   const toggle = (cur, v) => (cur === v && !b.classList.contains("tg") ? "" : v);   // a chip switches off again, a tag on a card always selects
   if (b.id === "clearBtn") { f = blank(f.scope); $("#q").value = ""; $("#src").value = ""; pendingSrc = ""; $("#when").value = "7"; }
-  else if (b.dataset.scope) { f.scope = b.dataset.scope; if (f.scope !== ALL) f.topic = ""; }
+  else if (b.dataset.scope) { f.scope = b.dataset.scope; ghosts = []; if (f.scope === "creative") f.topic = ""; }
   else if (b.dataset.kind) f.kind = b.dataset.kind;
   else if (b.dataset.craft) f.craft = toggle(f.craft, b.dataset.craft);
-  else if (b.dataset.topic) { f.topic = toggle(f.topic, b.dataset.topic); f.scope = ALL; }
+  else if (b.dataset.topic) { f.topic = toggle(f.topic, b.dataset.topic); if (f.scope === "creative") f.scope = ALL; }
   else if (b.dataset.tool) f.tool = toggle(f.tool, b.dataset.tool);
   writeHash(); reset();
 });
