@@ -220,8 +220,9 @@ async function alerts(env) {
 // m2m100 only translates, it does not follow instructions, so a headline can never tell it to write something else.
 // Every translation is made once and kept for everyone who reads in that language (Durable Object "Translations", SQLite),
 // at most TR_DAY new ones a day; after that the site simply shows English until the next day.
+// TR_MAKE: new translations per request; 6 at a time is the quickest (measured: 6 take ~3 s, 12 take ~9 s), the page asks again for the rest
 const TR_LANGS = new Set(["nl", "fr", "de", "es", "it", "pt", "pl", "tr", "uk", "ar", "hi", "id", "ja", "ko", "zh-CN"]);
-const TR_MODEL = "@cf/meta/m2m100-1.2b", TR_DAY = 1500, TR_ASK = 40, TR_MAKE = 12, TR_KEEP = 60 * 864e5;
+const TR_MODEL = "@cf/meta/m2m100-1.2b", TR_DAY = 1500, TR_ASK = 40, TR_MAKE = 6, TR_KEEP = 60 * 864e5;
 const shorten = (s, n) => (s.length > n ? s.slice(0, n).replace(/\s+\S*$/, "") + "…" : s);
 const fingerprint = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 24);
 

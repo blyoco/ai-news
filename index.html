@@ -557,7 +557,7 @@ async function pumpTr() {
   trBusy = true;
   const want = lang, by = new Map([...favItems(), ...data.items].map((i) => [tk(i), i]));
   try {
-    for (let round = 0; round < 8 && lang === want; round++) {
+    for (let round = 0; round < 16 && lang === want; round++) {
       const seen = new Set(), batch = [];
       for (const el of document.querySelectorAll("[data-tt]")) {
         const i = by.get(el.dataset.tt);
