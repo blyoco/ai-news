@@ -127,11 +127,22 @@ function fits(i, mine) {
 // Visitors cannot give the AI anything: it only gets the site's own top headlines (today.json) and the site's own tool descriptions (tools.json);
 // a visitor only chooses the page, the kind and the language. And what the AI writes is only shown when it is plain sentences (plainText).
 const AI_MODELS = ["@cf/meta/llama-3.1-8b-instruct-fast", "@cf/meta/llama-3.1-8b-instruct", "@cf/meta/llama-3.2-3b-instruct"];
-const SIMPLE_V = 1;   // part of the stored key: a new version of the instruction starts a new summary at once
+const SIMPLE_V = 2;   // part of the stored key: a new version of the instruction starts a new summary at once
 // only plain sentences: no links, no markup, no code (so a headline in a feed can never make the summary point somewhere else)
 const plainText = (t) => !/https?:|www\.|<|>|\{|\}|`|\[|\]/i.test(t);
+// the small model sometimes writes on and on: keep at most n whole sentences (never a sentence cut off halfway)
+function wholeSentences(t, n, max) {
+  // a sentence ends at . ! or ? followed by a space (so "Engine 5.6" stays whole)
+  const parts = t.split(/(?<=[.!?]["”’)]?)\s+/).map((x) => x.trim()).filter(Boolean);
+  let out = "", k = 0;
+  for (const s of parts) {
+    if (k === n || !/[.!?]["”’)]?$/.test(s) || (out + " " + s).length > max) break;
+    out = out ? out + " " + s : s; k++;
+  }
+  return out;
+}
 async function summarize(env, items, scope, simple = false, tools = {}) {
-  const top = items.slice(0, simple ? 8 : 10);
+  const top = items.slice(0, simple ? 6 : 10);
   const list = top.map((i, k) => `${k + 1}. ${i.title} (${i.source}${i.n > 1 ? `, covered by ${i.n} sources` : ""})${i.text ? ": " + i.text.slice(0, 160) : ""}`).join("\n");
   const what = scope === "creative" ? "creative AI stories (video, image, music, 3D and design)" : "AI stories";
   let messages;
@@ -151,10 +162,11 @@ async function summarize(env, items, scope, simple = false, tools = {}) {
   }
   for (const model of AI_MODELS) {
     try {
-      const r = await env.AI.run(model, { messages, max_tokens: simple ? 320 : 220, temperature: 0.3 });
+      const r = await env.AI.run(model, { messages, max_tokens: simple ? 300 : 220, temperature: 0.3 });
       let t = typeof r?.response === "string" ? r.response.trim() : "";
       t = t.replace(/^(here is|here's)[^:]*:\s*/i, "").replace(/^(plain explanation|briefing)\s*:\s*/i, "").replace(/^["“]|["”]$/g, "").replace(/\s+/g, " ").trim();
-      if (t.length > 60 && plainText(t)) return t.slice(0, simple ? 1100 : 900);
+      t = wholeSentences(t, simple ? 6 : 5, simple ? 850 : 900);
+      if (t.length > 60 && plainText(t)) return t;
     } catch {}
   }
   return null;
