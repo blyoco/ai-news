@@ -102,6 +102,7 @@
   /* Favorites: sync with your other devices */
   .sync { margin-top:14px; padding:14px 16px; display:grid; gap:8px; background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); }
   .sync p { margin:0; color:var(--body); font-size:14px; }
+  .sync > * { min-width:0; overflow-wrap:anywhere; }   /* nothing in these boxes may make the page wider than a phone */
   .sync .st, .sync .sf2 { display:flex; gap:8px 10px; align-items:center; flex-wrap:wrap; }
   .sync .st b { font-size:15px; }
   .sync code { font:700 15px/1 ui-monospace, Consolas, monospace; letter-spacing:.06em; background:var(--raise); padding:5px 8px; border-radius:6px; margin-left:4px; }
@@ -140,7 +141,7 @@
 
   /* Today: AI summary, top stories, rising tools */
   .today .brief { font-size:15px; line-height:1.55; color:var(--text); }
-  .today .ainote { display:block; margin-top:-4px; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--mute); white-space:nowrap; }
+  .today .ainote { display:block; margin-top:-4px; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--mute); }
   .today .brief.loading { display:grid; gap:7px; }
   .today .brief.loading span { height:11px; border-radius:6px; background:linear-gradient(90deg, var(--raise), var(--line), var(--raise)); background-size:200% 100%; animation:shine 1.2s linear infinite; }
   .today .brief.loading span:last-child { width:60%; }
