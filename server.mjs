@@ -4,6 +4,7 @@
 // Starten: node server.mjs   (of dubbelklik start.bat). Geen installatie nodig, alleen Node.js.
 import http from "node:http";
 import fs from "node:fs";
+import crypto from "node:crypto";
 import path from "node:path";
 
 const PORT = 3333, ROOT = import.meta.dirname, CACHE_MIN = 15;
@@ -553,19 +554,22 @@ const refresh = () => (busy ??= load().then(fillImages).catch((e) => console.err
 // direct antwoorden met wat er al is; is het ouder dan 15 min, dan op de achtergrond verversen
 const news = (force) => { if (force || Date.now() - cacheAt > CACHE_MIN * 60e3) refresh(); return cache ?? busy; };
 
+// versie van de pagina-code: staat in de pagina en in news.json. Laat een browser nog een oude kopie van de pagina zien,
+// dan ziet de pagina het verschil en laadt zichzelf één keer opnieuw.
+const pageVersion = () => crypto.createHash("sha1").update(fs.readFileSync(path.join(ROOT, "index.html"))).digest("hex").slice(0, 10);
 // de eerste 16 creatieve berichten en de eerste 16 van alles zitten al in de pagina, zodat die meteen iets laat zien
 const page = () => {
   let c = 0;
   const firstItems = cache ? cache.items.filter((i, n) => (i.cr && c++ < 16) || n < 16) : [];
   const first = cache ? JSON.stringify({ ...cache, items: firstItems, status: [], partial: true }).replace(/</g, "\\u003c") : "null";
-  return fs.readFileSync(path.join(ROOT, "index.html"), "utf8").replace("/*FIRST*/null", first);
+  return fs.readFileSync(path.join(ROOT, "index.html"), "utf8").replace("/*FIRST*/null", first).replace('/*V*/""', JSON.stringify(pageVersion()));
 };
 
 // node server.mjs --build  ->  statische site in dist/ (voor Cloudflare)
 if (process.argv.includes("--build")) {
   await refresh();
   const out = path.join(ROOT, "dist"); fs.mkdirSync(out, { recursive: true });
-  fs.writeFileSync(path.join(out, "news.json"), JSON.stringify(cache));
+  fs.writeFileSync(path.join(out, "news.json"), JSON.stringify({ ...cache, v: pageVersion() }));
   fs.writeFileSync(path.join(out, "index.html"), page());
   // de pagina zelf altijd even nagaan bij de server (dan zie je na een update meteen de nieuwe versie); het nieuws mag 5 minuten bewaard worden
   fs.writeFileSync(path.join(out, "_headers"), "/news.json\n  Cache-Control: public, max-age=300\n/\n  Cache-Control: no-cache\n");

@@ -463,6 +463,11 @@ const ms = (i) => (f.scope === "creative" ? isCr(i) : f.scope === MINE ? matchMi
 
 async function load(q = "") {
   try { data = await (await fetch("news.json" + q, { cache: "no-cache" })).json(); } catch { if (!data) $("#info").textContent = "Could not load the news."; return; }
+  // a newer version of the site is out and this browser showed an old copy of the page: load the new one (once)
+  if (data.v && PAGE_V && data.v !== PAGE_V) {
+    let done = ""; try { done = sessionStorage.getItem("reloadedFor") || ""; } catch {}
+    if (done !== data.v) { try { sessionStorage.setItem("reloadedFor", data.v); } catch {} location.reload(); return; }
+  }
   const srcs = [...new Set(data.items.map((i) => i.source))].sort((a, b) => a.localeCompare(b));
   const cur = $("#src").value || pendingSrc; pendingSrc = "";
   $("#src").innerHTML = '<option value="">All sources (' + srcs.length + ')</option>' + srcs.map((s) => `<option ${s === cur ? "selected" : ""}>${esc(s)}</option>`).join("");
@@ -560,7 +565,7 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-fav],[data-mine],[data-scope],[data-kind],[data-craft],[data-topic],[data-tool],#moreTools,#mineBtn,#mineEditBtn,#mineDone,#moreBtn,#clearBtn");
   if (!b) return;
   if (b.dataset.fav) return toggleFav(b.dataset.fav);
-  if (b.dataset.mine) { toggleMine(b.dataset.mine); writeHash(); return render(); }
+  if (b.dataset.mine) { mineEdit = true; toggleMine(b.dataset.mine); writeHash(); return render(); }   // the choice screen stays open until Done
   if (b.id === "mineBtn") {
     const key = b.dataset.key, added = !inMine(key); toggleMine(key); writeHash(); render();
     if (added && f.scope !== MINE) toast(`Added <b>${esc(mineName(key))}</b> to My feed. <button id="mineGo">Open My feed</button>`);
@@ -633,6 +638,7 @@ restore();
 readHash();
 const linkCode = pendingCode; pendingCode = "";
 if (linkCode) writeHash(); else save();   // a sync link: the code is taken out of the address again
+const PAGE_V = /*V*/"";   // the version of this page, filled in when the site is built
 const FIRST = /*FIRST*/null;
 if (FIRST) { data = FIRST; render(); }
 load();
