@@ -228,8 +228,10 @@
 
   footer { border-top:1px solid var(--line); color:var(--mute); font-size:13px; line-height:1.6; padding:16px 0 40px; }
   footer p { margin:0 0 8px; max-width:80ch; }
+  /* a wide screen: About and Privacy side by side over the whole width, instead of one narrow column on the left */
+  @media (min-width:900px) { footer { font-size:13.5px; padding-top:22px; } footer .fcols { display:grid; grid-template-columns:1fr 1fr; gap:0 48px; } footer .fcols p { max-width:none; margin:0; } }
   footer li.bad { color:var(--accent); }
-  footer .made { margin-top:14px; padding-top:12px; border-top:1px solid var(--line); color:var(--body); }
+  footer .made { margin-top:14px; padding-top:12px; border-top:1px solid var(--line); color:var(--body); max-width:none; }
   footer .made a { color:var(--link); text-decoration:none; } footer .made a:hover { text-decoration:underline; }
 
   /* phone: compact header, everything scrolls sideways, one card per row */
@@ -313,8 +315,10 @@
   <section id="rel" class="rel" hidden><h2 data-i="outThisWeek">Out this week</h2><div id="strip" class="strip"></div></section>
   <main id="list" class="grid"><div class="end">Loading…</div></main>
   <footer>
+    <div class="fcols">
     <p data-ih="about"><b>About.</b> Creative AI News puts creative AI first: new video, image, music and 3D models the moment they come out, tutorials, workflows, tips and reviews from AI creators, and what happens in film, music and design. Switch to <b>All AI news</b> for everything else: Claude, ChatGPT, coding, agents, business, research, chips, policy and Dutch AI news. Make <b>My feed</b> with only what you follow, tap the heart on any story to keep it in <b>Favorites</b>, and sync both to your other devices with a code, no account needed. <b>Today</b> sums up the biggest stories (written by AI, so check the originals), 🔥 shows how many sources cover the same story, ▶ plays videos one after the other, and you can get alerts and read the news in your own language. It collects headlines and short excerpts from public feeds and YouTube channels and links to the originals. All articles, videos, excerpts and images belong to their makers. Updated every 15 minutes.</p>
     <p data-ih="privacy"><b>Privacy.</b> This site uses no cookies, no tracking and no analytics. Your view, light/dark choice, language, My feed, favorites and last filters are stored only in your own browser. If you turn on sync in Favorites, your list of favorite stories (their links, titles and excerpts) and your My feed choices, nothing else (no name, e-mail or IP address), is also kept on this site's server under your sync code, so your other devices can open it. Anyone who has the code can see and change that list. You can delete it there at any time, and a list that is not used for a year is deleted automatically. If you turn on alerts, the server keeps the address your browser gives for notifications and your My feed choices, until you turn alerts off. Videos play through YouTube's privacy-enhanced mode, only after you press play. If you choose a language, the headlines and intros are translated on this site's server by Cloudflare's translation model (only the public headlines, nothing about you), and articles open through Google Translate. The daily summary is written by Cloudflare's AI from the headlines; it gets no data about you. Images are loaded directly from the publishers' websites.</p>
+    </div>
     <p class="small"><button class="lnk" id="installBtn" data-i="install" hidden>Install Creative AI News as an app</button></p>
     <p class="made"><span data-i="madeBy">Made by</span> <b>Rodney Balai</b> · <a href="https://www.balai.music" target="_blank" rel="noopener">balai.music</a> · <a href="https://www.visualdj.music" target="_blank" rel="noopener">visualdj.music</a> · <a id="mail" href="#">Contact</a></p>
     <details><summary data-i="sources">Sources</summary><ul id="status"></ul></details>
