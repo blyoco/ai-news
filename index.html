@@ -474,6 +474,13 @@ async function connect(raw) {
   } catch { syncMsg = "Could not reach the sync server. Please try again in a moment."; render(); }
 }
 
+function askConnect(raw) {
+  const code = normCode(raw); if (code.length !== 10 || sync?.code === code) return code.length === 10 ? syncNow() : connect(code);
+  if (confirm(`Connect this device to sync code ${fmtCode(code)}?
+
+Your favorites and My feed are then shared with everyone who has this code. Only do this with a code of your own.`)) connect(code);
+}
+
 // small message at the bottom; the first heart tells you about syncing (once)
 let toastTimer = 0;
 function toast(html, ms = 6000) {
@@ -510,7 +517,7 @@ function mineHTML() {
   const cnt = {}; for (const i of data.items) for (const t of toolsOf(i)) cnt[t] = (cnt[t] || 0) + 1;
   const tools = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 40);
   for (const s of mineTools()) { const nm = toolName(s); if (!tools.includes(nm)) tools.push(nm); }
-  const group = (t, names) => `<div class="mg"><span class="lbl">${MINE_TYPES[t]}</span>${names.map((n) => { const key = t + ":" + slug(n); return `<button class="chip ${inMine(key) ? "on" : ""}" data-mine="${key}">${inMine(key) ? "✓ " : ""}${esc(n)}</button>`; }).join("")}</div>`;
+  const group = (t, names) => `<div class="mg"><span class="lbl">${MINE_TYPES[t]}</span>${names.map((n) => { const key = t + ":" + slug(n); return `<button class="chip ${inMine(key) ? "on" : ""}" data-mine="${esc(key)}">${inMine(key) ? "✓ " : ""}${esc(n)}</button>`; }).join("")}</div>`;
   return `<div class="st"><b>${STAR} ${mine.items.length ? "Edit My feed" : "Make your own feed"}</b></div>
     <p>Pick what you want to follow, for example New models, Animation and Claude. My feed then shows every story about any of them, from all sources, in one overview.</p>
     ${group("k", KINDS.slice(1))}${group("c", CRAFTS)}${group("p", TOPICS)}${group("t", tools)}
@@ -522,7 +529,8 @@ const LANGS = [["", "🌐 Original language"], ["nl", "Nederlands"], ["fr", "Fra
   ["tr", "Türkçe"], ["uk", "Українська"], ["ar", "العربية"], ["hi", "हिन्दी"], ["id", "Bahasa Indonesia"], ["ja", "日本語"], ["ko", "한국어"], ["zh-CN", "中文"]];
 let lang = ""; try { lang = localStorage.getItem("lang") || ""; } catch {}
 const isYT = (i) => !!(i.yt || / · YouTube$/.test(i.source || "") || /youtube\.com|youtu\.be/.test(i.link || ""));
-const linkOf = (i) => (lang && !isYT(i) ? `https://translate.google.com/translate?sl=auto&tl=${lang}&hl=${lang}&u=${encodeURIComponent(i.link)}` : i.link);
+const WEB = /^https?:\/\//i;   // only real web links can be clicked (a "javascript:" link would be code)
+const linkOf = (i) => (!WEB.test(i.link || "") ? "#" : lang && !isYT(i) ? `https://translate.google.com/translate?sl=auto&tl=${lang}&hl=${lang}&u=${encodeURIComponent(i.link)}` : i.link);
 function setLang(v) { lang = v; try { localStorage.setItem("lang", v); } catch {} $("#lang").value = v; render(); }
 // first visit with a browser in another language: offer it once
 function suggestLang() {
@@ -643,7 +651,7 @@ function toolHTML() {
   return `<div class="st"><b class="tname">${esc(name)}</b>${info ? `<span class="tby">${esc(info[0])}</span>` : ""}${info?.[1] ? `<a class="lnk" href="${info[1]}" target="_blank" rel="noopener">Official site ↗</a>` : ""}</div>
     <div class="tstats"><div><b>${st.week}</b><span>stories this week</span></div><div><b class="${st.prev < 2 ? (st.week ? "up" : "") : g > 0 ? "up" : g < 0 ? "down" : ""}">${growthLabel(st)}</b><span>vs last week</span></div><div class="sp">${spark(st.days)}<span>last 14 days</span></div></div>
     ${latest ? `<p class="small">Latest launch: <a href="${esc(linkOf(latest))}" target="_blank" rel="noopener">${esc(latest.title)}</a> · ${ago(latest.date)}</p>` : ""}
-    <div class="sf2"><button class="${on ? "on" : ""}" data-addmine="${key}">${on ? "★ In My feed" : "☆ Add to My feed"}</button><button id="alertTool" data-key="${key}">${alertsEndpoint && on ? "🔔 Alerts on" : "🔔 Alert me about launches"}</button></div>`;
+    <div class="sf2"><button class="${on ? "on" : ""}" data-addmine="${esc(key)}">${on ? "★ In My feed" : "☆ Add to My feed"}</button><button id="alertTool" data-key="${esc(key)}">${alertsEndpoint && on ? "🔔 Alerts on" : "🔔 Alert me about launches"}</button></div>`;
 }
 
 // ---------- watch mode: YouTube videos inside the site, one after the other ----------
@@ -726,12 +734,13 @@ addEventListener("storage", (e) => {
 const implied = () => (f.topic || GS.includes(f.tool) ? ALL : homeScope());
 function readHash() {
   f = blank(); let scope = "", when = "7";
-  for (let s of decodeURIComponent(location.hash.slice(1)).toLowerCase().split(",")) {
+  let raw = location.hash.slice(1); try { raw = decodeURIComponent(raw); } catch {}   // a broken link must not stop the page
+  for (let s of raw.toLowerCase().split(",")) {
     s = s in ALIAS ? ALIAS[s] : s; if (!s) continue;
     if (s.startsWith("sync-")) { pendingCode = s.slice(5); scope = FAV; continue; }   // a sync link: #favorites,sync-k7qm2xpd9a
     if (s === ALL || s === "creative" || s === FAV || s === MINE) scope = s;
     else if (s in WHEN) when = WHEN[s];
-    else if (KS.includes(s)) f.kind = s; else if (CS.includes(s)) f.craft = s; else if (TS.includes(s)) f.topic = s; else f.tool = s;
+    else if (KS.includes(s)) f.kind = s; else if (CS.includes(s)) f.craft = s; else if (TS.includes(s)) f.topic = s; else f.tool = slug(s);   // only letters, digits and dashes: nothing from a link can end up in the page as code
   }
   f.scope = scope || implied();
   if (f.scope === "creative") f.topic = "";
@@ -880,7 +889,7 @@ function render() {
     : `<span>${all.length} ${all.length === 1 ? "story" : "stories"}<span class="m2"> · ${n} ${n === 1 ? "source" : "sources"} · updated ${new Date(data.updated).toLocaleString("en-GB", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}${data.busy ? " · fetching new stories…" : ""}</span></span>`)
       + (newCount || onlyNew ? `<button id="newBtn" class="${onlyNew ? "on" : ""}" title="Stories that came out since your last visit">${onlyNew ? "✓ " : '<span class="nd"></span>'}${newCount} new since your last visit</button>` : "")
       + (ytN ? `<button id="watchBtn" title="Play the videos here, one after the other">▶ Watch ${ytN} video${ytN === 1 ? "" : "s"}</button>` : "")
-      + (pick ? `<button id="mineBtn" data-addmine="${pick}" class="${inMine(pick) ? "on" : ""}" title="My feed shows everything about your choices">${inMine(pick) ? "★ In My feed: " : "☆ Add to My feed: "}${esc(mineName(pick))}</button>` : "");
+      + (pick ? `<button id="mineBtn" data-addmine="${esc(pick)}" class="${inMine(pick) ? "on" : ""}" title="My feed shows everything about your choices">${inMine(pick) ? "★ In My feed: " : "☆ Add to My feed: "}${esc(mineName(pick))}</button>` : "");
   document.title = f.scope === ALL ? "All AI news · Creative AI News" : fav ? "Favorites · Creative AI News" : mf ? "My feed · Creative AI News" : "Creative AI News";
 }
 
@@ -971,7 +980,7 @@ document.addEventListener("keydown", (e) => {
 });
 document.addEventListener("change", (e) => { if (e.target.id === "mineStart") { mine.start = e.target.checked; storeMine(); writeHash(); render(); } });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncNow(); });
-window.onhashchange = () => { if (location.hash === written) return; readHash(); save(); reset(); if (pendingCode) { const c = pendingCode; pendingCode = ""; writeHash(); connect(c); } };
+window.onhashchange = () => { if (location.hash === written) return; readHash(); save(); reset(); if (pendingCode) { const c = pendingCode; pendingCode = ""; writeHash(); askConnect(c); } };
 $("#when").onchange = () => { writeHash(); reset(); };
 $("#q").oninput = () => { save(); reset(); };
 $("#src").onchange = () => { pendingSrc = ""; save(); reset(); };
@@ -1016,7 +1025,7 @@ const PAGE_V = /*V*/"";   // the version of this page, filled in when the site i
 const FIRST = /*FIRST*/null;
 if (FIRST) { data = FIRST; render(); }
 load();
-if (linkCode) connect(linkCode); else syncNow();
+if (linkCode) askConnect(linkCode); else syncNow();
 setTimeout(suggestLang, 2500);
 setInterval(() => { load(); syncNow(); }, 10 * 60e3);
 </script>

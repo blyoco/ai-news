@@ -12,6 +12,9 @@ on:
 concurrency:
   group: update
   cancel-in-progress: false
+# de bouwstap mag de repository alleen lezen, niets veranderen
+permissions:
+  contents: read
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -29,6 +32,7 @@ jobs:
           key: news-${{ github.run_id }}
           restore-keys: news-
       - run: node server.mjs --build
-      - run: npx --yes wrangler@4 deploy
+      # vaste versie van Wrangler: een nieuwe (mogelijk gehackte) versie krijgt nooit zomaar de Cloudflare-sleutel; bijwerken = dit nummer aanpassen
+      - run: npx --yes wrangler@4.170.0 deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

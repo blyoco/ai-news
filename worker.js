@@ -8,18 +8,19 @@
 
 const ABC = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";      // geen 0/O en 1/I/L: makkelijk over te tikken
 const CODE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{10}$/;
-const MAX_ITEMS = 1000, MAX_BODY = 2_000_000, KEEP_SECONDS = 365 * 86400;   // een lijst die een jaar niet gebruikt wordt, verdwijnt vanzelf
+// een lijst die een jaar niet gebruikt wordt, verdwijnt vanzelf; een opgeslagen lijst is hooguit 1 MB (niemand kan de opslag volstoppen)
+const MAX_ITEMS = 1000, MAX_BODY = 1_000_000, MAX_STORED = 1_000_000, KEEP_SECONDS = 365 * 86400;
 
-const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
 const str = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
 const words = (v) => (Array.isArray(v) ? v.filter((s) => typeof s === "string").slice(0, 12).map((s) => s.slice(0, 40)) : []);
 
 // alleen bekende velden, korte teksten en echte webadressen
 function clean(x) {
   if (!x || typeof x !== "object") return null;
-  const link = str(x.link, 2000); if (!/^https?:\/\//i.test(link)) return null;
-  const img = str(x.img, 2000);
-  const out = { link, title: str(x.title, 400), text: str(x.text, 400), img: /^https:\/\//i.test(img) ? img : "", source: str(x.source, 120), feed: str(x.feed, 120),
+  const link = str(x.link, 1500); if (!/^https?:\/\//i.test(link)) return null;
+  const img = str(x.img, 1000);
+  const out = { link, title: str(x.title, 300), text: str(x.text, 300), img: /^https:\/\//i.test(img) ? img : "", source: str(x.source, 120), feed: str(x.feed, 120),
     date: str(x.date, 40), kind: str(x.kind, 40), crafts: words(x.crafts), tools: words(x.tools), topics: words(x.topics), cr: x.cr !== false, yt: x.yt === true, saved: str(x.saved, 40) };
   if (x.removed) out.removed = str(x.removed, 40);
   return out;
@@ -45,13 +46,19 @@ function cleanMine(m) {
 const newerMine = (a, b) => (!b ? a : !a ? b : (b.at || "") > (a.at || "") ? b : a);
 
 class BadRequest extends Error {}
+class TooBig extends Error {}
 async function readBody(request) {
+  if (+(request.headers.get("content-length") || 0) > MAX_BODY) throw new TooBig("too big");
   const t = await request.text();
-  if (t.length > MAX_BODY) throw new BadRequest("too big");
+  if (t.length > MAX_BODY) throw new TooBig("too big");
   let j; try { j = JSON.parse(t); } catch { throw new BadRequest("no json"); }
   return { items: (Array.isArray(j?.items) ? j.items : []).map(clean).filter(Boolean), mine: cleanMine(j?.mine) };
 }
-const store = (env, code, items, mine) => env.FAVS.put("fav:" + code, JSON.stringify({ items, mine, updated: Date.now() }), { expirationTtl: KEEP_SECONDS });
+function store(env, code, items, mine) {
+  const value = JSON.stringify({ items, mine, updated: Date.now() });
+  if (value.length > MAX_STORED) throw new TooBig("list too big");
+  return env.FAVS.put("fav:" + code, value, { expirationTtl: KEEP_SECONDS });
+}
 
 async function sync(request, env, path) {
   if (!env.FAVS) return json({ error: "sync is not set up" }, 503);
@@ -200,7 +207,11 @@ async function alerts(env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url), p = url.pathname;
-    const fail = (e) => (e instanceof BadRequest ? json({ error: "bad request" }, 400) : json({ error: "busy, try again later" }, 503));
+    const fail = (e) => (e instanceof BadRequest ? json({ error: "bad request" }, 400) : e instanceof TooBig ? json({ error: "too big" }, 413) : json({ error: "busy, try again later" }, 503));
+    // schrijven (sync, meldingen) hooguit 30 keer per minuut per bezoeker, tegen volspammen; het IP-adres wordt alleen hiervoor even geteld, niet bewaard
+    if (request.method !== "GET" && p.startsWith("/api/") && env.LIMIT) {
+      try { if (!(await env.LIMIT.limit({ key: request.headers.get("cf-connecting-ip") || "unknown" })).success) return json({ error: "too many requests, try again in a minute" }, 429); } catch {}
+    }
     if (p === "/api/sync" || p.startsWith("/api/sync/")) { try { return await sync(request, env, p); } catch (e) { return fail(e); } }
     if (p === "/api/briefing") { try { return await briefing(env, url); } catch (e) { return fail(e); } }
     if (p.startsWith("/api/push/")) { try { return await push(request, env, p); } catch (e) { return fail(e); } }

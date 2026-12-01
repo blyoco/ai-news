@@ -457,7 +457,7 @@ function parse(xml, source, filter = 0, max = 60, meta = {}) {
       const name = source.replace(/ releases$/, "");
       title = DATE_TITLE.test(title) && text ? `${name}: ${shorten(text, 90)}` : VERSION_TITLE.test(title) && text ? `${name} ${title}: ${shorten(text, 70)}` : `${name} ${title}`;
     }
-    if (!title || !link) continue;
+    if (!title || !link || !/^https?:\/\//i.test(link)) continue;   // alleen echte webadressen (een javascript:-link zou uitvoerbare code zijn)
     // Bing geeft ook blogposts van note.com en berichten in andere talen: die overslaan (Bing NL is bewust Nederlands)
     if (source.startsWith("Bing") && (/^(note|vc\.ru)$/i.test(src) || OTHER_SCRIPT.test(title + src) || (source === "Bing" && (title.match(OTHER_WORDS) ?? []).length >= 2))) continue;
     // horoscopen ("Gemini Horoscope") komen via de zoekopdracht naar Google Gemini binnen: overslaan
@@ -621,6 +621,14 @@ const page = () => {
   return fs.readFileSync(path.join(ROOT, "index.html"), "utf8").replace("/*FIRST*/null", first).replace('/*V*/""', JSON.stringify(pageVersion()));
 };
 
+// beveiliging voor elke pagina en elk bestand: niet in te bedden op andere sites, geen scripts van vreemde sites (alleen YouTube voor de video's),
+// geen camera/microfoon/locatie, en de browser mag bestandstypes niet zelf raden
+const CSP = ["default-src 'self'", "script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com", "style-src 'self' 'unsafe-inline'", "img-src * data: blob:",
+  "frame-src https://www.youtube-nocookie.com https://www.youtube.com", "connect-src 'self'", "manifest-src 'self'", "worker-src 'self'", "media-src 'self'",
+  "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'"].join("; ");
+const SECURITY_HEADERS = "/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: strict-origin-when-cross-origin\n"
+  + "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()\n  Cross-Origin-Opener-Policy: same-origin-allow-popups\n  Content-Security-Policy: " + CSP + "\n";
+
 // node server.mjs --build  ->  statische site in dist/ (voor Cloudflare)
 if (process.argv.includes("--build")) {
   await refresh();
@@ -632,7 +640,7 @@ if (process.argv.includes("--build")) {
   // vaste bestanden: de service worker (meldingen), het app-manifest en de pictogrammen
   for (const f of fs.readdirSync(path.join(ROOT, "public"))) fs.copyFileSync(path.join(ROOT, "public", f), path.join(out, f));
   // de pagina zelf altijd even nagaan bij de server (dan zie je na een update meteen de nieuwe versie); het nieuws mag 5 minuten bewaard worden
-  fs.writeFileSync(path.join(out, "_headers"), "/news.json\n  Cache-Control: public, max-age=300\n/today.json\n  Cache-Control: public, max-age=300\n/launches.json\n  Cache-Control: no-cache\n/\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n");
+  fs.writeFileSync(path.join(out, "_headers"), SECURITY_HEADERS + "/news.json\n  Cache-Control: public, max-age=300\n/today.json\n  Cache-Control: public, max-age=300\n/launches.json\n  Cache-Control: no-cache\n/\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n");
   console.log("dist/ klaar:", cache.count, "berichten"); process.exit(0);
 }
 
@@ -653,4 +661,5 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { "Content-Type": type }); return res.end(fs.readFileSync(file));
   }
   res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); res.end(page());
-}).listen(PORT, () => { console.log(`Creative AI News draait op http://localhost:${PORT}`); news(); setInterval(refresh, CACHE_MIN * 60e3); });
+// alleen bereikbaar vanaf deze computer, niet vanaf het netwerk
+}).listen(PORT, "127.0.0.1", () => { console.log(`Creative AI News draait op http://localhost:${PORT}`); news(); setInterval(refresh, CACHE_MIN * 60e3); });
