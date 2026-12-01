@@ -295,5 +295,8 @@
  "topicsHint": "Cerca qualsiasi cosa in alto e scegli Segui per aggiungere un argomento tuo.",
  "b:Web": "Web",
  "aboutFind": "Manca un argomento? Cercalo e consultalo online con un tocco; seguilo e resterà nel mio feed, solo per te.",
- "privacyFind": "Se cerchi online, le parole che cerchi vanno al server di questo sito, che le cerca su Bing News o Google News (che non vedono chi sei) e conserva i risultati per qualche giorno, senza conservare chi li ha richiesti. Gli argomenti che segui sono salvati nel tuo browser (e associati al tuo codice di sincronizzazione, se sincronizzi). Per prevenire abusi, il server conta per giorno quante volte cerca ciascun indirizzo internet, usando un codice cifrato che viene eliminato il giorno dopo."
+ "privacyFind": "Se cerchi online, le parole che cerchi vanno al server di questo sito, che le cerca su Bing News o Google News (che non vedono chi sei) e conserva i risultati per qualche giorno, senza conservare chi li ha richiesti. Gli argomenti che segui sono salvati nel tuo browser (e associati al tuo codice di sincronizzazione, se sincronizzi). Per prevenire abusi, il server conta per giorno quante volte cerca ciascun indirizzo internet, usando un codice cifrato che viene eliminato il giorno dopo.",
+ "briefNormal": "Normale",
+ "briefSimple": "💡 Spiegato semplice",
+ "aiSimple": "Spiegato in modo semplice dall'IA a partire dai titoli di oggi"
 }

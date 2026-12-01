@@ -295,5 +295,8 @@
  "topicsHint": "Recherchez ce que vous voulez en haut de la page et choisissez Suivre pour ajouter votre propre thème.",
  "b:Web": "Web",
  "aboutFind": "Un thème vous manque ? Recherchez-le, puis lancez une recherche en ligne d'une simple pression ; suivez-le et il restera dans Mon fil, rien que pour vous.",
- "privacyFind": "Si vous recherchez en ligne, vos termes de recherche sont envoyés au serveur de ce site, qui les recherche sur Bing News ou Google News (ceux-ci ne voient pas qui vous êtes) et conserve les résultats pendant quelques jours, sans garder qui les a demandés. Les thèmes que vous suivez sont conservés dans votre navigateur (et sous votre code de synchronisation si vous synchronisez). Pour éviter les abus, le serveur compte par jour combien de fois chaque adresse internet effectue une recherche, au moyen d'un code brouillé qui est supprimé le lendemain."
+ "privacyFind": "Si vous recherchez en ligne, vos termes de recherche sont envoyés au serveur de ce site, qui les recherche sur Bing News ou Google News (ceux-ci ne voient pas qui vous êtes) et conserve les résultats pendant quelques jours, sans garder qui les a demandés. Les thèmes que vous suivez sont conservés dans votre navigateur (et sous votre code de synchronisation si vous synchronisez). Pour éviter les abus, le serveur compte par jour combien de fois chaque adresse internet effectue une recherche, au moyen d'un code brouillé qui est supprimé le lendemain.",
+ "briefNormal": "Normal",
+ "briefSimple": "💡 Expliqué simplement",
+ "aiSimple": "Expliqué simplement par l'IA à partir des titres du jour"
 }

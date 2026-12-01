@@ -612,16 +612,18 @@ const news = (force) => { if (force || Date.now() - cacheAt > CACHE_MIN * 60e3) 
 
 // versie van de pagina-code: staat in de pagina en in news.json. Laat een browser nog een oude kopie van de pagina zien,
 // dan ziet de pagina het verschil en laadt zichzelf één keer opnieuw.
-// (de vertalingen van de menu's, public/ui-*.json, tellen mee: verandert er een woord, dan haalt de browser het nieuwe bestand op)
+// (de vertalingen van de menu's, public/ui-*.json, en de tool-uitleg, public/tools.json, tellen mee: verandert er een woord, dan haalt de browser het nieuwe op)
 const pageVersion = () => { const h = crypto.createHash("sha1").update(fs.readFileSync(path.join(ROOT, "index.html")));
-  for (const f of fs.readdirSync(path.join(ROOT, "public")).filter((f) => /^ui-[\w-]+\.json$/.test(f)).sort()) h.update(fs.readFileSync(path.join(ROOT, "public", f)));
+  for (const f of fs.readdirSync(path.join(ROOT, "public")).filter((f) => /^(ui-[\w-]+|tools)\.json$/.test(f)).sort()) h.update(fs.readFileSync(path.join(ROOT, "public", f)));
   return h.digest("hex").slice(0, 10); };
-// de eerste 16 creatieve berichten en de eerste 16 van alles zitten al in de pagina, zodat die meteen iets laat zien
+// de eerste 16 creatieve berichten en de eerste 16 van alles zitten al in de pagina, zodat die meteen iets laat zien;
+// de tool-uitleg (public/tools.json) gaat er ook in, die gebruikt de server ook voor de eenvoudige samenvatting
 const page = () => {
   let c = 0;
   const firstItems = cache ? cache.items.filter((i, n) => (i.cr && c++ < 16) || n < 16) : [];
   const first = cache ? JSON.stringify({ ...cache, items: firstItems, status: [], partial: true }).replace(/</g, "\\u003c") : "null";
-  return fs.readFileSync(path.join(ROOT, "index.html"), "utf8").replace("/*FIRST*/null", first).replace('/*V*/""', JSON.stringify(pageVersion()));
+  const tools = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, "public", "tools.json"), "utf8"))).replace(/</g, "\\u003c");
+  return fs.readFileSync(path.join(ROOT, "index.html"), "utf8").replace("/*TOOLS*/{}", () => tools).replace("/*FIRST*/null", first).replace('/*V*/""', JSON.stringify(pageVersion()));
 };
 
 // Beveiliging voor elke pagina en elk bestand: niet in te bedden op andere sites, geen camera/microfoon/locatie, bestandstypes niet raden,

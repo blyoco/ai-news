@@ -287,5 +287,8 @@
  "topicsHint": "Such oben nach etwas Beliebigem und wähle Folgen, um ein eigenes Thema hinzuzufügen.",
  "b:Web": "Web",
  "aboutFind": "Dir fehlt ein Thema? Such danach und schlag es mit einem Tippen online nach; folge ihm, dann bleibt es in Mein Feed, nur für dich.",
- "privacyFind": "Wenn du online suchst, gehen deine Suchbegriffe an den Server dieser Seite, der sie bei Bing News oder Google News nachschlägt (diese sehen nicht, wer du bist) und die Ergebnisse ein paar Tage lang speichert, ohne festzuhalten, wer gefragt hat. Themen, denen du folgst, werden in deinem Browser gespeichert (und unter deinem Sync-Code, wenn du synchronisierst). Um Missbrauch zu verhindern, zählt der Server pro Tag, wie oft von jeder Internetadresse aus gesucht wird, und zwar mit einem unkenntlich gemachten Code, der am nächsten Tag gelöscht wird."
+ "privacyFind": "Wenn du online suchst, gehen deine Suchbegriffe an den Server dieser Seite, der sie bei Bing News oder Google News nachschlägt (diese sehen nicht, wer du bist) und die Ergebnisse ein paar Tage lang speichert, ohne festzuhalten, wer gefragt hat. Themen, denen du folgst, werden in deinem Browser gespeichert (und unter deinem Sync-Code, wenn du synchronisierst). Um Missbrauch zu verhindern, zählt der Server pro Tag, wie oft von jeder Internetadresse aus gesucht wird, und zwar mit einem unkenntlich gemachten Code, der am nächsten Tag gelöscht wird.",
+ "briefNormal": "Normal",
+ "briefSimple": "💡 Einfach erklärt",
+ "aiSimple": "Von KI einfach erklärt, auf Basis der heutigen Schlagzeilen"
 }

@@ -123,37 +123,57 @@ function fits(i, mine) {
 
 // ---- Today: een korte samenvatting van de grootste verhalen, geschreven door de AI van Cloudflare (gratis dagtegoed) ----
 // Hooguit één keer per uur een nieuwe (in KV bewaard), zodat het tegoed ruim genoeg is.
+// Two kinds: the normal briefing, and "simply explained" for people who do not follow AI (what happened, what a tool is, why it matters).
+// Visitors cannot give the AI anything: it only gets the site's own top headlines (today.json) and the site's own tool descriptions (tools.json);
+// a visitor only chooses the page, the kind and the language. And what the AI writes is only shown when it is plain sentences (plainText).
 const AI_MODELS = ["@cf/meta/llama-3.1-8b-instruct-fast", "@cf/meta/llama-3.1-8b-instruct", "@cf/meta/llama-3.2-3b-instruct"];
-async function summarize(env, items, scope) {
-  const list = items.slice(0, 10).map((i, k) => `${k + 1}. ${i.title} (${i.source}${i.n > 1 ? `, covered by ${i.n} sources` : ""})${i.text ? ": " + i.text.slice(0, 160) : ""}`).join("\n");
-  const messages = [
-    { role: "system", content: "You write a short daily news briefing for a website about AI. Use only facts from the headlines you are given. Write 3 or 4 plain sentences in English, at most 90 words in total. No lists, no hype, no introduction such as 'Here is', no closing remark. Mention company and tool names." },
-    { role: "user", content: `Today's biggest ${scope === "creative" ? "creative AI stories (video, image, music, 3D and design)" : "AI stories"}:\n${list}\n\nBriefing:` },
-  ];
+const SIMPLE_V = 1;   // part of the stored key: a new version of the instruction starts a new summary at once
+// only plain sentences: no links, no markup, no code (so a headline in a feed can never make the summary point somewhere else)
+const plainText = (t) => !/https?:|www\.|<|>|\{|\}|`|\[|\]/i.test(t);
+async function summarize(env, items, scope, simple = false, tools = {}) {
+  const top = items.slice(0, simple ? 8 : 10);
+  const list = top.map((i, k) => `${k + 1}. ${i.title} (${i.source}${i.n > 1 ? `, covered by ${i.n} sources` : ""})${i.text ? ": " + i.text.slice(0, 160) : ""}`).join("\n");
+  const what = scope === "creative" ? "creative AI stories (video, image, music, 3D and design)" : "AI stories";
+  let messages;
+  if (simple) {
+    // what the tools in these stories are, from the site's own list, so the AI does not have to guess
+    const names = [...new Set(top.flatMap((i) => (Array.isArray(i.tools) ? i.tools : [])))].filter((n) => typeof tools[n]?.[0] === "string").slice(0, 12);
+    const facts = names.map((n) => `- ${n}: ${tools[n][0]}`).join("\n");
+    messages = [
+      { role: "system", content: "You explain today's AI news to people who do not follow AI and do not know the jargon, such as friends and family. Use only facts from the headlines and descriptions you are given; never guess or add facts. Write 4 to 6 short, plain sentences in English, at most 120 words in total. When you name a tool or company, say in a few words what it is, using the descriptions given. Avoid technical words; if you need one, explain it in a few words. Say what happened and, only where the headlines make it clear, what it means for ordinary people. Write in a calm, friendly tone. No lists, no hype, no introduction such as 'Here is', no closing remark, no links." },
+      { role: "user", content: `Today's biggest ${what}:\n${list}${facts ? `\n\nWhat some names are:\n${facts}` : ""}\n\nPlain explanation:` },
+    ];
+  } else {
+    messages = [
+      { role: "system", content: "You write a short daily news briefing for a website about AI. Use only facts from the headlines you are given. Write 3 or 4 plain sentences in English, at most 90 words in total. No lists, no hype, no introduction such as 'Here is', no closing remark. Mention company and tool names." },
+      { role: "user", content: `Today's biggest ${what}:\n${list}\n\nBriefing:` },
+    ];
+  }
   for (const model of AI_MODELS) {
     try {
-      const r = await env.AI.run(model, { messages, max_tokens: 220, temperature: 0.3 });
+      const r = await env.AI.run(model, { messages, max_tokens: simple ? 320 : 220, temperature: 0.3 });
       let t = typeof r?.response === "string" ? r.response.trim() : "";
-      t = t.replace(/^(here is|here's)[^:]*:\s*/i, "").replace(/^["“]|["”]$/g, "").trim();
-      if (t.length > 60) return t.slice(0, 900);
+      t = t.replace(/^(here is|here's)[^:]*:\s*/i, "").replace(/^(plain explanation|briefing)\s*:\s*/i, "").replace(/^["“]|["”]$/g, "").replace(/\s+/g, " ").trim();
+      if (t.length > 60 && plainText(t)) return t.slice(0, simple ? 1100 : 900);
     } catch {}
   }
   return null;
 }
 async function briefing(env, url) {
   const scope = url.searchParams.get("scope") === "all" ? "all" : "creative", lang = url.searchParams.get("lang") || "";
-  const res = await briefingEn(env, scope);
+  const simple = url.searchParams.get("style") === "simple";
+  const res = await briefingEn(env, scope, simple);
   // in another language: the translation, or the English one when that is not possible right now
-  if (TR_LANGS.has(lang) && res.text) { const t = await briefIn(env, lang, scope, res).catch(() => null); if (t) return json({ ...res, text: t, lang }); }
-  return json(res);
+  if (TR_LANGS.has(lang) && res.text) { const t = await briefIn(env, lang, scope + (simple ? ":simple" : ""), res).catch(() => null); if (t) return json({ ...res, text: t, lang, simple }); }
+  return json({ ...res, simple });
 }
-async function briefingEn(env, scope) {
+async function briefingEn(env, scope, simple = false) {
   const today = await asset(env, "/today.json");
   const items = today[scope] || [], links = items.map((i) => i.link);
-  const key = "brief:" + scope, cur = env.FAVS ? await env.FAVS.get(key, { type: "json" }) : null;
+  const key = "brief:" + scope + (simple ? ":simple" + SIMPLE_V : ""), cur = env.FAVS ? await env.FAVS.get(key, { type: "json" }) : null;
   if (cur?.text && (cur.basis === today.updated || Date.now() - cur.at < 60 * 60e3)) return { text: cur.text, links: cur.links, at: cur.at };
   if (!env.AI || items.length < 3) return { text: cur?.text ?? null, links: cur?.links ?? links, at: cur?.at ?? null };
-  const text = await summarize(env, items, scope);
+  const text = await summarize(env, items, scope, simple, simple ? await asset(env, "/tools.json").catch(() => ({})) : {});
   if (!text) return { text: cur?.text ?? null, links: cur?.links ?? links, at: cur?.at ?? null };
   const at = Date.now();
   if (env.FAVS) await env.FAVS.put(key, JSON.stringify({ basis: today.updated, text, links, at }));

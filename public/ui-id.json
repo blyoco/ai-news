@@ -279,5 +279,8 @@
  "topicsHint": "Cari apa saja di bagian atas, lalu pilih Ikuti untuk menambahkan topik Anda sendiri.",
  "b:Web": "Web",
  "aboutFind": "Merasa ada topik yang kurang? Cari topiknya, lalu temukan di internet dengan sekali ketuk; ikuti topik itu dan ia akan tetap ada di Feed Saya, hanya untuk Anda.",
- "privacyFind": "Jika Anda mencari di internet, kata pencarian Anda dikirim ke server situs ini, yang mencarinya di Bing News atau Google News (mereka tidak melihat siapa Anda) dan menyimpan hasilnya selama beberapa hari, tanpa mencatat siapa yang meminta. Topik yang Anda ikuti disimpan di browser Anda (dan di bawah kode sinkronisasi Anda jika Anda menyinkronkan). Untuk mencegah penyalahgunaan, server menghitung per hari berapa kali setiap alamat internet melakukan pencarian, menggunakan kode yang diacak yang dihapus keesokan harinya."
+ "privacyFind": "Jika Anda mencari di internet, kata pencarian Anda dikirim ke server situs ini, yang mencarinya di Bing News atau Google News (mereka tidak melihat siapa Anda) dan menyimpan hasilnya selama beberapa hari, tanpa mencatat siapa yang meminta. Topik yang Anda ikuti disimpan di browser Anda (dan di bawah kode sinkronisasi Anda jika Anda menyinkronkan). Untuk mencegah penyalahgunaan, server menghitung per hari berapa kali setiap alamat internet melakukan pencarian, menggunakan kode yang diacak yang dihapus keesokan harinya.",
+ "briefNormal": "Biasa",
+ "briefSimple": "💡 Penjelasan sederhana",
+ "aiSimple": "Dijelaskan secara sederhana oleh AI dari berita utama hari ini"
 }

@@ -287,5 +287,8 @@
  "topicsHint": "Zoek bovenaan naar wat je wilt en kies Volg om er een eigen onderwerp van te maken.",
  "b:Web": "Web",
  "aboutFind": "Mis je een onderwerp? Zoek ernaar en zoek het met één tik online op; volg het en het blijft in je Mijn feed staan, alleen voor jou.",
- "privacyFind": "Zoek je online, dan gaan je zoekwoorden naar de server van deze site, die ze opzoekt bij Bing Nieuws of Google Nieuws (die zien niet wie je bent) en de resultaten een paar dagen bewaart, zonder wie erom vroeg. Onderwerpen die je volgt, worden in je browser bewaard (en bij je synccode als je synchroniseert). Tegen misbruik telt de server per dag hoe vaak elk internetadres zoekt, met een onherkenbaar gemaakte code die de volgende dag wordt gewist."
+ "privacyFind": "Zoek je online, dan gaan je zoekwoorden naar de server van deze site, die ze opzoekt bij Bing Nieuws of Google Nieuws (die zien niet wie je bent) en de resultaten een paar dagen bewaart, zonder wie erom vroeg. Onderwerpen die je volgt, worden in je browser bewaard (en bij je synccode als je synchroniseert). Tegen misbruik telt de server per dag hoe vaak elk internetadres zoekt, met een onherkenbaar gemaakte code die de volgende dag wordt gewist.",
+ "briefNormal": "Gewoon",
+ "briefSimple": "💡 Simpel uitgelegd",
+ "aiSimple": "Eenvoudig uitgelegd door AI op basis van de koppen van vandaag"
 }

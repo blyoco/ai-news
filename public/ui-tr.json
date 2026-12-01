@@ -287,5 +287,8 @@
  "topicsHint": "Üstte herhangi bir şeyi ara ve kendi konunu eklemek için Takip et'i seç.",
  "b:Web": "Web",
  "aboutFind": "Bir konu mu eksik? Onu ara ve tek dokunuşla internette bul; takip edersen Akışım'da kalır, yalnızca senin için.",
- "privacyFind": "İnternette arama yaparsan arama kelimelerin bu sitenin sunucusuna gider; sunucu bunları Bing News'te veya Google News'te arar (bunlar kim olduğunu görmez) ve sonuçları, kimin sorduğunu saklamadan birkaç gün tutar. Takip ettiğin konular tarayıcında saklanır (senkronizasyon kullanıyorsan senkronizasyon kodunun altında da). Kötüye kullanımı önlemek için sunucu, her internet adresinin günde kaç kez arama yaptığını, ertesi gün silinen karıştırılmış bir kodla sayar."
+ "privacyFind": "İnternette arama yaparsan arama kelimelerin bu sitenin sunucusuna gider; sunucu bunları Bing News'te veya Google News'te arar (bunlar kim olduğunu görmez) ve sonuçları, kimin sorduğunu saklamadan birkaç gün tutar. Takip ettiğin konular tarayıcında saklanır (senkronizasyon kullanıyorsan senkronizasyon kodunun altında da). Kötüye kullanımı önlemek için sunucu, her internet adresinin günde kaç kez arama yaptığını, ertesi gün silinen karıştırılmış bir kodla sayar.",
+ "briefNormal": "Normal",
+ "briefSimple": "💡 Basit anlatım",
+ "aiSimple": "Bugünün başlıklarından yapay zeka ile basitçe anlatıldı"
 }
