@@ -105,6 +105,10 @@
   .sync .or { color:var(--mute); font-size:13px; }
   .sync .small { font-size:12.5px; color:var(--mute); }
   .sync .smsg { color:var(--accent); font-weight:600; }
+  .sync.slim { padding:8px 14px; box-shadow:none; }
+  .sync.slim .st { font-size:13.5px; color:var(--body); }
+  .sync.slim code { font-size:13px; padding:3px 6px; }
+  .sync .close { margin-left:auto; color:var(--mute); }
   .mine .st svg { fill:#f5b301; vertical-align:-2px; }
   .mine .mtags { display:flex; gap:6px; flex-wrap:wrap; }
   .mine .mtag { background:var(--raise); border-radius:999px; padding:3px 10px; font-size:13px; font-weight:600; }
@@ -378,12 +382,19 @@ function firstTip() {
   try { if (localStorage.getItem("syncTip")) return; localStorage.setItem("syncTip", "1"); } catch { return; }
   toast('Saved to <b>Favorites</b>. Want them on your phone or computer too? <button id="tipGo">Sync my devices</button>', 15000);
 }
+// one small line above your favorites; it opens when you click it (or when there is something to tell)
+let syncOpen = false;
+const syncSlim = () => !syncOpen && !syncMsg;
 function syncHTML() {
   const msg = syncMsg ? `<p class="smsg">${esc(syncMsg)}</p>` : "";
-  if (sync) return `<div class="st"><b>✓ Favorites and My feed synced</b><span>Code <code>${fmtCode(sync.code)}</code></span><button id="syncLink">${navigator.share ? "Share link" : "Copy link"}</button><button id="syncStop">Stop syncing</button></div>
+  const close = '<button class="lnk close" id="syncLess" aria-label="Close">Close</button>';
+  if (syncSlim()) return sync
+    ? `<div class="st"><span>✓ Synced with your other devices · code <code>${fmtCode(sync.code)}</code></span><button class="lnk" id="syncMore">Manage</button></div>`
+    : `<div class="st"><span>Want these on your phone or computer too?</span><button class="lnk" id="syncMore">Sync your devices</button></div>`;
+  if (sync) return `<div class="st"><b>✓ Favorites and My feed synced</b><span>Code <code>${fmtCode(sync.code)}</code></span><button id="syncLink">${navigator.share ? "Share link" : "Copy link"}</button><button id="syncStop">Stop syncing</button>${close}</div>
     <p>On your other phone or computer: open this site, tap <b>♥ Favorites</b> and enter this code, or open the link there. Your favorites and My feed then stay the same everywhere. Keep the code to yourself: anyone who has it can see and change this list.</p>
     <p class="small">${sync.at ? "Last synced " + (Date.now() - sync.at < 60e3 ? "just now" : ago(new Date(sync.at).toISOString())) + ". " : ""}<button class="lnk" id="syncDel">Delete the synced list from the server</button></p>${msg}`;
-  return `<div class="st"><b>See your favorites and My feed on all your devices</b></div>
+  return `<div class="st"><b>See your favorites and My feed on all your devices</b>${close}</div>
     <p>No account needed. Create a sync code here and enter it on your phone or computer, or enter a code you already have.</p>
     <div class="sf2"><button id="syncNew" class="pri">Create sync code</button><span class="or">or</span><input id="syncIn" placeholder="Enter a code" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Sync code"><button id="syncGo">Connect</button></div>${msg}`;
 }
@@ -534,7 +545,7 @@ function render() {
   const rel = !fav && f.kind === "all" && !q ? data.items.filter((i) => ms(i) && kindOf(i) === "New models" && i.date && Date.now() - new Date(i.date) < 7 * 864e5 && mc(i) && mp(i) && mt(i) && (!src || i.source === src)).slice(0, 14) : [];
   $("#rel").hidden = !rel.length;
   // Favorites: the sync box on top (only rebuilt when it changes, so typing a code is not interrupted)
-  const sb = $("#syncBox"); sb.hidden = !fav;
+  const sb = $("#syncBox"); sb.hidden = !fav; sb.classList.toggle("slim", syncSlim());
   if (fav) { const h = syncHTML(); if (sb.dataset.h !== h) { const typed = $("#syncIn")?.value || ""; sb.innerHTML = h; sb.dataset.h = h; if ($("#syncIn")) $("#syncIn").value = typed; } }
   // My feed: what you follow, or the screen to choose it
   const mf = f.scope === MINE, mb = $("#mineBox"); mb.hidden = !mf;
@@ -553,7 +564,7 @@ function render() {
   const pick = f.tool && f.tool !== slug(BOTH) ? "t:" + f.tool : f.craft ? "c:" + f.craft : f.topic ? "p:" + f.topic : f.kind !== "all" ? "k:" + f.kind : "";
   const n = new Set(data.items.map((i) => i.source)).size;
   const nf = fav ? all.filter((i) => favLinks.has(i.link)).length : 0;
-  $("#info").innerHTML = (fav ? `<span>${nf} ${nf === 1 ? "favorite" : "favorites"} · saved in this browser</span>`
+  $("#info").innerHTML = (fav ? `<span>${nf} ${nf === 1 ? "favorite" : "favorites"} · newest saved first</span>`
     : data.partial ? "Loading the rest…"
     : `<span>${all.length} ${all.length === 1 ? "story" : "stories"} · ${n} ${n === 1 ? "source" : "sources"} · updated ${new Date(data.updated).toLocaleString("en-GB", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}${data.busy ? " · fetching new stories…" : ""}</span>`)
       + (pick ? `<button id="mineBtn" data-key="${pick}" class="${inMine(pick) ? "on" : ""}" title="My feed shows everything about your choices">${inMine(pick) ? "★ In My feed: " : "☆ Add to My feed: "}${esc(mineName(pick))}</button>` : "");
@@ -577,7 +588,12 @@ document.addEventListener("click", (e) => {
   if (b.id === "moreBtn") { shown += 48; return render(); }
   const toggle = (cur, v) => (cur === v && !b.classList.contains("tg") ? "" : v);   // a chip switches off again, a tag on a card always selects
   if (b.id === "clearBtn") { f = blank(f.scope); $("#q").value = ""; $("#src").value = ""; pendingSrc = ""; $("#when").value = "7"; }
-  else if (b.dataset.scope) { f.scope = b.dataset.scope; ghosts = []; if (f.scope === "creative") f.topic = ""; }
+  else if (b.dataset.scope) {
+    const s = b.dataset.scope; ghosts = [];
+    // Favorites and My feed always open with everything in them (newest first); the tabs and chips above then narrow it down
+    if (s === FAV || s === MINE) { f = blank(s); $("#q").value = ""; $("#src").value = ""; pendingSrc = ""; syncOpen = false; }
+    else { f.scope = s; if (s === "creative") f.topic = ""; }
+  }
   else if (b.dataset.kind) f.kind = b.dataset.kind;
   else if (b.dataset.craft) f.craft = toggle(f.craft, b.dataset.craft);
   else if (b.dataset.topic) { f.topic = toggle(f.topic, b.dataset.topic); if (f.scope === "creative") f.scope = ALL; }
@@ -586,11 +602,13 @@ document.addEventListener("click", (e) => {
 });
 // sync buttons in Favorites and the message at the bottom
 document.addEventListener("click", async (e) => {
-  const b = e.target.closest("#syncNew,#syncGo,#syncLink,#syncStop,#syncDel,#tipGo,#mineGo,.toast .x");
+  const b = e.target.closest("#syncNew,#syncGo,#syncLink,#syncStop,#syncDel,#syncMore,#syncLess,#tipGo,#mineGo,.toast .x");
   if (!b) return;
   if (b.matches(".toast .x")) { $("#toast").hidden = true; return; }
   if (b.id === "mineGo") { $("#toast").hidden = true; f = blank(MINE); writeHash(); reset(); return; }
-  if (b.id === "tipGo") { $("#toast").hidden = true; f.scope = FAV; writeHash(); reset(); return; }
+  if (b.id === "tipGo") { $("#toast").hidden = true; f = blank(FAV); syncOpen = true; writeHash(); reset(); return; }
+  if (b.id === "syncMore") { syncOpen = true; return render(); }
+  if (b.id === "syncLess") { syncOpen = false; syncMsg = ""; return render(); }
   if (b.id === "syncNew") return createCode();
   if (b.id === "syncGo") return connect($("#syncIn").value);
   if (b.id === "syncStop") { sync = null; saveSync(); syncMsg = "Syncing stopped on this device. Your favorites are still here."; return render(); }
