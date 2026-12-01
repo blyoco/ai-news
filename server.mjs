@@ -640,6 +640,9 @@ if (process.argv.includes("--build")) {
   fs.writeFileSync(path.join(out, "news.json"), JSON.stringify({ ...cache, v: pageVersion() }));
   fs.writeFileSync(path.join(out, "today.json"), JSON.stringify(todayFile()));
   fs.writeFileSync(path.join(out, "launches.json"), JSON.stringify(launchesFile()));
+  // vingerafdruk van elke kop + intro (met " nl" voor Nederlandse bronnen): de Worker vertaalt alleen tekst die echt van de site komt
+  const fp = (i) => crypto.createHash("sha256").update(i.title + "\n" + (i.text || ""), "utf8").digest("hex").slice(0, 24) + (i.topics?.includes("Dutch") ? " nl" : "");
+  fs.writeFileSync(path.join(out, "tk.txt"), "\n" + cache.items.map(fp).join("\n") + "\n");
   const html = page();
   fs.writeFileSync(path.join(out, "index.html"), html);
   // vaste bestanden: de service worker (meldingen), het app-manifest en de pictogrammen

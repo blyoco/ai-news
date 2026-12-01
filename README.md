@@ -17,7 +17,7 @@ Sources are in `FEEDS`. Sources without a flag are creative sources: all their s
 - **Tool pages**: choose one tool and you get what it is, its official site, stories this week, a 14-day graph and the latest launch (`TOOL_INFO` in `index.html`).
 - **Watch mode**: YouTube videos play inside the site (privacy-enhanced mode), one after the other.
 - **New since your last visit**: a red dot on stories that came out since you were last here (kept in the browser).
-- **Read in your language**: articles open through Google Translate (setting under Filters; videos stay on YouTube).
+- **Read in your language** (setting under Filters): the headlines, intros and the Today summary are shown in the chosen language, and articles open through Google Translate (videos stay on YouTube). The Worker translates with Cloudflare's translation model `@cf/meta/m2m100-1.2b` (`/api/translate`), only titles and intros whose fingerprint is in `tk.txt` (written by the build), so nobody can get their own text onto the site this way. Each translation is made once and kept for everybody in a Durable Object (`Translations`, SQLite, free plan), at most 1500 new ones a day; Dutch sources stay Dutch for Dutch readers. The browser also keeps the last 600 (localStorage `tr2:<language>`).
 - **Alerts**: browser notifications (Web Push) for new launches that fit My feed. `public/sw.js` shows them; the Worker sends an empty push every 15 minutes when `launches.json` has something new for a subscriber (VAPID keys made by the Worker itself and kept in KV). On iPhone this works after "Add to Home Screen".
 - **App**: `public/manifest.webmanifest` and icons, so the site can be installed.
 

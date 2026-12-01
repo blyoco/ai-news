@@ -6,6 +6,10 @@
 //   Per code staat in Workers KV (binding FAVS) alleen de lijst bewaarde berichten: geen naam, e-mail of IP-adres.
 //   Wrangler maakt de KV-opslag zelf aan bij de eerste deploy.
 
+// - Vertalen: /api/translate vertaalt koppen en intro's van de site naar de gekozen taal (zie onderaan bij "The news in your language").
+
+import { DurableObject } from "cloudflare:workers";
+
 const ABC = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";      // geen 0/O en 1/I/L: makkelijk over te tikken
 const CODE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{10}$/;
 // een lijst die een jaar niet gebruikt wordt, verdwijnt vanzelf; een opgeslagen lijst is hooguit 1 MB (niemand kan de opslag volstoppen)
@@ -133,17 +137,23 @@ async function summarize(env, items, scope) {
   return null;
 }
 async function briefing(env, url) {
-  const scope = url.searchParams.get("scope") === "all" ? "all" : "creative";
+  const scope = url.searchParams.get("scope") === "all" ? "all" : "creative", lang = url.searchParams.get("lang") || "";
+  const res = await briefingEn(env, scope);
+  // in another language: the translation, or the English one when that is not possible right now
+  if (TR_LANGS.has(lang) && res.text) { const t = await briefIn(env, lang, scope, res).catch(() => null); if (t) return json({ ...res, text: t, lang }); }
+  return json(res);
+}
+async function briefingEn(env, scope) {
   const today = await asset(env, "/today.json");
   const items = today[scope] || [], links = items.map((i) => i.link);
   const key = "brief:" + scope, cur = env.FAVS ? await env.FAVS.get(key, { type: "json" }) : null;
-  if (cur?.text && (cur.basis === today.updated || Date.now() - cur.at < 60 * 60e3)) return json({ text: cur.text, links: cur.links, at: cur.at });
-  if (!env.AI || items.length < 3) return json({ text: cur?.text ?? null, links: cur?.links ?? links, at: cur?.at ?? null });
+  if (cur?.text && (cur.basis === today.updated || Date.now() - cur.at < 60 * 60e3)) return { text: cur.text, links: cur.links, at: cur.at };
+  if (!env.AI || items.length < 3) return { text: cur?.text ?? null, links: cur?.links ?? links, at: cur?.at ?? null };
   const text = await summarize(env, items, scope);
-  if (!text) return json({ text: cur?.text ?? null, links: cur?.links ?? links, at: cur?.at ?? null });
+  if (!text) return { text: cur?.text ?? null, links: cur?.links ?? links, at: cur?.at ?? null };
   const at = Date.now();
   if (env.FAVS) await env.FAVS.put(key, JSON.stringify({ basis: today.updated, text, links, at }));
-  return json({ text, links, at });
+  return { text, links, at };
 }
 
 // ---- Alerts: browsermeldingen (Web Push) als er iets nieuws uitkomt dat bij iemands My feed past ----
@@ -204,6 +214,107 @@ async function alerts(env) {
   }
 }
 
+// ---- The news in your language: titles and intros translated by Cloudflare's translation model (m2m100, free daily allowance) ----
+// Only real stories from the site are translated: the build writes a fingerprint of every title + intro to tk.txt, and the Worker
+// checks each one against it. So nobody can put their own text on the site through this, and the allowance only goes to the site's news.
+// m2m100 only translates, it does not follow instructions, so a headline can never tell it to write something else.
+// Every translation is made once and kept for everyone who reads in that language (Durable Object "Translations", SQLite),
+// at most TR_DAY new ones a day; after that the site simply shows English until the next day.
+const TR_LANGS = new Set(["nl", "fr", "de", "es", "it", "pt", "pl", "tr", "uk", "ar", "hi", "id", "ja", "ko", "zh-CN"]);
+const TR_MODEL = "@cf/meta/m2m100-1.2b", TR_DAY = 1500, TR_ASK = 40, TR_MAKE = 12, TR_KEEP = 60 * 864e5;
+const shorten = (s, n) => (s.length > n ? s.slice(0, n).replace(/\s+\S*$/, "") + "…" : s);
+const fingerprint = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 24);
+
+export class Translations extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec("CREATE TABLE IF NOT EXISTS tr (lang TEXT NOT NULL, k TEXT NOT NULL, t TEXT NOT NULL, x TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (lang, k))");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS used (day TEXT PRIMARY KEY, n INTEGER NOT NULL)");
+  }
+  // what is already translated, and how many new ones may be made now (counted against the daily maximum)
+  begin(lang, keys, max) {
+    keys = keys.slice(0, TR_ASK);
+    const found = keys.length ? this.sql.exec(`SELECT k, t, x FROM tr WHERE lang = ? AND k IN (${keys.map(() => "?").join(",")})`, lang, ...keys).toArray().map((r) => [r.k, r.t, r.x]) : [];
+    const want = Math.min(max, keys.length - found.length);
+    if (want <= 0) return { found, allowed: 0, full: false };
+    const day = new Date().toISOString().slice(0, 10);
+    const row = this.sql.exec("SELECT n FROM used WHERE day = ?", day).toArray()[0];
+    if (!row) {   // the first one of a new day: forget translations older than 60 days
+      this.sql.exec("DELETE FROM used WHERE day < ?", day);
+      this.sql.exec("DELETE FROM tr WHERE at < ?", Date.now() - TR_KEEP);
+    }
+    const used = row?.n || 0, allowed = Math.max(0, Math.min(want, TR_DAY - used));
+    this.sql.exec("INSERT INTO used (day, n) VALUES (?, ?) ON CONFLICT(day) DO UPDATE SET n = excluded.n", day, used + allowed);
+    return { found, allowed, full: allowed < want };
+  }
+  save(lang, rows) {
+    const now = Date.now();
+    for (const [k, t, x] of rows.slice(0, TR_ASK)) this.sql.exec("INSERT OR REPLACE INTO tr (lang, k, t, x, at) VALUES (?, ?, ?, ?, ?)", lang, k, t, x, now);
+  }
+}
+const trStore = (env) => env.TR.get(env.TR.idFromName("all"));
+
+// one piece of text; null when it did not work (then nothing is kept and the site shows the original)
+async function translateText(env, text, from, to) {
+  if (!text) return "";
+  if (!env.AI) return env.FAKE_AI ? `[${to}] ${text}` : null;   // FAKE_AI: only in the local test setup
+  try {
+    const r = await env.AI.run(TR_MODEL, { text, source_lang: from, target_lang: to === "zh-CN" ? "zh" : to });
+    const t = typeof r?.translated_text === "string" ? r.translated_text.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim() : "";
+    return t ? t.slice(0, text.length * 3 + 40) : null;
+  } catch { return null; }
+}
+
+// POST {lang, items: [[title, intro], ...]} -> {tr: [[title, intro] | null (not yet, ask again) | 0 (never: not from the site, or already that language)]}
+async function translate(request, env) {
+  if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
+  if (!env.TR) return json({ error: "translation is not set up" }, 503);
+  const body = await request.text(); if (body.length > 60000) throw new TooBig("too big");
+  let j; try { j = JSON.parse(body); } catch { throw new BadRequest("no json"); }
+  const lang = str(j?.lang, 8); if (!TR_LANGS.has(lang)) throw new BadRequest("unknown language");
+  const items = (Array.isArray(j?.items) ? j.items : []).slice(0, TR_ASK).map((x) => [str(x?.[0], 400), str(x?.[1], 400)]);
+  const r = await env.ASSETS.fetch(new Request("https://assets.local/tk.txt"));
+  if (!r.ok) return json({ error: "translation is not set up" }, 503);
+  const list = await r.text(), to = lang.slice(0, 2);
+  const keys = await Promise.all(items.map(([t, x]) => fingerprint(t + "\n" + x)));
+  // the language a story is in: English, or Dutch for the Dutch news sources; "" = not a story from this site
+  const from = keys.map((k) => (list.includes("\n" + k + "\n") ? "en" : list.includes("\n" + k + " nl\n") ? "nl" : ""));
+  const can = (n) => from[n] && from[n] !== to;
+  const ask = [...new Set(keys.filter((k, n) => can(n)))];
+  const done = new Map();
+  let wait = false;
+  if (ask.length) {
+    const store = trStore(env), { found, allowed, full } = await store.begin(lang, ask, TR_MAKE);
+    for (const [k, t, x] of found) done.set(k, [t, x]);
+    wait = full;
+    const todo = ask.filter((k) => !done.has(k)).slice(0, allowed);
+    const made = await Promise.all(todo.map(async (k) => {
+      const n = keys.indexOf(k), [t, x] = items[n];
+      const [tt, tx] = await Promise.all([translateText(env, t, from[n], lang), translateText(env, shorten(x, 200), from[n], lang)]);
+      return tt && tx !== null ? [k, tt, tx] : null;
+    }));
+    const rows = made.filter(Boolean);
+    if (rows.length < todo.length) wait = true;   // the translation service did not answer for some: try again later
+    if (rows.length) { await store.save(lang, rows); for (const [k, t, x] of rows) done.set(k, [t, x]); }
+  }
+  return json({ tr: keys.map((k, n) => done.get(k) || (can(n) ? null : 0)), wait });
+}
+
+// the daily summary in the chosen language (one translation per summary and language, kept like the stories)
+async function briefIn(env, lang, scope, res) {
+  if (!env.TR || !res.text || !res.at) return null;
+  const store = trStore(env), key = `brief:${scope}:${res.at}`, { found, allowed } = await store.begin(lang, [key], 1);
+  if (found.length) return found[0][1];
+  if (!allowed) return null;
+  const parts = res.text.match(/[^.!?]+[.!?]+["”’)]*\s*|[^.!?]+$/g)?.map((s) => s.trim()).filter(Boolean).slice(0, 8) ?? [];
+  const out = await Promise.all(parts.map((s) => translateText(env, s, "en", lang)));
+  if (!out.length || out.some((s) => !s)) return null;
+  const text = out.join(" ").slice(0, 1500);
+  await store.save(lang, [[key, text, ""]]);
+  return text;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url), p = url.pathname;
@@ -214,6 +325,7 @@ export default {
     }
     if (p === "/api/sync" || p.startsWith("/api/sync/")) { try { return await sync(request, env, p); } catch (e) { return fail(e); } }
     if (p === "/api/briefing") { try { return await briefing(env, url); } catch (e) { return fail(e); } }
+    if (p === "/api/translate") { try { return await translate(request, env); } catch (e) { return fail(e); } }
     if (p.startsWith("/api/push/")) { try { return await push(request, env, p); } catch (e) { return fail(e); } }
     return env.ASSETS.fetch(request);
   },

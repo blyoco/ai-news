@@ -9,5 +9,8 @@
   // opslag voor de favorieten-sync, de briefing en de meldingen; zonder "id" maakt Wrangler de KV-opslag zelf aan en houdt die daarna aan
   "kv_namespaces": [{ "binding": "FAVS" }],
   // de AI van Cloudflare voor de dagelijkse samenvatting (gratis dagtegoed)
-  "ai": { "binding": "AI" }
+  "ai": { "binding": "AI" },
+  // bewaarde vertalingen (koppen en intro's in de gekozen taal), één keer gemaakt en daarna voor iedereen; SQLite, ook op het gratis plan
+  "durable_objects": { "bindings": [{ "name": "TR", "class_name": "Translations" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Translations"] }]
 }

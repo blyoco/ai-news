@@ -288,7 +288,7 @@
     <div class="controls">
       <select id="when" aria-label="Time"><option value="1">Today</option><option value="3">Last 3 days</option><option value="7" selected>This week</option><option value="30">This month</option><option value="0">Any time</option></select>
       <select id="src" aria-label="Source"><option value="">All sources</option></select>
-      <select id="lang" aria-label="Read articles in your language" title="Read articles in your language (via Google Translate)"></select>
+      <select id="lang" aria-label="Read the news in your language" title="Read the news in your language (translated by AI)"></select>
       <span class="view"><button data-v="grid" title="Tiles">▦ Tiles</button><button data-v="list" title="List">☰ List</button></span>
     </div>
   </div>
@@ -312,8 +312,8 @@
   <section id="rel" class="rel" hidden><h2>Out this week</h2><div id="strip" class="strip"></div></section>
   <main id="list" class="grid"><div class="end">Loading…</div></main>
   <footer>
-    <p><b>About.</b> Creative AI News puts creative AI first: new video, image, music and 3D models the moment they come out, tutorials, workflows, tips and reviews from AI creators, and what happens in film, music and design. Switch to <b>All AI news</b> for everything else: Claude, ChatGPT, coding, agents, business, research, chips, policy and Dutch AI news. Make <b>My feed</b> with only what you follow, tap the heart on any story to keep it in <b>Favorites</b>, and sync both to your other devices with a code, no account needed. <b>Today</b> sums up the biggest stories (written by AI, so check the originals), 🔥 shows how many sources cover the same story, ▶ plays videos one after the other, and you can get alerts and read articles in your own language. It collects headlines and short excerpts from public feeds and YouTube channels and links to the originals. All articles, videos, excerpts and images belong to their makers. Updated every 15 minutes.</p>
-    <p><b>Privacy.</b> This site uses no cookies, no tracking and no analytics. Your view, light/dark choice, My feed, favorites and last filters are stored only in your own browser. If you turn on sync in Favorites, your list of favorite stories (their links, titles and excerpts) and your My feed choices, nothing else (no name, e-mail or IP address), is also kept on this site's server under your sync code, so your other devices can open it. Anyone who has the code can see and change that list. You can delete it there at any time, and a list that is not used for a year is deleted automatically. If you turn on alerts, the server keeps the address your browser gives for notifications and your My feed choices, until you turn alerts off. Videos play through YouTube's privacy-enhanced mode, only after you press play. If you choose a language, articles open through Google Translate. The daily summary is written by Cloudflare's AI from the headlines; it gets no data about you. Images are loaded directly from the publishers' websites.</p>
+    <p><b>About.</b> Creative AI News puts creative AI first: new video, image, music and 3D models the moment they come out, tutorials, workflows, tips and reviews from AI creators, and what happens in film, music and design. Switch to <b>All AI news</b> for everything else: Claude, ChatGPT, coding, agents, business, research, chips, policy and Dutch AI news. Make <b>My feed</b> with only what you follow, tap the heart on any story to keep it in <b>Favorites</b>, and sync both to your other devices with a code, no account needed. <b>Today</b> sums up the biggest stories (written by AI, so check the originals), 🔥 shows how many sources cover the same story, ▶ plays videos one after the other, and you can get alerts and read the news in your own language. It collects headlines and short excerpts from public feeds and YouTube channels and links to the originals. All articles, videos, excerpts and images belong to their makers. Updated every 15 minutes.</p>
+    <p><b>Privacy.</b> This site uses no cookies, no tracking and no analytics. Your view, light/dark choice, My feed, favorites and last filters are stored only in your own browser. If you turn on sync in Favorites, your list of favorite stories (their links, titles and excerpts) and your My feed choices, nothing else (no name, e-mail or IP address), is also kept on this site's server under your sync code, so your other devices can open it. Anyone who has the code can see and change that list. You can delete it there at any time, and a list that is not used for a year is deleted automatically. If you turn on alerts, the server keeps the address your browser gives for notifications and your My feed choices, until you turn alerts off. Videos play through YouTube's privacy-enhanced mode, only after you press play. If you choose a language, the headlines and intros are translated on this site's server by Cloudflare's translation model (only the public headlines, nothing about you), and articles open through Google Translate. The daily summary is written by Cloudflare's AI from the headlines; it gets no data about you. Images are loaded directly from the publishers' websites.</p>
     <p class="small"><button class="lnk" id="installBtn" hidden>Install Creative AI News as an app</button></p>
     <p class="made">Made by <b>Rodney Balai</b> · <a href="https://www.balai.music" target="_blank" rel="noopener">balai.music</a> · <a href="https://www.visualdj.music" target="_blank" rel="noopener">visualdj.music</a> · <a id="mail" href="#">Contact</a></p>
     <details><summary>Sources</summary><ul id="status"></ul></details>
@@ -531,7 +531,58 @@ let lang = ""; try { lang = localStorage.getItem("lang") || ""; } catch {}
 const isYT = (i) => !!(i.yt || / · YouTube$/.test(i.source || "") || /youtube\.com|youtu\.be/.test(i.link || ""));
 const WEB = /^https?:\/\//i;   // only real web links can be clicked (a "javascript:" link would be code)
 const linkOf = (i) => (!WEB.test(i.link || "") ? "#" : lang && !isYT(i) ? `https://translate.google.com/translate?sl=auto&tl=${lang}&hl=${lang}&u=${encodeURIComponent(i.link)}` : i.link);
-function setLang(v) { lang = v; try { localStorage.setItem("lang", v); } catch {} $("#lang").value = v; render(); }
+function setLang(v) { lang = v; try { localStorage.setItem("lang", v); } catch {} $("#lang").value = v; document.documentElement.lang = v || "en"; loadTr(); render(); }
+const langName = () => (LANGS.find(([c]) => c === lang) || ["", ""])[1];
+const LANG_ON = () => `Headlines and intros are now shown in ${langName()} (translated by AI, the first time takes a few seconds). Articles open through Google Translate. Change it under Filters.`;
+
+// the overview in your language: titles and intros translated on the server (Cloudflare's translation model), once for everybody,
+// and kept in this browser too. Shown as plain text, like everything else. Dutch news stays as it is for Dutch readers.
+let tr = new Map(), trFail = new Set(), trBusy = false, trPause = 0, trT = 0;
+const trKey = () => "tr2:" + lang;
+function loadTr() {
+  tr = new Map(); trFail = new Set(); trPause = 0;
+  if (lang) try { tr = new Map(JSON.parse(localStorage.getItem(trKey()) || "[]")); } catch {}
+}
+function saveTr() { try { localStorage.setItem(trKey(), JSON.stringify([...tr].slice(-600))); } catch {} }
+// a story is known by its link plus the length of its title and intro (two stories can share a link)
+const tk = (i) => i.link + "#" + i.title.length + "#" + (i.text || "").length;
+const trOf = (i) => (lang ? tr.get(tk(i)) : null);
+const T = (i) => trOf(i)?.[0] || i.title;
+const X = (i) => trOf(i)?.[1] || i.text || "";
+const isDutch = (i) => topicsOf(i).includes("Dutch");
+// after a render: ask for what is on screen, top of the page first
+function queueTr() { clearTimeout(trT); trT = setTimeout(pumpTr, 250); }
+async function pumpTr() {
+  if (!lang || trBusy || Date.now() < trPause || !data) return;
+  trBusy = true;
+  const want = lang, by = new Map([...favItems(), ...data.items].map((i) => [tk(i), i]));
+  try {
+    for (let round = 0; round < 8 && lang === want; round++) {
+      const seen = new Set(), batch = [];
+      for (const el of document.querySelectorAll("[data-tt]")) {
+        const i = by.get(el.dataset.tt);
+        if (!i || seen.has(tk(i)) || trOf(i) || trFail.has(tk(i)) || (lang === "nl" && isDutch(i))) continue;
+        seen.add(tk(i)); batch.push(i); if (batch.length === 40) break;
+      }
+      if (!batch.length) break;
+      const r = await fetch("/api/translate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lang: want, items: batch.map((i) => [i.title, i.text || ""]) }) });
+      if (!r.ok) { trPause = Date.now() + 10 * 60e3; break; }
+      const d = await r.json(); let got = 0;
+      batch.forEach((i, n) => { const x = d.tr?.[n]; if (x === 0) trFail.add(tk(i)); else if (Array.isArray(x)) { tr.set(tk(i), [String(x[0]), String(x[1] || "")]); got++; } });
+      if (lang !== want) break;
+      if (got) { saveTr(); applyTr(); }
+      if (d.wait) { trPause = Date.now() + 15 * 60e3; break; }   // the daily maximum is reached, or the service is busy: English for now
+      if (!got) break;
+    }
+  } catch { trPause = Date.now() + 60e3; }
+  trBusy = false;
+}
+// put the translations into what is already on screen (no full redraw, so nothing jumps)
+function applyTr() {
+  const by = new Map([...favItems(), ...data.items].map((i) => [tk(i), i]));
+  for (const el of document.querySelectorAll("[data-tt]")) { const i = by.get(el.dataset.tt); if (i && trOf(i) && el.textContent !== T(i)) el.textContent = T(i); }
+  for (const el of document.querySelectorAll("[data-tx]")) { const i = by.get(el.dataset.tx); if (i && trOf(i) && el.textContent !== X(i)) el.textContent = X(i); }
+}
 // first visit with a browser in another language: offer it once
 function suggestLang() {
   let asked = ""; try { asked = localStorage.getItem("langAsked") || ""; } catch {}
@@ -539,7 +590,7 @@ function suggestLang() {
   const nav = (navigator.language || "").toLowerCase(), code = nav.startsWith("zh") ? "zh-CN" : nav.split("-")[0];
   const l = LANGS.find(([c]) => c && c === code); if (!l) return;
   try { localStorage.setItem("langAsked", "1"); } catch {}
-  toast(`Read the articles in ${l[1]}? <button id="langYes" data-lang="${l[0]}">Yes, translate</button>`, 15000);
+  toast(`Read the news in ${l[1]}? <button id="langYes" data-lang="${l[0]}">Yes, translate</button>`, 15000);
 }
 
 // ---------- new since your last visit (kept in this browser only) ----------
@@ -562,7 +613,7 @@ const heat = (i) => (i.n > 1 && i.c ? `<button class="heat" data-cluster="${esc(
 function openSheet(c) {
   const list = data.items.filter((i) => i.c === c); if (!list.length) return;
   $("#sheetTitle").textContent = `${list[0].n} sources cover this story`;
-  $("#sheetList").innerHTML = list.map((i) => `<li><a href="${esc(linkOf(i))}" target="_blank" rel="noopener">${esc(i.title)}</a><span>${esc(i.source)} · ${ago(i.date)}</span></li>`).join("");
+  $("#sheetList").innerHTML = list.map((i) => `<li><a href="${esc(linkOf(i))}" target="_blank" rel="noopener" data-tt="${esc(tk(i))}">${esc(T(i))}</a><span>${esc(i.source)} · ${ago(i.date)}</span></li>`).join("");
   $("#sheet").hidden = false; document.body.classList.add("noscroll"); $("#sheetClose").focus();
 }
 function closeSheet() { $("#sheet").hidden = true; if ($("#player").hidden) document.body.classList.remove("noscroll"); }
@@ -602,15 +653,15 @@ function topToday(pool) {
 // the AI summary comes from the server (Creative and All AI news); while it loads, three grey lines
 const briefs = {};
 async function loadBrief(sc) {
-  if (sc in briefs) return; briefs[sc] = { loading: true };
-  try { const r = await fetch("/api/briefing?scope=" + sc, { cache: "no-store" }); briefs[sc] = r.ok ? await r.json() : {}; } catch { briefs[sc] = {}; }
+  const k = sc + ":" + lang; if (k in briefs) return; briefs[k] = { loading: true };
+  try { const r = await fetch("/api/briefing?scope=" + sc + (lang ? "&lang=" + encodeURIComponent(lang) : ""), { cache: "no-store" }); briefs[k] = r.ok ? await r.json() : {}; } catch { briefs[k] = {}; }
   render();
 }
 let todayMore = false;
 const todayKey = () => new Date().toISOString().slice(0, 10);
 const todayClosed = () => { try { return localStorage.getItem("todayClosed") === todayKey(); } catch { return false; } };
 function todayHTML(pool) {
-  const sc = f.scope === ALL ? "all" : f.scope === "creative" ? "creative" : "", b = sc ? briefs[sc] : null;
+  const sc = f.scope === ALL ? "all" : f.scope === "creative" ? "creative" : "", b = sc ? briefs[sc + ":" + lang] : null;
   const by = new Map(data.items.map((i) => [i.link, i]));
   let top = b?.links?.length ? b.links.map((l) => by.get(l)).filter((i) => i && ms(i)) : [];
   if (top.length < 3) top = topToday(pool);
@@ -618,10 +669,10 @@ function todayHTML(pool) {
   const title = f.scope === ALL ? "Today in AI" : f.scope === MINE ? "Today in My feed" : "Today in creative AI";
   if (todayClosed()) return `<div class="st"><span>☀️ ${title}</span><button class="lnk" id="todayOpen">Show</button></div>`;
   const text = b?.loading ? '<p class="brief loading"><span></span><span></span><span></span></p>'
-    : b?.text ? `<p class="brief" title="AI summary of today's headlines">${esc(b.text)}</p><span class="ainote">AI summary of today's headlines · check the originals</span>` : "";
+    : b?.text ? `<p class="brief" title="AI summary of today's headlines">${esc(b.text)}</p><span class="ainote">AI summary of today's headlines${b.lang ? " · translated" : ""} · check the originals</span>` : "";
   const rise = rising(pool), firstN = wide.matches ? 5 : 3;   // a phone shows 3, so the news itself starts soon
   return `<div class="st"><b>☀️ ${title}</b><span class="small">${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</span><button class="lnk close" id="todayClose">Hide today</button></div>${text}
-    <ol class="tlist">${top.slice(0, todayMore ? 10 : firstN).map((i) => `<li><a href="${esc(linkOf(i))}" target="_blank" rel="noopener">${esc(i.title)}</a><span>${heat(i)}${i.n > 1 ? " · " : ""}${esc(i.source)} · ${ago(i.date)}</span></li>`).join("")}</ol>
+    <ol class="tlist">${top.slice(0, todayMore ? 10 : firstN).map((i) => `<li><a href="${esc(linkOf(i))}" target="_blank" rel="noopener" data-tt="${esc(tk(i))}">${esc(T(i))}</a><span>${heat(i)}${i.n > 1 ? " · " : ""}${esc(i.source)} · ${ago(i.date)}</span></li>`).join("")}</ol>
     ${top.length > firstN ? `<button class="lnk" id="todayMore">${todayMore ? "Show fewer" : `Show all ${top.length}`}</button>` : ""}
     ${rise.length ? `<div class="rise"><span class="lbl">Rising this week</span>${rise.map(([t, s]) => `<button class="chip" data-tool="${slug(t)}">${esc(t)} <span class="up">${growthLabel(s)}</span></button>`).join("")}</div>` : ""}`;
 }
@@ -650,7 +701,7 @@ function toolHTML() {
   const latest = data.items.find((i) => kindOf(i) === "New models" && toolsOf(i).includes(name)), key = "t:" + f.tool, on = inMine(key);
   return `<div class="st"><b class="tname">${esc(name)}</b>${info ? `<span class="tby">${esc(info[0])}</span>` : ""}${info?.[1] ? `<a class="lnk" href="${info[1]}" target="_blank" rel="noopener">Official site ↗</a>` : ""}</div>
     <div class="tstats"><div><b>${st.week}</b><span>stories this week</span></div><div><b class="${st.prev < 2 ? (st.week ? "up" : "") : g > 0 ? "up" : g < 0 ? "down" : ""}">${growthLabel(st)}</b><span>vs last week</span></div><div class="sp">${spark(st.days)}<span>last 14 days</span></div></div>
-    ${latest ? `<p class="small">Latest launch: <a href="${esc(linkOf(latest))}" target="_blank" rel="noopener">${esc(latest.title)}</a> · ${ago(latest.date)}</p>` : ""}
+    ${latest ? `<p class="small">Latest launch: <a href="${esc(linkOf(latest))}" target="_blank" rel="noopener" data-tt="${esc(tk(latest))}">${esc(T(latest))}</a> · ${ago(latest.date)}</p>` : ""}
     <div class="sf2"><button class="${on ? "on" : ""}" data-addmine="${esc(key)}">${on ? "★ In My feed" : "☆ Add to My feed"}</button><button id="alertTool" data-key="${esc(key)}">${alertsEndpoint && on ? "🔔 Alerts on" : "🔔 Alert me about launches"}</button></div>`;
 }
 
@@ -674,8 +725,8 @@ function openPlayer(list, start) {
 async function playAt(k) {
   if (k < 0 || k >= pl.list.length) return;
   pl.k = k; const it = pl.list[k], id = vidOf(it.link);
-  $("#pTitle").textContent = it.title; $("#pSrc").textContent = `${it.source.replace(/ · YouTube$/, "")} · ${ago(it.date)} · ${k + 1} of ${pl.list.length}`; $("#pOpen").href = it.link;
-  $("#pList").innerHTML = pl.list.map((i, n) => `<li class="${n === k ? "on" : ""}"><button data-pk="${n}"><img src="${esc(i.img || `https://i.ytimg.com/vi/${vidOf(i.link)}/mqdefault.jpg`)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span><b>${esc(i.title)}</b><small>${esc(i.source.replace(/ · YouTube$/, ""))} · ${ago(i.date)}</small></span></button></li>`).join("");
+  $("#pTitle").textContent = T(it); $("#pSrc").textContent = `${it.source.replace(/ · YouTube$/, "")} · ${ago(it.date)} · ${k + 1} of ${pl.list.length}`; $("#pOpen").href = it.link;
+  $("#pList").innerHTML = pl.list.map((i, n) => `<li class="${n === k ? "on" : ""}"><button data-pk="${n}"><img src="${esc(i.img || `https://i.ytimg.com/vi/${vidOf(i.link)}/mqdefault.jpg`)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span><b data-tt="${esc(tk(i))}">${esc(T(i))}</b><small>${esc(i.source.replace(/ · YouTube$/, ""))} · ${ago(i.date)}</small></span></button></li>`).join("");
   $("#pList .on")?.scrollIntoView({ block: "nearest" });
   try {
     const YT = await loadYT(); if ($("#player").hidden) return;
@@ -805,8 +856,8 @@ function card(i, n) {
     <a class="pic ${i.img ? "" : "none"}" href="${esc(linkOf(i))}" target="_blank" rel="noopener" ${yt ? `data-play="${esc(i.link)}" title="Play here"` : ""}>${i.img ? `<img src="${esc(i.img)}" loading="${n < 6 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer" alt="">` : ""}<span class="ph">${esc(i.source.replace(/ · YouTube$/, ""))}</span><span class="badge ${bc}">${bl}</span>${yt ? '<span class="play" aria-hidden="true"></span>' : ""}</a>
     <div class="txt">
       <div class="meta">${f.scope !== FAV && isNew(i) ? '<span class="nd" title="New since your last visit"></span>' : ""}<b>${esc(i.source)}</b> · ${ago(i.date)}${i.n > 1 ? " · " + heat(i) : ""}</div>
-      <h2 class="title"><a href="${esc(linkOf(i))}" target="_blank" rel="noopener">${esc(i.title)}</a></h2>
-      ${i.text ? `<p class="text">${esc(i.text)}</p>` : ""}
+      <h2 class="title"><a href="${esc(linkOf(i))}" target="_blank" rel="noopener" data-tt="${esc(tk(i))}">${esc(T(i))}</a></h2>
+      ${i.text ? `<p class="text" data-tx="${esc(tk(i))}">${esc(X(i))}</p>` : ""}
       ${tools.length || crafts.length || topics.length ? `<div class="tags">${tools.map((t) => `<button class="tg" data-tool="${slug(t)}">${esc(t)}</button>`).join("")}${crafts.map((c) => `<button class="tg cr" data-craft="${slug(c)}">${esc(c)}</button>`).join("")}${topics.map((t) => `<button class="tg cr" data-topic="${slug(t)}">${esc(t)}</button>`).join("")}</div>` : ""}
     </div>
   </article>`;
@@ -816,7 +867,7 @@ function render() {
   if (!data) return;
   const q = $("#q").value.trim().toLowerCase(), days = +$("#when").value, src = $("#src").value || pendingSrc, fav = f.scope === FAV;
   const okTime = (i) => !days || (i.date && Date.now() - new Date(i.date) < days * 864e5);
-  const okSrcQ = (i) => (!src || i.source === src) && (!q || (i.title + " " + i.text + " " + i.source + " " + toolsOf(i).join(" ") + " " + topicsOf(i).join(" ")).toLowerCase().includes(q));
+  const okSrcQ = (i) => (!src || i.source === src) && (!q || (i.title + " " + i.text + " " + (lang && trOf(i) ? T(i) + " " + X(i) + " " : "") + i.source + " " + toolsOf(i).join(" ") + " " + topicsOf(i).join(" ")).toLowerCase().includes(q));
   // favorites: everything you saved, however old (the time filter does not apply)
   $("#when").disabled = fav;
   const base = fav ? favItems().filter(okSrcQ) : data.items.filter((i) => okTime(i) && okSrcQ(i));
@@ -870,7 +921,7 @@ function render() {
   // My feed: what you follow, or the screen to choose it
   const mf = f.scope === MINE, mb = $("#mineBox"); mb.hidden = !mf;
   if (mf) { const h = mineHTML(); if (mb.dataset.h !== h) { mb.innerHTML = h; mb.dataset.h = h; } }
-  $("#strip").innerHTML = rel.map((i) => { const t = toolsOf(i).find((x) => !GENERAL.includes(x)) || toolsOf(i)[0] || i.source.replace(/ · YouTube$/, ""); return `<a class="rc" href="${esc(linkOf(i))}" target="_blank" rel="noopener"><span class="top"><span class="badge k-new">New</span><b>${esc(t)}</b></span><span class="rt">${esc(i.title)}</span><span class="rm">${esc(i.source)} · ${ago(i.date)}</span></a>`; }).join("");
+  $("#strip").innerHTML = rel.map((i) => { const t = toolsOf(i).find((x) => !GENERAL.includes(x)) || toolsOf(i)[0] || i.source.replace(/ · YouTube$/, ""); return `<a class="rc" href="${esc(linkOf(i))}" target="_blank" rel="noopener"><span class="top"><span class="badge k-new">New</span><b>${esc(t)}</b></span><span class="rt" data-tt="${esc(tk(i))}">${esc(T(i))}</span><span class="rm">${esc(i.source)} · ${ago(i.date)}</span></a>`; }).join("");
 
   const items = all.slice(0, shown);
   $("#list").className = view;
@@ -890,6 +941,7 @@ function render() {
       + (newCount || onlyNew ? `<button id="newBtn" class="${onlyNew ? "on" : ""}" title="Stories that came out since your last visit">${onlyNew ? "✓ " : '<span class="nd"></span>'}${newCount} new since your last visit</button>` : "")
       + (ytN ? `<button id="watchBtn" title="Play the videos here, one after the other">▶ Watch ${ytN} video${ytN === 1 ? "" : "s"}</button>` : "")
       + (pick ? `<button id="mineBtn" data-addmine="${esc(pick)}" class="${inMine(pick) ? "on" : ""}" title="My feed shows everything about your choices">${inMine(pick) ? "★ In My feed: " : "☆ Add to My feed: "}${esc(mineName(pick))}</button>` : "");
+  if (lang) queueTr();
   document.title = f.scope === ALL ? "All AI news · Creative AI News" : fav ? "Favorites · Creative AI News" : mf ? "My feed · Creative AI News" : "Creative AI News";
 }
 
@@ -972,7 +1024,7 @@ document.addEventListener("click", async (e) => {
     if (alertsEndpoint) { alertsSoon(); toast(`Alerts are on for everything in My feed, now including <b>${esc(mineName(b.dataset.key))}</b>.`); return render(); }
     return enableAlerts();
   }
-  if (b.id === "langYes") { $("#toast").hidden = true; setLang(b.dataset.lang); toast("Articles now open translated, through Google Translate. Change it under Filters."); }
+  if (b.id === "langYes") { $("#toast").hidden = true; setLang(b.dataset.lang); toast(LANG_ON()); }
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") { if (!$("#player").hidden) closePlayer(); else if (!$("#sheet").hidden) closeSheet(); }
@@ -1012,7 +1064,7 @@ document.addEventListener("error", (e) => { const img = e.target; if (img?.tagNa
 
 // language choice (under Filters on a phone)
 $("#lang").innerHTML = LANGS.map(([c, n]) => `<option value="${c}" ${c === lang ? "selected" : ""}>${esc(n)}</option>`).join("");
-$("#lang").onchange = () => { setLang($("#lang").value); if (lang) toast("Articles now open translated, through Google Translate. Videos stay on YouTube."); };
+$("#lang").onchange = () => { setLang($("#lang").value); if (lang) toast(LANG_ON()); };
 // install as an app, and the service worker for alerts (it does not store pages, so you always get the newest site)
 let installEvt = null;
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; $("#installBtn").hidden = false; });
@@ -1020,6 +1072,7 @@ $("#installBtn").onclick = async () => { if (!installEvt) return; installEvt.pro
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").then(() => { if (alertsEndpoint) tellSW(); }).catch(() => {});
 
 // the first stories are already inside the page: show them at once, load the rest right after
+document.documentElement.lang = lang || "en"; loadTr();
 restore();
 readHash();
 const linkCode = pendingCode; pendingCode = "";
