@@ -279,5 +279,29 @@
  "t:Grok": "Asystent AI od xAI",
  "t:Mistral": "Modele AI z Francji",
  "t:Perplexity": "Wyszukiwarka AI",
- "t:Qwen": "Otwarte modele AI od firmy Alibaba"
+ "t:Qwen": "Otwarte modele AI od firmy Alibaba",
+ "findLabel": "Szukaj w internecie",
+ "findFew": "Na tej stronie niewiele znaleziono na temat „{q}”.",
+ "findAlso": "Poszukać więcej wiadomości na temat „{q}” w internecie?",
+ "findBtn": "🔎 Szukaj w internecie",
+ "finding": "Szukamy w internecie wiadomości na temat „{q}”…",
+ "foundN": {
+  "one": "Znaleziono w internecie {n} wiadomość na temat „{q}”",
+  "few": "Znaleziono w internecie {n} wiadomości na temat „{q}”",
+  "many": "Znaleziono w internecie {n} wiadomości na temat „{q}”",
+  "other": "Znaleziono w internecie {n} wiadomości na temat „{q}”"
+ },
+ "foundNone": "Nic nie znaleziono w internecie na temat „{q}”. Spróbuj innych słów.",
+ "onlyYou": "Znalezione w internecie tylko dla ciebie: widzisz to tylko ty. Śledź ten temat, aby zachować go w Moim feedzie.",
+ "follow": "☆ Śledź „{q}”",
+ "following": "★ Śledzisz „{q}”",
+ "findLimitYou": "Masz już dziś za sobą wiele wyszukiwań w internecie, więc nowe wyszukiwania poczekają do jutra.",
+ "findLimitDay": "Wyszukiwanie w internecie osiągnęło dzienny limit dla całej strony. Spróbuj ponownie jutro.",
+ "findFail": "Nie udało się teraz wyszukać w internecie. Spróbuj ponownie za chwilę.",
+ "topicsMax": "Śledzisz już 10 własnych tematów. Najpierw usuń jeden w Moim feedzie.",
+ "yourTopics": "Twoje tematy",
+ "topicsHint": "Wyszukaj u góry cokolwiek i wybierz Śledź, aby dodać własny temat.",
+ "b:Web": "Sieć",
+ "aboutFind": "Brakuje ci jakiegoś tematu? Wyszukaj go i jednym kliknięciem poszukaj w internecie; śledź go, a zostanie w Moim feedzie, tylko dla ciebie.",
+ "privacyFind": "Jeśli szukasz w internecie, twoje wyszukiwane hasła trafiają na serwer tej strony, który wyszukuje je w Bing News lub Google News (nie widzą one, kim jesteś), i przechowuje wyniki przez kilka dni, bez informacji o tym, kto pytał. Tematy, które śledzisz, są przechowywane w twojej przeglądarce (oraz pod twoim kodem synchronizacji, jeśli synchronizujesz). Aby zapobiegać nadużyciom, serwer liczy dziennie, ile razy wyszukuje każdy adres internetowy, za pomocą zaszyfrowanego kodu, który jest usuwany następnego dnia."
 }

@@ -272,5 +272,28 @@
  "t:Grok": "Asistente de IA de xAI",
  "t:Mistral": "Modelos de IA franceses",
  "t:Perplexity": "Buscador con IA",
- "t:Qwen": "Modelos abiertos de IA de Alibaba"
+ "t:Qwen": "Modelos abiertos de IA de Alibaba",
+ "findLabel": "Buscar en internet",
+ "findFew": "Hay poco sobre «{q}» en este sitio.",
+ "findAlso": "¿Buscar más noticias sobre «{q}» en la web?",
+ "findBtn": "🔎 Buscar en internet",
+ "finding": "Buscando noticias sobre «{q}» en internet…",
+ "foundN": {
+  "one": "{n} noticia encontrada en internet sobre «{q}»",
+  "many": "{n} noticias encontradas en internet sobre «{q}»",
+  "other": "{n} noticias encontradas en internet sobre «{q}»"
+ },
+ "foundNone": "No se ha encontrado nada en internet sobre «{q}». Prueba con otras palabras.",
+ "onlyYou": "Encontrado en la web solo para ti: solo tú lo ves. Síguelo para tenerlo en Mi feed.",
+ "follow": "☆ Seguir «{q}»",
+ "following": "★ Siguiendo «{q}»",
+ "findLimitYou": "Hoy ya has buscado mucho en internet, así que las nuevas búsquedas tendrán que esperar hasta mañana.",
+ "findLimitDay": "La búsqueda en internet ha alcanzado su máximo diario para todo el sitio. Inténtalo de nuevo mañana.",
+ "findFail": "No se ha podido buscar en internet ahora mismo. Inténtalo de nuevo en un momento.",
+ "topicsMax": "Ya sigues 10 temas propios. Primero quita uno en Mi feed.",
+ "yourTopics": "Tus temas",
+ "topicsHint": "Busca lo que quieras arriba y elige Seguir para añadir un tema propio.",
+ "b:Web": "Web",
+ "aboutFind": "¿Echas en falta un tema? Búscalo y consúltalo en internet con un solo toque; síguelo y se quedará en Mi feed, solo para ti.",
+ "privacyFind": "Si buscas en internet, tus palabras de búsqueda van al servidor de este sitio, que las busca en Bing News o Google News (que no ven quién eres) y guarda los resultados durante unos días, sin guardar quién los pidió. Los temas que sigues se guardan en tu navegador (y vinculados a tu código de sincronización, si sincronizas). Para evitar abusos, el servidor cuenta por día cuántas veces busca cada dirección de internet, mediante un código cifrado que se elimina al día siguiente."
 }

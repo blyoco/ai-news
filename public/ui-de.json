@@ -265,5 +265,27 @@
  "t:Grok": "KI-Assistent von xAI",
  "t:Mistral": "KI-Modelle aus Frankreich",
  "t:Perplexity": "KI-Suchmaschine",
- "t:Qwen": "Offene KI-Modelle von Alibaba"
+ "t:Qwen": "Offene KI-Modelle von Alibaba",
+ "findLabel": "Online suchen",
+ "findFew": "Auf dieser Seite gibt es wenig zu „{q}“.",
+ "findAlso": "Im Web nach mehr News zu „{q}“ suchen?",
+ "findBtn": "🔎 Online suchen",
+ "finding": "Suche online nach News zu „{q}“…",
+ "foundN": {
+  "one": "{n} Beitrag zu „{q}“ online gefunden",
+  "other": "{n} Beiträge zu „{q}“ online gefunden"
+ },
+ "foundNone": "Online nichts zu „{q}“ gefunden. Versuch es mit anderen Wörtern.",
+ "onlyYou": "Nur für dich im Web gefunden: Nur du siehst das. Folge dem Thema, um es in Mein Feed zu behalten.",
+ "follow": "☆ „{q}“ folgen",
+ "following": "★ Du folgst „{q}“",
+ "findLimitYou": "Du hast heute schon viel online gesucht, deshalb warten neue Suchen bis morgen.",
+ "findLimitDay": "Die Online-Suche hat ihr Tagesmaximum für die ganze Seite erreicht. Bitte versuch es morgen noch einmal.",
+ "findFail": "Die Online-Suche ist gerade nicht möglich. Bitte versuch es gleich noch einmal.",
+ "topicsMax": "Du folgst schon 10 eigenen Themen. Entferne zuerst eins in Mein Feed.",
+ "yourTopics": "Deine Themen",
+ "topicsHint": "Such oben nach etwas Beliebigem und wähle Folgen, um ein eigenes Thema hinzuzufügen.",
+ "b:Web": "Web",
+ "aboutFind": "Dir fehlt ein Thema? Such danach und schlag es mit einem Tippen online nach; folge ihm, dann bleibt es in Mein Feed, nur für dich.",
+ "privacyFind": "Wenn du online suchst, gehen deine Suchbegriffe an den Server dieser Seite, der sie bei Bing News oder Google News nachschlägt (diese sehen nicht, wer du bist) und die Ergebnisse ein paar Tage lang speichert, ohne festzuhalten, wer gefragt hat. Themen, denen du folgst, werden in deinem Browser gespeichert (und unter deinem Sync-Code, wenn du synchronisierst). Um Missbrauch zu verhindern, zählt der Server pro Tag, wie oft von jeder Internetadresse aus gesucht wird, und zwar mit einem unkenntlich gemachten Code, der am nächsten Tag gelöscht wird."
 }

@@ -272,5 +272,28 @@
  "t:Grok": "Assistente de IA da xAI",
  "t:Mistral": "Modelos de IA da França",
  "t:Perplexity": "Motor de busca com IA",
- "t:Qwen": "Modelos abertos de IA da Alibaba"
+ "t:Qwen": "Modelos abertos de IA da Alibaba",
+ "findLabel": "Pesquisar online",
+ "findFew": "Encontramos pouco sobre “{q}” neste site.",
+ "findAlso": "Procurar mais notícias sobre “{q}” na web?",
+ "findBtn": "🔎 Pesquisar online",
+ "finding": "Pesquisando notícias sobre “{q}” online…",
+ "foundN": {
+  "one": "{n} notícia encontrada online sobre “{q}”",
+  "many": "{n} notícias encontradas online sobre “{q}”",
+  "other": "{n} notícias encontradas online sobre “{q}”"
+ },
+ "foundNone": "Nada encontrado online sobre “{q}”. Tente outras palavras.",
+ "onlyYou": "Encontrado na web só para você: só você vê isto. Siga para mantê-lo no Meu feed.",
+ "follow": "☆ Seguir “{q}”",
+ "following": "★ Seguindo “{q}”",
+ "findLimitYou": "Você já pesquisou muito online hoje, então novas pesquisas ficam para amanhã.",
+ "findLimitDay": "A pesquisa online atingiu o limite máximo diário do site inteiro. Tente novamente amanhã.",
+ "findFail": "Não foi possível pesquisar online agora. Tente novamente daqui a pouco.",
+ "topicsMax": "Você já segue 10 temas próprios. Remova um no Meu feed primeiro.",
+ "yourTopics": "Seus temas",
+ "topicsHint": "Pesquise qualquer coisa no topo e escolha Seguir para adicionar um tema próprio.",
+ "b:Web": "Web",
+ "aboutFind": "Sentiu falta de algum tema? Pesquise e procure-o online com um toque; siga-o e ele fica no Meu feed, só para você.",
+ "privacyFind": "Se você pesquisar online, os seus termos de pesquisa vão para o servidor deste site, que os procura no Bing News ou no Google News (que não veem quem você é) e guarda os resultados por alguns dias, sem guardar quem pediu. Os temas que você segue ficam guardados no seu navegador (e sob o seu código de sincronização, se sincronizar). Para evitar abusos, o servidor conta por dia quantas vezes cada endereço de internet pesquisa, usando um código embaralhado que é apagado no dia seguinte."
 }

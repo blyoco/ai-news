@@ -32,6 +32,7 @@ function fits(i, mine) {
     if (t === "k") return slug(i.kind || "") === s;
     if (t === "c") return (i.crafts || []).some((c) => slug(c) === s);
     if (t === "p") return (i.topics || []).some((c) => slug(c) === s);
+    if (t === "z") return ((i.title || "") + " " + (i.text || "")).toLowerCase().includes(s);   // an own topic: the words in the story
     if (s === "claude-chatgpt") return (i.tools || []).some((x) => x === "Claude" || x === "ChatGPT");
     return (i.tools || []).some((x) => slug(x) === s);
   });

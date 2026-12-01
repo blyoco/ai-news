@@ -35,7 +35,10 @@
  "install": "Installeer Creative AI News als app",
  "madeBy": "Gemaakt door",
  "sources": "Bronnen",
- "statusOk": { "one": "{n} bericht", "other": "{n} berichten" },
+ "statusOk": {
+  "one": "{n} bericht",
+  "other": "{n} berichten"
+ },
  "statusBad": "niet bereikbaar ({e})",
  "player": "Videospeler",
  "prevVideo": "Vorige video",
@@ -135,7 +138,10 @@
  "suggest": "Het nieuws in het Nederlands lezen?",
  "yesTranslate": "Ja, vertaal",
  "sameStory": "Hetzelfde verhaal bij {n} bronnen",
- "nSources": { "one": "🔥 {n} bron", "other": "🔥 {n} bronnen" },
+ "nSources": {
+  "one": "🔥 {n} bron",
+  "other": "🔥 {n} bronnen"
+ },
  "coverStory": "{n} bronnen schrijven over dit verhaal",
  "upNew": "↑ nieuw",
  "todayAI": "Vandaag in AI",
@@ -167,7 +173,10 @@
  "alertsAreOff": "Meldingen staan uit.",
  "alertsIncl": "Meldingen staan aan voor alles in Mijn feed, nu ook voor <b>{name}</b>.",
  "swOne": "Er is iets nieuws uitgekomen in je feed.",
- "swMore": { "one": "en nog {n} nieuwe lancering", "other": "en nog {n} nieuwe lanceringen" },
+ "swMore": {
+  "one": "en nog {n} nieuwe lancering",
+  "other": "en nog {n} nieuwe lanceringen"
+ },
  "unfav": "Uit favorieten halen",
  "fav": "Bewaren in favorieten",
  "playHere": "Hier afspelen",
@@ -179,16 +188,28 @@
  "chooseAbove": "Kies hierboven wat je wilt volgen, dan vult Mijn feed zichzelf.",
  "nothing": "Niets gevonden met deze filters.",
  "clear": "Filters wissen",
- "favCount": { "one": "{n} favoriet", "other": "{n} favorieten" },
+ "favCount": {
+  "one": "{n} favoriet",
+  "other": "{n} favorieten"
+ },
  "newestSaved": "laatst bewaard eerst",
- "stories": { "one": "{n} bericht", "other": "{n} berichten" },
- "sourcesN": { "one": "{n} bron", "other": "{n} bronnen" },
+ "stories": {
+  "one": "{n} bericht",
+  "other": "{n} berichten"
+ },
+ "sourcesN": {
+  "one": "{n} bron",
+  "other": "{n} bronnen"
+ },
  "updated": "bijgewerkt {time}",
  "fetching": "nieuwe berichten ophalen…",
  "newTitle": "Berichten die sinds je vorige bezoek zijn verschenen",
  "newCount": "{n} nieuw sinds je vorige bezoek",
  "watchTitle": "Speel de video's hier af, achter elkaar",
- "watch": { "one": "▶ Bekijk {n} video", "other": "▶ Bekijk {n} video's" },
+ "watch": {
+  "one": "▶ Bekijk {n} video",
+  "other": "▶ Bekijk {n} video's"
+ },
  "mineTitle": "Mijn feed laat alles zien over jouw keuzes",
  "inMineX": "★ In Mijn feed: {name}",
  "addMineX": "☆ Toevoegen aan Mijn feed: {name}",
@@ -244,5 +265,27 @@
  "t:Grok": "AI-assistent van xAI",
  "t:Mistral": "AI-modellen uit Frankrijk",
  "t:Perplexity": "AI-zoekmachine",
- "t:Qwen": "Open AI-modellen van Alibaba"
+ "t:Qwen": "Open AI-modellen van Alibaba",
+ "findLabel": "Online zoeken",
+ "findFew": "Weinig gevonden op deze site over ‘{q}’.",
+ "findAlso": "Op het web zoeken naar meer nieuws over ‘{q}’?",
+ "findBtn": "🔎 Zoek online",
+ "finding": "Online zoeken naar nieuws over ‘{q}’…",
+ "foundN": {
+  "one": "{n} bericht online gevonden over ‘{q}’",
+  "other": "{n} berichten online gevonden over ‘{q}’"
+ },
+ "foundNone": "Online niets gevonden over ‘{q}’. Probeer andere woorden.",
+ "onlyYou": "Speciaal voor jou op het web gevonden: alleen jij ziet dit. Volg het om het in Mijn feed te houden.",
+ "follow": "☆ Volg ‘{q}’",
+ "following": "★ Je volgt ‘{q}’",
+ "findLimitYou": "Je hebt vandaag al veel online gezocht. Nieuwe zoekopdrachten kunnen morgen weer.",
+ "findLimitDay": "Online zoeken heeft voor vandaag het maximum voor de hele site bereikt. Probeer het morgen nog eens.",
+ "findFail": "Online zoeken lukt nu even niet. Probeer het zo nog eens.",
+ "topicsMax": "Je volgt al 10 eigen onderwerpen. Haal er eerst een weg in Mijn feed.",
+ "yourTopics": "Eigen onderwerpen",
+ "topicsHint": "Zoek bovenaan naar wat je wilt en kies Volg om er een eigen onderwerp van te maken.",
+ "b:Web": "Web",
+ "aboutFind": "Mis je een onderwerp? Zoek ernaar en zoek het met één tik online op; volg het en het blijft in je Mijn feed staan, alleen voor jou.",
+ "privacyFind": "Zoek je online, dan gaan je zoekwoorden naar de server van deze site, die ze opzoekt bij Bing Nieuws of Google Nieuws (die zien niet wie je bent) en de resultaten een paar dagen bewaart, zonder wie erom vroeg. Onderwerpen die je volgt, worden in je browser bewaard (en bij je synccode als je synchroniseert). Tegen misbruik telt de server per dag hoe vaak elk internetadres zoekt, met een onherkenbaar gemaakte code die de volgende dag wordt gewist."
 }

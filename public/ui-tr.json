@@ -265,5 +265,27 @@
  "t:Grok": "xAI'ın yapay zeka asistanı",
  "t:Mistral": "Fransa'dan yapay zeka modelleri",
  "t:Perplexity": "Yapay zeka arama motoru",
- "t:Qwen": "Alibaba'nın açık yapay zeka modelleri"
+ "t:Qwen": "Alibaba'nın açık yapay zeka modelleri",
+ "findLabel": "İnternette ara",
+ "findFew": "Bu sitede “{q}” hakkında pek bir şey bulunamadı.",
+ "findAlso": "“{q}” hakkında web'de daha fazla haber aramak ister misin?",
+ "findBtn": "🔎 İnternette ara",
+ "finding": "İnternette “{q}” hakkında haberler aranıyor…",
+ "foundN": {
+  "one": "İnternette “{q}” hakkında {n} haber bulundu",
+  "other": "İnternette “{q}” hakkında {n} haber bulundu"
+ },
+ "foundNone": "İnternette “{q}” hakkında hiçbir şey bulunamadı. Başka kelimeler dene.",
+ "onlyYou": "Web'de yalnızca senin için bulundu: bunu yalnızca sen görüyorsun. Akışım'da kalması için takip et.",
+ "follow": "☆ Takip et: “{q}”",
+ "following": "★ Takip ediliyor: “{q}”",
+ "findLimitYou": "Bugün internette çok arama yaptın, bu yüzden yeni aramalar yarına kadar bekleyecek.",
+ "findLimitDay": "İnternet araması tüm site için günlük üst sınırına ulaştı. Lütfen yarın tekrar dene.",
+ "findFail": "Şu anda internette arama yapılamadı. Lütfen biraz sonra tekrar dene.",
+ "topicsMax": "Zaten kendine ait 10 konuyu takip ediyorsun. Önce Akışım'dan birini kaldır.",
+ "yourTopics": "Konuların",
+ "topicsHint": "Üstte herhangi bir şeyi ara ve kendi konunu eklemek için Takip et'i seç.",
+ "b:Web": "Web",
+ "aboutFind": "Bir konu mu eksik? Onu ara ve tek dokunuşla internette bul; takip edersen Akışım'da kalır, yalnızca senin için.",
+ "privacyFind": "İnternette arama yaparsan arama kelimelerin bu sitenin sunucusuna gider; sunucu bunları Bing News'te veya Google News'te arar (bunlar kim olduğunu görmez) ve sonuçları, kimin sorduğunu saklamadan birkaç gün tutar. Takip ettiğin konular tarayıcında saklanır (senkronizasyon kullanıyorsan senkronizasyon kodunun altında da). Kötüye kullanımı önlemek için sunucu, her internet adresinin günde kaç kez arama yaptığını, ertesi gün silinen karıştırılmış bir kodla sayar."
 }

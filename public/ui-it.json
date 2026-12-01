@@ -272,5 +272,28 @@
  "t:Grok": "Assistente IA di xAI",
  "t:Mistral": "Modelli IA francesi",
  "t:Perplexity": "Motore di ricerca con IA",
- "t:Qwen": "Modelli IA aperti di Alibaba"
+ "t:Qwen": "Modelli IA aperti di Alibaba",
+ "findLabel": "Cerca online",
+ "findFew": "Su questo sito abbiamo trovato poco su «{q}».",
+ "findAlso": "Cercare altre notizie su «{q}» sul web?",
+ "findBtn": "🔎 Cerca online",
+ "finding": "Ricerca online di notizie su «{q}»…",
+ "foundN": {
+  "one": "{n} notizia trovata online su «{q}»",
+  "many": "{n} notizie trovate online su «{q}»",
+  "other": "{n} notizie trovate online su «{q}»"
+ },
+ "foundNone": "Nessun risultato online per «{q}». Prova con altre parole.",
+ "onlyYou": "Trovato sul web solo per te: lo vedi solo tu. Seguilo per tenerlo nel mio feed.",
+ "follow": "☆ Segui «{q}»",
+ "following": "★ Stai seguendo «{q}»",
+ "findLimitYou": "Oggi hai già fatto molte ricerche online, quindi le nuove ricerche dovranno aspettare fino a domani.",
+ "findLimitDay": "La ricerca online ha raggiunto il massimo giornaliero per l'intero sito. Riprova domani.",
+ "findFail": "Al momento non è possibile cercare online. Riprova tra un attimo.",
+ "topicsMax": "Segui già 10 argomenti tuoi. Prima rimuovine uno nel mio feed.",
+ "yourTopics": "I tuoi argomenti",
+ "topicsHint": "Cerca qualsiasi cosa in alto e scegli Segui per aggiungere un argomento tuo.",
+ "b:Web": "Web",
+ "aboutFind": "Manca un argomento? Cercalo e consultalo online con un tocco; seguilo e resterà nel mio feed, solo per te.",
+ "privacyFind": "Se cerchi online, le parole che cerchi vanno al server di questo sito, che le cerca su Bing News o Google News (che non vedono chi sei) e conserva i risultati per qualche giorno, senza conservare chi li ha richiesti. Gli argomenti che segui sono salvati nel tuo browser (e associati al tuo codice di sincronizzazione, se sincronizzi). Per prevenire abusi, il server conta per giorno quante volte cerca ciascun indirizzo internet, usando un codice cifrato che viene eliminato il giorno dopo."
 }

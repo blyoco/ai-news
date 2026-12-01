@@ -258,5 +258,26 @@
  "t:Grok": "Asisten AI dari xAI",
  "t:Mistral": "Model AI dari Prancis",
  "t:Perplexity": "Mesin pencari AI",
- "t:Qwen": "Model AI terbuka dari Alibaba"
+ "t:Qwen": "Model AI terbuka dari Alibaba",
+ "findLabel": "Cari di internet",
+ "findFew": "Hanya sedikit yang ditemukan di situs ini tentang “{q}”.",
+ "findAlso": "Cari lebih banyak berita tentang “{q}” di web?",
+ "findBtn": "🔎 Cari di internet",
+ "finding": "Mencari berita tentang “{q}” di internet…",
+ "foundN": {
+  "other": "{n} berita tentang “{q}” ditemukan di internet"
+ },
+ "foundNone": "Tidak ada yang ditemukan di internet tentang “{q}”. Coba kata lain.",
+ "onlyYou": "Ditemukan di web khusus untuk Anda: hanya Anda yang melihat ini. Ikuti agar tetap ada di Feed Saya.",
+ "follow": "☆ Ikuti “{q}”",
+ "following": "★ Mengikuti “{q}”",
+ "findLimitYou": "Anda sudah banyak mencari di internet hari ini, jadi pencarian baru harus menunggu sampai besok.",
+ "findLimitDay": "Pencarian di internet sudah mencapai batas maksimum harian untuk seluruh situs. Silakan coba lagi besok.",
+ "findFail": "Tidak dapat mencari di internet saat ini. Silakan coba lagi sebentar lagi.",
+ "topicsMax": "Anda sudah mengikuti 10 topik Anda sendiri. Hapus salah satunya di Feed Saya terlebih dahulu.",
+ "yourTopics": "Topik Anda",
+ "topicsHint": "Cari apa saja di bagian atas, lalu pilih Ikuti untuk menambahkan topik Anda sendiri.",
+ "b:Web": "Web",
+ "aboutFind": "Merasa ada topik yang kurang? Cari topiknya, lalu temukan di internet dengan sekali ketuk; ikuti topik itu dan ia akan tetap ada di Feed Saya, hanya untuk Anda.",
+ "privacyFind": "Jika Anda mencari di internet, kata pencarian Anda dikirim ke server situs ini, yang mencarinya di Bing News atau Google News (mereka tidak melihat siapa Anda) dan menyimpan hasilnya selama beberapa hari, tanpa mencatat siapa yang meminta. Topik yang Anda ikuti disimpan di browser Anda (dan di bawah kode sinkronisasi Anda jika Anda menyinkronkan). Untuk mencegah penyalahgunaan, server menghitung per hari berapa kali setiap alamat internet melakukan pencarian, menggunakan kode yang diacak yang dihapus keesokan harinya."
 }

@@ -7,6 +7,7 @@
 //   Wrangler maakt de KV-opslag zelf aan bij de eerste deploy.
 
 // - Vertalen: /api/translate vertaalt koppen en intro's van de site naar de gekozen taal (zie onderaan bij "The news in your language").
+// - Online zoeken: /api/find zoekt nieuws over een eigen onderwerp van een bezoeker op bij Bing Nieuws, met limieten (zie "Search online").
 
 import { DurableObject } from "cloudflare:workers";
 
@@ -42,10 +43,12 @@ function merge(a = [], b = []) {
 }
 const sig = (items) => items.map((x) => x.link + "|" + stamp(x)).sort().join("\n");
 
-// My feed: de gekozen soorten, vakken, onderwerpen en tools ("k:new-models", "c:animation", "p:code", "t:claude"); de nieuwste versie wint
+// My feed: de gekozen soorten, vakken, onderwerpen en tools ("k:new-models", "c:animation", "p:code", "t:claude"),
+// plus eigen onderwerpen uit Online zoeken ("z:gaussian splatting"); de nieuwste versie wint
+const MINE_KEY = /^[kcpt]:[a-z0-9-]{1,60}$/, OWN_KEY = /^z:[\p{L}\p{N} .+#&'-]{2,60}$/u;
 function cleanMine(m) {
   if (!m || typeof m !== "object" || !Array.isArray(m.items)) return null;
-  return { items: [...new Set(m.items.filter((s) => typeof s === "string" && /^[kcpt]:[a-z0-9-]{1,60}$/.test(s)))].slice(0, 200), start: m.start === true, at: str(m.at, 40) };
+  return { items: [...new Set(m.items.filter((s) => typeof s === "string" && (MINE_KEY.test(s) || OWN_KEY.test(s))))].slice(0, 200), start: m.start === true, at: str(m.at, 40) };
 }
 const newerMine = (a, b) => (!b ? a : !a ? b : (b.at || "") > (a.at || "") ? b : a);
 
@@ -112,6 +115,7 @@ function fits(i, mine) {
     if (t === "k") return slug(i.kind || "") === s;
     if (t === "c") return (i.crafts || []).some((c) => slug(c) === s);
     if (t === "p") return (i.topics || []).some((c) => slug(c) === s);
+    if (t === "z") return ((i.title || "") + " " + (i.text || "")).toLowerCase().includes(s);   // an own topic: the words in the story
     if (s === "claude-chatgpt") return (i.tools || []).some((x) => x === "Claude" || x === "ChatGPT");
     return (i.tools || []).some((x) => slug(x) === s);
   });
@@ -232,6 +236,50 @@ export class Translations extends DurableObject {
     this.sql = ctx.storage.sql;
     this.sql.exec("CREATE TABLE IF NOT EXISTS tr (lang TEXT NOT NULL, k TEXT NOT NULL, t TEXT NOT NULL, x TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (lang, k))");
     this.sql.exec("CREATE TABLE IF NOT EXISTS used (day TEXT PRIMARY KEY, n INTEGER NOT NULL)");
+    // Search online: kept results per topic, fingerprints of the stories found (so they can be translated), and the counts per day
+    this.sql.exec("CREATE TABLE IF NOT EXISTS find (q TEXT PRIMARY KEY, at INTEGER NOT NULL, data TEXT NOT NULL)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS ffp (k TEXT PRIMARY KEY, at INTEGER NOT NULL)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS fday (day TEXT PRIMARY KEY, n INTEGER NOT NULL, salt TEXT NOT NULL)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS fwho (day TEXT NOT NULL, h TEXT NOT NULL, n INTEGER NOT NULL, hits INTEGER NOT NULL, PRIMARY KEY (day, h))");
+  }
+  // Search online: the kept result of a topic, and whether a new look-up is allowed now.
+  // The internet address is only used as a scrambled code (sha256 with a random value of today), and today's counts are deleted tomorrow.
+  async findBegin(q, ip) {
+    const day = new Date().toISOString().slice(0, 10), now = Date.now();
+    let d = this.sql.exec("SELECT salt FROM fday WHERE day = ?", day).toArray()[0];
+    if (!d) {   // the first search of a new day: forget yesterday's counts, results older than FIND_KEEP
+      this.sql.exec("DELETE FROM fday WHERE day < ?", day);
+      this.sql.exec("DELETE FROM fwho WHERE day < ?", day);
+      this.sql.exec("DELETE FROM find WHERE at < ?", now - FIND_KEEP);
+      this.sql.exec("DELETE FROM ffp WHERE at < ?", now - FIND_KEEP);
+      const salt = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+      this.sql.exec("INSERT OR IGNORE INTO fday (day, n, salt) VALUES (?, 0, ?)", day, salt);
+      d = this.sql.exec("SELECT salt FROM fday WHERE day = ?", day).toArray()[0];
+    }
+    const h = await fingerprint(d.salt + "|" + ip);
+    // (read after the await: another request may have counted in between)
+    const total = this.sql.exec("SELECT n FROM fday WHERE day = ?", day).toArray()[0]?.n ?? 0;
+    const who = this.sql.exec("SELECT n, hits FROM fwho WHERE day = ? AND h = ?", day, h).toArray()[0] || { n: 0, hits: 0 };
+    const keep = (n) => this.sql.exec("INSERT INTO fwho (day, h, n, hits) VALUES (?, ?, ?, ?) ON CONFLICT(day, h) DO UPDATE SET n = excluded.n, hits = excluded.hits", day, h, n, who.hits + 1);
+    if (who.hits >= FIND_HITS) { keep(who.n); return { data: null, at: 0, look: false, over: "you" }; }   // far too many requests from one address
+    const row = this.sql.exec("SELECT at, data FROM find WHERE q = ?", q).toArray()[0] || null;
+    const fresh = !!row && now - row.at < FIND_FRESH;
+    const over = fresh ? "" : who.n >= FIND_IP ? "you" : total >= FIND_DAY ? "day" : "";
+    const look = !fresh && !over;
+    keep(who.n + (look ? 1 : 0));
+    if (look) this.sql.exec("UPDATE fday SET n = n + 1 WHERE day = ?", day);
+    return { data: row?.data ?? null, at: row?.at ?? 0, look, over };
+  }
+  findSave(q, data, keys) {
+    const now = Date.now();
+    this.sql.exec("INSERT OR REPLACE INTO find (q, at, data) VALUES (?, ?, ?)", q, now, data);
+    for (const k of keys.slice(0, FIND_MAX)) this.sql.exec("INSERT OR REPLACE INTO ffp (k, at) VALUES (?, ?)", k, now);
+    return now;
+  }
+  // which of these fingerprints belong to stories the server found online itself
+  known(keys) {
+    keys = keys.slice(0, TR_ASK);
+    return keys.length ? this.sql.exec(`SELECT k FROM ffp WHERE k IN (${keys.map(() => "?").join(",")})`, ...keys).toArray().map((r) => r.k) : [];
   }
   // what is already translated, and how many new ones may be made now (counted against the daily maximum)
   begin(lang, keys, max) {
@@ -281,6 +329,9 @@ async function translate(request, env) {
   const keys = await Promise.all(items.map(([t, x]) => fingerprint(t + "\n" + x)));
   // the language a story is in: English, or Dutch for the Dutch news sources; "" = not a story from this site
   const from = keys.map((k) => (list.includes("\n" + k + "\n") ? "en" : list.includes("\n" + k + " nl\n") ? "nl" : ""));
+  // stories that Search online found for a visitor count too: the server fetched those itself (English news)
+  const unknown = [...new Set(keys.filter((k, n) => !from[n]))];
+  if (unknown.length) { const kn = new Set(await trStore(env).known(unknown)); keys.forEach((k, n) => { if (!from[n] && kn.has(k)) from[n] = "en"; }); }
   const can = (n) => from[n] && from[n] !== to;
   const ask = [...new Set(keys.filter((k, n) => can(n)))];
   const done = new Map();
@@ -316,6 +367,69 @@ async function briefIn(env, lang, scope, res) {
   return text;
 }
 
+// ---- Search online: news about a topic of a visitor's own, shown only to that visitor ----
+// GET /api/find?q=<words> -> {q, items, at, limit}. The server looks the words up at Bing News (Google News when Bing gives nothing).
+// Three limits, so a thousand visitors do not add up to a thousand times as many look-ups:
+// - a result is kept FIND_FRESH (an hour) for everybody: a topic that 1000 people follow is looked up at most 24 times a day;
+// - one internet address may start at most FIND_IP new look-ups a day (and FIND_HITS requests in all);
+// - the whole site does at most FIND_DAY new look-ups a day; after that everybody gets the kept results until the next day.
+// What is found is shown as plain text with only web links (like all news on the site) and is never shown to other visitors.
+const FIND_DAY = 1500, FIND_IP = 25, FIND_HITS = 400, FIND_FRESH = 60 * 60e3, FIND_KEEP = 3 * 864e5, FIND_MAX = 30;
+// the same rule as in the page: letters, digits and a few signs, lower case, at most 60 characters
+const findTerm = (s) => String(s || "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}\s.+#&'-]/gu, " ").replace(/\s+/g, " ").slice(0, 60).trim();
+const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", hellip: "…", mdash: "—", ndash: "–", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“" };
+const cp = (n) => { try { return String.fromCodePoint(n); } catch { return ""; } };
+const decode = (s = "") => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/&#x([0-9a-f]+);/gi, (_, h) => cp(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => cp(+d)).replace(/&(\w+);/g, (m, n) => ENT[n] ?? m);
+const strip = (s = "") => decode(decode(s)).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+const tag = (x, n) => x.match(new RegExp(`<${n}(?:\\s[^>]*)?>([\\s\\S]*?)</${n}>`, "i"))?.[1];
+// other scripts than Latin: English news is asked for, so these are skipped (as for the site's own Bing searches)
+const OTHER_SCRIPT = /[Ѐ-ӿ֐-׿؀-ۿऀ-ॿ฀-๿぀-ヿ一-鿿가-힯]/;
+const OTHER_WORDS = /\b(de|le|les|des|pour|une|est|avec|dans|sur|el|los|las|para|una|con|del|da|dos|das|em|não|der|die|und|mit|ist|il|di|che|per|nel)\b/gi;
+function readFeed(xml, google) {
+  const out = [];
+  for (const b of (xml.match(/<item\b[\s\S]*?<\/item>/gi) ?? []).slice(0, 80)) {
+    let title = strip(tag(b, "title")), link = decode(tag(b, "link") ?? "").trim(), src = "", img = "", text = "";
+    if (google) { src = strip(tag(b, "source")); if (src && title.endsWith(" - " + src)) title = title.slice(0, -(src.length + 3)); }
+    else {
+      src = strip(tag(b, "News:Source")); text = shorten(strip(tag(b, "description") ?? ""), 280);
+      try { link = new URL(link).searchParams.get("url") || link; } catch {}
+      const bi = decode(tag(b, "News:Image") ?? ""); if (/^https?:\/\//i.test(bi)) img = bi.replace(/^http:/, "https:") + "&w=640&h=360&c=14";
+    }
+    const d = new Date(strip(tag(b, "pubDate") ?? ""));
+    if (!title || !/^https?:\/\//i.test(link) || OTHER_SCRIPT.test(title + src) || (title.match(OTHER_WORDS) ?? []).length >= 2 || /^(note|vc\.ru)$/i.test(src)) continue;   // only real web links, English news, no blog platforms
+    out.push({ title: title.slice(0, 300), text, link: link.slice(0, 1500), img: img.slice(0, 1000), source: (src || (google ? "Google News" : "Bing News")).slice(0, 120), date: isNaN(d) ? "" : d.toISOString() });
+    if (out.length === FIND_MAX) break;
+  }
+  return out;
+}
+// null when neither answered
+async function lookUp(q) {
+  const get = async (u) => {
+    const r = await fetch(u, { headers: { "user-agent": "Mozilla/5.0 (ai-news-reader/1.0)", accept: "application/rss+xml, application/xml, text/xml" }, signal: AbortSignal.timeout(8000) });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return (await r.text()).slice(0, 800000);
+  };
+  let items = null;
+  try { items = readFeed(await get(`https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss&setmkt=en-US&setlang=en&qft=sortbydate%3d%221%22`), false); } catch {}
+  if (!items?.length) try { items = readFeed(await get(`https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=en-US&gl=US&ceid=US:en`), true); } catch {}
+  return items;
+}
+async function find(request, env, url) {
+  if (request.method !== "GET") return json({ error: "method not allowed" }, 405);
+  if (!env.TR) return json({ error: "search is not set up" }, 503);
+  const q = findTerm(url.searchParams.get("q"));
+  if (q.length < 2) throw new BadRequest("too short");
+  const store = trStore(env), b = await store.findBegin(q, request.headers.get("cf-connecting-ip") || "unknown");
+  const kept = b.data ? JSON.parse(b.data) : null;
+  // kept result (fresh, or the last one when a limit is reached), or only the limit
+  if (!b.look) return kept ? json({ q, items: kept, at: b.at, limit: b.over }) : json({ q, limit: b.over || "busy" }, 429);
+  const items = await lookUp(q);
+  if (!items) return kept ? json({ q, items: kept, at: b.at, limit: "" }) : json({ q, error: "busy, try again later" }, 503);
+  const keys = await Promise.all(items.map((i) => fingerprint(i.title + "\n" + i.text)));
+  const at = await store.findSave(q, JSON.stringify(items), keys);
+  return json({ q, items, at, limit: "" });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url), p = url.pathname;
@@ -327,6 +441,7 @@ export default {
     if (p === "/api/sync" || p.startsWith("/api/sync/")) { try { return await sync(request, env, p); } catch (e) { return fail(e); } }
     if (p === "/api/briefing") { try { return await briefing(env, url); } catch (e) { return fail(e); } }
     if (p === "/api/translate") { try { return await translate(request, env); } catch (e) { return fail(e); } }
+    if (p === "/api/find") { try { return await find(request, env, url); } catch (e) { return fail(e); } }
     if (p.startsWith("/api/push/")) { try { return await push(request, env, p); } catch (e) { return fail(e); } }
     return env.ASSETS.fetch(request);
   },

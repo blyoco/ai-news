@@ -75,7 +75,7 @@
   .chip.more { color:var(--link); border-style:dashed; }
   #info { color:var(--mute); font-size:13px; padding:10px 0 2px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   #mineBtn { padding:4px 10px; font-size:13px; border-radius:999px; }
-  #mineBtn.on, [data-addmine].on { background:#f5b301; border-color:#f5b301; color:#111; }
+  #mineBtn.on, [data-addmine].on, #findFollow.on { background:#f5b301; border-color:#f5b301; color:#111; }
 
   /* "out this week": the newest launches in a strip */
   .rel { padding-top:18px; }
@@ -193,6 +193,7 @@
 
   /* badges for the kind of story */
   .badge { display:inline-block; font-size:10.5px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:#fff; padding:4px 7px; border-radius:5px; line-height:1; background:var(--k-news); }
+  .k-web { background:#0f766e; }   /* found online for you (Search online) */
   .k-new { background:var(--k-new); } .k-tut { background:var(--k-tut); } .k-tip { background:var(--k-tip); } .k-rev { background:var(--k-rev); } .k-show { background:var(--k-show); } .k-ind { background:var(--k-ind); }
 
   /* the stories */
@@ -308,6 +309,7 @@
     <div id="tools" class="chips" aria-label="Tool" data-ia="tool"></div>
   </div>
   <div id="info">Loading…</div>
+  <section id="findBox" class="sync find" aria-label="Search online" data-ia="findLabel" hidden></section>
   <section id="toolBox" class="sync tool" aria-label="Tool" data-ia="tool" hidden></section>
   <section id="mineBox" class="sync mine" aria-label="My feed" data-ia="sMine" hidden></section>
   <section id="todayBox" class="sync today" aria-label="Today's briefing" data-ia="todayBriefing" hidden></section>
@@ -316,8 +318,8 @@
   <main id="list" class="grid"><div class="end">Loading…</div></main>
   <footer>
     <div class="fcols">
-    <p data-ih="about"><b>About.</b> Creative AI News puts creative AI first: new video, image, music and 3D models the moment they come out, tutorials, workflows, tips and reviews from AI creators, and what happens in film, music and design. Switch to <b>All AI news</b> for everything else: Claude, ChatGPT, coding, agents, business, research, chips, policy and Dutch AI news. Make <b>My feed</b> with only what you follow, tap the heart on any story to keep it in <b>Favorites</b>, and sync both to your other devices with a code, no account needed. <b>Today</b> sums up the biggest stories (written by AI, so check the originals), 🔥 shows how many sources cover the same story, ▶ plays videos one after the other, and you can get alerts and read the news in your own language. It collects headlines and short excerpts from public feeds and YouTube channels and links to the originals. All articles, videos, excerpts and images belong to their makers. Updated every 15 minutes.</p>
-    <p data-ih="privacy"><b>Privacy.</b> This site uses no cookies, no tracking and no analytics. Your view, light/dark choice, language, My feed, favorites and last filters are stored only in your own browser. If you turn on sync in Favorites, your list of favorite stories (their links, titles and excerpts) and your My feed choices, nothing else (no name, e-mail or IP address), is also kept on this site's server under your sync code, so your other devices can open it. Anyone who has the code can see and change that list. You can delete it there at any time, and a list that is not used for a year is deleted automatically. If you turn on alerts, the server keeps the address your browser gives for notifications and your My feed choices, until you turn alerts off. Videos play through YouTube's privacy-enhanced mode, only after you press play. If you choose a language, the headlines and intros are translated on this site's server by Cloudflare's translation model (only the public headlines, nothing about you), and articles open through Google Translate. The daily summary is written by Cloudflare's AI from the headlines; it gets no data about you. Images are loaded directly from the publishers' websites.</p>
+    <p><span data-ih="about"><b>About.</b> Creative AI News puts creative AI first: new video, image, music and 3D models the moment they come out, tutorials, workflows, tips and reviews from AI creators, and what happens in film, music and design. Switch to <b>All AI news</b> for everything else: Claude, ChatGPT, coding, agents, business, research, chips, policy and Dutch AI news. Make <b>My feed</b> with only what you follow, tap the heart on any story to keep it in <b>Favorites</b>, and sync both to your other devices with a code, no account needed. <b>Today</b> sums up the biggest stories (written by AI, so check the originals), 🔥 shows how many sources cover the same story, ▶ plays videos one after the other, and you can get alerts and read the news in your own language. It collects headlines and short excerpts from public feeds and YouTube channels and links to the originals. All articles, videos, excerpts and images belong to their makers. Updated every 15 minutes.</span> <span data-ih="aboutFind">Missing a topic? Search for it and look it up online with one tap; follow it and it stays in your My feed, only for you.</span></p>
+    <p><span data-ih="privacy"><b>Privacy.</b> This site uses no cookies, no tracking and no analytics. Your view, light/dark choice, language, My feed, favorites and last filters are stored only in your own browser. If you turn on sync in Favorites, your list of favorite stories (their links, titles and excerpts) and your My feed choices, nothing else (no name, e-mail or IP address), is also kept on this site's server under your sync code, so your other devices can open it. Anyone who has the code can see and change that list. You can delete it there at any time, and a list that is not used for a year is deleted automatically. If you turn on alerts, the server keeps the address your browser gives for notifications and your My feed choices, until you turn alerts off. Videos play through YouTube's privacy-enhanced mode, only after you press play. If you choose a language, the headlines and intros are translated on this site's server by Cloudflare's translation model (only the public headlines, nothing about you), and articles open through Google Translate. The daily summary is written by Cloudflare's AI from the headlines; it gets no data about you. Images are loaded directly from the publishers' websites.</span> <span data-ih="privacyFind">If you search online, your search words go to this site's server, which looks them up at Bing News or Google News (they do not see who you are) and keeps the results for a few days, without who asked. Topics you follow are kept in your browser (and with your sync code if you sync). To prevent misuse, the server counts per day how often each internet address searches, using a scrambled code that is deleted the next day.</span></p>
     </div>
     <p class="small"><button class="lnk" id="installBtn" data-i="install" hidden>Install Creative AI News as an app</button></p>
     <p class="made"><span data-i="madeBy">Made by</span> <b>Rodney Balai</b> · <a href="https://www.balai.music" target="_blank" rel="noopener">balai.music</a> · <a href="https://www.visualdj.music" target="_blank" rel="noopener">visualdj.music</a> · <a id="mail" href="#">Contact</a></p>
@@ -419,7 +421,7 @@ function toggleFav(link) {
     setFavs(favAll.map((x) => (x.link === link ? { ...x, removed: now } : x)));
     if (f.scope === FAV) ghosts.push(link);
   } else {
-    const i = data.items.find((y) => y.link === link) || favAll.find((y) => y.link === link); if (!i) return;
+    const i = data.items.find((y) => y.link === link) || favAll.find((y) => y.link === link) || allWeb().find((y) => y.link === link); if (!i) return;
     const { title, text, img, source, feed, date, kind, crafts, tools, topics, cr, yt } = i;
     setFavs([{ link, title, text, img, source, feed, date, kind, crafts, tools, topics, cr, yt, saved: now }, ...favAll.filter((y) => y.link !== link)]);
     ghosts = ghosts.filter((y) => y !== link);
@@ -534,6 +536,7 @@ function mineHTML() {
   return `<div class="st"><b>${STAR} ${esc(L(mine.items.length ? "editMine" : "makeMine"))}</b></div>
     <p>${esc(L("mineIntro"))}</p>
     ${group("k", KINDS.slice(1))}${group("c", CRAFTS)}${group("p", TOPICS)}${group("t", tools)}
+    <div class="mg"><span class="lbl">${esc(L("yourTopics"))}</span>${ownTerms().map((s) => `<button class="chip on" data-mine="${esc("z:" + s)}">✓ ${esc(s)}</button>`).join("")}<span class="small">${esc(L("topicsHint"))}</span></div>
     <div class="sf2">${start}${mine.items.length ? `<button id="mineDone" class="pri">${esc(L("done"))}</button>` : ""}</div>`;
 }
 
@@ -550,7 +553,7 @@ const langName = () => (LANGS.find(([c]) => c === lang) || ["", ""])[1];
 // ---------- the words of the site itself (menus, buttons, messages) ----------
 // English is here; every other language has its own file /ui-<language>.json, written by hand (not by AI on the fly).
 // The file is kept in this browser, so the page opens in your language at once. A word that is missing stays English.
-const EN = {"search":"Search a tool, model or technique","searchLabel":"Search","filters":"Filters","time":"Time","w1":"Today","w3":"Last 3 days","w7":"This week","w30":"This month","w0":"Any time","source":"Source","allSources":"All sources ({n})","langLabel":"Read the news in your language (translated by AI)","original":"Original language","tiles":"Tiles","list":"List","light":"Light","dark":"Dark","toLight":"Switch to light mode","toDark":"Switch to dark mode","whichNews":"Which news","kindLabel":"Kind of story","kind":"Kind","craft":"Craft","topic":"Topic","tool":"Tool","loading":"Loading…","loadingRest":"Loading the rest…","loadFail":"Could not load the news.","todayBriefing":"Today's briefing","syncFavs":"Sync favorites","outThisWeek":"Out this week","about":"<b>About.</b> Creative AI News puts creative AI first: new video, image, music and 3D models the moment they come out, tutorials, workflows, tips and reviews from AI creators, and what happens in film, music and design. Switch to <b>All AI news</b> for everything else: Claude, ChatGPT, coding, agents, business, research, chips, policy and Dutch AI news. Make <b>My feed</b> with only what you follow, tap the heart on any story to keep it in <b>Favorites</b>, and sync both to your other devices with a code, no account needed. <b>Today</b> sums up the biggest stories (written by AI, so check the originals), 🔥 shows how many sources cover the same story, ▶ plays videos one after the other, and you can get alerts and read the news in your own language. It collects headlines and short excerpts from public feeds and YouTube channels and links to the originals. All articles, videos, excerpts and images belong to their makers. Updated every 15 minutes.","privacy":"<b>Privacy.</b> This site uses no cookies, no tracking and no analytics. Your view, light/dark choice, language, My feed, favorites and last filters are stored only in your own browser. If you turn on sync in Favorites, your list of favorite stories (their links, titles and excerpts) and your My feed choices, nothing else (no name, e-mail or IP address), is also kept on this site's server under your sync code, so your other devices can open it. Anyone who has the code can see and change that list. You can delete it there at any time, and a list that is not used for a year is deleted automatically. If you turn on alerts, the server keeps the address your browser gives for notifications and your My feed choices, until you turn alerts off. Videos play through YouTube's privacy-enhanced mode, only after you press play. If you choose a language, the headlines and intros are translated on this site's server by Cloudflare's translation model (only the public headlines, nothing about you), and articles open through Google Translate. The daily summary is written by Cloudflare's AI from the headlines; it gets no data about you. Images are loaded directly from the publishers' websites.","install":"Install Creative AI News as an app","madeBy":"Made by","sources":"Sources","statusOk":{"one":"{n} item","other":"{n} items"},"statusBad":"unavailable ({e})","player":"Video player","prevVideo":"Previous video","nextVideo":"Next video","closePlayer":"Close the player","close":"Close","video":"Video","ofN":"{k} of {n}","sCreative":"Creative","sAll":"All AI news","sMine":"My feed","sFav":"Favorites","syncGone":"This sync code no longer exists, so syncing has stopped. Your favorites are still here.","syncOffline":"Could not reach the sync server. Your favorites are safe here and will sync later.","creating":"Creating a code…","createFail":"Could not create a code right now. Please try again in a moment.","codeFormat":"A sync code has 10 letters and numbers, like K7QM2-XPD9A.","switchCode":"This device already syncs with code {a}. Switch to {b}? Your favorites here are added to that list.","connecting":"Connecting…","codeNotFound":"That code was not found. Check the letters and numbers and try again.","connected":"Connected. Your favorites ({n}) and My feed now sync with this device.","syncTryLater":"Could not reach the sync server. Please try again in a moment.","askConnect":"Connect this device to sync code {code}?\n\nYour favorites and My feed are then shared with everyone who has this code. Only do this with a code of your own.","firstTip":"Saved to <b>Favorites</b>. Want them on your phone or computer too?","syncMyDevices":"Sync my devices","syncedSlim":"✓ Synced with your other devices · code","manage":"Manage","wantToo":"Want these on your phone or computer too?","syncYourDevices":"Sync your devices","syncedTitle":"✓ Favorites and My feed synced","code":"Code","shareLink":"Share link","copyLink":"Copy link","stopSync":"Stop syncing","syncHow":"On your other phone or computer: open this site, tap <b>♥ Favorites</b> and enter this code, or open the link there. Your favorites and My feed then stay the same everywhere. Keep the code to yourself: anyone who has it can see and change this list.","lastSynced":"Last synced {when}.","justNow":"just now","deleteSynced":"Delete the synced list from the server","syncTitle":"See your favorites and My feed on all your devices","syncIntro":"No account needed. Create a sync code here and enter it on your phone or computer, or enter a code you already have.","createCode":"Create sync code","or":"or","enterCode":"Enter a code","syncCode":"Sync code","connect":"Connect","syncStopped":"Syncing stopped on this device. Your favorites are still here.","confirmDelete":"Delete the synced list from the server? Your favorites stay on this device, and other devices stop syncing.","deleted":"The synced list is deleted from the server. Your favorites are still here.","shareTitle":"My favorites · Creative AI News","linkCopied":"Link copied. Open it on your other device.","copyThis":"Copy this link and open it on your other device:","openOnMine":"Open the site on My feed","edit":"Edit","mineNote":"Every story about any of these, from all sources.","syncOther":"Sync with your other devices","alertsOff":"🔕 Turn off alerts","alertsMine":"🔔 Get a notification when something launches for My feed","editMine":"Edit My feed","makeMine":"Make your own feed","mineIntro":"Pick what you want to follow, for example New models, Animation and Claude. My feed then shows every story about any of them, from all sources, in one overview.","done":"Done","langOn":"Headlines and intros are now shown in {lang}, translated by AI (new stories take a few seconds). Articles open through Google Translate. Change the language with 🌐 at the top (under Filters on a phone).","suggest":"Read the news in {lang}?","yesTranslate":"Yes, translate","sameStory":"The same story at {n} sources","nSources":{"one":"🔥 {n} source","other":"🔥 {n} sources"},"coverStory":"{n} sources cover this story","upNew":"↑ new","todayAI":"Today in AI","todayMine":"Today in My feed","todayCreative":"Today in creative AI","show":"Show","hideToday":"Hide today","showFewer":"Show fewer","showAll":"Show all {n}","rising":"Rising this week","aiSummary":"AI summary of today's headlines","translated":"translated","checkOriginals":"check the originals","officialSite":"Official site ↗","storiesWeek":"stories this week","vsLastWeek":"vs last week","last14":"last 14 days","latestLaunch":"Latest launch:","inMine":"★ In My feed","addMine":"☆ Add to My feed","alertsOn":"🔔 Alerts on","alertMe":"🔔 Alert me about launches","iphone":"On iPhone and iPad: tap <b>Share → Add to Home Screen</b>, open Creative AI News from your home screen, and turn on alerts there.","noNotify":"This browser can't show notifications.","blocked":"Notifications are blocked for this site. You can allow them in your browser settings.","alertsOnMine":"Alerts are on: you get a notification when something launches for My feed.","alertsOnAll":"Alerts are on: you get a notification for new creative AI launches. Make My feed to choose what.","alertsFail":"Could not turn on alerts right now. Please try again later.","alertsAreOff":"Alerts are off.","alertsIncl":"Alerts are on for everything in My feed, now including <b>{name}</b>.","swOne":"Something new launched in your feed.","swMore":{"one":"and {n} more new launch","other":"and {n} more new launches"},"unfav":"Remove from favorites","fav":"Save to favorites","playHere":"Play here","newSince":"New since your last visit","fewerTools":"Fewer tools","moreTools":"+ {n} more","loadMore":"Load more ({n})","noFavs":"No favorites yet. Tap the heart on any story to keep it here.","chooseAbove":"Choose above what you want to follow, and My feed fills itself.","nothing":"Nothing found with these filters.","clear":"Clear filters","favCount":{"one":"{n} favorite","other":"{n} favorites"},"newestSaved":"newest saved first","stories":{"one":"{n} story","other":"{n} stories"},"sourcesN":{"one":"{n} source","other":"{n} sources"},"updated":"updated {time}","fetching":"fetching new stories…","newTitle":"Stories that came out since your last visit","newCount":"{n} new since your last visit","watchTitle":"Play the videos here, one after the other","watch":{"one":"▶ Watch {n} video","other":"▶ Watch {n} videos"},"mineTitle":"My feed shows everything about your choices","inMineX":"★ In My feed: {name}","addMineX":"☆ Add to My feed: {name}","added":"Added <b>{name}</b> to My feed.","openMine":"Open My feed"};
+const EN = {"search":"Search a tool, model or technique","searchLabel":"Search","filters":"Filters","time":"Time","w1":"Today","w3":"Last 3 days","w7":"This week","w30":"This month","w0":"Any time","source":"Source","allSources":"All sources ({n})","langLabel":"Read the news in your language (translated by AI)","original":"Original language","tiles":"Tiles","list":"List","light":"Light","dark":"Dark","toLight":"Switch to light mode","toDark":"Switch to dark mode","whichNews":"Which news","kindLabel":"Kind of story","kind":"Kind","craft":"Craft","topic":"Topic","tool":"Tool","loading":"Loading…","loadingRest":"Loading the rest…","loadFail":"Could not load the news.","todayBriefing":"Today's briefing","syncFavs":"Sync favorites","outThisWeek":"Out this week","about":"<b>About.</b> Creative AI News puts creative AI first: new video, image, music and 3D models the moment they come out, tutorials, workflows, tips and reviews from AI creators, and what happens in film, music and design. Switch to <b>All AI news</b> for everything else: Claude, ChatGPT, coding, agents, business, research, chips, policy and Dutch AI news. Make <b>My feed</b> with only what you follow, tap the heart on any story to keep it in <b>Favorites</b>, and sync both to your other devices with a code, no account needed. <b>Today</b> sums up the biggest stories (written by AI, so check the originals), 🔥 shows how many sources cover the same story, ▶ plays videos one after the other, and you can get alerts and read the news in your own language. It collects headlines and short excerpts from public feeds and YouTube channels and links to the originals. All articles, videos, excerpts and images belong to their makers. Updated every 15 minutes.","privacy":"<b>Privacy.</b> This site uses no cookies, no tracking and no analytics. Your view, light/dark choice, language, My feed, favorites and last filters are stored only in your own browser. If you turn on sync in Favorites, your list of favorite stories (their links, titles and excerpts) and your My feed choices, nothing else (no name, e-mail or IP address), is also kept on this site's server under your sync code, so your other devices can open it. Anyone who has the code can see and change that list. You can delete it there at any time, and a list that is not used for a year is deleted automatically. If you turn on alerts, the server keeps the address your browser gives for notifications and your My feed choices, until you turn alerts off. Videos play through YouTube's privacy-enhanced mode, only after you press play. If you choose a language, the headlines and intros are translated on this site's server by Cloudflare's translation model (only the public headlines, nothing about you), and articles open through Google Translate. The daily summary is written by Cloudflare's AI from the headlines; it gets no data about you. Images are loaded directly from the publishers' websites.","install":"Install Creative AI News as an app","madeBy":"Made by","sources":"Sources","statusOk":{"one":"{n} item","other":"{n} items"},"statusBad":"unavailable ({e})","player":"Video player","prevVideo":"Previous video","nextVideo":"Next video","closePlayer":"Close the player","close":"Close","video":"Video","ofN":"{k} of {n}","sCreative":"Creative","sAll":"All AI news","sMine":"My feed","sFav":"Favorites","syncGone":"This sync code no longer exists, so syncing has stopped. Your favorites are still here.","syncOffline":"Could not reach the sync server. Your favorites are safe here and will sync later.","creating":"Creating a code…","createFail":"Could not create a code right now. Please try again in a moment.","codeFormat":"A sync code has 10 letters and numbers, like K7QM2-XPD9A.","switchCode":"This device already syncs with code {a}. Switch to {b}? Your favorites here are added to that list.","connecting":"Connecting…","codeNotFound":"That code was not found. Check the letters and numbers and try again.","connected":"Connected. Your favorites ({n}) and My feed now sync with this device.","syncTryLater":"Could not reach the sync server. Please try again in a moment.","askConnect":"Connect this device to sync code {code}?\n\nYour favorites and My feed are then shared with everyone who has this code. Only do this with a code of your own.","firstTip":"Saved to <b>Favorites</b>. Want them on your phone or computer too?","syncMyDevices":"Sync my devices","syncedSlim":"✓ Synced with your other devices · code","manage":"Manage","wantToo":"Want these on your phone or computer too?","syncYourDevices":"Sync your devices","syncedTitle":"✓ Favorites and My feed synced","code":"Code","shareLink":"Share link","copyLink":"Copy link","stopSync":"Stop syncing","syncHow":"On your other phone or computer: open this site, tap <b>♥ Favorites</b> and enter this code, or open the link there. Your favorites and My feed then stay the same everywhere. Keep the code to yourself: anyone who has it can see and change this list.","lastSynced":"Last synced {when}.","justNow":"just now","deleteSynced":"Delete the synced list from the server","syncTitle":"See your favorites and My feed on all your devices","syncIntro":"No account needed. Create a sync code here and enter it on your phone or computer, or enter a code you already have.","createCode":"Create sync code","or":"or","enterCode":"Enter a code","syncCode":"Sync code","connect":"Connect","syncStopped":"Syncing stopped on this device. Your favorites are still here.","confirmDelete":"Delete the synced list from the server? Your favorites stay on this device, and other devices stop syncing.","deleted":"The synced list is deleted from the server. Your favorites are still here.","shareTitle":"My favorites · Creative AI News","linkCopied":"Link copied. Open it on your other device.","copyThis":"Copy this link and open it on your other device:","openOnMine":"Open the site on My feed","edit":"Edit","mineNote":"Every story about any of these, from all sources.","syncOther":"Sync with your other devices","alertsOff":"🔕 Turn off alerts","alertsMine":"🔔 Get a notification when something launches for My feed","editMine":"Edit My feed","makeMine":"Make your own feed","mineIntro":"Pick what you want to follow, for example New models, Animation and Claude. My feed then shows every story about any of them, from all sources, in one overview.","done":"Done","langOn":"Headlines and intros are now shown in {lang}, translated by AI (new stories take a few seconds). Articles open through Google Translate. Change the language with 🌐 at the top (under Filters on a phone).","suggest":"Read the news in {lang}?","yesTranslate":"Yes, translate","sameStory":"The same story at {n} sources","nSources":{"one":"🔥 {n} source","other":"🔥 {n} sources"},"coverStory":"{n} sources cover this story","upNew":"↑ new","todayAI":"Today in AI","todayMine":"Today in My feed","todayCreative":"Today in creative AI","show":"Show","hideToday":"Hide today","showFewer":"Show fewer","showAll":"Show all {n}","rising":"Rising this week","aiSummary":"AI summary of today's headlines","translated":"translated","checkOriginals":"check the originals","officialSite":"Official site ↗","storiesWeek":"stories this week","vsLastWeek":"vs last week","last14":"last 14 days","latestLaunch":"Latest launch:","inMine":"★ In My feed","addMine":"☆ Add to My feed","alertsOn":"🔔 Alerts on","alertMe":"🔔 Alert me about launches","iphone":"On iPhone and iPad: tap <b>Share → Add to Home Screen</b>, open Creative AI News from your home screen, and turn on alerts there.","noNotify":"This browser can't show notifications.","blocked":"Notifications are blocked for this site. You can allow them in your browser settings.","alertsOnMine":"Alerts are on: you get a notification when something launches for My feed.","alertsOnAll":"Alerts are on: you get a notification for new creative AI launches. Make My feed to choose what.","alertsFail":"Could not turn on alerts right now. Please try again later.","alertsAreOff":"Alerts are off.","alertsIncl":"Alerts are on for everything in My feed, now including <b>{name}</b>.","swOne":"Something new launched in your feed.","swMore":{"one":"and {n} more new launch","other":"and {n} more new launches"},"unfav":"Remove from favorites","fav":"Save to favorites","playHere":"Play here","newSince":"New since your last visit","fewerTools":"Fewer tools","moreTools":"+ {n} more","loadMore":"Load more ({n})","noFavs":"No favorites yet. Tap the heart on any story to keep it here.","chooseAbove":"Choose above what you want to follow, and My feed fills itself.","nothing":"Nothing found with these filters.","clear":"Clear filters","favCount":{"one":"{n} favorite","other":"{n} favorites"},"newestSaved":"newest saved first","stories":{"one":"{n} story","other":"{n} stories"},"sourcesN":{"one":"{n} source","other":"{n} sources"},"updated":"updated {time}","fetching":"fetching new stories…","newTitle":"Stories that came out since your last visit","newCount":"{n} new since your last visit","watchTitle":"Play the videos here, one after the other","watch":{"one":"▶ Watch {n} video","other":"▶ Watch {n} videos"},"mineTitle":"My feed shows everything about your choices","inMineX":"★ In My feed: {name}","addMineX":"☆ Add to My feed: {name}","added":"Added <b>{name}</b> to My feed.","openMine":"Open My feed","findLabel":"Search online","findFew":"Little found on this site about “{q}”.","findAlso":"Look for more news about “{q}” on the web?","findBtn":"🔎 Search online","finding":"Searching online for news about “{q}”…","foundN":{"one":"{n} story found online about “{q}”","other":"{n} stories found online about “{q}”"},"foundNone":"Nothing found online about “{q}”. Try other words.","onlyYou":"Found on the web just for you: only you see this. Follow it to keep it in My feed.","follow":"☆ Follow “{q}”","following":"★ Following “{q}”","findLimitYou":"You have searched online a lot today, so new searches wait until tomorrow.","findLimitDay":"Online search has reached its daily maximum for the whole site. Please try again tomorrow.","findFail":"Could not search online right now. Please try again in a moment.","topicsMax":"You already follow 10 topics of your own. Remove one in My feed first.","yourTopics":"Your topics","topicsHint":"Search for anything at the top and choose Follow to add a topic of your own.","aboutFind":"Missing a topic? Search for it and look it up online with one tap; follow it and it stays in your My feed, only for you.","privacyFind":"If you search online, your search words go to this site's server, which looks them up at Bing News or Google News (they do not see who you are) and keeps the results for a few days, without who asked. Topics you follow are kept in your browser (and with your sync code if you sync). To prevent misuse, the server counts per day how often each internet address searches, using a scrambled code that is deleted the next day."};
 let UI = {};
 let plr = [null, null];
 const plural = (n) => { if (plr[0] !== lang) try { plr = [lang, new Intl.PluralRules(lang || "en")]; } catch { plr = [lang, new Intl.PluralRules("en")]; } return plr[1].select(n); };
@@ -623,7 +626,7 @@ function queueTr() { clearTimeout(trT); trT = setTimeout(pumpTr, 250); }
 async function pumpTr() {
   if (!lang || trBusy || Date.now() < trPause || !data) return;
   trBusy = true;
-  const want = lang, by = new Map([...favItems(), ...data.items].map((i) => [tk(i), i]));
+  const want = lang, by = new Map([...favItems(), ...data.items, ...allWeb()].map((i) => [tk(i), i]));
   try {
     for (let round = 0; round < 16 && lang === want; round++) {
       const seen = new Set(), batch = [];
@@ -647,7 +650,7 @@ async function pumpTr() {
 }
 // put the translations into what is already on screen (no full redraw, so nothing jumps)
 function applyTr() {
-  const by = new Map([...favItems(), ...data.items].map((i) => [tk(i), i]));
+  const by = new Map([...favItems(), ...data.items, ...allWeb()].map((i) => [tk(i), i]));
   for (const el of document.querySelectorAll("[data-tt]")) { const i = by.get(el.dataset.tt); if (i && trOf(i) && el.textContent !== T(i)) el.textContent = T(i); }
   for (const el of document.querySelectorAll("[data-tx]")) { const i = by.get(el.dataset.tx); if (i && trOf(i) && el.textContent !== X(i)) el.textContent = X(i); }
 }
@@ -662,6 +665,62 @@ async function suggestLang() {
   const d = (await fetchUI(l[0])) || {}; if (lang) return;
   const q = typeof d.suggest === "string" ? d.suggest : EN.suggest, yes = typeof d.yesTranslate === "string" ? d.yesTranslate : EN.yesTranslate;
   toast(`<span lang="${l[0]}">${esc(q.replace("{lang}", l[1]))}</span> <button id="langYes" data-lang="${l[0]}" lang="${l[0]}">${esc(yes)}</button>`, 15000);
+}
+
+// ---------- search online: news about a topic of your own (only you see it) ----------
+// The site first looks in its own news. "Search online" asks this site's server, which looks the words up at Bing News (results kept an hour there).
+// Follow it and it becomes an own topic in My feed ("z:<words>"): kept in this browser (and with your sync code), looked up again after an hour.
+const term = (s) => String(s || "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}\s.+#&'-]/gu, " ").replace(/\s+/g, " ").slice(0, 60).trim();   // the same rule as on the server
+const OWN_MAX = 10, FOUND_FRESH = 60 * 60e3;
+let found = {}; try { const o = JSON.parse(localStorage.getItem("found") || "{}"); if (o && typeof o === "object" && !Array.isArray(o)) found = o; } catch {}
+let finding = new Set(), findMsg = ["", ""], ownBusy = false;
+const ownTerms = () => mine.items.filter((k) => k.startsWith("z:")).map((k) => k.slice(2));
+// the stories found for one topic, shown like the site's own: plain text, only web links, a "Web" badge
+const webItems = (t) => (Array.isArray(found[t]?.items) ? found[t].items : []).filter((i) => i && typeof i.title === "string" && WEB.test(i.link || ""))
+  .map((i) => ({ title: i.title, text: typeof i.text === "string" ? i.text : "", link: i.link, img: typeof i.img === "string" && /^https:\/\//i.test(i.img) ? i.img : "", source: String(i.source || ""), date: String(i.date || ""), kind: "News", web: t }));
+const allWeb = () => Object.keys(found).flatMap(webItems);
+// keep the topics you follow, and the last 5 other searches
+function saveFound() {
+  const own = new Set(ownTerms()), recent = Object.keys(found).filter((k) => !own.has(k)).sort((a, b) => (found[b].at || 0) - (found[a].at || 0)).slice(0, 5);
+  for (const k of Object.keys(found)) if (!own.has(k) && !recent.includes(k)) delete found[k];
+  try { localStorage.setItem("found", JSON.stringify(found)); } catch {}
+}
+async function findOnline(t, quiet = false) {
+  if (!t || finding.has(t)) return;
+  finding.add(t); if (!quiet) { findMsg = ["", ""]; render(); }
+  let msg = "";
+  try {
+    const r = await fetch("/api/find?q=" + encodeURIComponent(t), { cache: "no-store" });
+    const d = await r.json().catch(() => ({}));
+    if (Array.isArray(d.items)) { found[t] = { at: +d.at || Date.now(), items: d.items.slice(0, 40) }; saveFound(); }
+    if (d.limit === "you" || d.limit === "day") msg = L(d.limit === "day" ? "findLimitDay" : "findLimitYou");
+    else if (!Array.isArray(d.items)) msg = L("findFail");
+  } catch { msg = L("findFail"); }
+  finding.delete(t);
+  if (!quiet && msg) findMsg = [t, msg];
+  render();
+}
+// own topics: looked up again when the result is older than an hour, one after the other
+async function refreshOwn() {
+  if (ownBusy) return; ownBusy = true;
+  try { for (const t of ownTerms()) if (!found[t] || Date.now() - (found[t].at || 0) > FOUND_FRESH) await findOnline(t, true); } finally { ownBusy = false; }
+}
+function followOwn(t) {
+  const key = "z:" + t;
+  if (!t) return;
+  if (!inMine(key) && ownTerms().length >= OWN_MAX) return toast(esc(L("topicsMax")));
+  const added = !inMine(key); toggleMine(key); saveFound(); render();
+  if (added && f.scope !== MINE) toast(`${H("added", { name: mineName(key) })} <button id="mineGo">${esc(L("openMine"))}</button>`);
+}
+// the box above the stories while you search: look it up online, what was found, follow it
+function findHTML(t, localN) {
+  const msg = findMsg[0] === t && findMsg[1] ? `<p class="smsg">${esc(findMsg[1])}</p>` : "";
+  if (finding.has(t)) return `<div class="st"><span>${esc(L("finding", { q: t }))}</span></div>`;
+  if (found[t]) {
+    const n = webItems(t).length, on = inMine("z:" + t);
+    return `<div class="st"><b>${esc(n ? L("foundN", { n, q: t }) : L("foundNone", { q: t }))}</b><button id="findFollow" class="${on ? "on" : ""}">${esc(L(on ? "following" : "follow", { q: t }))}</button></div><p class="small">${esc(L("onlyYou"))}</p>${msg}`;
+  }
+  return `<div class="st"><span>${esc(L(localN < 5 ? "findFew" : "findAlso", { q: t }))}</span><button id="findGo" class="${localN < 5 ? "pri" : ""}">${esc(L("findBtn"))}</button></div>${msg}`;
 }
 
 // ---------- new since your last visit (kept in this browser only) ----------
@@ -897,9 +956,10 @@ const toolName = (s) => { if (s === slug(BOTH)) return BOTH; for (const i of dat
 // My feed: a story belongs in it when it is about any of your choices
 const matchMine = (i) => mine.items.some((key) => {
   const t = key[0], s = key.slice(2);
-  return t === "k" ? slug(kindOf(i)) === s : t === "c" ? craftsOf(i).some((c) => slug(c) === s) : t === "p" ? topicsOf(i).some((x) => slug(x) === s) : hasTool(i, s);
+  return t === "k" ? slug(kindOf(i)) === s : t === "c" ? craftsOf(i).some((c) => slug(c) === s) : t === "p" ? topicsOf(i).some((x) => slug(x) === s)
+    : t === "z" ? i.web === s || (i.title + " " + (i.text || "")).toLowerCase().includes(s) : hasTool(i, s);   // an own topic: found for it online, or the words in the story
 });
-const mineName = (key) => { const t = key[0], s = key.slice(2), list = t === "k" ? KINDS : t === "c" ? CRAFTS : t === "p" ? TOPICS : null; const n = list ? list.find((x) => slug(x) === s) : toolName(s); return n ? (list ? N(n) : n) : s; };
+const mineName = (key) => { if (key[0] === "z") return "🔎 " + key.slice(2); const t = key[0], s = key.slice(2), list = t === "k" ? KINDS : t === "c" ? CRAFTS : t === "p" ? TOPICS : null; const n = list ? list.find((x) => slug(x) === s) : toolName(s); return n ? (list ? N(n) : n) : s; };
 // which page: Creative = creative stories, My feed = your choices, All AI news and Favorites = everything
 const ms = (i) => (f.scope === "creative" ? isCr(i) : f.scope === MINE ? matchMine(i) : true);
 
@@ -912,6 +972,7 @@ async function load(q = "") {
   }
   fillSources();
   render();
+  if (ownTerms().length) refreshOwn();
   if (data.busy) load("?wait");          // local server is fetching new stories: update when done
 }
 // the source menu and the list of sources at the bottom
@@ -923,7 +984,7 @@ function fillSources() {
 }
 
 function card(i, n) {
-  const [bl, bc] = BADGE[kindOf(i)] || BADGE.News, badge = esc(tx("b:", bl));
+  const [bl, bc] = i.web ? ["Web", "k-web"] : BADGE[kindOf(i)] || BADGE.News, badge = esc(tx("b:", bl));
   const tools = toolsOf(i).slice(0, 4), crafts = craftsOf(i).slice(0, 2), yt = i.yt || / · YouTube$/.test(i.source);
   const topics = f.scope !== "creative" ? topicsOf(i).filter((t) => t !== "YouTube").slice(0, crafts.length ? 1 : 2) : [];
   const fv = favLinks.has(i.link), fl = esc(L(fv ? "unfav" : "fav"));
@@ -946,10 +1007,16 @@ function render() {
   const okSrcQ = (i) => (!src || i.source === src) && (!q || (i.title + " " + i.text + " " + (lang && trOf(i) ? T(i) + " " + X(i) + " " : "") + i.source + " " + toolsOf(i).join(" ") + " " + topicsOf(i).join(" ")).toLowerCase().includes(q));
   // favorites: everything you saved, however old (the time filter does not apply)
   $("#when").disabled = fav;
-  const base = fav ? favItems().filter(okSrcQ) : data.items.filter((i) => okTime(i) && okSrcQ(i));
+  // own topics (Search online) in My feed, and what was found online for the words you search now; never a story twice
+  const local = new Set(data.items.map((i) => i.link)), byDate = (a, b) => (b.date || "").localeCompare(a.date || "");
+  const uniq = (list) => { const m = new Map(); for (const i of list) if (!local.has(i.link) && !m.has(i.link)) m.set(i.link, i); return [...m.values()]; };
+  const webMine = !fav && mine.items.length ? uniq(ownTerms().flatMap(webItems)) : [];
+  const qt = term(q), webQ = !fav && qt.length >= 2 && found[qt] ? webItems(qt).filter((i) => !src || i.source === src) : [];
+  const base = fav ? favItems().filter(okSrcQ) : (f.scope === MINE && webMine.length ? [...data.items, ...webMine].sort(byDate) : data.items).filter((i) => okTime(i) && okSrcQ(i));
   // the numbers on each button: how many stories you get when you click it (with the other filters kept)
   const sc = { creative: 0, [ALL]: 0, [MINE]: 0, [FAV]: favs.length }, kc = {}, cc = {}, pc = {}, tc = {};
   for (const i of data.items) if (okTime(i) && okSrcQ(i) && mk(i) && mc(i) && mp(i) && mt(i)) { sc[ALL]++; if (isCr(i)) sc.creative++; if (mine.items.length && matchMine(i)) sc[MINE]++; }
+  for (const i of webMine) if (okTime(i) && okSrcQ(i) && mk(i) && mc(i) && mp(i) && mt(i)) sc[MINE]++;
   for (const i of base) {
     const a = mk(i), b = mc(i), p = mp(i), c = mt(i);
     if (!ms(i)) continue;
@@ -979,6 +1046,11 @@ function render() {
   let all = base.filter((i) => ms(i) && mk(i) && mc(i) && mp(i) && mt(i));
   // the same story at several sources: one card (not in Favorites, where you saved them yourself)
   if (!fav) all = onePerStory(all);
+  // searching: the box to look it up online, and what was found online among the stories (whatever their date)
+  const localN = all.length;
+  if (webQ.length) { const have = new Set(all.map((i) => i.link)); all = [...all, ...webQ.filter((i) => !have.has(i.link))].sort(byDate); }
+  const fb = $("#findBox"), showFind = !fav && qt.length >= 2; fb.hidden = !showFind;
+  if (showFind) { const h = findHTML(qt, localN); if (fb.dataset.h !== h) { fb.innerHTML = h; fb.dataset.h = h; } }
   const newCount = fav ? 0 : all.filter(isNew).length;
   if (onlyNew && !fav) all = all.filter(isNew);
   lastList = all;
@@ -1084,8 +1156,10 @@ document.addEventListener("click", async (e) => {
 document.addEventListener("click", async (e) => {
   if (e.target.id === "sheet") return closeSheet();   // a tap next to the list closes it
   if (e.target.closest(".today .brief")) e.target.closest(".brief").classList.add("open");   // phone: tap the summary to read all of it
-  const b = e.target.closest("#todayClose,#todayOpen,#todayMore,#newBtn,#watchBtn,#pPrev,#pNext,#pClose,#sheetClose,#alertBtn,#alertOff,#alertTool,#langYes");
+  const b = e.target.closest("#todayClose,#todayOpen,#todayMore,#newBtn,#watchBtn,#pPrev,#pNext,#pClose,#sheetClose,#alertBtn,#alertOff,#alertTool,#langYes,#findGo,#findFollow");
   if (!b) return;
+  if (b.id === "findGo") return findOnline(term($("#q").value));
+  if (b.id === "findFollow") return followOwn(term($("#q").value));
   if (b.id === "todayClose") { try { localStorage.setItem("todayClosed", todayKey()); } catch {} return render(); }
   if (b.id === "todayOpen") { try { localStorage.removeItem("todayClosed"); } catch {} return render(); }
   if (b.id === "todayMore") { todayMore = !todayMore; return render(); }
@@ -1107,6 +1181,7 @@ document.addEventListener("click", async (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") { if (!$("#player").hidden) closePlayer(); else if (!$("#sheet").hidden) closeSheet(); }
   if (e.key === "Enter" && e.target.id === "syncIn") connect(e.target.value);
+  if (e.key === "Enter" && e.target.id === "q") $("#findGo")?.click();   // Enter in the search bar: look it up online
 });
 document.addEventListener("change", (e) => { if (e.target.id === "mineStart") { mine.start = e.target.checked; storeMine(); writeHash(); render(); } });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncNow(); });
