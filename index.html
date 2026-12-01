@@ -37,7 +37,7 @@
   button { cursor:pointer; } button:hover { border-color:var(--mute); }
   :focus-visible { outline:2px solid var(--link); outline-offset:2px; }
   .controls { display:contents; }
-  #src { max-width:170px; } #lang { max-width:150px; }
+  #src { max-width:170px; } #lang { max-width:200px; }
   .view { display:inline-flex; gap:4px; }
   .view button.on { background:var(--text); color:var(--on); border-color:var(--text); }
   #themeBtn { order:1; display:inline-flex; align-items:center; gap:6px; }
@@ -246,7 +246,8 @@
     .controls.open select { width:100%; min-width:0; max-width:none; } .controls.open .view { display:flex; } .controls.open .view button { flex:1; }
     .row:has(.controls.open) { flex-wrap:wrap; }
     .bar { flex-direction:column; align-items:stretch; gap:2px; }
-    .scope { display:flex; margin-top:2px; } .scope button { flex:1 1 auto; padding:6px 8px; justify-content:center; }
+    .scope { display:flex; margin-top:2px; overflow-x:auto; scrollbar-width:none; } .scope::-webkit-scrollbar { display:none; }   /* a long name in some language: the bar scrolls instead of cutting off */
+    .scope button { flex:1 1 auto; padding:6px 8px; justify-content:center; }
     .scope .sl { display:none; }
     .scope button:not(.sf) span { display:none; }   /* phone: no numbers on Creative, All AI news and My feed, so four buttons fit */
     #info .m2 { display:none; }   /* phone: no "sources · updated" in the info line */
@@ -282,65 +283,75 @@
 <header><div class="wrap">
   <div class="row">
     <a class="logo" href="./">Creative <span>AI</span><small> News</small></a>
-    <input id="q" type="search" placeholder="Search a tool, model or technique" aria-label="Search">
-    <button id="filtersBtn" aria-expanded="false">Filters</button>
+    <input id="q" type="search" placeholder="Search a tool, model or technique" aria-label="Search" data-ip="search" data-ia="searchLabel">
+    <button id="filtersBtn" aria-expanded="false" data-i="filters">Filters</button>
     <button id="themeBtn" type="button"></button>
     <div class="controls">
-      <select id="when" aria-label="Time"><option value="1">Today</option><option value="3">Last 3 days</option><option value="7" selected>This week</option><option value="30">This month</option><option value="0">Any time</option></select>
-      <select id="src" aria-label="Source"><option value="">All sources</option></select>
-      <select id="lang" aria-label="Read the news in your language" title="Read the news in your language (translated by AI)"></select>
-      <span class="view"><button data-v="grid" title="Tiles">▦ Tiles</button><button data-v="list" title="List">☰ List</button></span>
+      <select id="when" aria-label="Time" data-ia="time"><option value="1" data-i="w1">Today</option><option value="3" data-i="w3">Last 3 days</option><option value="7" selected data-i="w7">This week</option><option value="30" data-i="w30">This month</option><option value="0" data-i="w0">Any time</option></select>
+      <select id="src" aria-label="Source" data-ia="source"><option value="">All sources</option></select>
+      <select id="lang" aria-label="Read the news in your language (translated by AI)" title="Read the news in your language (translated by AI)" data-ia="langLabel" data-it="langLabel"></select>
+      <span class="view"><button data-v="grid" title="Tiles" data-it="tiles">▦ <span data-i="tiles">Tiles</span></button><button data-v="list" title="List" data-it="list">☰ <span data-i="list">List</span></button></span>
     </div>
   </div>
   <div class="bar">
-    <div id="scope" class="scope" aria-label="Which news"></div>
-    <nav id="kinds" class="tabs" aria-label="Kind of story"></nav>
+    <div id="scope" class="scope" aria-label="Which news" data-ia="whichNews"></div>
+    <nav id="kinds" class="tabs" aria-label="Kind of story" data-ia="kindLabel"></nav>
   </div>
 </div></header>
 
 <div class="wrap">
   <div class="filters">
-    <div id="crafts" class="chips" aria-label="Craft"></div>
-    <div id="topics" class="chips" aria-label="Topic" hidden></div>
-    <div id="tools" class="chips" aria-label="Tool"></div>
+    <div id="crafts" class="chips" aria-label="Craft" data-ia="craft"></div>
+    <div id="topics" class="chips" aria-label="Topic" data-ia="topic" hidden></div>
+    <div id="tools" class="chips" aria-label="Tool" data-ia="tool"></div>
   </div>
   <div id="info">Loading…</div>
-  <section id="toolBox" class="sync tool" aria-label="Tool" hidden></section>
-  <section id="mineBox" class="sync mine" aria-label="My feed" hidden></section>
-  <section id="todayBox" class="sync today" aria-label="Today's briefing" hidden></section>
-  <section id="syncBox" class="sync" aria-label="Sync favorites" hidden></section>
-  <section id="rel" class="rel" hidden><h2>Out this week</h2><div id="strip" class="strip"></div></section>
+  <section id="toolBox" class="sync tool" aria-label="Tool" data-ia="tool" hidden></section>
+  <section id="mineBox" class="sync mine" aria-label="My feed" data-ia="sMine" hidden></section>
+  <section id="todayBox" class="sync today" aria-label="Today's briefing" data-ia="todayBriefing" hidden></section>
+  <section id="syncBox" class="sync" aria-label="Sync favorites" data-ia="syncFavs" hidden></section>
+  <section id="rel" class="rel" hidden><h2 data-i="outThisWeek">Out this week</h2><div id="strip" class="strip"></div></section>
   <main id="list" class="grid"><div class="end">Loading…</div></main>
   <footer>
-    <p><b>About.</b> Creative AI News puts creative AI first: new video, image, music and 3D models the moment they come out, tutorials, workflows, tips and reviews from AI creators, and what happens in film, music and design. Switch to <b>All AI news</b> for everything else: Claude, ChatGPT, coding, agents, business, research, chips, policy and Dutch AI news. Make <b>My feed</b> with only what you follow, tap the heart on any story to keep it in <b>Favorites</b>, and sync both to your other devices with a code, no account needed. <b>Today</b> sums up the biggest stories (written by AI, so check the originals), 🔥 shows how many sources cover the same story, ▶ plays videos one after the other, and you can get alerts and read the news in your own language. It collects headlines and short excerpts from public feeds and YouTube channels and links to the originals. All articles, videos, excerpts and images belong to their makers. Updated every 15 minutes.</p>
-    <p><b>Privacy.</b> This site uses no cookies, no tracking and no analytics. Your view, light/dark choice, My feed, favorites and last filters are stored only in your own browser. If you turn on sync in Favorites, your list of favorite stories (their links, titles and excerpts) and your My feed choices, nothing else (no name, e-mail or IP address), is also kept on this site's server under your sync code, so your other devices can open it. Anyone who has the code can see and change that list. You can delete it there at any time, and a list that is not used for a year is deleted automatically. If you turn on alerts, the server keeps the address your browser gives for notifications and your My feed choices, until you turn alerts off. Videos play through YouTube's privacy-enhanced mode, only after you press play. If you choose a language, the headlines and intros are translated on this site's server by Cloudflare's translation model (only the public headlines, nothing about you), and articles open through Google Translate. The daily summary is written by Cloudflare's AI from the headlines; it gets no data about you. Images are loaded directly from the publishers' websites.</p>
-    <p class="small"><button class="lnk" id="installBtn" hidden>Install Creative AI News as an app</button></p>
-    <p class="made">Made by <b>Rodney Balai</b> · <a href="https://www.balai.music" target="_blank" rel="noopener">balai.music</a> · <a href="https://www.visualdj.music" target="_blank" rel="noopener">visualdj.music</a> · <a id="mail" href="#">Contact</a></p>
-    <details><summary>Sources</summary><ul id="status"></ul></details>
+    <p data-ih="about"><b>About.</b> Creative AI News puts creative AI first: new video, image, music and 3D models the moment they come out, tutorials, workflows, tips and reviews from AI creators, and what happens in film, music and design. Switch to <b>All AI news</b> for everything else: Claude, ChatGPT, coding, agents, business, research, chips, policy and Dutch AI news. Make <b>My feed</b> with only what you follow, tap the heart on any story to keep it in <b>Favorites</b>, and sync both to your other devices with a code, no account needed. <b>Today</b> sums up the biggest stories (written by AI, so check the originals), 🔥 shows how many sources cover the same story, ▶ plays videos one after the other, and you can get alerts and read the news in your own language. It collects headlines and short excerpts from public feeds and YouTube channels and links to the originals. All articles, videos, excerpts and images belong to their makers. Updated every 15 minutes.</p>
+    <p data-ih="privacy"><b>Privacy.</b> This site uses no cookies, no tracking and no analytics. Your view, light/dark choice, language, My feed, favorites and last filters are stored only in your own browser. If you turn on sync in Favorites, your list of favorite stories (their links, titles and excerpts) and your My feed choices, nothing else (no name, e-mail or IP address), is also kept on this site's server under your sync code, so your other devices can open it. Anyone who has the code can see and change that list. You can delete it there at any time, and a list that is not used for a year is deleted automatically. If you turn on alerts, the server keeps the address your browser gives for notifications and your My feed choices, until you turn alerts off. Videos play through YouTube's privacy-enhanced mode, only after you press play. If you choose a language, the headlines and intros are translated on this site's server by Cloudflare's translation model (only the public headlines, nothing about you), and articles open through Google Translate. The daily summary is written by Cloudflare's AI from the headlines; it gets no data about you. Images are loaded directly from the publishers' websites.</p>
+    <p class="small"><button class="lnk" id="installBtn" data-i="install" hidden>Install Creative AI News as an app</button></p>
+    <p class="made"><span data-i="madeBy">Made by</span> <b>Rodney Balai</b> · <a href="https://www.balai.music" target="_blank" rel="noopener">balai.music</a> · <a href="https://www.visualdj.music" target="_blank" rel="noopener">visualdj.music</a> · <a id="mail" href="#">Contact</a></p>
+    <details><summary data-i="sources">Sources</summary><ul id="status"></ul></details>
   </footer>
 </div>
 <div id="toast" class="toast" role="status" hidden></div>
 <!-- watch mode: YouTube videos play here, one after the other -->
-<div id="player" class="player" role="dialog" aria-modal="true" aria-label="Video player" hidden>
+<div id="player" class="player" role="dialog" aria-modal="true" aria-label="Video player" data-ia="player" hidden>
   <div class="pwrap">
     <div class="pmain">
       <div class="pframe"><div id="pFrame"></div></div>
       <div class="pinfo"><div class="pt"><b id="pTitle"></b><span id="pSrc"></span></div>
-        <div class="pbtns"><button id="pPrev" aria-label="Previous video">⏮</button><button id="pNext" aria-label="Next video">⏭</button><a id="pOpen" target="_blank" rel="noopener">YouTube ↗</a><button id="pClose" aria-label="Close the player">✕</button></div></div>
+        <div class="pbtns"><button id="pPrev" aria-label="Previous video" data-ia="prevVideo">⏮</button><button id="pNext" aria-label="Next video" data-ia="nextVideo">⏭</button><a id="pOpen" target="_blank" rel="noopener">YouTube ↗</a><button id="pClose" aria-label="Close the player" data-ia="closePlayer">✕</button></div></div>
     </div>
     <ol id="pList" class="plist"></ol>
   </div>
 </div>
 <!-- the same story at other sources -->
 <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
-  <div class="sbody"><div class="shead"><b id="sheetTitle"></b><button id="sheetClose" aria-label="Close">✕</button></div><ul id="sheetList"></ul></div>
+  <div class="sbody"><div class="shead"><b id="sheetTitle"></b><button id="sheetClose" aria-label="Close" data-ia="close">✕</button></div><ul id="sheetList"></ul></div>
 </div>
 
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const ago = (d) => { if (!d) return ""; const m = (Date.now() - new Date(d)) / 60000; if (m < 60) return Math.max(1, m | 0) + " min ago"; if (m < 1440) { const h = m / 60 | 0; return h + (h === 1 ? " hour ago" : " hours ago"); } const dd = m / 1440 | 0; return dd === 1 ? "yesterday" : dd + " days ago"; };
+const PAGE_V = /*V*/"";   // the version of this page and its translations, filled in when the site is built
+// "5 min ago": in English as before, in another language through the browser's own words for it ("5 min. geleden", "gisteren")
+let rtf = [null, null];
+const ago = (d) => {
+  if (!d) return ""; const m = (Date.now() - new Date(d)) / 60000;
+  if (lang) try {
+    if (rtf[0] !== lang) rtf = [lang, new Intl.RelativeTimeFormat(lang, { numeric: "auto", style: "short" })];
+    return m < 60 ? rtf[1].format(-Math.max(1, m | 0), "minute") : m < 1440 ? rtf[1].format(-(m / 60 | 0), "hour") : rtf[1].format(-(m / 1440 | 0), "day");
+  } catch {}
+  if (m < 60) return Math.max(1, m | 0) + " min ago"; if (m < 1440) { const h = m / 60 | 0; return h + (h === 1 ? " hour ago" : " hours ago"); } const dd = m / 1440 | 0; return dd === 1 ? "yesterday" : dd + " days ago";
+};
 
 const KINDS = ["All", "New models", "Tutorials", "Tips & prompts", "Reviews", "Showcases", "Industry", "News"];
 const BADGE = { "New models": ["New", "k-new"], "Tutorials": ["Tutorial", "k-tut"], "Tips & prompts": ["Tips", "k-tip"], "Reviews": ["Review", "k-rev"], "Showcases": ["Showcase", "k-show"], "Industry": ["Industry", "k-ind"], "News": ["News", "k-news"] };
@@ -353,7 +364,7 @@ const BOTH = "Claude / ChatGPT", PIN = ["Claude", "ChatGPT", BOTH];   // first i
 const ALL = "all-ai-news", FAV = "favorites";
 const HEART = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20.5s-7.3-4.4-9.3-8.9C1.2 8.2 3.3 4.5 7 4.5c2.1 0 3.9 1.1 5 2.8 1.1-1.7 2.9-2.8 5-2.8 3.7 0 5.8 3.7 4.3 7.1-2 4.5-9.3 8.9-9.3 8.9z"/></svg>';
 const MINE = "my-feed", STAR = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.5-4.2 6.1-.8z"/></svg>';
-const SCOPES = [["creative", "Creative"], [ALL, "All AI news"], [MINE, STAR + "My feed"], [FAV, HEART + '<b class="sl">Favorites</b>']];
+const SCOPES = [["creative", "sCreative"], [ALL, "sAll"], [MINE, "sMine"], [FAV, "sFav"]];
 const WHEN = { "today": "1", "last-3-days": "3", "this-month": "30", "any-time": "0" };   // "This week" is the default
 // old links from the previous versions of the site keep working
 const ALIAS = { "music-audio": "audio-music", "images": "image", "video-animation": "video", "latest": ALL, "other": ALL, "tutorials-tips": "tutorials" };
@@ -366,7 +377,7 @@ let data = null, shown = 48, moreTools = false, f = blank(), written = null, pen
 let view = "grid"; try { view = localStorage.getItem("view2") || "grid"; } catch {}
 // My feed: the kinds, crafts, topics and tools you choose ("k:new-models", "c:animation", "p:code", "t:claude"); it can be your home page.
 // Tools you followed in the previous version are taken over (without making My feed the home page).
-const MINE_TYPES = { k: "Kind", c: "Craft", p: "Topic", t: "Tool" };
+const MINE_TYPES = { k: "kind", c: "craft", p: "topic", t: "tool" };
 let mine = { items: [], start: false, at: "" }, mineEdit = false;
 try {
   const m = JSON.parse(localStorage.getItem("mine") || "null");
@@ -443,97 +454,150 @@ async function syncNow() {
   syncBusy = true;
   try {
     const got = await api("GET", "/" + sync.code);
-    if (!got) { syncMsg = "This sync code no longer exists, so syncing has stopped. Your favorites are still here."; sync = null; saveSync(); return; }
+    if (!got) { syncMsg = L("syncGone"); sync = null; saveSync(); return; }
     takeMine(got.mine);
     const merged = mergeFavs(favAll, got.items), mineNewer = (mine.at || "") > (got.mine?.at || "");
     const put = sigOf(merged) !== sigOf(got.items) || mineNewer ? await api("PUT", "/" + sync.code, { items: merged, mine }) : null;
     setFavs(mergeFavs(favAll, put ? put.items : got.items));
     if (put) takeMine(put.mine);
     sync.at = Date.now(); saveSync(); syncMsg = "";
-  } catch { syncMsg = "Could not reach the sync server. Your favorites are safe here and will sync later."; }
+  } catch { syncMsg = L("syncOffline"); }
   finally { syncBusy = false; render(); if (syncAgain) { syncAgain = false; syncSoon(); } }
 }
 function syncSoon() { if (!sync) return; clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 1500); }
 async function createCode() {
-  syncMsg = "Creating a code…"; render();
+  syncMsg = L("creating"); render();
   try { const r = await api("POST", "", { items: favAll, mine }); sync = { code: r.code, at: Date.now() }; saveSync(); setFavs(mergeFavs(favAll, r.items)); syncMsg = ""; }
-  catch { syncMsg = "Could not create a code right now. Please try again in a moment."; }
+  catch { syncMsg = L("createFail"); }
   render();
 }
 async function connect(raw) {
   const code = normCode(raw);
-  if (code.length !== 10) { syncMsg = "A sync code has 10 letters and numbers, like K7QM2-XPD9A."; return render(); }
+  if (code.length !== 10) { syncMsg = L("codeFormat"); return render(); }
   if (sync?.code === code) return syncNow();
-  if (sync && !confirm(`This device already syncs with code ${fmtCode(sync.code)}. Switch to ${fmtCode(code)}? Your favorites here are added to that list.`)) return;
-  syncMsg = "Connecting…"; render();
+  if (sync && !confirm(L("switchCode", { a: fmtCode(sync.code), b: fmtCode(code) }))) return;
+  syncMsg = L("connecting"); render();
   try {
-    if (!(await api("GET", "/" + code))) { syncMsg = "That code was not found. Check the letters and numbers and try again."; return render(); }
+    if (!(await api("GET", "/" + code))) { syncMsg = L("codeNotFound"); return render(); }
     sync = { code, at: Date.now() }; saveSync(); syncMsg = "";
     await syncNow();
-    toast(`Connected. Your favorites (${favs.length}) and My feed now sync with this device.`);
-  } catch { syncMsg = "Could not reach the sync server. Please try again in a moment."; render(); }
+    toast(esc(L("connected", { n: favs.length })));
+  } catch { syncMsg = L("syncTryLater"); render(); }
 }
 
 function askConnect(raw) {
   const code = normCode(raw); if (code.length !== 10 || sync?.code === code) return code.length === 10 ? syncNow() : connect(code);
-  if (confirm(`Connect this device to sync code ${fmtCode(code)}?
-
-Your favorites and My feed are then shared with everyone who has this code. Only do this with a code of your own.`)) connect(code);
+  if (confirm(L("askConnect", { code: fmtCode(code) }))) connect(code);
 }
 
 // small message at the bottom; the first heart tells you about syncing (once)
 let toastTimer = 0;
 function toast(html, ms = 6000) {
-  const t = $("#toast"); t.innerHTML = `<span>${html}</span><button class="x" aria-label="Close">×</button>`; t.hidden = false;
+  const t = $("#toast"); t.innerHTML = `<span>${html}</span><button class="x" aria-label="${esc(L("close"))}">×</button>`; t.hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), ms);
 }
 function firstTip() {
   try { if (localStorage.getItem("syncTip")) return; localStorage.setItem("syncTip", "1"); } catch { return; }
-  toast('Saved to <b>Favorites</b>. Want them on your phone or computer too? <button id="tipGo">Sync my devices</button>', 15000);
+  toast(`${H("firstTip")} <button id="tipGo">${esc(L("syncMyDevices"))}</button>`, 15000);
 }
 // one small line above your favorites; it opens when you click it (or when there is something to tell)
 let syncOpen = false;
 const syncSlim = () => !syncOpen && !syncMsg;
 function syncHTML() {
   const msg = syncMsg ? `<p class="smsg">${esc(syncMsg)}</p>` : "";
-  const close = '<button class="lnk close" id="syncLess" aria-label="Close">Close</button>';
+  const close = `<button class="lnk close" id="syncLess" aria-label="${esc(L("close"))}">${esc(L("close"))}</button>`;
   if (syncSlim()) return sync
-    ? `<div class="st"><span>✓ Synced with your other devices · code <code>${fmtCode(sync.code)}</code></span><button class="lnk" id="syncMore">Manage</button></div>`
-    : `<div class="st"><span>Want these on your phone or computer too?</span><button class="lnk" id="syncMore">Sync your devices</button></div>`;
-  if (sync) return `<div class="st"><b>✓ Favorites and My feed synced</b><span>Code <code>${fmtCode(sync.code)}</code></span><button id="syncLink">${navigator.share ? "Share link" : "Copy link"}</button><button id="syncStop">Stop syncing</button>${close}</div>
-    <p>On your other phone or computer: open this site, tap <b>♥ Favorites</b> and enter this code, or open the link there. Your favorites and My feed then stay the same everywhere. Keep the code to yourself: anyone who has it can see and change this list.</p>
-    <p class="small">${sync.at ? "Last synced " + (Date.now() - sync.at < 60e3 ? "just now" : ago(new Date(sync.at).toISOString())) + ". " : ""}<button class="lnk" id="syncDel">Delete the synced list from the server</button></p>${msg}`;
-  return `<div class="st"><b>See your favorites and My feed on all your devices</b>${close}</div>
-    <p>No account needed. Create a sync code here and enter it on your phone or computer, or enter a code you already have.</p>
-    <div class="sf2"><button id="syncNew" class="pri">Create sync code</button><span class="or">or</span><input id="syncIn" placeholder="Enter a code" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Sync code"><button id="syncGo">Connect</button></div>${msg}`;
+    ? `<div class="st"><span>${esc(L("syncedSlim"))} <code>${fmtCode(sync.code)}</code></span><button class="lnk" id="syncMore">${esc(L("manage"))}</button></div>`
+    : `<div class="st"><span>${esc(L("wantToo"))}</span><button class="lnk" id="syncMore">${esc(L("syncYourDevices"))}</button></div>`;
+  if (sync) return `<div class="st"><b>${esc(L("syncedTitle"))}</b><span>${esc(L("code"))} <code>${fmtCode(sync.code)}</code></span><button id="syncLink">${esc(L(navigator.share ? "shareLink" : "copyLink"))}</button><button id="syncStop">${esc(L("stopSync"))}</button>${close}</div>
+    <p>${H("syncHow")}</p>
+    <p class="small">${sync.at ? esc(L("lastSynced", { when: Date.now() - sync.at < 60e3 ? L("justNow") : ago(new Date(sync.at).toISOString()) })) + " " : ""}<button class="lnk" id="syncDel">${esc(L("deleteSynced"))}</button></p>${msg}`;
+  return `<div class="st"><b>${esc(L("syncTitle"))}</b>${close}</div>
+    <p>${esc(L("syncIntro"))}</p>
+    <div class="sf2"><button id="syncNew" class="pri">${esc(L("createCode"))}</button><span class="or">${esc(L("or"))}</span><input id="syncIn" placeholder="${esc(L("enterCode"))}" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${esc(L("syncCode"))}"><button id="syncGo">${esc(L("connect"))}</button></div>${msg}`;
 }
 
 // My feed on top: what you follow, or the screen to choose it
 function mineHTML() {
-  const start = `<label class="chk"><input type="checkbox" id="mineStart" ${mine.start ? "checked" : ""}> Open the site on My feed</label>`;
-  if (!mineEdit && mine.items.length) return `<div class="st"><b>${STAR} My feed</b><span class="mtags">${mine.items.map((k) => `<span class="mtag">${esc(mineName(k))}</span>`).join("")}</span><button id="mineEditBtn">Edit</button></div>
-    <div class="sf2"><p class="small">Every story about any of these, from all sources.${sync ? "" : ' <button class="lnk" id="tipGo">Sync with your other devices</button>'}</p>${start}</div>
-    <div class="sf2"><button id="${alertsEndpoint ? "alertOff" : "alertBtn"}">${alertsEndpoint ? "🔕 Turn off alerts" : "🔔 Get a notification when something launches for My feed"}</button></div>`;
+  const start = `<label class="chk"><input type="checkbox" id="mineStart" ${mine.start ? "checked" : ""}> ${esc(L("openOnMine"))}</label>`;
+  if (!mineEdit && mine.items.length) return `<div class="st"><b>${STAR} ${esc(L("sMine"))}</b><span class="mtags">${mine.items.map((k) => `<span class="mtag">${esc(mineName(k))}</span>`).join("")}</span><button id="mineEditBtn">${esc(L("edit"))}</button></div>
+    <div class="sf2"><p class="small">${esc(L("mineNote"))}${sync ? "" : ` <button class="lnk" id="tipGo">${esc(L("syncOther"))}</button>`}</p>${start}</div>
+    <div class="sf2"><button id="${alertsEndpoint ? "alertOff" : "alertBtn"}">${esc(L(alertsEndpoint ? "alertsOff" : "alertsMine"))}</button></div>`;
   const cnt = {}; for (const i of data.items) for (const t of toolsOf(i)) cnt[t] = (cnt[t] || 0) + 1;
   const tools = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 40);
   for (const s of mineTools()) { const nm = toolName(s); if (!tools.includes(nm)) tools.push(nm); }
-  const group = (t, names) => `<div class="mg"><span class="lbl">${MINE_TYPES[t]}</span>${names.map((n) => { const key = t + ":" + slug(n); return `<button class="chip ${inMine(key) ? "on" : ""}" data-mine="${esc(key)}">${inMine(key) ? "✓ " : ""}${esc(n)}</button>`; }).join("")}</div>`;
-  return `<div class="st"><b>${STAR} ${mine.items.length ? "Edit My feed" : "Make your own feed"}</b></div>
-    <p>Pick what you want to follow, for example New models, Animation and Claude. My feed then shows every story about any of them, from all sources, in one overview.</p>
+  const group = (t, names) => `<div class="mg"><span class="lbl">${esc(L(MINE_TYPES[t]))}</span>${names.map((n) => { const key = t + ":" + slug(n); return `<button class="chip ${inMine(key) ? "on" : ""}" data-mine="${esc(key)}">${inMine(key) ? "✓ " : ""}${esc(t === "t" ? n : N(n))}</button>`; }).join("")}</div>`;
+  return `<div class="st"><b>${STAR} ${esc(L(mine.items.length ? "editMine" : "makeMine"))}</b></div>
+    <p>${esc(L("mineIntro"))}</p>
     ${group("k", KINDS.slice(1))}${group("c", CRAFTS)}${group("p", TOPICS)}${group("t", tools)}
-    <div class="sf2">${start}${mine.items.length ? '<button id="mineDone" class="pri">Done</button>' : ""}</div>`;
+    <div class="sf2">${start}${mine.items.length ? `<button id="mineDone" class="pri">${esc(L("done"))}</button>` : ""}</div>`;
 }
 
 // ---------- read in your language: articles open through Google Translate (videos stay on YouTube) ----------
 const LANGS = [["", "🌐 Original language"], ["nl", "Nederlands"], ["fr", "Français"], ["de", "Deutsch"], ["es", "Español"], ["it", "Italiano"], ["pt", "Português"], ["pl", "Polski"],
   ["tr", "Türkçe"], ["uk", "Українська"], ["ar", "العربية"], ["hi", "हिन्दी"], ["id", "Bahasa Indonesia"], ["ja", "日本語"], ["ko", "한국어"], ["zh-CN", "中文"]];
 let lang = ""; try { lang = localStorage.getItem("lang") || ""; } catch {}
+if (!LANGS.some(([c]) => c === lang)) lang = "";
 const isYT = (i) => !!(i.yt || / · YouTube$/.test(i.source || "") || /youtube\.com|youtu\.be/.test(i.link || ""));
 const WEB = /^https?:\/\//i;   // only real web links can be clicked (a "javascript:" link would be code)
 const linkOf = (i) => (!WEB.test(i.link || "") ? "#" : lang && !isYT(i) ? `https://translate.google.com/translate?sl=auto&tl=${lang}&hl=${lang}&u=${encodeURIComponent(i.link)}` : i.link);
-function setLang(v) { lang = v; try { localStorage.setItem("lang", v); } catch {} $("#lang").value = v; document.documentElement.lang = v || "en"; loadTr(); render(); }
 const langName = () => (LANGS.find(([c]) => c === lang) || ["", ""])[1];
-const LANG_ON = () => `Headlines and intros are now shown in ${langName()} (translated by AI, the first time takes a few seconds). Articles open through Google Translate. Change it under Filters.`;
+
+// ---------- the words of the site itself (menus, buttons, messages) ----------
+// English is here; every other language has its own file /ui-<language>.json, written by hand (not by AI on the fly).
+// The file is kept in this browser, so the page opens in your language at once. A word that is missing stays English.
+const EN = {"search":"Search a tool, model or technique","searchLabel":"Search","filters":"Filters","time":"Time","w1":"Today","w3":"Last 3 days","w7":"This week","w30":"This month","w0":"Any time","source":"Source","allSources":"All sources ({n})","langLabel":"Read the news in your language (translated by AI)","original":"Original language","tiles":"Tiles","list":"List","light":"Light","dark":"Dark","toLight":"Switch to light mode","toDark":"Switch to dark mode","whichNews":"Which news","kindLabel":"Kind of story","kind":"Kind","craft":"Craft","topic":"Topic","tool":"Tool","loading":"Loading…","loadingRest":"Loading the rest…","loadFail":"Could not load the news.","todayBriefing":"Today's briefing","syncFavs":"Sync favorites","outThisWeek":"Out this week","about":"<b>About.</b> Creative AI News puts creative AI first: new video, image, music and 3D models the moment they come out, tutorials, workflows, tips and reviews from AI creators, and what happens in film, music and design. Switch to <b>All AI news</b> for everything else: Claude, ChatGPT, coding, agents, business, research, chips, policy and Dutch AI news. Make <b>My feed</b> with only what you follow, tap the heart on any story to keep it in <b>Favorites</b>, and sync both to your other devices with a code, no account needed. <b>Today</b> sums up the biggest stories (written by AI, so check the originals), 🔥 shows how many sources cover the same story, ▶ plays videos one after the other, and you can get alerts and read the news in your own language. It collects headlines and short excerpts from public feeds and YouTube channels and links to the originals. All articles, videos, excerpts and images belong to their makers. Updated every 15 minutes.","privacy":"<b>Privacy.</b> This site uses no cookies, no tracking and no analytics. Your view, light/dark choice, language, My feed, favorites and last filters are stored only in your own browser. If you turn on sync in Favorites, your list of favorite stories (their links, titles and excerpts) and your My feed choices, nothing else (no name, e-mail or IP address), is also kept on this site's server under your sync code, so your other devices can open it. Anyone who has the code can see and change that list. You can delete it there at any time, and a list that is not used for a year is deleted automatically. If you turn on alerts, the server keeps the address your browser gives for notifications and your My feed choices, until you turn alerts off. Videos play through YouTube's privacy-enhanced mode, only after you press play. If you choose a language, the headlines and intros are translated on this site's server by Cloudflare's translation model (only the public headlines, nothing about you), and articles open through Google Translate. The daily summary is written by Cloudflare's AI from the headlines; it gets no data about you. Images are loaded directly from the publishers' websites.","install":"Install Creative AI News as an app","madeBy":"Made by","sources":"Sources","statusOk":{"one":"{n} item","other":"{n} items"},"statusBad":"unavailable ({e})","player":"Video player","prevVideo":"Previous video","nextVideo":"Next video","closePlayer":"Close the player","close":"Close","video":"Video","ofN":"{k} of {n}","sCreative":"Creative","sAll":"All AI news","sMine":"My feed","sFav":"Favorites","syncGone":"This sync code no longer exists, so syncing has stopped. Your favorites are still here.","syncOffline":"Could not reach the sync server. Your favorites are safe here and will sync later.","creating":"Creating a code…","createFail":"Could not create a code right now. Please try again in a moment.","codeFormat":"A sync code has 10 letters and numbers, like K7QM2-XPD9A.","switchCode":"This device already syncs with code {a}. Switch to {b}? Your favorites here are added to that list.","connecting":"Connecting…","codeNotFound":"That code was not found. Check the letters and numbers and try again.","connected":"Connected. Your favorites ({n}) and My feed now sync with this device.","syncTryLater":"Could not reach the sync server. Please try again in a moment.","askConnect":"Connect this device to sync code {code}?\n\nYour favorites and My feed are then shared with everyone who has this code. Only do this with a code of your own.","firstTip":"Saved to <b>Favorites</b>. Want them on your phone or computer too?","syncMyDevices":"Sync my devices","syncedSlim":"✓ Synced with your other devices · code","manage":"Manage","wantToo":"Want these on your phone or computer too?","syncYourDevices":"Sync your devices","syncedTitle":"✓ Favorites and My feed synced","code":"Code","shareLink":"Share link","copyLink":"Copy link","stopSync":"Stop syncing","syncHow":"On your other phone or computer: open this site, tap <b>♥ Favorites</b> and enter this code, or open the link there. Your favorites and My feed then stay the same everywhere. Keep the code to yourself: anyone who has it can see and change this list.","lastSynced":"Last synced {when}.","justNow":"just now","deleteSynced":"Delete the synced list from the server","syncTitle":"See your favorites and My feed on all your devices","syncIntro":"No account needed. Create a sync code here and enter it on your phone or computer, or enter a code you already have.","createCode":"Create sync code","or":"or","enterCode":"Enter a code","syncCode":"Sync code","connect":"Connect","syncStopped":"Syncing stopped on this device. Your favorites are still here.","confirmDelete":"Delete the synced list from the server? Your favorites stay on this device, and other devices stop syncing.","deleted":"The synced list is deleted from the server. Your favorites are still here.","shareTitle":"My favorites · Creative AI News","linkCopied":"Link copied. Open it on your other device.","copyThis":"Copy this link and open it on your other device:","openOnMine":"Open the site on My feed","edit":"Edit","mineNote":"Every story about any of these, from all sources.","syncOther":"Sync with your other devices","alertsOff":"🔕 Turn off alerts","alertsMine":"🔔 Get a notification when something launches for My feed","editMine":"Edit My feed","makeMine":"Make your own feed","mineIntro":"Pick what you want to follow, for example New models, Animation and Claude. My feed then shows every story about any of them, from all sources, in one overview.","done":"Done","langOn":"Headlines and intros are now shown in {lang}, translated by AI (new stories take a few seconds). Articles open through Google Translate. Change the language with 🌐 at the top (under Filters on a phone).","suggest":"Read the news in {lang}?","yesTranslate":"Yes, translate","sameStory":"The same story at {n} sources","nSources":{"one":"🔥 {n} source","other":"🔥 {n} sources"},"coverStory":"{n} sources cover this story","upNew":"↑ new","todayAI":"Today in AI","todayMine":"Today in My feed","todayCreative":"Today in creative AI","show":"Show","hideToday":"Hide today","showFewer":"Show fewer","showAll":"Show all {n}","rising":"Rising this week","aiSummary":"AI summary of today's headlines","translated":"translated","checkOriginals":"check the originals","officialSite":"Official site ↗","storiesWeek":"stories this week","vsLastWeek":"vs last week","last14":"last 14 days","latestLaunch":"Latest launch:","inMine":"★ In My feed","addMine":"☆ Add to My feed","alertsOn":"🔔 Alerts on","alertMe":"🔔 Alert me about launches","iphone":"On iPhone and iPad: tap <b>Share → Add to Home Screen</b>, open Creative AI News from your home screen, and turn on alerts there.","noNotify":"This browser can't show notifications.","blocked":"Notifications are blocked for this site. You can allow them in your browser settings.","alertsOnMine":"Alerts are on: you get a notification when something launches for My feed.","alertsOnAll":"Alerts are on: you get a notification for new creative AI launches. Make My feed to choose what.","alertsFail":"Could not turn on alerts right now. Please try again later.","alertsAreOff":"Alerts are off.","alertsIncl":"Alerts are on for everything in My feed, now including <b>{name}</b>.","swOne":"Something new launched in your feed.","swMore":{"one":"and {n} more new launch","other":"and {n} more new launches"},"unfav":"Remove from favorites","fav":"Save to favorites","playHere":"Play here","newSince":"New since your last visit","fewerTools":"Fewer tools","moreTools":"+ {n} more","loadMore":"Load more ({n})","noFavs":"No favorites yet. Tap the heart on any story to keep it here.","chooseAbove":"Choose above what you want to follow, and My feed fills itself.","nothing":"Nothing found with these filters.","clear":"Clear filters","favCount":{"one":"{n} favorite","other":"{n} favorites"},"newestSaved":"newest saved first","stories":{"one":"{n} story","other":"{n} stories"},"sourcesN":{"one":"{n} source","other":"{n} sources"},"updated":"updated {time}","fetching":"fetching new stories…","newTitle":"Stories that came out since your last visit","newCount":"{n} new since your last visit","watchTitle":"Play the videos here, one after the other","watch":{"one":"▶ Watch {n} video","other":"▶ Watch {n} videos"},"mineTitle":"My feed shows everything about your choices","inMineX":"★ In My feed: {name}","addMineX":"☆ Add to My feed: {name}","added":"Added <b>{name}</b> to My feed.","openMine":"Open My feed"};
+let UI = {};
+let plr = [null, null];
+const plural = (n) => { if (plr[0] !== lang) try { plr = [lang, new Intl.PluralRules(lang || "en")]; } catch { plr = [lang, new Intl.PluralRules("en")]; } return plr[1].select(n); };
+function word(k, n) {
+  const u = UI[k], e = EN[k];
+  let v = typeof u === "string" || (u && typeof u === "object") ? u : e;
+  if (v && typeof v === "object") v = v[plural(n)] ?? v.other;
+  if (typeof v !== "string") v = e && typeof e === "object" ? (n === 1 ? e.one : e.other) : e;
+  return typeof v === "string" ? v : k;
+}
+const fill = (s, p, how) => s.replace(/\{(\w+)\}/g, (m, x) => (Object.prototype.hasOwnProperty.call(p, x) ? how(String(p[x])) : m));
+// L: plain text (put into the page with esc or textContent); H: the same as HTML, where only <b> is kept as bold
+const L = (k, p = {}) => fill(word(k, p.n ?? 0), p, (x) => x);
+const H = (k, p = {}) => fill(esc(word(k, p.n ?? 0)).replace(/&lt;(\/?)b&gt;/g, "<$1b>"), p, esc);
+// names of kinds, crafts and topics ("n:"), badges ("b:") and tool descriptions ("t:"): English is the name itself
+const tx = (pre, x) => (typeof UI[pre + x] === "string" ? UI[pre + x] : x);
+const N = (x) => tx("n:", x);
+function readUI() {   // from this browser; true when it is the newest version
+  UI = {}; if (!lang) return true;
+  try { const s = JSON.parse(localStorage.getItem("ui:" + lang) || "null"); if (s?.d && typeof s.d === "object" && !Array.isArray(s.d)) { UI = s.d; return !!PAGE_V && s.v === PAGE_V; } } catch {}
+  return false;
+}
+async function fetchUI(l) {
+  try {
+    const r = await fetch(`/ui-${encodeURIComponent(l)}.json?v=${PAGE_V}`); if (!r.ok) return null;
+    const d = await r.json(); if (!d || typeof d !== "object" || Array.isArray(d)) return null;
+    try { localStorage.setItem("ui:" + l, JSON.stringify({ v: PAGE_V, d })); } catch {}
+    return d;
+  } catch { return null; }
+}
+async function refreshUI() {
+  const l = lang; if (readUI()) return;
+  const d = await fetchUI(l); if (!d || lang !== l) return;
+  UI = d; paintUI(); if (data && !data.partial) fillSources(); render();
+}
+// the fixed parts of the page: data-i = text, data-ih = text with bold, data-ia = aria-label, data-it = title, data-ip = placeholder
+function paintUI() {
+  for (const el of document.querySelectorAll("[data-i]")) el.textContent = L(el.dataset.i);
+  for (const el of document.querySelectorAll("[data-ih]")) el.innerHTML = H(el.dataset.ih);
+  for (const el of document.querySelectorAll("[data-ia]")) el.setAttribute("aria-label", L(el.dataset.ia));
+  for (const el of document.querySelectorAll("[data-it]")) el.title = L(el.dataset.it);
+  for (const el of document.querySelectorAll("[data-ip]")) el.placeholder = L(el.dataset.ip);
+  const o = $("#lang").options[0]; if (o) o.textContent = "🌐 " + L("original");
+  showTheme(); if (alertsEndpoint) tellSW();
+}
+async function setLang(v, announce) {
+  lang = v; try { localStorage.setItem("lang", v); } catch {} $("#lang").value = v; document.documentElement.lang = v || "en";
+  loadTr(); readUI(); paintUI(); if (data && !data.partial) fillSources(); render();
+  if (v) await refreshUI();
+  if (announce && v && lang === v) toast(H("langOn", { lang: langName() }), 9000);
+}
 
 // the overview in your language: titles and intros translated on the server (Cloudflare's translation model), once for everybody,
 // and kept in this browser too. Shown as plain text, like everything else. Dutch news stays as it is for Dutch readers.
@@ -584,13 +648,16 @@ function applyTr() {
   for (const el of document.querySelectorAll("[data-tx]")) { const i = by.get(el.dataset.tx); if (i && trOf(i) && el.textContent !== X(i)) el.textContent = X(i); }
 }
 // first visit with a browser in another language: offer it once
-function suggestLang() {
-  let asked = ""; try { asked = localStorage.getItem("langAsked") || ""; } catch {}
+// (asked again once since the menus are translated too; the question comes in that language)
+async function suggestLang() {
+  let asked = ""; try { asked = localStorage.getItem("langAsked2") || ""; } catch {}
   if (lang || asked) return;
   const nav = (navigator.language || "").toLowerCase(), code = nav.startsWith("zh") ? "zh-CN" : nav.split("-")[0];
   const l = LANGS.find(([c]) => c && c === code); if (!l) return;
-  try { localStorage.setItem("langAsked", "1"); } catch {}
-  toast(`Read the news in ${l[1]}? <button id="langYes" data-lang="${l[0]}">Yes, translate</button>`, 15000);
+  try { localStorage.setItem("langAsked2", "1"); } catch {}
+  const d = (await fetchUI(l[0])) || {}; if (lang) return;
+  const q = typeof d.suggest === "string" ? d.suggest : EN.suggest, yes = typeof d.yesTranslate === "string" ? d.yesTranslate : EN.yesTranslate;
+  toast(`<span lang="${l[0]}">${esc(q.replace("{lang}", l[1]))}</span> <button id="langYes" data-lang="${l[0]}" lang="${l[0]}">${esc(yes)}</button>`, 15000);
 }
 
 // ---------- new since your last visit (kept in this browser only) ----------
@@ -609,10 +676,10 @@ function onePerStory(list) {
   for (const i of list) if (i.c) { const r = rep.get(i.c); if (!r || (!r.img && i.img)) rep.set(i.c, i); }
   return list.filter((i) => !i.c || rep.get(i.c) === i);
 }
-const heat = (i) => (i.n > 1 && i.c ? `<button class="heat" data-cluster="${esc(i.c)}" title="The same story at ${i.n} sources">🔥 ${i.n} sources</button>` : "");
+const heat = (i) => (i.n > 1 && i.c ? `<button class="heat" data-cluster="${esc(i.c)}" title="${esc(L("sameStory", { n: i.n }))}">${esc(L("nSources", { n: i.n }))}</button>` : "");
 function openSheet(c) {
   const list = data.items.filter((i) => i.c === c); if (!list.length) return;
-  $("#sheetTitle").textContent = `${list[0].n} sources cover this story`;
+  $("#sheetTitle").textContent = L("coverStory", { n: list[0].n });
   $("#sheetList").innerHTML = list.map((i) => `<li><a href="${esc(linkOf(i))}" target="_blank" rel="noopener" data-tt="${esc(tk(i))}">${esc(T(i))}</a><span>${esc(i.source)} · ${ago(i.date)}</span></li>`).join("");
   $("#sheet").hidden = false; document.body.classList.add("noscroll"); $("#sheetClose").focus();
 }
@@ -632,7 +699,7 @@ function toolStats() {   // per tool: stories this week, the week before, and pe
 }
 const growth = (s) => Math.round(((s.week - s.prev) / Math.max(s.prev, 1)) * 100);
 // how much more than last week; "new" when it was (almost) not in the news last week (no silly numbers like +4900%)
-const growthLabel = (s) => (s.prev < 2 ? (s.week ? "↑ new" : "–") : `${s.week >= s.prev ? "↑" : "↓"} ${Math.abs(growth(s))}%`);
+const growthLabel = (s) => (s.prev < 2 ? (s.week ? L("upNew") : "–") : `${s.week >= s.prev ? "↑" : "↓"} ${Math.abs(growth(s))}%`);
 function rising(pool, n = 5) {
   const st = toolStats(), here = new Set(pool.flatMap(toolsOf));
   return Object.entries(st).filter(([t, s]) => here.has(t) && (f.scope !== "creative" || !GENERAL.includes(t)) && s.week >= 5 && s.week > s.prev * 1.3)
@@ -666,15 +733,15 @@ function todayHTML(pool) {
   let top = b?.links?.length ? b.links.map((l) => by.get(l)).filter((i) => i && ms(i)) : [];
   if (top.length < 3) top = topToday(pool);
   if (!top.length) return "";
-  const title = f.scope === ALL ? "Today in AI" : f.scope === MINE ? "Today in My feed" : "Today in creative AI";
-  if (todayClosed()) return `<div class="st"><span>☀️ ${title}</span><button class="lnk" id="todayOpen">Show</button></div>`;
+  const title = esc(L(f.scope === ALL ? "todayAI" : f.scope === MINE ? "todayMine" : "todayCreative"));
+  if (todayClosed()) return `<div class="st"><span>☀️ ${title}</span><button class="lnk" id="todayOpen">${esc(L("show"))}</button></div>`;
   const text = b?.loading ? '<p class="brief loading"><span></span><span></span><span></span></p>'
-    : b?.text ? `<p class="brief" title="AI summary of today's headlines">${esc(b.text)}</p><span class="ainote">AI summary of today's headlines${b.lang ? " · translated" : ""} · check the originals</span>` : "";
+    : b?.text ? `<p class="brief" title="${esc(L("aiSummary"))}">${esc(b.text)}</p><span class="ainote">${esc(L("aiSummary"))}${b.lang ? " · " + esc(L("translated")) : ""} · ${esc(L("checkOriginals"))}</span>` : "";
   const rise = rising(pool), firstN = wide.matches ? 5 : 3;   // a phone shows 3, so the news itself starts soon
-  return `<div class="st"><b>☀️ ${title}</b><span class="small">${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</span><button class="lnk close" id="todayClose">Hide today</button></div>${text}
+  return `<div class="st"><b>☀️ ${title}</b><span class="small">${esc(new Date().toLocaleDateString(lang || "en-GB", { weekday: "long", day: "numeric", month: "long" }))}</span><button class="lnk close" id="todayClose">${esc(L("hideToday"))}</button></div>${text}
     <ol class="tlist">${top.slice(0, todayMore ? 10 : firstN).map((i) => `<li><a href="${esc(linkOf(i))}" target="_blank" rel="noopener" data-tt="${esc(tk(i))}">${esc(T(i))}</a><span>${heat(i)}${i.n > 1 ? " · " : ""}${esc(i.source)} · ${ago(i.date)}</span></li>`).join("")}</ol>
-    ${top.length > firstN ? `<button class="lnk" id="todayMore">${todayMore ? "Show fewer" : `Show all ${top.length}`}</button>` : ""}
-    ${rise.length ? `<div class="rise"><span class="lbl">Rising this week</span>${rise.map(([t, s]) => `<button class="chip" data-tool="${slug(t)}">${esc(t)} <span class="up">${growthLabel(s)}</span></button>`).join("")}</div>` : ""}`;
+    ${top.length > firstN ? `<button class="lnk" id="todayMore">${esc(todayMore ? L("showFewer") : L("showAll", { n: top.length }))}</button>` : ""}
+    ${rise.length ? `<div class="rise"><span class="lbl">${esc(L("rising"))}</span>${rise.map(([t, s]) => `<button class="chip" data-tool="${slug(t)}">${esc(t)} <span class="up">${esc(growthLabel(s))}</span></button>`).join("")}</div>` : ""}`;
 }
 // a page per tool: what it is, how much it is in the news, the latest launch
 const TOOL_INFO = {
@@ -699,10 +766,10 @@ const showTool = () => f.tool && f.tool !== slug(BOTH) && f.scope !== FAV;
 function toolHTML() {
   const name = toolName(f.tool), info = TOOL_INFO[name], st = toolStats()[name] || { week: 0, prev: 0, days: Array(14).fill(0) }, g = growth(st);
   const latest = data.items.find((i) => kindOf(i) === "New models" && toolsOf(i).includes(name)), key = "t:" + f.tool, on = inMine(key);
-  return `<div class="st"><b class="tname">${esc(name)}</b>${info ? `<span class="tby">${esc(info[0])}</span>` : ""}${info?.[1] ? `<a class="lnk" href="${info[1]}" target="_blank" rel="noopener">Official site ↗</a>` : ""}</div>
-    <div class="tstats"><div><b>${st.week}</b><span>stories this week</span></div><div><b class="${st.prev < 2 ? (st.week ? "up" : "") : g > 0 ? "up" : g < 0 ? "down" : ""}">${growthLabel(st)}</b><span>vs last week</span></div><div class="sp">${spark(st.days)}<span>last 14 days</span></div></div>
-    ${latest ? `<p class="small">Latest launch: <a href="${esc(linkOf(latest))}" target="_blank" rel="noopener" data-tt="${esc(tk(latest))}">${esc(T(latest))}</a> · ${ago(latest.date)}</p>` : ""}
-    <div class="sf2"><button class="${on ? "on" : ""}" data-addmine="${esc(key)}">${on ? "★ In My feed" : "☆ Add to My feed"}</button><button id="alertTool" data-key="${esc(key)}">${alertsEndpoint && on ? "🔔 Alerts on" : "🔔 Alert me about launches"}</button></div>`;
+  return `<div class="st"><b class="tname">${esc(name)}</b>${info ? `<span class="tby">${esc(tx("t:", name) === name ? info[0] : tx("t:", name))}</span>` : ""}${info?.[1] ? `<a class="lnk" href="${info[1]}" target="_blank" rel="noopener">${esc(L("officialSite"))}</a>` : ""}</div>
+    <div class="tstats"><div><b>${st.week}</b><span>${esc(L("storiesWeek"))}</span></div><div><b class="${st.prev < 2 ? (st.week ? "up" : "") : g > 0 ? "up" : g < 0 ? "down" : ""}">${esc(growthLabel(st))}</b><span>${esc(L("vsLastWeek"))}</span></div><div class="sp">${spark(st.days)}<span>${esc(L("last14"))}</span></div></div>
+    ${latest ? `<p class="small">${esc(L("latestLaunch"))} <a href="${esc(linkOf(latest))}" target="_blank" rel="noopener" data-tt="${esc(tk(latest))}">${esc(T(latest))}</a> · ${ago(latest.date)}</p>` : ""}
+    <div class="sf2"><button class="${on ? "on" : ""}" data-addmine="${esc(key)}">${esc(L(on ? "inMine" : "addMine"))}</button><button id="alertTool" data-key="${esc(key)}">${esc(L(alertsEndpoint && on ? "alertsOn" : "alertMe"))}</button></div>`;
 }
 
 // ---------- watch mode: YouTube videos inside the site, one after the other ----------
@@ -725,7 +792,7 @@ function openPlayer(list, start) {
 async function playAt(k) {
   if (k < 0 || k >= pl.list.length) return;
   pl.k = k; const it = pl.list[k], id = vidOf(it.link);
-  $("#pTitle").textContent = T(it); $("#pSrc").textContent = `${it.source.replace(/ · YouTube$/, "")} · ${ago(it.date)} · ${k + 1} of ${pl.list.length}`; $("#pOpen").href = it.link;
+  $("#pTitle").textContent = T(it); $("#pSrc").textContent = `${it.source.replace(/ · YouTube$/, "")} · ${ago(it.date)} · ${L("ofN", { k: k + 1, n: pl.list.length })}`; $("#pOpen").href = it.link;
   $("#pList").innerHTML = pl.list.map((i, n) => `<li class="${n === k ? "on" : ""}"><button data-pk="${n}"><img src="${esc(i.img || `https://i.ytimg.com/vi/${vidOf(i.link)}/mqdefault.jpg`)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span><b data-tt="${esc(tk(i))}">${esc(T(i))}</b><small>${esc(i.source.replace(/ · YouTube$/, ""))} · ${ago(i.date)}</small></span></button></li>`).join("");
   $("#pList .on")?.scrollIntoView({ block: "nearest" });
   try {
@@ -734,7 +801,7 @@ async function playAt(k) {
     else pl.player = new YT.Player("pFrame", { host: "https://www.youtube-nocookie.com", videoId: id, playerVars: { autoplay: 1, rel: 0, playsinline: 1 },
       events: { onStateChange: (e) => { if (e.data === 0) playAt(pl.k + 1); }, onError: () => setTimeout(() => playAt(pl.k + 1), 1200) } });
   } catch {   // without YouTube's player script: a plain embed (then the next video does not start by itself)
-    $(".pframe").innerHTML = `<iframe id="pFrame" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Video"></iframe>`;
+    $(".pframe").innerHTML = `<iframe id="pFrame" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(L("video"))}"></iframe>`;
   }
 }
 function closePlayer() {
@@ -747,13 +814,14 @@ function closePlayer() {
 const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 let alertsEndpoint = ""; try { alertsEndpoint = localStorage.getItem("alerts") || ""; } catch {}
 const b64uBytes = (s) => { const b = atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)); return Uint8Array.from(b, (c) => c.charCodeAt(0)); };
-async function tellSW() { try { const reg = await navigator.serviceWorker?.ready; reg?.active?.postMessage({ type: "mine", mine }); } catch {} }
+// the service worker also gets the words for the notification, in your language
+async function tellSW() { try { const reg = await navigator.serviceWorker?.ready; reg?.active?.postMessage({ type: "mine", mine, ui: { lang: lang || "en", one: L("swOne"), more: UI.swMore || EN.swMore } }); } catch {} }
 const sendSub = (endpoint) => fetch("/api/push/sub", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ endpoint, mine }) });
 let alertTimer = 0;
 function alertsSoon() { if (!alertsEndpoint) return; clearTimeout(alertTimer); alertTimer = setTimeout(() => { sendSub(alertsEndpoint).catch(() => {}); tellSW(); }, 2000); }
 async function enableAlerts() {
-  if (!pushOK()) return toast(/iPhone|iPad|iPod/.test(navigator.userAgent) ? "On iPhone and iPad: tap <b>Share → Add to Home Screen</b>, open Creative AI News from your home screen, and turn on alerts there." : "This browser can't show notifications.", 15000);
-  if ((await Notification.requestPermission()) !== "granted") return toast("Notifications are blocked for this site. You can allow them in your browser settings.", 9000);
+  if (!pushOK()) return toast(/iPhone|iPad|iPod/.test(navigator.userAgent) ? H("iphone") : esc(L("noNotify")), 15000);
+  if ((await Notification.requestPermission()) !== "granted") return toast(esc(L("blocked")), 9000);
   try {
     const reg = await navigator.serviceWorker.register("/sw.js"); await navigator.serviceWorker.ready;
     const { key } = await (await fetch("/api/push/key")).json();
@@ -761,15 +829,15 @@ async function enableAlerts() {
     if (!(await sendSub(sub.endpoint)).ok) throw new Error("server");
     alertsEndpoint = sub.endpoint; try { localStorage.setItem("alerts", alertsEndpoint); } catch {}
     tellSW();
-    toast(mine.items.length ? "Alerts are on: you get a notification when something launches for My feed." : "Alerts are on: you get a notification for new creative AI launches. Make My feed to choose what.", 9000);
-  } catch { toast("Could not turn on alerts right now. Please try again later."); }
+    toast(esc(L(mine.items.length ? "alertsOnMine" : "alertsOnAll")), 9000);
+  } catch { toast(esc(L("alertsFail"))); }
   render();
 }
 async function disableAlerts() {
   try { await fetch("/api/push/sub", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ endpoint: alertsEndpoint }) }); } catch {}
   try { const sub = await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription(); await sub?.unsubscribe(); } catch {}
   alertsEndpoint = ""; try { localStorage.removeItem("alerts"); } catch {}
-  toast("Alerts are off."); render();
+  toast(esc(L("alertsAreOff"))); render();
 }
 
 // saved in another tab of the same browser: show it here too
@@ -827,38 +895,42 @@ const matchMine = (i) => mine.items.some((key) => {
   const t = key[0], s = key.slice(2);
   return t === "k" ? slug(kindOf(i)) === s : t === "c" ? craftsOf(i).some((c) => slug(c) === s) : t === "p" ? topicsOf(i).some((x) => slug(x) === s) : hasTool(i, s);
 });
-const mineName = (key) => { const t = key[0], s = key.slice(2), list = t === "k" ? KINDS : t === "c" ? CRAFTS : t === "p" ? TOPICS : null; return (list ? list.find((n) => slug(n) === s) : toolName(s)) || s; };
+const mineName = (key) => { const t = key[0], s = key.slice(2), list = t === "k" ? KINDS : t === "c" ? CRAFTS : t === "p" ? TOPICS : null; const n = list ? list.find((x) => slug(x) === s) : toolName(s); return n ? (list ? N(n) : n) : s; };
 // which page: Creative = creative stories, My feed = your choices, All AI news and Favorites = everything
 const ms = (i) => (f.scope === "creative" ? isCr(i) : f.scope === MINE ? matchMine(i) : true);
 
 async function load(q = "") {
-  try { data = await (await fetch("news.json" + q, { cache: "no-cache" })).json(); } catch { if (!data) $("#info").textContent = "Could not load the news."; return; }
+  try { data = await (await fetch("news.json" + q, { cache: "no-cache" })).json(); } catch { if (!data) $("#info").textContent = L("loadFail"); return; }
   // a newer version of the site is out and this browser showed an old copy of the page: load the new one (once)
   if (data.v && PAGE_V && data.v !== PAGE_V) {
     let done = ""; try { done = sessionStorage.getItem("reloadedFor") || ""; } catch {}
     if (done !== data.v) { try { sessionStorage.setItem("reloadedFor", data.v); } catch {} location.reload(); return; }
   }
-  const srcs = [...new Set(data.items.map((i) => i.source))].sort((a, b) => a.localeCompare(b));
-  const cur = $("#src").value || pendingSrc; pendingSrc = "";
-  $("#src").innerHTML = '<option value="">All sources (' + srcs.length + ')</option>' + srcs.map((s) => `<option ${s === cur ? "selected" : ""}>${esc(s)}</option>`).join("");
-  $("#status").innerHTML = data.status.slice().sort((a, b) => a.name.localeCompare(b.name)).map((s) => `<li class="${s.ok ? "" : "bad"}">${esc(s.name)}: ${s.ok ? s.n + " items" : "unavailable (" + esc(s.error) + ")"}</li>`).join("");
+  fillSources();
   render();
   if (data.busy) load("?wait");          // local server is fetching new stories: update when done
 }
+// the source menu and the list of sources at the bottom
+function fillSources() {
+  const srcs = [...new Set(data.items.map((i) => i.source))].sort((a, b) => a.localeCompare(b));
+  const cur = $("#src").value || pendingSrc; pendingSrc = "";
+  $("#src").innerHTML = `<option value="">${esc(L("allSources", { n: srcs.length }))}</option>` + srcs.map((s) => `<option ${s === cur ? "selected" : ""}>${esc(s)}</option>`).join("");
+  $("#status").innerHTML = data.status.slice().sort((a, b) => a.name.localeCompare(b.name)).map((s) => `<li class="${s.ok ? "" : "bad"}">${esc(s.name)}: ${esc(s.ok ? L("statusOk", { n: s.n }) : L("statusBad", { e: s.error }))}</li>`).join("");
+}
 
 function card(i, n) {
-  const [bl, bc] = BADGE[kindOf(i)] || BADGE.News;
+  const [bl, bc] = BADGE[kindOf(i)] || BADGE.News, badge = esc(tx("b:", bl));
   const tools = toolsOf(i).slice(0, 4), crafts = craftsOf(i).slice(0, 2), yt = i.yt || / · YouTube$/.test(i.source);
   const topics = f.scope !== "creative" ? topicsOf(i).filter((t) => t !== "YouTube").slice(0, crafts.length ? 1 : 2) : [];
-  const fv = favLinks.has(i.link), fl = fv ? "Remove from favorites" : "Save to favorites";
+  const fv = favLinks.has(i.link), fl = esc(L(fv ? "unfav" : "fav"));
   return `<article class="item">
     <button class="fav ${fv ? "on" : ""}" data-fav="${esc(i.link)}" aria-pressed="${fv}" aria-label="${fl}" title="${fl}">${HEART}</button>
-    <a class="pic ${i.img ? "" : "none"}" href="${esc(linkOf(i))}" target="_blank" rel="noopener" ${yt ? `data-play="${esc(i.link)}" title="Play here"` : ""}>${i.img ? `<img src="${esc(i.img)}" loading="${n < 6 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer" alt="">` : ""}<span class="ph">${esc(i.source.replace(/ · YouTube$/, ""))}</span><span class="badge ${bc}">${bl}</span>${yt ? '<span class="play" aria-hidden="true"></span>' : ""}</a>
+    <a class="pic ${i.img ? "" : "none"}" href="${esc(linkOf(i))}" target="_blank" rel="noopener" ${yt ? `data-play="${esc(i.link)}" title="${esc(L("playHere"))}"` : ""}>${i.img ? `<img src="${esc(i.img)}" loading="${n < 6 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer" alt="">` : ""}<span class="ph">${esc(i.source.replace(/ · YouTube$/, ""))}</span><span class="badge ${bc}">${badge}</span>${yt ? '<span class="play" aria-hidden="true"></span>' : ""}</a>
     <div class="txt">
-      <div class="meta">${f.scope !== FAV && isNew(i) ? '<span class="nd" title="New since your last visit"></span>' : ""}<b>${esc(i.source)}</b> · ${ago(i.date)}${i.n > 1 ? " · " + heat(i) : ""}</div>
+      <div class="meta">${f.scope !== FAV && isNew(i) ? `<span class="nd" title="${esc(L("newSince"))}"></span>` : ""}<b>${esc(i.source)}</b> · ${ago(i.date)}${i.n > 1 ? " · " + heat(i) : ""}</div>
       <h2 class="title"><a href="${esc(linkOf(i))}" target="_blank" rel="noopener" data-tt="${esc(tk(i))}">${esc(T(i))}</a></h2>
       ${i.text ? `<p class="text" data-tx="${esc(tk(i))}">${esc(X(i))}</p>` : ""}
-      ${tools.length || crafts.length || topics.length ? `<div class="tags">${tools.map((t) => `<button class="tg" data-tool="${slug(t)}">${esc(t)}</button>`).join("")}${crafts.map((c) => `<button class="tg cr" data-craft="${slug(c)}">${esc(c)}</button>`).join("")}${topics.map((t) => `<button class="tg cr" data-topic="${slug(t)}">${esc(t)}</button>`).join("")}</div>` : ""}
+      ${tools.length || crafts.length || topics.length ? `<div class="tags">${tools.map((t) => `<button class="tg" data-tool="${slug(t)}">${esc(t)}</button>`).join("")}${crafts.map((c) => `<button class="tg cr" data-craft="${slug(c)}">${esc(N(c))}</button>`).join("")}${topics.map((t) => `<button class="tg cr" data-topic="${slug(t)}">${esc(N(t))}</button>`).join("")}</div>` : ""}
     </div>
   </article>`;
 }
@@ -882,11 +954,12 @@ function render() {
     if (a && b && c) for (const x of topicsOf(i)) pc[x] = (pc[x] || 0) + 1;
     if (a && b && p) { const ts = toolsOf(i); for (const x of ts) tc[x] = (tc[x] || 0) + 1; if (ts.includes("Claude") || ts.includes("ChatGPT")) tc[BOTH] = (tc[BOTH] || 0) + 1; }
   }
-  $("#scope").innerHTML = SCOPES.map(([s, n]) => `<button class="${f.scope === s ? "on" : ""} ${s === FAV ? "sf" : s === MINE ? "sm" : ""}" data-scope="${s}" ${s === FAV ? 'aria-label="Favorites"' : ""}>${n}<span>${s === MINE && !mine.items.length ? "+" : sc[s]}</span></button>`).join("");
-  $("#kinds").innerHTML = KINDS.map((k) => { const s = slug(k); return `<button class="tab ${f.kind === s ? "on" : ""}" data-kind="${s}">${esc(k)}<span>${kc[s] || 0}</span></button>`; }).join("");
-  $("#crafts").innerHTML = '<span class="lbl">Craft</span>' + CRAFTS.map((c) => `<button class="chip ${f.craft === slug(c) ? "on" : ""}" data-craft="${slug(c)}">${esc(c)}<span>${cc[c] || 0}</span></button>`).join("");
+  const scName = (s, n) => (s === MINE ? STAR + esc(L(n)) : s === FAV ? HEART + `<b class="sl">${esc(L(n))}</b>` : esc(L(n)));
+  $("#scope").innerHTML = SCOPES.map(([s, n]) => `<button class="${f.scope === s ? "on" : ""} ${s === FAV ? "sf" : s === MINE ? "sm" : ""}" data-scope="${s}" ${s === FAV ? `aria-label="${esc(L(n))}"` : ""}>${scName(s, n)}<span>${s === MINE && !mine.items.length ? "+" : sc[s]}</span></button>`).join("");
+  $("#kinds").innerHTML = KINDS.map((k) => { const s = slug(k); return `<button class="tab ${f.kind === s ? "on" : ""}" data-kind="${s}">${esc(N(k))}<span>${kc[s] || 0}</span></button>`; }).join("");
+  $("#crafts").innerHTML = `<span class="lbl">${esc(L("craft"))}</span>` + CRAFTS.map((c) => `<button class="chip ${f.craft === slug(c) ? "on" : ""}" data-craft="${slug(c)}">${esc(N(c))}<span>${cc[c] || 0}</span></button>`).join("");
   $("#topics").hidden = f.scope === "creative" || (!Object.keys(pc).length && !f.topic);
-  $("#topics").innerHTML = '<span class="lbl">Topic</span>' + TOPICS.filter((t) => pc[t] || f.topic === slug(t)).map((t) => `<button class="chip ${f.topic === slug(t) ? "on" : ""}" data-topic="${slug(t)}">${esc(t)}<span>${pc[t] || 0}</span></button>`).join("");
+  $("#topics").innerHTML = `<span class="lbl">${esc(L("topic"))}</span>` + TOPICS.filter((t) => pc[t] || f.topic === slug(t)).map((t) => `<button class="chip ${f.topic === slug(t) ? "on" : ""}" data-topic="${slug(t)}">${esc(N(t))}<span>${pc[t] || 0}</span></button>`).join("");
   // tools: under All AI news Claude, ChatGPT and Claude / ChatGPT first; then the ones in My feed (★), then the most talked about
   const fol = mineTools();
   let tools = Object.keys(tc).filter((t) => t !== BOTH).sort((a, b) => tc[b] - tc[a] || GENERAL.includes(a) - GENERAL.includes(b));
@@ -896,8 +969,8 @@ function render() {
   const LIMIT = 16, cut = wide.matches && !moreTools && tools.length > LIMIT + 2;
   const vis = cut ? tools.slice(0, LIMIT) : tools;
   if (cut && f.tool && !vis.some((t) => slug(t) === f.tool)) vis.push(toolName(f.tool));
-  $("#tools").innerHTML = '<span class="lbl">Tool</span>' + vis.map((t) => `<button class="chip ${slug(t) === f.tool ? "on" : ""}" data-tool="${slug(t)}">${fol.includes(slug(t)) ? "★ " : ""}${esc(t)}<span>${tc[t] || 0}</span></button>`).join("")
-    + (wide.matches && tools.length > LIMIT + 2 ? `<button class="chip more" id="moreTools">${moreTools ? "Fewer tools" : "+ " + (tools.length - LIMIT) + " more"}</button>` : "");
+  $("#tools").innerHTML = `<span class="lbl">${esc(L("tool"))}</span>` + vis.map((t) => `<button class="chip ${slug(t) === f.tool ? "on" : ""}" data-tool="${slug(t)}">${fol.includes(slug(t)) ? "★ " : ""}${esc(t)}<span>${tc[t] || 0}</span></button>`).join("")
+    + (wide.matches && tools.length > LIMIT + 2 ? `<button class="chip more" id="moreTools">${esc(moreTools ? L("fewerTools") : L("moreTools", { n: tools.length - LIMIT }))}</button>` : "");
 
   let all = base.filter((i) => ms(i) && mk(i) && mc(i) && mp(i) && mt(i));
   // the same story at several sources: one card (not in Favorites, where you saved them yourself)
@@ -921,28 +994,29 @@ function render() {
   // My feed: what you follow, or the screen to choose it
   const mf = f.scope === MINE, mb = $("#mineBox"); mb.hidden = !mf;
   if (mf) { const h = mineHTML(); if (mb.dataset.h !== h) { mb.innerHTML = h; mb.dataset.h = h; } }
-  $("#strip").innerHTML = rel.map((i) => { const t = toolsOf(i).find((x) => !GENERAL.includes(x)) || toolsOf(i)[0] || i.source.replace(/ · YouTube$/, ""); return `<a class="rc" href="${esc(linkOf(i))}" target="_blank" rel="noopener"><span class="top"><span class="badge k-new">New</span><b>${esc(t)}</b></span><span class="rt" data-tt="${esc(tk(i))}">${esc(T(i))}</span><span class="rm">${esc(i.source)} · ${ago(i.date)}</span></a>`; }).join("");
+  $("#strip").innerHTML = rel.map((i) => { const t = toolsOf(i).find((x) => !GENERAL.includes(x)) || toolsOf(i)[0] || i.source.replace(/ · YouTube$/, ""); return `<a class="rc" href="${esc(linkOf(i))}" target="_blank" rel="noopener"><span class="top"><span class="badge k-new">${esc(tx("b:", "New"))}</span><b>${esc(t)}</b></span><span class="rt" data-tt="${esc(tk(i))}">${esc(T(i))}</span><span class="rm">${esc(i.source)} · ${ago(i.date)}</span></a>`; }).join("");
 
   const items = all.slice(0, shown);
   $("#list").className = view;
   document.querySelectorAll(".view button").forEach((b) => b.classList.toggle("on", b.dataset.v === view));
-  $("#list").innerHTML = items.length ? items.map(card).join("") + (all.length > shown ? `<div class="end"><button id="moreBtn">Load more (${all.length - shown})</button></div>` : "")
-    : `<div class="end">${fav && !favs.length && !ghosts.length ? `<span class="empty">${HEART}</span>No favorites yet. Tap the heart on any story to keep it here.`
-      : mf && !mine.items.length ? "Choose above what you want to follow, and My feed fills itself."
-      : data.partial && !fav ? "Loading…" : 'Nothing found with these filters.<button id="clearBtn">Clear filters</button>'}</div>`;
+  $("#list").innerHTML = items.length ? items.map(card).join("") + (all.length > shown ? `<div class="end"><button id="moreBtn">${esc(L("loadMore", { n: all.length - shown }))}</button></div>` : "")
+    : `<div class="end">${fav && !favs.length && !ghosts.length ? `<span class="empty">${HEART}</span>${esc(L("noFavs"))}`
+      : mf && !mine.items.length ? esc(L("chooseAbove"))
+      : data.partial && !fav ? esc(L("loading")) : `${esc(L("nothing"))}<button id="clearBtn">${esc(L("clear"))}</button>`}</div>`;
 
   // "Add to My feed" for what you are looking at now (the most specific choice: craft, topic, kind; a tool has its own page above)
   const pick = f.tool && !showTool() && f.tool !== slug(BOTH) ? "t:" + f.tool : f.craft ? "c:" + f.craft : f.topic ? "p:" + f.topic : f.kind !== "all" ? "k:" + f.kind : "";
   const n = new Set(data.items.map((i) => i.source)).size;
   const nf = fav ? all.filter((i) => favLinks.has(i.link)).length : 0, ytN = all.filter(isYT).length;
-  $("#info").innerHTML = (fav ? `<span>${nf} ${nf === 1 ? "favorite" : "favorites"} · newest saved first</span>`
-    : data.partial ? "Loading the rest…"
-    : `<span>${all.length} ${all.length === 1 ? "story" : "stories"}<span class="m2"> · ${n} ${n === 1 ? "source" : "sources"} · updated ${new Date(data.updated).toLocaleString("en-GB", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}${data.busy ? " · fetching new stories…" : ""}</span></span>`)
-      + (newCount || onlyNew ? `<button id="newBtn" class="${onlyNew ? "on" : ""}" title="Stories that came out since your last visit">${onlyNew ? "✓ " : '<span class="nd"></span>'}${newCount} new since your last visit</button>` : "")
-      + (ytN ? `<button id="watchBtn" title="Play the videos here, one after the other">▶ Watch ${ytN} video${ytN === 1 ? "" : "s"}</button>` : "")
-      + (pick ? `<button id="mineBtn" data-addmine="${esc(pick)}" class="${inMine(pick) ? "on" : ""}" title="My feed shows everything about your choices">${inMine(pick) ? "★ In My feed: " : "☆ Add to My feed: "}${esc(mineName(pick))}</button>` : "");
+  const when = new Date(data.updated).toLocaleString(lang || "en-GB", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" });
+  $("#info").innerHTML = (fav ? `<span>${esc(L("favCount", { n: nf }))} · ${esc(L("newestSaved"))}</span>`
+    : data.partial ? esc(L("loadingRest"))
+    : `<span>${esc(L("stories", { n: all.length }))}<span class="m2"> · ${esc(L("sourcesN", { n }))} · ${esc(L("updated", { time: when }))}${data.busy ? " · " + esc(L("fetching")) : ""}</span></span>`)
+      + (newCount || onlyNew ? `<button id="newBtn" class="${onlyNew ? "on" : ""}" title="${esc(L("newTitle"))}">${onlyNew ? "✓ " : '<span class="nd"></span>'}${esc(L("newCount", { n: newCount }))}</button>` : "")
+      + (ytN ? `<button id="watchBtn" title="${esc(L("watchTitle"))}">${esc(L("watch", { n: ytN }))}</button>` : "")
+      + (pick ? `<button id="mineBtn" data-addmine="${esc(pick)}" class="${inMine(pick) ? "on" : ""}" title="${esc(L("mineTitle"))}">${esc(L(inMine(pick) ? "inMineX" : "addMineX", { name: mineName(pick) }))}</button>` : "");
   if (lang) queueTr();
-  document.title = f.scope === ALL ? "All AI news · Creative AI News" : fav ? "Favorites · Creative AI News" : mf ? "My feed · Creative AI News" : "Creative AI News";
+  document.title = f.scope === ALL ? L("sAll") + " · Creative AI News" : fav ? L("sFav") + " · Creative AI News" : mf ? L("sMine") + " · Creative AI News" : "Creative AI News";
 }
 
 const reset = () => { shown = 48; render(); window.scrollTo(0, 0); };
@@ -957,7 +1031,7 @@ document.addEventListener("click", (e) => {
   if (b.dataset.mine) { mineEdit = true; toggleMine(b.dataset.mine); writeHash(); return render(); }   // the choice screen stays open until Done
   if (b.dataset.addmine) {
     const key = b.dataset.addmine, added = !inMine(key); toggleMine(key); writeHash(); render();
-    if (added && f.scope !== MINE) toast(`Added <b>${esc(mineName(key))}</b> to My feed. <button id="mineGo">Open My feed</button>`);
+    if (added && f.scope !== MINE) toast(`${H("added", { name: mineName(key) })} <button id="mineGo">${esc(L("openMine"))}</button>`);
     return;
   }
   if (b.id === "mineEditBtn") { mineEdit = true; return render(); }
@@ -989,17 +1063,17 @@ document.addEventListener("click", async (e) => {
   if (b.id === "syncLess") { syncOpen = false; syncMsg = ""; return render(); }
   if (b.id === "syncNew") return createCode();
   if (b.id === "syncGo") return connect($("#syncIn").value);
-  if (b.id === "syncStop") { sync = null; saveSync(); syncMsg = "Syncing stopped on this device. Your favorites are still here."; return render(); }
+  if (b.id === "syncStop") { sync = null; saveSync(); syncMsg = L("syncStopped"); return render(); }
   if (b.id === "syncDel") {
-    if (!confirm("Delete the synced list from the server? Your favorites stay on this device, and other devices stop syncing.")) return;
-    try { await api("DELETE", "/" + sync.code); sync = null; saveSync(); syncMsg = "The synced list is deleted from the server. Your favorites are still here."; }
-    catch { syncMsg = "Could not reach the sync server. Please try again in a moment."; }
+    if (!confirm(L("confirmDelete"))) return;
+    try { await api("DELETE", "/" + sync.code); sync = null; saveSync(); syncMsg = L("deleted"); }
+    catch { syncMsg = L("syncTryLater"); }
     return render();
   }
   if (b.id === "syncLink") {
     const url = location.origin + location.pathname + "#favorites,sync-" + sync.code.toLowerCase();
-    if (navigator.share) { try { await navigator.share({ title: "My favorites · Creative AI News", url }); } catch {} return; }
-    try { await navigator.clipboard.writeText(url); toast("Link copied. Open it on your other device."); } catch { prompt("Copy this link and open it on your other device:", url); }
+    if (navigator.share) { try { await navigator.share({ title: L("shareTitle"), url }); } catch {} return; }
+    try { await navigator.clipboard.writeText(url); toast(esc(L("linkCopied"))); } catch { prompt(L("copyThis"), url); }
   }
 });
 // today, new since your last visit, watch mode, the sources list, alerts and language
@@ -1021,10 +1095,10 @@ document.addEventListener("click", async (e) => {
   if (b.id === "alertOff") return disableAlerts();
   if (b.id === "alertTool") {
     if (!inMine(b.dataset.key)) { toggleMine(b.dataset.key); writeHash(); }
-    if (alertsEndpoint) { alertsSoon(); toast(`Alerts are on for everything in My feed, now including <b>${esc(mineName(b.dataset.key))}</b>.`); return render(); }
+    if (alertsEndpoint) { alertsSoon(); toast(H("alertsIncl", { name: mineName(b.dataset.key) })); return render(); }
     return enableAlerts();
   }
-  if (b.id === "langYes") { $("#toast").hidden = true; setLang(b.dataset.lang); toast(LANG_ON()); }
+  if (b.id === "langYes") { $("#toast").hidden = true; setLang(b.dataset.lang, true); }
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") { if (!$("#player").hidden) closePlayer(); else if (!$("#sheet").hidden) closeSheet(); }
@@ -1048,8 +1122,8 @@ const MOON = ICON('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>');
 const SUN = ICON('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>');
 function showTheme() {
   const d = isDark(), b = $("#themeBtn");
-  b.innerHTML = d ? SUN + '<span class="lbl">Light</span>' : MOON + '<span class="lbl">Dark</span>';
-  b.title = d ? "Switch to light mode" : "Switch to dark mode";
+  b.innerHTML = (d ? SUN : MOON) + `<span class="lbl">${esc(L(d ? "light" : "dark"))}</span>`;
+  b.title = L(d ? "toLight" : "toDark");
   b.setAttribute("aria-label", b.title);
 }
 $("#themeBtn").onclick = () => { const t = isDark() ? "light" : "dark"; document.documentElement.dataset.theme = t; try { localStorage.setItem("theme", t); } catch {} showTheme(); };
@@ -1064,7 +1138,7 @@ document.addEventListener("error", (e) => { const img = e.target; if (img?.tagNa
 
 // language choice (under Filters on a phone)
 $("#lang").innerHTML = LANGS.map(([c, n]) => `<option value="${c}" ${c === lang ? "selected" : ""}>${esc(n)}</option>`).join("");
-$("#lang").onchange = () => { setLang($("#lang").value); if (lang) toast(LANG_ON()); };
+$("#lang").onchange = () => setLang($("#lang").value, true);
 // install as an app, and the service worker for alerts (it does not store pages, so you always get the newest site)
 let installEvt = null;
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; $("#installBtn").hidden = false; });
@@ -1073,11 +1147,12 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").the
 
 // the first stories are already inside the page: show them at once, load the rest right after
 document.documentElement.lang = lang || "en"; loadTr();
+if (lang) { readUI(); paintUI(); refreshUI(); }   // the menus in your language straight away (from this browser), the newest words right after
 restore();
 readHash();
 const linkCode = pendingCode; pendingCode = "";
 if (linkCode) writeHash(); else save();   // a sync link: the code is taken out of the address again
-const PAGE_V = /*V*/"";   // the version of this page, filled in when the site is built
+
 const FIRST = /*FIRST*/null;
 if (FIRST) { data = FIRST; render(); }
 load();

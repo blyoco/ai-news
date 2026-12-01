@@ -612,7 +612,10 @@ const news = (force) => { if (force || Date.now() - cacheAt > CACHE_MIN * 60e3) 
 
 // versie van de pagina-code: staat in de pagina en in news.json. Laat een browser nog een oude kopie van de pagina zien,
 // dan ziet de pagina het verschil en laadt zichzelf één keer opnieuw.
-const pageVersion = () => crypto.createHash("sha1").update(fs.readFileSync(path.join(ROOT, "index.html"))).digest("hex").slice(0, 10);
+// (de vertalingen van de menu's, public/ui-*.json, tellen mee: verandert er een woord, dan haalt de browser het nieuwe bestand op)
+const pageVersion = () => { const h = crypto.createHash("sha1").update(fs.readFileSync(path.join(ROOT, "index.html")));
+  for (const f of fs.readdirSync(path.join(ROOT, "public")).filter((f) => /^ui-[\w-]+\.json$/.test(f)).sort()) h.update(fs.readFileSync(path.join(ROOT, "public", f)));
+  return h.digest("hex").slice(0, 10); };
 // de eerste 16 creatieve berichten en de eerste 16 van alles zitten al in de pagina, zodat die meteen iets laat zien
 const page = () => {
   let c = 0;
