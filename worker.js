@@ -85,17 +85,131 @@ async function sync(request, env, path) {
   return json({ error: "method not allowed" }, 405);
 }
 
+// ---- kleine bestanden uit de site (today.json, launches.json); het grote nieuwsbestand is te zwaar voor het gratis plan ----
+async function asset(env, path) {
+  const r = await env.ASSETS.fetch(new Request(new URL(path, "https://assets.local/")));
+  if (!r.ok) throw new Error(`${path}: ${r.status}`);
+  return r.json();
+}
+const slug = (n) => String(n).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+// dezelfde regel als op de site: past een bericht bij My feed? Zonder keuzes: elke creatieve lancering
+function fits(i, mine) {
+  const items = mine?.items || [];
+  if (!items.length) return i.cr !== false;
+  return items.some((key) => {
+    const t = key[0], s = key.slice(2);
+    if (t === "k") return slug(i.kind || "") === s;
+    if (t === "c") return (i.crafts || []).some((c) => slug(c) === s);
+    if (t === "p") return (i.topics || []).some((c) => slug(c) === s);
+    if (s === "claude-chatgpt") return (i.tools || []).some((x) => x === "Claude" || x === "ChatGPT");
+    return (i.tools || []).some((x) => slug(x) === s);
+  });
+}
+
+// ---- Today: een korte samenvatting van de grootste verhalen, geschreven door de AI van Cloudflare (gratis dagtegoed) ----
+// Hooguit één keer per uur een nieuwe (in KV bewaard), zodat het tegoed ruim genoeg is.
+const AI_MODELS = ["@cf/meta/llama-3.1-8b-instruct-fast", "@cf/meta/llama-3.1-8b-instruct", "@cf/meta/llama-3.2-3b-instruct"];
+async function summarize(env, items, scope) {
+  const list = items.slice(0, 10).map((i, k) => `${k + 1}. ${i.title} (${i.source}${i.n > 1 ? `, covered by ${i.n} sources` : ""})${i.text ? ": " + i.text.slice(0, 160) : ""}`).join("\n");
+  const messages = [
+    { role: "system", content: "You write a short daily news briefing for a website about AI. Use only facts from the headlines you are given. Write 3 or 4 plain sentences in English, at most 90 words in total. No lists, no hype, no introduction such as 'Here is', no closing remark. Mention company and tool names." },
+    { role: "user", content: `Today's biggest ${scope === "creative" ? "creative AI stories (video, image, music, 3D and design)" : "AI stories"}:\n${list}\n\nBriefing:` },
+  ];
+  for (const model of AI_MODELS) {
+    try {
+      const r = await env.AI.run(model, { messages, max_tokens: 220, temperature: 0.3 });
+      let t = typeof r?.response === "string" ? r.response.trim() : "";
+      t = t.replace(/^(here is|here's)[^:]*:\s*/i, "").replace(/^["“]|["”]$/g, "").trim();
+      if (t.length > 60) return t.slice(0, 900);
+    } catch {}
+  }
+  return null;
+}
+async function briefing(env, url) {
+  const scope = url.searchParams.get("scope") === "all" ? "all" : "creative";
+  const today = await asset(env, "/today.json");
+  const items = today[scope] || [], links = items.map((i) => i.link);
+  const key = "brief:" + scope, cur = env.FAVS ? await env.FAVS.get(key, { type: "json" }) : null;
+  if (cur?.text && (cur.basis === today.updated || Date.now() - cur.at < 60 * 60e3)) return json({ text: cur.text, links: cur.links, at: cur.at });
+  if (!env.AI || items.length < 3) return json({ text: cur?.text ?? null, links: cur?.links ?? links, at: cur?.at ?? null });
+  const text = await summarize(env, items, scope);
+  if (!text) return json({ text: cur?.text ?? null, links: cur?.links ?? links, at: cur?.at ?? null });
+  const at = Date.now();
+  if (env.FAVS) await env.FAVS.put(key, JSON.stringify({ basis: today.updated, text, links, at }));
+  return json({ text, links, at });
+}
+
+// ---- Alerts: browsermeldingen (Web Push) als er iets nieuws uitkomt dat bij iemands My feed past ----
+// Opgeslagen per aanmelding: alleen het adres van de meldingsdienst van de browser en de My feed-keuzes.
+// De sleutels voor het ondertekenen (VAPID) maakt de Worker zelf één keer aan en bewaart hij in KV.
+const PUSH_HOSTS = /^https:\/\/([a-z0-9-]+\.)*(fcm\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)\//i;
+const b64u = (data) => btoa(String.fromCharCode(...(typeof data === "string" ? new TextEncoder().encode(data) : data))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function vapid(env) {
+  let v = await env.FAVS.get("vapid", { type: "json" });
+  if (!v) {
+    const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+    v = { jwk: await crypto.subtle.exportKey("jwk", kp.privateKey), pub: b64u(new Uint8Array(await crypto.subtle.exportKey("raw", kp.publicKey))) };
+    await env.FAVS.put("vapid", JSON.stringify(v));
+  }
+  return v;
+}
+// een lege melding: de service worker op het apparaat zoekt zelf op wat er nieuw is (dan hoeft er niets versleuteld te worden)
+async function sendPush(env, endpoint, v) {
+  const head = b64u(JSON.stringify({ typ: "JWT", alg: "ES256" }));
+  const body = b64u(JSON.stringify({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: env.SITE || "https://ainews.rodneybalai.workers.dev" }));
+  const key = await crypto.subtle.importKey("jwk", v.jwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode(head + "." + body)));
+  return fetch(endpoint, { method: "POST", headers: { TTL: "43200", Urgency: "normal", Authorization: `vapid t=${head}.${body}.${b64u(sig)}, k=${v.pub}`, "Content-Length": "0" } });
+}
+const subKey = async (endpoint) => "sub:" + [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(endpoint)))].slice(0, 20).map((b) => b.toString(16).padStart(2, "0")).join("");
+async function push(request, env, path) {
+  if (!env.FAVS) return json({ error: "alerts are not set up" }, 503);
+  if (path === "/api/push/key" && request.method === "GET") return json({ key: (await vapid(env)).pub });
+  if (path !== "/api/push/sub") return json({ error: "not found" }, 404);
+  const t = await request.text(); if (t.length > 20000) throw new BadRequest("too big");
+  let j; try { j = JSON.parse(t); } catch { throw new BadRequest("no json"); }
+  const endpoint = str(j?.endpoint, 1000);
+  if (!PUSH_HOSTS.test(endpoint)) return json({ error: "unknown push service" }, 400);
+  const key = await subKey(endpoint);
+  if (request.method === "DELETE") { await env.FAVS.delete(key); return new Response(null, { status: 204 }); }
+  if (request.method === "POST") { await env.FAVS.put(key, JSON.stringify({ endpoint, mine: cleanMine(j.mine), at: Date.now() }), { expirationTtl: KEEP_SECONDS }); return json({ ok: true }, 201); }
+  return json({ error: "method not allowed" }, 405);
+}
+// elke 15 minuten: nieuwe lanceringen sinds de vorige keer? Dan een melding naar wie het in My feed heeft (max. 40 per ronde: limiet gratis plan)
+async function alerts(env) {
+  if (!env.FAVS) return;
+  const data = await asset(env, "/launches.json");
+  const now = new Date(Date.now() + 5 * 60e3).toISOString();
+  const last = (await env.FAVS.get("push:last")) || new Date(Date.now() - 30 * 60e3).toISOString();
+  const fresh = (data.items || []).filter((i) => i.date > last && i.date <= now);
+  if (!fresh.length) return;
+  await env.FAVS.put("push:last", fresh.reduce((m, i) => (i.date > m ? i.date : m), last));
+  const subs = (await env.FAVS.list({ prefix: "sub:" })).keys;
+  if (!subs.length) return;
+  const v = await vapid(env);
+  let sent = 0;
+  for (const k of subs) {
+    if (sent >= 40) break;
+    const s = await env.FAVS.get(k.name, { type: "json" });
+    if (!s || !fresh.some((i) => fits(i, s.mine))) continue;
+    const r = await sendPush(env, s.endpoint, v); sent++;
+    if (r.status === 404 || r.status === 410) await env.FAVS.delete(k.name);   // aanmelding bestaat niet meer
+  }
+}
+
 export default {
   async fetch(request, env) {
-    const url = new URL(request.url);
-    if (url.pathname === "/api/sync" || url.pathname.startsWith("/api/sync/")) {
-      try { return await sync(request, env, url.pathname); }
-      catch (e) { return e instanceof BadRequest ? json({ error: "bad request" }, 400) : json({ error: "sync is busy, try again later" }, 503); }
-    }
+    const url = new URL(request.url), p = url.pathname;
+    const fail = (e) => (e instanceof BadRequest ? json({ error: "bad request" }, 400) : json({ error: "busy, try again later" }, 503));
+    if (p === "/api/sync" || p.startsWith("/api/sync/")) { try { return await sync(request, env, p); } catch (e) { return fail(e); } }
+    if (p === "/api/briefing") { try { return await briefing(env, url); } catch (e) { return fail(e); } }
+    if (p.startsWith("/api/push/")) { try { return await push(request, env, p); } catch (e) { return fail(e); } }
     return env.ASSETS.fetch(request);
   },
 
-  async scheduled(event, env) {
+  async scheduled(event, env, ctx) {
+    // meldingen versturen mag nooit het startsein voor het verversen in de weg zitten
+    ctx.waitUntil(alerts(env).catch((e) => console.error("alerts:", e)));
     if (!env.GITHUB_TOKEN) throw new Error("GITHUB_TOKEN ontbreekt (Worker-secret)");
     const r = await fetch(`https://api.github.com/repos/${env.GH_REPO}/actions/workflows/update.yml/dispatches`, {
       method: "POST",

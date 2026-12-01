@@ -460,6 +460,8 @@ function parse(xml, source, filter = 0, max = 60, meta = {}) {
     if (!title || !link) continue;
     // Bing geeft ook blogposts van note.com en berichten in andere talen: die overslaan (Bing NL is bewust Nederlands)
     if (source.startsWith("Bing") && (/^(note|vc\.ru)$/i.test(src) || OTHER_SCRIPT.test(title + src) || (source === "Bing" && (title.match(OTHER_WORDS) ?? []).length >= 2))) continue;
+    // horoscopen ("Gemini Horoscope") komen via de zoekopdracht naar Google Gemini binnen: overslaan
+    if (source.startsWith("Bing") && /\b(horoscopes?|zodiac|astrolog\w*|tarot)\b/i.test(title)) continue;
     const hay = filter & T ? title : title + " " + text;
     const tools = TOOLS.filter(([, re]) => re.test(hay)).map(([n]) => n);
     if (meta.tool && !tools.includes(meta.tool)) tools.unshift(meta.tool);
@@ -482,8 +484,61 @@ function parse(xml, source, filter = 0, max = 60, meta = {}) {
   return out;
 }
 
+// Hetzelfde verhaal bij meerdere bronnen ("covered by 9 sources"): titels die binnen 3 dagen vooral dezelfde zeldzame woorden delen
+// komen in één groepje. Alleen nieuws, lanceringen en industrie (tutorials over hetzelfde onderwerp zijn geen zelfde verhaal).
+// Elk bericht in een groepje krijgt c (groepje) en n (aantal verschillende bronnen).
+const STOP = new Set(("the and for with from into onto over about after before this that these those your you our their its are was were been has have had will can new now just how why what when who more most than then here there out off via per not all any one two three its it's get gets got make makes made use uses using say says said could would should may might also into amid after first latest today week year "
+  + "ai artificial intelligence model models tool tools launch launches launched release releases released introduces introducing unveils announces update updates "
+  + "black friday cyber monday sale sales deal deals save off discount discounts").split(" "));
+function cluster(items) {
+  for (const it of items) { delete it.c; delete it.n; }
+  // YouTube-video's blijven los: dat zijn eigen video's, geen berichtgeving over hetzelfde nieuws
+  const pool = items.filter((i) => i.date && !i.yt && ["New models", "News", "Industry"].includes(i.kind));
+  const toks = pool.map((i) => new Set((i.title.toLowerCase().replace(/['’]s\b/g, "").match(/[a-z0-9][a-z0-9.+-]*[a-z0-9]/g) ?? []).filter((w) => w.length > 2 && !STOP.has(w))));
+  const df = new Map(); for (const t of toks) for (const w of t) df.set(w, (df.get(w) || 0) + 1);
+  const idf = (w) => Math.log(pool.length / (df.get(w) || 1));
+  const wsum = toks.map((t) => [...t].reduce((s, w) => s + idf(w), 0));
+  const time = pool.map((i) => Date.parse(i.date));
+  // elk bericht wordt vergeleken met het eerste bericht van elk groepje (niet met de rest), zodat groepjes niet via één gedeeld woord aan elkaar haken
+  const seeds = [];   // [index van het eerste bericht, leden]
+  for (let a = 0; a < pool.length; a++) {
+    let best = null, bestSim = 0;
+    for (let s = seeds.length - 1; s >= 0 && time[seeds[s][0]] - time[a] < 72 * 3600e3; s--) {
+      const k = seeds[s][0]; if (!wsum[a] || !wsum[k]) continue;
+      let shared = 0, n = 0; for (const w of toks[a]) if (toks[k].has(w)) { shared += idf(w); n++; }
+      const sim = n >= 2 && shared >= 6 ? shared / Math.min(wsum[a], wsum[k]) : 0;
+      if (sim > bestSim) { best = seeds[s]; bestSim = sim; }
+    }
+    if (best && bestSim >= 0.45) best[1].push(pool[a]); else seeds.push([a, [pool[a]]]);
+  }
+  let id = 0;
+  for (const [, g] of seeds) {
+    const n = new Set(g.map((it) => it.source)).size;
+    if (n < 2) continue;
+    const c = "s" + id++;
+    for (const it of g) { it.c = c; it.n = n; }
+  }
+}
+
+// de grootste verhalen van vandaag: meeste bronnen eerst, lanceringen tellen extra, nieuwer gaat voor; één bericht per groepje
+function topStories(items, creative) {
+  const now = Date.now();
+  const score = (i) => (i.n || 1) * 2 + (i.kind === "New models" ? 3 : 0) + (i.img ? 1 : 0) - (now - Date.parse(i.date)) / 3600e3 / 12;
+  for (const hours of [24, 36, 72]) {
+    const pool = items.filter((i) => i.date && now - Date.parse(i.date) < hours * 3600e3 && (!creative || i.cr) && ["New models", "News", "Industry"].includes(i.kind));
+    const seen = new Set(), out = [];
+    for (const i of pool.sort((a, b) => score(b) - score(a))) { const k = i.c || i.link; if (seen.has(k)) continue; seen.add(k); out.push(i); if (out.length === 10) break; }
+    if (out.length >= 6 || hours === 72) return out;
+  }
+}
+const compact = ({ title, link, source, date, kind, crafts, tools, topics, cr, img, n, c, text }) => ({ title, link, source, date, kind, crafts, tools, topics, cr, img, n, c, text: shorten(text || "", 200) });
+// klein bestand voor de dagelijkse briefing (de Worker mag niet het hele nieuwsbestand lezen: te veel rekenwerk op het gratis plan)
+const todayFile = () => ({ updated: cache.updated, creative: topStories(cache.items, true).map(compact), all: topStories(cache.items, false).map(compact) });
+// klein bestand voor de meldingen: lanceringen van de laatste 3 dagen
+const launchesFile = () => ({ updated: cache.updated, items: cache.items.filter((i) => i.kind === "New models" && i.date && Date.now() - Date.parse(i.date) < 72 * 3600e3).map(compact) });
+
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const UA = "Mozilla/5.0 (ai-news-reader/1.0)";   // eerlijke naam, geen browser nadoen
+const UA ="Mozilla/5.0 (ai-news-reader/1.0)";   // eerlijke naam, geen browser nadoen
 async function get(url) {
   const r = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/rss+xml, application/xml, text/xml, */*" }, signal: AbortSignal.timeout(12000) });
   if (!r.ok) throw new Error("HTTP " + r.status);
@@ -524,6 +579,7 @@ async function load() {
   const items = [...seen.values()];
   for (const it of items) if (!it.img && imgs[it.link]) it.img = imgs[it.link];
   items.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+  cluster(items);
   if (items.length < 50 && cache) return cache;   // mislukte ronde: oude houden
   cache = { updated: new Date().toISOString(), ms: Date.now() - t0, count: items.length, items, status }; cacheAt = Date.now();
   console.log(`${items.length} berichten uit ${status.filter((s) => s.ok).length}/${FEEDS.length} bronnen (${cache.ms} ms)`);
@@ -570,9 +626,13 @@ if (process.argv.includes("--build")) {
   await refresh();
   const out = path.join(ROOT, "dist"); fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, "news.json"), JSON.stringify({ ...cache, v: pageVersion() }));
+  fs.writeFileSync(path.join(out, "today.json"), JSON.stringify(todayFile()));
+  fs.writeFileSync(path.join(out, "launches.json"), JSON.stringify(launchesFile()));
   fs.writeFileSync(path.join(out, "index.html"), page());
+  // vaste bestanden: de service worker (meldingen), het app-manifest en de pictogrammen
+  for (const f of fs.readdirSync(path.join(ROOT, "public"))) fs.copyFileSync(path.join(ROOT, "public", f), path.join(out, f));
   // de pagina zelf altijd even nagaan bij de server (dan zie je na een update meteen de nieuwe versie); het nieuws mag 5 minuten bewaard worden
-  fs.writeFileSync(path.join(out, "_headers"), "/news.json\n  Cache-Control: public, max-age=300\n/\n  Cache-Control: no-cache\n");
+  fs.writeFileSync(path.join(out, "_headers"), "/news.json\n  Cache-Control: public, max-age=300\n/today.json\n  Cache-Control: public, max-age=300\n/launches.json\n  Cache-Control: no-cache\n/\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n");
   console.log("dist/ klaar:", cache.count, "berichten"); process.exit(0);
 }
 
@@ -582,6 +642,15 @@ http.createServer(async (req, res) => {
     if (u.searchParams.has("wait") && busy) await busy;
     const d = await news(u.searchParams.has("refresh"));
     res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" }); return res.end(JSON.stringify({ ...d, busy: !!busy }));
+  }
+  if (cache && (u.pathname === "/today.json" || u.pathname === "/launches.json")) {
+    res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" }); return res.end(JSON.stringify(u.pathname === "/today.json" ? todayFile() : launchesFile()));
+  }
+  // vaste bestanden uit public/ (service worker, manifest, pictogrammen)
+  const file = path.join(ROOT, "public", path.basename(u.pathname));
+  if (u.pathname !== "/" && fs.existsSync(file)) {
+    const type = { ".js": "text/javascript", ".webmanifest": "application/manifest+json", ".png": "image/png" }[path.extname(file)] ?? "application/octet-stream";
+    res.writeHead(200, { "Content-Type": type }); return res.end(fs.readFileSync(file));
   }
   res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); res.end(page());
 }).listen(PORT, () => { console.log(`Creative AI News draait op http://localhost:${PORT}`); news(); setInterval(refresh, CACHE_MIN * 60e3); });

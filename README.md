@@ -11,6 +11,16 @@ Every story gets these labels, all set in `server.mjs`:
 
 Sources are in `FEEDS`. Sources without a flag are creative sources: all their stories count as creative. General sources carry the `CR` flag: a story only counts as creative when it is about creating (a craft, a creative tool, artists). `T` means only the title is checked (general YouTube channels, whose descriptions are full of sponsors). A feed whose name ends in ` releases` is a changelog: its stories always count as New models, with the tool name in front of the title.
 
+**Premium extras** (all free, no account):
+- **Today**: the biggest stories of the last 24 hours (`today.json`, made at build time) with a short summary written by Cloudflare Workers AI (`/api/briefing`, binding `AI`, free daily allowance; one new summary per hour at most, kept in KV).
+- **🔥 Trending**: the same story at several sources is grouped at build time (`cluster` in `server.mjs`: `c` = story, `n` = number of sources); the feed shows one card per story, the 🔥 button lists all sources. "Rising this week" and the tool pages compare this week with last week.
+- **Tool pages**: choose one tool and you get what it is, its official site, stories this week, a 14-day graph and the latest launch (`TOOL_INFO` in `index.html`).
+- **Watch mode**: YouTube videos play inside the site (privacy-enhanced mode), one after the other.
+- **New since your last visit**: a red dot on stories that came out since you were last here (kept in the browser).
+- **Read in your language**: articles open through Google Translate (setting under Filters; videos stay on YouTube).
+- **Alerts**: browser notifications (Web Push) for new launches that fit My feed. `public/sw.js` shows them; the Worker sends an empty push every 15 minutes when `launches.json` has something new for a subscriber (VAPID keys made by the Worker itself and kept in KV). On iPhone this works after "Add to Home Screen".
+- **App**: `public/manifest.webmanifest` and icons, so the site can be installed.
+
 **My feed**: pick kinds, crafts, topics and tools (localStorage `mine`, e.g. `k:new-models`, `c:animation`, `t:claude`); My feed shows every story about any of them, and can be the page the site opens on. "Add to My feed" appears for whatever filter you are looking at. Tools you followed in the previous version are taken over.
 
 **Favorites**: the heart on every story saves a copy in the browser (localStorage `favs`). In Favorites you can create a sync code (10 characters) or enter one, to share the list and My feed between devices without an account. The Worker (`worker.js`, `/api/sync`) keeps each list in Workers KV (binding `FAVS`, created by Wrangler on the first deploy) under its code: only the stories and the My feed choices, no name, e-mail or IP address. Per story the newest action wins (saved or removed); a list that is not used for a year is deleted automatically. Test locally with `npx wrangler dev` (after `node server.mjs --build`).

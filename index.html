@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Creative AI News</title>
 <meta name="description" content="New AI video, image, music and 3D models the moment they come out, tutorials, workflows, tips and reviews from the best AI creators, plus all other AI news.">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script>try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
   /* studio look: a visual grid of cards, videos first, with tabs for the kind of story and chips for craft and tool */
@@ -70,7 +74,7 @@
   .chip.more { color:var(--link); border-style:dashed; }
   #info { color:var(--mute); font-size:13px; padding:10px 0 2px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   #mineBtn { padding:4px 10px; font-size:13px; border-radius:999px; }
-  #mineBtn.on { background:#f5b301; border-color:#f5b301; color:#111; }
+  #mineBtn.on, [data-addmine].on { background:#f5b301; border-color:#f5b301; color:#111; }
 
   /* "out this week": the newest launches in a strip */
   .rel { padding-top:18px; }
@@ -124,6 +128,67 @@
   .toast .x { flex:none; background:none; color:var(--on); opacity:.7; font-size:20px; line-height:1; padding:2px 6px; margin:0; }
   select:disabled { opacity:.45; cursor:not-allowed; }
 
+  /* info line buttons: new since your last visit, watch, add to My feed */
+  #info button { padding:4px 10px; font-size:13px; border-radius:999px; }
+  #newBtn.on, #watchBtn:hover { border-color:var(--text); }
+  .nd { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--accent); margin-right:6px; vertical-align:1px; }
+  /* trending: the same story at several sources */
+  .heat { border:0; background:none; padding:0; font-size:inherit; font-weight:700; color:#e8590c; }
+  .heat:hover { text-decoration:underline; }
+  .meta .heat { font-size:12px; }
+
+  /* Today: AI summary, top stories, rising tools */
+  .today .brief { font-size:15px; line-height:1.55; color:var(--text); }
+  .today .ainote { font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--mute); white-space:nowrap; }
+  .today .brief.loading { display:grid; gap:7px; }
+  .today .brief.loading span { height:11px; border-radius:6px; background:linear-gradient(90deg, var(--raise), var(--line), var(--raise)); background-size:200% 100%; animation:shine 1.2s linear infinite; }
+  .today .brief.loading span:last-child { width:60%; }
+  @keyframes shine { to { background-position:-200% 0; } }
+  .tlist { margin:0; padding-left:22px; display:grid; gap:7px; }
+  .tlist li::marker { color:var(--mute); font-weight:700; }
+  .tlist a { color:var(--text); font-weight:650; text-decoration:none; line-height:1.35; } .tlist a:hover { color:var(--link); }
+  .tlist span { display:block; font-size:12.5px; color:var(--mute); }
+  .rise { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .rise .lbl { font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); margin-right:2px; }
+  .up { color:#16a34a !important; font-weight:700; } .down { color:var(--accent) !important; font-weight:700; }
+  .today.slim, .sync.slim { padding:8px 14px; box-shadow:none; }
+
+  /* a page per tool */
+  .tool .tname { font-size:20px; letter-spacing:-.01em; }
+  .tool .tby { color:var(--mute); font-size:14px; }
+  .tstats { display:flex; gap:22px; flex-wrap:wrap; align-items:flex-end; }
+  .tstats > div { display:grid; gap:1px; }
+  .tstats b { font-size:22px; font-weight:800; line-height:1.1; }
+  .tstats span { font-size:12px; color:var(--mute); }
+  .spark { width:84px; height:26px; fill:var(--accent); opacity:.85; }
+
+  /* watch mode */
+  body.noscroll { overflow:hidden; }
+  .player { position:fixed; inset:0; z-index:40; background:rgba(5,6,8,.94); color:#eef0f4; }
+  .pwrap { height:100%; max-width:1320px; margin:0 auto; padding:18px; display:grid; grid-template-columns:minmax(0, 1fr) 340px; gap:18px; }
+  .pmain { display:flex; flex-direction:column; gap:12px; min-width:0; }
+  .pframe { position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:12px; overflow:hidden; }
+  .pframe iframe, .pframe #pFrame { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .pinfo { display:flex; gap:14px; justify-content:space-between; align-items:flex-start; }
+  .pt { display:grid; gap:3px; min-width:0; } .pt b { font-size:17px; line-height:1.3; } .pt span { font-size:13px; color:#9aa0ad; }
+  .pbtns { display:flex; gap:6px; flex:none; align-items:center; }
+  .pbtns button, .pbtns a { background:#1d2027; color:#eef0f4; border:1px solid #383c48; border-radius:8px; padding:7px 11px; font-size:14px; text-decoration:none; }
+  .plist { list-style:none; margin:0; padding:0; overflow-y:auto; display:grid; gap:6px; align-content:start; }
+  .plist button { display:flex; gap:10px; width:100%; text-align:left; background:none; border:1px solid transparent; color:#eef0f4; padding:6px; border-radius:10px; }
+  .plist li.on button { background:#1d2027; border-color:#383c48; }
+  .plist img { width:112px; aspect-ratio:16/9; object-fit:cover; border-radius:6px; flex:none; background:#14161b; }
+  .plist span { display:grid; gap:3px; min-width:0; } .plist b { font-size:13px; line-height:1.3; font-weight:600; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .plist small { font-size:11.5px; color:#9aa0ad; }
+
+  /* the same story at other sources */
+  .sheet { position:fixed; inset:0; z-index:35; background:rgba(5,6,8,.55); display:flex; align-items:center; justify-content:center; padding:20px; }
+  .sbody { background:var(--card); color:var(--text); width:min(620px, 100%); max-height:80vh; overflow:auto; border-radius:14px; padding:16px 18px; box-shadow:0 20px 60px rgba(0,0,0,.35); }
+  .shead { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; } .shead b { font-size:16px; }
+  .shead button { border:0; background:none; font-size:18px; padding:4px 8px; }
+  #sheetList { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+  #sheetList a { color:var(--text); font-weight:650; text-decoration:none; } #sheetList a:hover { color:var(--link); }
+  #sheetList span { display:block; font-size:12.5px; color:var(--mute); }
+
   /* badges for the kind of story */
   .badge { display:inline-block; font-size:10.5px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:#fff; padding:4px 7px; border-radius:5px; line-height:1; background:var(--k-news); }
   .k-new { background:var(--k-new); } .k-tut { background:var(--k-tut); } .k-tip { background:var(--k-tip); } .k-rev { background:var(--k-rev); } .k-show { background:var(--k-show); } .k-ind { background:var(--k-ind); }
@@ -162,6 +227,8 @@
   footer { border-top:1px solid var(--line); color:var(--mute); font-size:13px; line-height:1.6; padding:16px 0 40px; }
   footer p { margin:0 0 8px; max-width:80ch; }
   footer li.bad { color:var(--accent); }
+  footer .made { margin-top:14px; padding-top:12px; border-top:1px solid var(--line); color:var(--body); }
+  footer .made a { color:var(--link); text-decoration:none; } footer .made a:hover { text-decoration:underline; }
 
   /* phone: compact header, everything scrolls sideways, one card per row */
   @media (max-width:700px) {
@@ -180,6 +247,18 @@
     .scope { display:flex; margin-top:2px; } .scope button { flex:1 1 auto; padding:6px 8px; justify-content:center; }
     .scope .sl { display:none; }
     .scope button:not(.sf) span { display:none; }   /* phone: no numbers on Creative, All AI news and My feed, so four buttons fit */
+    #info .m2 { display:none; }   /* phone: no "sources · updated" in the info line */
+    .today .brief { font-size:14.5px; }
+    .tool .tname { font-size:18px; }
+    .tstats { gap:16px; } .tstats b { font-size:19px; }
+    /* phone: the video on top, the list under it */
+    .pwrap { display:flex; flex-direction:column; padding:0; gap:0; }
+    .pframe { border-radius:0; flex:none; }
+    .pinfo { padding:10px 12px; flex-direction:column; gap:8px; } .pt b { font-size:15px; }
+    .plist { padding:0 8px 20px; flex:1; }
+    .plist img { width:96px; }
+    .sheet { align-items:flex-end; padding:0; }
+    .sbody { border-radius:14px 14px 0 0; max-height:75vh; }
     main.list .fav { top:10px; }
     .tab { padding:8px 10px 10px; font-size:14px; }
     .filters { padding-top:10px; gap:6px; }
@@ -206,6 +285,7 @@
     <div class="controls">
       <select id="when" aria-label="Time"><option value="1">Today</option><option value="3">Last 3 days</option><option value="7" selected>This week</option><option value="30">This month</option><option value="0">Any time</option></select>
       <select id="src" aria-label="Source"><option value="">All sources</option></select>
+      <select id="lang" aria-label="Read articles in your language" title="Read articles in your language (via Google Translate)"></select>
       <span class="view"><button data-v="grid" title="Tiles">▦ Tiles</button><button data-v="list" title="List">☰ List</button></span>
     </div>
   </div>
@@ -222,17 +302,36 @@
     <div id="tools" class="chips" aria-label="Tool"></div>
   </div>
   <div id="info">Loading…</div>
+  <section id="toolBox" class="sync tool" aria-label="Tool" hidden></section>
   <section id="mineBox" class="sync mine" aria-label="My feed" hidden></section>
+  <section id="todayBox" class="sync today" aria-label="Today's briefing" hidden></section>
   <section id="syncBox" class="sync" aria-label="Sync favorites" hidden></section>
   <section id="rel" class="rel" hidden><h2>Out this week</h2><div id="strip" class="strip"></div></section>
   <main id="list" class="grid"><div class="end">Loading…</div></main>
   <footer>
-    <p><b>About.</b> Creative AI News puts creative AI first: new video, image, music and 3D models the moment they come out, tutorials, workflows, tips and reviews from AI creators, and what happens in film, music and design. Switch to <b>All AI news</b> for everything else: Claude, ChatGPT, coding, agents, business, research, chips, policy and Dutch AI news. Make <b>My feed</b> with only what you follow, tap the heart on any story to keep it in <b>Favorites</b>, and sync both to your other devices with a code, no account needed. It collects headlines and short excerpts from public feeds and YouTube channels and links to the originals. All articles, videos, excerpts and images belong to their makers. Updated every 15 minutes.</p>
-    <p><b>Privacy.</b> This site uses no cookies, no tracking and no analytics. Your view, light/dark choice, My feed, favorites and last filters are stored only in your own browser. If you turn on sync in Favorites, your list of favorite stories (their links, titles and excerpts) and your My feed choices, nothing else (no name, e-mail or IP address), is also kept on this site's server under your sync code, so your other devices can open it. Anyone who has the code can see and change that list. You can delete it there at any time, and a list that is not used for a year is deleted automatically. Images are loaded directly from the publishers' websites.</p>
+    <p><b>About.</b> Creative AI News puts creative AI first: new video, image, music and 3D models the moment they come out, tutorials, workflows, tips and reviews from AI creators, and what happens in film, music and design. Switch to <b>All AI news</b> for everything else: Claude, ChatGPT, coding, agents, business, research, chips, policy and Dutch AI news. Make <b>My feed</b> with only what you follow, tap the heart on any story to keep it in <b>Favorites</b>, and sync both to your other devices with a code, no account needed. <b>Today</b> sums up the biggest stories (written by AI, so check the originals), 🔥 shows how many sources cover the same story, ▶ plays videos one after the other, and you can get alerts and read articles in your own language. It collects headlines and short excerpts from public feeds and YouTube channels and links to the originals. All articles, videos, excerpts and images belong to their makers. Updated every 15 minutes.</p>
+    <p><b>Privacy.</b> This site uses no cookies, no tracking and no analytics. Your view, light/dark choice, My feed, favorites and last filters are stored only in your own browser. If you turn on sync in Favorites, your list of favorite stories (their links, titles and excerpts) and your My feed choices, nothing else (no name, e-mail or IP address), is also kept on this site's server under your sync code, so your other devices can open it. Anyone who has the code can see and change that list. You can delete it there at any time, and a list that is not used for a year is deleted automatically. If you turn on alerts, the server keeps the address your browser gives for notifications and your My feed choices, until you turn alerts off. Videos play through YouTube's privacy-enhanced mode, only after you press play. If you choose a language, articles open through Google Translate. The daily summary is written by Cloudflare's AI from the headlines; it gets no data about you. Images are loaded directly from the publishers' websites.</p>
+    <p class="small"><button class="lnk" id="installBtn" hidden>Install Creative AI News as an app</button></p>
+    <p class="made">Made by <b>Rodney Balai</b> · <a href="https://www.balai.music" target="_blank" rel="noopener">balai.music</a> · <a href="https://www.visualdj.music" target="_blank" rel="noopener">visualdj.music</a> · <a id="mail" href="#">Contact</a></p>
     <details><summary>Sources</summary><ul id="status"></ul></details>
   </footer>
 </div>
 <div id="toast" class="toast" role="status" hidden></div>
+<!-- watch mode: YouTube videos play here, one after the other -->
+<div id="player" class="player" role="dialog" aria-modal="true" aria-label="Video player" hidden>
+  <div class="pwrap">
+    <div class="pmain">
+      <div class="pframe"><div id="pFrame"></div></div>
+      <div class="pinfo"><div class="pt"><b id="pTitle"></b><span id="pSrc"></span></div>
+        <div class="pbtns"><button id="pPrev" aria-label="Previous video">⏮</button><button id="pNext" aria-label="Next video">⏭</button><a id="pOpen" target="_blank" rel="noopener">YouTube ↗</a><button id="pClose" aria-label="Close the player">✕</button></div></div>
+    </div>
+    <ol id="pList" class="plist"></ol>
+  </div>
+</div>
+<!-- the same story at other sources -->
+<div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="sbody"><div class="shead"><b id="sheetTitle"></b><button id="sheetClose" aria-label="Close">✕</button></div><ul id="sheetList"></ul></div>
+</div>
 
 <script>
 const $ = (s) => document.querySelector(s);
@@ -274,7 +373,7 @@ try {
 const inMine = (key) => mine.items.includes(key);
 const mineTools = () => mine.items.filter((k) => k[0] === "t").map((k) => k.slice(2));
 const homeScope = () => (mine.start && mine.items.length ? MINE : "creative");
-function storeMine(touch = true) { if (touch) mine.at = new Date().toISOString(); try { localStorage.setItem("mine", JSON.stringify(mine)); } catch {} if (touch) syncSoon(); }
+function storeMine(touch = true) { if (touch) mine.at = new Date().toISOString(); try { localStorage.setItem("mine", JSON.stringify(mine)); } catch {} if (touch) syncSoon(); alertsSoon(); }
 function toggleMine(key) { mine.items = inMine(key) ? mine.items.filter((x) => x !== key) : [...mine.items, key]; storeMine(); }
 const wide = matchMedia("(min-width: 701px)");
 
@@ -403,7 +502,8 @@ function syncHTML() {
 function mineHTML() {
   const start = `<label class="chk"><input type="checkbox" id="mineStart" ${mine.start ? "checked" : ""}> Open the site on My feed</label>`;
   if (!mineEdit && mine.items.length) return `<div class="st"><b>${STAR} My feed</b><span class="mtags">${mine.items.map((k) => `<span class="mtag">${esc(mineName(k))}</span>`).join("")}</span><button id="mineEditBtn">Edit</button></div>
-    <div class="sf2"><p class="small">Every story about any of these, from all sources.${sync ? "" : ' <button class="lnk" id="tipGo">Sync with your other devices</button>'}</p>${start}</div>`;
+    <div class="sf2"><p class="small">Every story about any of these, from all sources.${sync ? "" : ' <button class="lnk" id="tipGo">Sync with your other devices</button>'}</p>${start}</div>
+    <div class="sf2"><button id="${alertsEndpoint ? "alertOff" : "alertBtn"}">${alertsEndpoint ? "🔕 Turn off alerts" : "🔔 Get a notification when something launches for My feed"}</button></div>`;
   const cnt = {}; for (const i of data.items) for (const t of toolsOf(i)) cnt[t] = (cnt[t] || 0) + 1;
   const tools = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 40);
   for (const s of mineTools()) { const nm = toolName(s); if (!tools.includes(nm)) tools.push(nm); }
@@ -412,6 +512,202 @@ function mineHTML() {
     <p>Pick what you want to follow, for example New models, Animation and Claude. My feed then shows every story about any of them, from all sources, in one overview.</p>
     ${group("k", KINDS.slice(1))}${group("c", CRAFTS)}${group("p", TOPICS)}${group("t", tools)}
     <div class="sf2">${start}${mine.items.length ? '<button id="mineDone" class="pri">Done</button>' : ""}</div>`;
+}
+
+// ---------- read in your language: articles open through Google Translate (videos stay on YouTube) ----------
+const LANGS = [["", "🌐 Original language"], ["nl", "Nederlands"], ["fr", "Français"], ["de", "Deutsch"], ["es", "Español"], ["it", "Italiano"], ["pt", "Português"], ["pl", "Polski"],
+  ["tr", "Türkçe"], ["uk", "Українська"], ["ar", "العربية"], ["hi", "हिन्दी"], ["id", "Bahasa Indonesia"], ["ja", "日本語"], ["ko", "한국어"], ["zh-CN", "中文"]];
+let lang = ""; try { lang = localStorage.getItem("lang") || ""; } catch {}
+const isYT = (i) => !!(i.yt || / · YouTube$/.test(i.source || "") || /youtube\.com|youtu\.be/.test(i.link || ""));
+const linkOf = (i) => (lang && !isYT(i) ? `https://translate.google.com/translate?sl=auto&tl=${lang}&hl=${lang}&u=${encodeURIComponent(i.link)}` : i.link);
+function setLang(v) { lang = v; try { localStorage.setItem("lang", v); } catch {} $("#lang").value = v; render(); }
+// first visit with a browser in another language: offer it once
+function suggestLang() {
+  let asked = ""; try { asked = localStorage.getItem("langAsked") || ""; } catch {}
+  if (lang || asked) return;
+  const nav = (navigator.language || "").toLowerCase(), code = nav.startsWith("zh") ? "zh-CN" : nav.split("-")[0];
+  const l = LANGS.find(([c]) => c && c === code); if (!l) return;
+  try { localStorage.setItem("langAsked", "1"); } catch {}
+  toast(`Read the articles in ${l[1]}? <button id="langYes" data-lang="${l[0]}">Yes, translate</button>`, 15000);
+}
+
+// ---------- new since your last visit (kept in this browser only) ----------
+let prevVisit = "", onlyNew = false;
+try {
+  prevVisit = sessionStorage.getItem("prevVisit") || "";
+  if (!prevVisit) { prevVisit = localStorage.getItem("lastVisit") || new Date().toISOString(); sessionStorage.setItem("prevVisit", prevVisit); }
+  localStorage.setItem("lastVisit", new Date().toISOString());
+} catch {}
+const isNew = (i) => !!(prevVisit && i.date && i.date > prevVisit);
+
+// ---------- trending: the same story at several sources ----------
+// one card per story (the one with a picture, or the newest); the 🔥 button lists all sources
+function onePerStory(list) {
+  const rep = new Map();
+  for (const i of list) if (i.c) { const r = rep.get(i.c); if (!r || (!r.img && i.img)) rep.set(i.c, i); }
+  return list.filter((i) => !i.c || rep.get(i.c) === i);
+}
+const heat = (i) => (i.n > 1 && i.c ? `<button class="heat" data-cluster="${esc(i.c)}" title="The same story at ${i.n} sources">🔥 ${i.n} sources</button>` : "");
+function openSheet(c) {
+  const list = data.items.filter((i) => i.c === c); if (!list.length) return;
+  $("#sheetTitle").textContent = `${list[0].n} sources cover this story`;
+  $("#sheetList").innerHTML = list.map((i) => `<li><a href="${esc(linkOf(i))}" target="_blank" rel="noopener">${esc(i.title)}</a><span>${esc(i.source)} · ${ago(i.date)}</span></li>`).join("");
+  $("#sheet").hidden = false; document.body.classList.add("noscroll"); $("#sheetClose").focus();
+}
+function closeSheet() { $("#sheet").hidden = true; if ($("#player").hidden) document.body.classList.remove("noscroll"); }
+
+// ---------- rising tools, tool pages and today's top stories ----------
+const DAY = 864e5;
+let statsMemo = [null, null];
+function toolStats() {   // per tool: stories this week, the week before, and per day for the last 14 days (all news)
+  if (statsMemo[0] === data) return statsMemo[1];
+  const now = Date.now(), st = {};
+  for (const i of data.items) {
+    if (!i.date) continue; const age = (now - Date.parse(i.date)) / DAY; if (age >= 14 || age < 0) continue;
+    for (const t of toolsOf(i)) { const s = (st[t] ??= { week: 0, prev: 0, days: Array(14).fill(0) }); if (age < 7) s.week++; else s.prev++; s.days[13 - Math.floor(age)]++; }
+  }
+  statsMemo = [data, st]; return st;
+}
+const growth = (s) => Math.round(((s.week - s.prev) / Math.max(s.prev, 1)) * 100);
+// how much more than last week; "new" when it was (almost) not in the news last week (no silly numbers like +4900%)
+const growthLabel = (s) => (s.prev < 2 ? (s.week ? "↑ new" : "–") : `${s.week >= s.prev ? "↑" : "↓"} ${Math.abs(growth(s))}%`);
+function rising(pool, n = 5) {
+  const st = toolStats(), here = new Set(pool.flatMap(toolsOf));
+  return Object.entries(st).filter(([t, s]) => here.has(t) && (f.scope !== "creative" || !GENERAL.includes(t)) && s.week >= 5 && s.week > s.prev * 1.3)
+    .sort((a, b) => b[1].week / Math.max(b[1].prev, 2) - a[1].week / Math.max(a[1].prev, 2) || b[1].week - a[1].week).slice(0, n);
+}
+const spark = (days) => { const m = Math.max(1, ...days); return `<svg class="spark" viewBox="0 0 70 22" aria-hidden="true">${days.map((d, k) => { const h = Math.max(1.5, (d / m) * 22); return `<rect x="${k * 5}" y="${22 - h}" width="4" height="${h}" rx="1"/>`; }).join("")}</svg>`; };
+// the biggest stories of today: most sources first, launches count extra, newer goes first; one per story (as on the server)
+function topToday(pool) {
+  const now = Date.now();
+  const score = (i) => (i.n || 1) * 2 + (kindOf(i) === "New models" ? 3 : 0) + (i.img ? 1 : 0) - (now - Date.parse(i.date)) / 3600e3 / 12;
+  for (const hours of [24, 36, 72]) {
+    const list = pool.filter((i) => i.date && now - Date.parse(i.date) < hours * 3600e3 && ["New models", "News", "Industry"].includes(kindOf(i)));
+    const seen = new Set(), out = [];
+    for (const i of list.sort((a, b) => score(b) - score(a))) { const k = i.c || i.link; if (seen.has(k)) continue; seen.add(k); out.push(i); if (out.length === 10) break; }
+    if (out.length >= 6 || hours === 72) return out;
+  }
+}
+// the AI summary comes from the server (Creative and All AI news); while it loads, three grey lines
+const briefs = {};
+async function loadBrief(sc) {
+  if (sc in briefs) return; briefs[sc] = { loading: true };
+  try { const r = await fetch("/api/briefing?scope=" + sc, { cache: "no-store" }); briefs[sc] = r.ok ? await r.json() : {}; } catch { briefs[sc] = {}; }
+  render();
+}
+let todayMore = false;
+const todayKey = () => new Date().toISOString().slice(0, 10);
+const todayClosed = () => { try { return localStorage.getItem("todayClosed") === todayKey(); } catch { return false; } };
+function todayHTML(pool) {
+  const sc = f.scope === ALL ? "all" : f.scope === "creative" ? "creative" : "", b = sc ? briefs[sc] : null;
+  const by = new Map(data.items.map((i) => [i.link, i]));
+  let top = b?.links?.length ? b.links.map((l) => by.get(l)).filter((i) => i && ms(i)) : [];
+  if (top.length < 3) top = topToday(pool);
+  if (!top.length) return "";
+  const title = f.scope === ALL ? "Today in AI" : f.scope === MINE ? "Today in My feed" : "Today in creative AI";
+  if (todayClosed()) return `<div class="st"><span>☀️ ${title}</span><button class="lnk" id="todayOpen">Show</button></div>`;
+  const text = b?.loading ? '<p class="brief loading"><span></span><span></span><span></span></p>'
+    : b?.text ? `<p class="brief">${esc(b.text)} <span class="ainote" title="Written by AI from today's headlines: check the originals">AI summary</span></p>` : "";
+  const rise = rising(pool), firstN = wide.matches ? 5 : 3;   // a phone shows 3, so the news itself starts soon
+  return `<div class="st"><b>☀️ ${title}</b><span class="small">${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</span><button class="lnk close" id="todayClose">Hide today</button></div>${text}
+    <ol class="tlist">${top.slice(0, todayMore ? 10 : firstN).map((i) => `<li><a href="${esc(linkOf(i))}" target="_blank" rel="noopener">${esc(i.title)}</a><span>${heat(i)}${i.n > 1 ? " · " : ""}${esc(i.source)} · ${ago(i.date)}</span></li>`).join("")}</ol>
+    ${top.length > firstN ? `<button class="lnk" id="todayMore">${todayMore ? "Show fewer" : `Show all ${top.length}`}</button>` : ""}
+    ${rise.length ? `<div class="rise"><span class="lbl">Rising this week</span>${rise.map(([t, s]) => `<button class="chip" data-tool="${slug(t)}">${esc(t)} <span class="up">${growthLabel(s)}</span></button>`).join("")}</div>` : ""}`;
+}
+// a page per tool: what it is, how much it is in the news, the latest launch
+const TOOL_INFO = {
+  Kling: ["AI video by Kuaishou", "https://klingai.com"], Seedance: ["AI video by ByteDance", "https://seed.bytedance.com"], Veo: ["AI video by Google DeepMind", "https://deepmind.google/models/veo/"],
+  Sora: ["AI video by OpenAI", "https://openai.com/sora"], Runway: ["AI video and editing tools", "https://runwayml.com"], MAGI: ["AI video by Sand AI", "https://sand.ai"],
+  Luma: ["AI video and 3D (Dream Machine)", "https://lumalabs.ai"], Hailuo: ["AI video by MiniMax", "https://hailuoai.video"], Wan: ["Open AI video models by Alibaba", "https://wan.video"],
+  Higgsfield: ["AI video and camera effects", "https://higgsfield.ai"], Pika: ["AI video and effects", "https://pika.art"], LTX: ["AI video by Lightricks", "https://ltx.studio"],
+  Vidu: ["AI video by ShengShu", "https://www.vidu.com"], PixVerse: ["AI video generator", "https://pixverse.ai"], Hunyuan: ["AI video and 3D by Tencent", ""], Moonvalley: ["Licensed AI video (Marey)", "https://moonvalley.com"],
+  Dreamina: ["AI image and video by CapCut", "https://dreamina.capcut.com"], Midjourney: ["AI image and video generator", "https://www.midjourney.com"], "Nano Banana": ["AI image model by Google (Gemini)", "https://gemini.google.com"],
+  Flux: ["AI image models by Black Forest Labs", "https://bfl.ai"], Seedream: ["AI image model by ByteDance", "https://seed.bytedance.com"], "GPT Image": ["AI images in ChatGPT, by OpenAI", "https://chatgpt.com"],
+  Ideogram: ["AI images with text and design", "https://ideogram.ai"], Krea: ["AI image and video studio", "https://www.krea.ai"], Recraft: ["AI design, vectors and images", "https://www.recraft.ai"],
+  Firefly: ["AI images and video by Adobe", "https://firefly.adobe.com"], Magnific: ["AI upscaler and image tools (Freepik)", "https://magnific.ai"], Leonardo: ["AI image and video platform", "https://leonardo.ai"],
+  "Stable Diffusion": ["Open image models by Stability AI", "https://stability.ai"], "Qwen Image": ["Open image model by Alibaba", ""], ComfyUI: ["Node-based workflows for image, video and audio models", "https://www.comfy.org"],
+  Topaz: ["AI upscaling for photo and video", "https://www.topazlabs.com"], Suno: ["AI music generator", "https://suno.com"], Udio: ["AI music generator", "https://www.udio.com"],
+  ElevenLabs: ["AI voices, music and sound", "https://elevenlabs.io"], Lyria: ["AI music by Google DeepMind", "https://deepmind.google/models/lyria/"], Moises: ["AI stem separation and music tools", "https://moises.ai"],
+  Meshy: ["AI 3D models", "https://www.meshy.ai"], Tripo: ["AI 3D models", "https://www.tripo3d.ai"], "World Labs": ["AI 3D worlds", "https://www.worldlabs.ai"],
+  Gemini: ["AI assistant by Google", "https://gemini.google.com"], ChatGPT: ["AI assistant by OpenAI", "https://chatgpt.com"], Claude: ["AI assistant by Anthropic", "https://claude.ai"],
+  Copilot: ["AI assistant by Microsoft and GitHub", ""], Cursor: ["AI code editor", "https://cursor.com"], DeepSeek: ["Open AI models from China", "https://www.deepseek.com"], Llama: ["Open AI models by Meta", "https://www.llama.com"],
+  Grok: ["AI assistant by xAI", "https://grok.com"], Mistral: ["AI models from France", "https://mistral.ai"], Perplexity: ["AI search engine", "https://www.perplexity.ai"], Qwen: ["Open AI models by Alibaba", ""],
+};
+const showTool = () => f.tool && f.tool !== slug(BOTH) && f.scope !== FAV;
+function toolHTML() {
+  const name = toolName(f.tool), info = TOOL_INFO[name], st = toolStats()[name] || { week: 0, prev: 0, days: Array(14).fill(0) }, g = growth(st);
+  const latest = data.items.find((i) => kindOf(i) === "New models" && toolsOf(i).includes(name)), key = "t:" + f.tool, on = inMine(key);
+  return `<div class="st"><b class="tname">${esc(name)}</b>${info ? `<span class="tby">${esc(info[0])}</span>` : ""}${info?.[1] ? `<a class="lnk" href="${info[1]}" target="_blank" rel="noopener">Official site ↗</a>` : ""}</div>
+    <div class="tstats"><div><b>${st.week}</b><span>stories this week</span></div><div><b class="${st.prev < 2 ? (st.week ? "up" : "") : g > 0 ? "up" : g < 0 ? "down" : ""}">${growthLabel(st)}</b><span>vs last week</span></div><div class="sp">${spark(st.days)}<span>last 14 days</span></div></div>
+    ${latest ? `<p class="small">Latest launch: <a href="${esc(linkOf(latest))}" target="_blank" rel="noopener">${esc(latest.title)}</a> · ${ago(latest.date)}</p>` : ""}
+    <div class="sf2"><button class="${on ? "on" : ""}" data-addmine="${key}">${on ? "★ In My feed" : "☆ Add to My feed"}</button><button id="alertTool" data-key="${key}">${alertsEndpoint && on ? "🔔 Alerts on" : "🔔 Alert me about launches"}</button></div>`;
+}
+
+// ---------- watch mode: YouTube videos inside the site, one after the other ----------
+let pl = { list: [], k: 0, player: null }, ytApi = null, lastList = [];
+const vidOf = (link) => { try { const u = new URL(link); return u.searchParams.get("v") || (u.hostname === "youtu.be" ? u.pathname.slice(1) : (u.pathname.match(/\/(shorts|embed|live)\/([\w-]{6,})/) || [])[2] || ""); } catch { return ""; } };
+function loadYT() {
+  return (ytApi ??= new Promise((res, rej) => {
+    if (window.YT?.Player) return res(window.YT);
+    window.onYouTubeIframeAPIReady = () => res(window.YT);
+    const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.onerror = () => rej(new Error("no api")); document.head.append(s);
+    setTimeout(() => rej(new Error("timeout")), 8000);
+  }).catch((e) => { ytApi = null; throw e; }));
+}
+function openPlayer(list, start) {
+  pl.list = list.filter((i) => isYT(i) && vidOf(i.link)); if (!pl.list.length) return;
+  pl.k = Math.max(0, pl.list.findIndex((i) => i.link === start));
+  $("#player").hidden = false; document.body.classList.add("noscroll");
+  playAt(pl.k);
+}
+async function playAt(k) {
+  if (k < 0 || k >= pl.list.length) return;
+  pl.k = k; const it = pl.list[k], id = vidOf(it.link);
+  $("#pTitle").textContent = it.title; $("#pSrc").textContent = `${it.source.replace(/ · YouTube$/, "")} · ${ago(it.date)} · ${k + 1} of ${pl.list.length}`; $("#pOpen").href = it.link;
+  $("#pList").innerHTML = pl.list.map((i, n) => `<li class="${n === k ? "on" : ""}"><button data-pk="${n}"><img src="${esc(i.img || `https://i.ytimg.com/vi/${vidOf(i.link)}/mqdefault.jpg`)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span><b>${esc(i.title)}</b><small>${esc(i.source.replace(/ · YouTube$/, ""))} · ${ago(i.date)}</small></span></button></li>`).join("");
+  $("#pList .on")?.scrollIntoView({ block: "nearest" });
+  try {
+    const YT = await loadYT(); if ($("#player").hidden) return;
+    if (pl.player?.loadVideoById) pl.player.loadVideoById(id);
+    else pl.player = new YT.Player("pFrame", { host: "https://www.youtube-nocookie.com", videoId: id, playerVars: { autoplay: 1, rel: 0, playsinline: 1 },
+      events: { onStateChange: (e) => { if (e.data === 0) playAt(pl.k + 1); }, onError: () => setTimeout(() => playAt(pl.k + 1), 1200) } });
+  } catch {   // without YouTube's player script: a plain embed (then the next video does not start by itself)
+    $(".pframe").innerHTML = `<iframe id="pFrame" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Video"></iframe>`;
+  }
+}
+function closePlayer() {
+  try { pl.player?.destroy?.(); } catch {} pl.player = null;
+  $(".pframe").innerHTML = '<div id="pFrame"></div>'; $("#player").hidden = true;
+  if ($("#sheet").hidden) document.body.classList.remove("noscroll");
+}
+
+// ---------- alerts: a notification on your phone or computer when something launches that fits My feed ----------
+const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+let alertsEndpoint = ""; try { alertsEndpoint = localStorage.getItem("alerts") || ""; } catch {}
+const b64uBytes = (s) => { const b = atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)); return Uint8Array.from(b, (c) => c.charCodeAt(0)); };
+async function tellSW() { try { const reg = await navigator.serviceWorker?.ready; reg?.active?.postMessage({ type: "mine", mine }); } catch {} }
+const sendSub = (endpoint) => fetch("/api/push/sub", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ endpoint, mine }) });
+let alertTimer = 0;
+function alertsSoon() { if (!alertsEndpoint) return; clearTimeout(alertTimer); alertTimer = setTimeout(() => { sendSub(alertsEndpoint).catch(() => {}); tellSW(); }, 2000); }
+async function enableAlerts() {
+  if (!pushOK()) return toast(/iPhone|iPad|iPod/.test(navigator.userAgent) ? "On iPhone and iPad: tap <b>Share → Add to Home Screen</b>, open Creative AI News from your home screen, and turn on alerts there." : "This browser can't show notifications.", 15000);
+  if ((await Notification.requestPermission()) !== "granted") return toast("Notifications are blocked for this site. You can allow them in your browser settings.", 9000);
+  try {
+    const reg = await navigator.serviceWorker.register("/sw.js"); await navigator.serviceWorker.ready;
+    const { key } = await (await fetch("/api/push/key")).json();
+    const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(key) }));
+    if (!(await sendSub(sub.endpoint)).ok) throw new Error("server");
+    alertsEndpoint = sub.endpoint; try { localStorage.setItem("alerts", alertsEndpoint); } catch {}
+    tellSW();
+    toast(mine.items.length ? "Alerts are on: you get a notification when something launches for My feed." : "Alerts are on: you get a notification for new creative AI launches. Make My feed to choose what.", 9000);
+  } catch { toast("Could not turn on alerts right now. Please try again later."); }
+  render();
+}
+async function disableAlerts() {
+  try { await fetch("/api/push/sub", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ endpoint: alertsEndpoint }) }); } catch {}
+  try { const sub = await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription(); await sub?.unsubscribe(); } catch {}
+  alertsEndpoint = ""; try { localStorage.removeItem("alerts"); } catch {}
+  toast("Alerts are off."); render();
 }
 
 // saved in another tab of the same browser: show it here too
@@ -494,10 +790,10 @@ function card(i, n) {
   const fv = favLinks.has(i.link), fl = fv ? "Remove from favorites" : "Save to favorites";
   return `<article class="item">
     <button class="fav ${fv ? "on" : ""}" data-fav="${esc(i.link)}" aria-pressed="${fv}" aria-label="${fl}" title="${fl}">${HEART}</button>
-    <a class="pic ${i.img ? "" : "none"}" href="${esc(i.link)}" target="_blank" rel="noopener">${i.img ? `<img src="${esc(i.img)}" loading="${n < 6 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer" alt="" onerror="this.parentNode.classList.add('none');this.remove()">` : ""}<span class="ph">${esc(i.source.replace(/ · YouTube$/, ""))}</span><span class="badge ${bc}">${bl}</span>${yt ? '<span class="play" aria-hidden="true"></span>' : ""}</a>
+    <a class="pic ${i.img ? "" : "none"}" href="${esc(linkOf(i))}" target="_blank" rel="noopener" ${yt ? `data-play="${esc(i.link)}" title="Play here"` : ""}>${i.img ? `<img src="${esc(i.img)}" loading="${n < 6 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer" alt="" onerror="this.parentNode.classList.add('none');this.remove()">` : ""}<span class="ph">${esc(i.source.replace(/ · YouTube$/, ""))}</span><span class="badge ${bc}">${bl}</span>${yt ? '<span class="play" aria-hidden="true"></span>' : ""}</a>
     <div class="txt">
-      <div class="meta"><b>${esc(i.source)}</b> · ${ago(i.date)}</div>
-      <h2 class="title"><a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title)}</a></h2>
+      <div class="meta">${f.scope !== FAV && isNew(i) ? '<span class="nd" title="New since your last visit"></span>' : ""}<b>${esc(i.source)}</b> · ${ago(i.date)}${i.n > 1 ? " · " + heat(i) : ""}</div>
+      <h2 class="title"><a href="${esc(linkOf(i))}" target="_blank" rel="noopener">${esc(i.title)}</a></h2>
       ${i.text ? `<p class="text">${esc(i.text)}</p>` : ""}
       ${tools.length || crafts.length || topics.length ? `<div class="tags">${tools.map((t) => `<button class="tg" data-tool="${slug(t)}">${esc(t)}</button>`).join("")}${crafts.map((c) => `<button class="tg cr" data-craft="${slug(c)}">${esc(c)}</button>`).join("")}${topics.map((t) => `<button class="tg cr" data-topic="${slug(t)}">${esc(t)}</button>`).join("")}</div>` : ""}
     </div>
@@ -540,17 +836,29 @@ function render() {
   $("#tools").innerHTML = '<span class="lbl">Tool</span>' + vis.map((t) => `<button class="chip ${slug(t) === f.tool ? "on" : ""}" data-tool="${slug(t)}">${fol.includes(slug(t)) ? "★ " : ""}${esc(t)}<span>${tc[t] || 0}</span></button>`).join("")
     + (wide.matches && tools.length > LIMIT + 2 ? `<button class="chip more" id="moreTools">${moreTools ? "Fewer tools" : "+ " + (tools.length - LIMIT) + " more"}</button>` : "");
 
-  const all = base.filter((i) => ms(i) && mk(i) && mc(i) && mp(i) && mt(i));
+  let all = base.filter((i) => ms(i) && mk(i) && mc(i) && mp(i) && mt(i));
+  // the same story at several sources: one card (not in Favorites, where you saved them yourself)
+  if (!fav) all = onePerStory(all);
+  const newCount = fav ? 0 : all.filter(isNew).length;
+  if (onlyNew && !fav) all = all.filter(isNew);
+  lastList = all;
   // out this week: the newest launches (only on the "All" tab)
-  const rel = !fav && f.kind === "all" && !q ? data.items.filter((i) => ms(i) && kindOf(i) === "New models" && i.date && Date.now() - new Date(i.date) < 7 * 864e5 && mc(i) && mp(i) && mt(i) && (!src || i.source === src)).slice(0, 14) : [];
+  const rel = !fav && f.kind === "all" && !q && !onlyNew ? onePerStory(data.items.filter((i) => ms(i) && kindOf(i) === "New models" && i.date && Date.now() - new Date(i.date) < 7 * 864e5 && mc(i) && mp(i) && mt(i) && (!src || i.source === src))).slice(0, 14) : [];
   $("#rel").hidden = !rel.length;
+  // a tool page on top when one tool is chosen
+  const tb = $("#toolBox"); tb.hidden = !showTool(); if (showTool()) tb.innerHTML = toolHTML();
+  // today's briefing on top of the main pages (not when you filter or search)
+  const td = $("#todayBox"), showToday = !fav && f.kind === "all" && !f.craft && !f.topic && !f.tool && !q && !src && !onlyNew && (f.scope !== MINE || mine.items.length);
+  if (showToday && f.scope !== MINE) loadBrief(f.scope === ALL ? "all" : "creative");
+  const th = showToday ? todayHTML(data.items.filter((i) => ms(i) && okTime(i))) : "";
+  td.hidden = !th; td.classList.toggle("slim", !!th && todayClosed()); if (th && td.dataset.h !== th) { td.innerHTML = th; td.dataset.h = th; }
   // Favorites: the sync box on top (only rebuilt when it changes, so typing a code is not interrupted)
   const sb = $("#syncBox"); sb.hidden = !fav; sb.classList.toggle("slim", syncSlim());
   if (fav) { const h = syncHTML(); if (sb.dataset.h !== h) { const typed = $("#syncIn")?.value || ""; sb.innerHTML = h; sb.dataset.h = h; if ($("#syncIn")) $("#syncIn").value = typed; } }
   // My feed: what you follow, or the screen to choose it
   const mf = f.scope === MINE, mb = $("#mineBox"); mb.hidden = !mf;
   if (mf) { const h = mineHTML(); if (mb.dataset.h !== h) { mb.innerHTML = h; mb.dataset.h = h; } }
-  $("#strip").innerHTML = rel.map((i) => { const t = toolsOf(i).find((x) => !GENERAL.includes(x)) || toolsOf(i)[0] || i.source.replace(/ · YouTube$/, ""); return `<a class="rc" href="${esc(i.link)}" target="_blank" rel="noopener"><span class="top"><span class="badge k-new">New</span><b>${esc(t)}</b></span><span class="rt">${esc(i.title)}</span><span class="rm">${esc(i.source)} · ${ago(i.date)}</span></a>`; }).join("");
+  $("#strip").innerHTML = rel.map((i) => { const t = toolsOf(i).find((x) => !GENERAL.includes(x)) || toolsOf(i)[0] || i.source.replace(/ · YouTube$/, ""); return `<a class="rc" href="${esc(linkOf(i))}" target="_blank" rel="noopener"><span class="top"><span class="badge k-new">New</span><b>${esc(t)}</b></span><span class="rt">${esc(i.title)}</span><span class="rm">${esc(i.source)} · ${ago(i.date)}</span></a>`; }).join("");
 
   const items = all.slice(0, shown);
   $("#list").className = view;
@@ -560,25 +868,31 @@ function render() {
       : mf && !mine.items.length ? "Choose above what you want to follow, and My feed fills itself."
       : data.partial && !fav ? "Loading…" : 'Nothing found with these filters.<button id="clearBtn">Clear filters</button>'}</div>`;
 
-  // "Add to My feed" for what you are looking at now (the most specific choice: tool, craft, topic, kind)
-  const pick = f.tool && f.tool !== slug(BOTH) ? "t:" + f.tool : f.craft ? "c:" + f.craft : f.topic ? "p:" + f.topic : f.kind !== "all" ? "k:" + f.kind : "";
+  // "Add to My feed" for what you are looking at now (the most specific choice: craft, topic, kind; a tool has its own page above)
+  const pick = f.tool && !showTool() && f.tool !== slug(BOTH) ? "t:" + f.tool : f.craft ? "c:" + f.craft : f.topic ? "p:" + f.topic : f.kind !== "all" ? "k:" + f.kind : "";
   const n = new Set(data.items.map((i) => i.source)).size;
-  const nf = fav ? all.filter((i) => favLinks.has(i.link)).length : 0;
+  const nf = fav ? all.filter((i) => favLinks.has(i.link)).length : 0, ytN = all.filter(isYT).length;
   $("#info").innerHTML = (fav ? `<span>${nf} ${nf === 1 ? "favorite" : "favorites"} · newest saved first</span>`
     : data.partial ? "Loading the rest…"
-    : `<span>${all.length} ${all.length === 1 ? "story" : "stories"} · ${n} ${n === 1 ? "source" : "sources"} · updated ${new Date(data.updated).toLocaleString("en-GB", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}${data.busy ? " · fetching new stories…" : ""}</span>`)
-      + (pick ? `<button id="mineBtn" data-key="${pick}" class="${inMine(pick) ? "on" : ""}" title="My feed shows everything about your choices">${inMine(pick) ? "★ In My feed: " : "☆ Add to My feed: "}${esc(mineName(pick))}</button>` : "");
+    : `<span>${all.length} ${all.length === 1 ? "story" : "stories"}<span class="m2"> · ${n} ${n === 1 ? "source" : "sources"} · updated ${new Date(data.updated).toLocaleString("en-GB", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}${data.busy ? " · fetching new stories…" : ""}</span></span>`)
+      + (newCount || onlyNew ? `<button id="newBtn" class="${onlyNew ? "on" : ""}" title="Stories that came out since your last visit">${onlyNew ? "✓ " : '<span class="nd"></span>'}${newCount} new since your last visit</button>` : "")
+      + (ytN ? `<button id="watchBtn" title="Play the videos here, one after the other">▶ Watch ${ytN} video${ytN === 1 ? "" : "s"}</button>` : "")
+      + (pick ? `<button id="mineBtn" data-addmine="${pick}" class="${inMine(pick) ? "on" : ""}" title="My feed shows everything about your choices">${inMine(pick) ? "★ In My feed: " : "☆ Add to My feed: "}${esc(mineName(pick))}</button>` : "");
   document.title = f.scope === ALL ? "All AI news · Creative AI News" : fav ? "Favorites · Creative AI News" : mf ? "My feed · Creative AI News" : "Creative AI News";
 }
 
 const reset = () => { shown = 48; render(); window.scrollTo(0, 0); };
 document.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-fav],[data-mine],[data-scope],[data-kind],[data-craft],[data-topic],[data-tool],#moreTools,#mineBtn,#mineEditBtn,#mineDone,#moreBtn,#clearBtn");
+  const b = e.target.closest("[data-play],[data-cluster],[data-pk],[data-fav],[data-addmine],[data-mine],[data-scope],[data-kind],[data-craft],[data-topic],[data-tool],#moreTools,#mineEditBtn,#mineDone,#moreBtn,#clearBtn");
   if (!b) return;
+  // a video picture: play it here (with Ctrl, Cmd or Shift it still opens YouTube)
+  if (b.dataset.play) { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); return openPlayer(lastList, b.dataset.play); }
+  if (b.dataset.cluster) return openSheet(b.dataset.cluster);
+  if (b.dataset.pk) return playAt(+b.dataset.pk);
   if (b.dataset.fav) return toggleFav(b.dataset.fav);
   if (b.dataset.mine) { mineEdit = true; toggleMine(b.dataset.mine); writeHash(); return render(); }   // the choice screen stays open until Done
-  if (b.id === "mineBtn") {
-    const key = b.dataset.key, added = !inMine(key); toggleMine(key); writeHash(); render();
+  if (b.dataset.addmine) {
+    const key = b.dataset.addmine, added = !inMine(key); toggleMine(key); writeHash(); render();
     if (added && f.scope !== MINE) toast(`Added <b>${esc(mineName(key))}</b> to My feed. <button id="mineGo">Open My feed</button>`);
     return;
   }
@@ -624,7 +938,33 @@ document.addEventListener("click", async (e) => {
     try { await navigator.clipboard.writeText(url); toast("Link copied. Open it on your other device."); } catch { prompt("Copy this link and open it on your other device:", url); }
   }
 });
-document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "syncIn") connect(e.target.value); });
+// today, new since your last visit, watch mode, the sources list, alerts and language
+document.addEventListener("click", async (e) => {
+  if (e.target.id === "sheet") return closeSheet();   // a tap next to the list closes it
+  const b = e.target.closest("#todayClose,#todayOpen,#todayMore,#newBtn,#watchBtn,#pPrev,#pNext,#pClose,#sheetClose,#alertBtn,#alertOff,#alertTool,#langYes");
+  if (!b) return;
+  if (b.id === "todayClose") { try { localStorage.setItem("todayClosed", todayKey()); } catch {} return render(); }
+  if (b.id === "todayOpen") { try { localStorage.removeItem("todayClosed"); } catch {} return render(); }
+  if (b.id === "todayMore") { todayMore = !todayMore; return render(); }
+  if (b.id === "newBtn") { onlyNew = !onlyNew; return reset(); }
+  if (b.id === "watchBtn") return openPlayer(lastList, "");
+  if (b.id === "pPrev") return playAt(pl.k - 1);
+  if (b.id === "pNext") return playAt(pl.k + 1);
+  if (b.id === "pClose") return closePlayer();
+  if (b.id === "sheetClose") return closeSheet();
+  if (b.id === "alertBtn") return enableAlerts();
+  if (b.id === "alertOff") return disableAlerts();
+  if (b.id === "alertTool") {
+    if (!inMine(b.dataset.key)) { toggleMine(b.dataset.key); writeHash(); }
+    if (alertsEndpoint) { alertsSoon(); toast(`Alerts are on for everything in My feed, now including <b>${esc(mineName(b.dataset.key))}</b>.`); return render(); }
+    return enableAlerts();
+  }
+  if (b.id === "langYes") { $("#toast").hidden = true; setLang(b.dataset.lang); toast("Articles now open translated, through Google Translate. Change it under Filters."); }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { if (!$("#player").hidden) closePlayer(); else if (!$("#sheet").hidden) closeSheet(); }
+  if (e.key === "Enter" && e.target.id === "syncIn") connect(e.target.value);
+});
 document.addEventListener("change", (e) => { if (e.target.id === "mineStart") { mine.start = e.target.checked; storeMine(); writeHash(); render(); } });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncNow(); });
 window.onhashchange = () => { if (location.hash === written) return; readHash(); save(); reset(); if (pendingCode) { const c = pendingCode; pendingCode = ""; writeHash(); connect(c); } };
@@ -651,6 +991,18 @@ $("#themeBtn").onclick = () => { const t = isDark() ? "light" : "dark"; document
 darkMq.addEventListener?.("change", showTheme);
 showTheme();
 
+// the contact address is put together here, so it is not written out in the page for spam bots to collect
+{ const m = ["info", "bassfactor.com"].join("@"); $("#mail").href = "mailto:" + m; $("#mail").textContent = m; }
+
+// language choice (under Filters on a phone)
+$("#lang").innerHTML = LANGS.map(([c, n]) => `<option value="${c}" ${c === lang ? "selected" : ""}>${esc(n)}</option>`).join("");
+$("#lang").onchange = () => { setLang($("#lang").value); if (lang) toast("Articles now open translated, through Google Translate. Videos stay on YouTube."); };
+// install as an app, and the service worker for alerts (it does not store pages, so you always get the newest site)
+let installEvt = null;
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; $("#installBtn").hidden = false; });
+$("#installBtn").onclick = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch {} installEvt = null; $("#installBtn").hidden = true; };
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").then(() => { if (alertsEndpoint) tellSW(); }).catch(() => {});
+
 // the first stories are already inside the page: show them at once, load the rest right after
 restore();
 readHash();
@@ -661,6 +1013,7 @@ const FIRST = /*FIRST*/null;
 if (FIRST) { data = FIRST; render(); }
 load();
 if (linkCode) connect(linkCode); else syncNow();
+setTimeout(suggestLang, 2500);
 setInterval(() => { load(); syncNow(); }, 10 * 60e3);
 </script>
 </body>
