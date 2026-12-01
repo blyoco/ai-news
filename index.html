@@ -90,6 +90,23 @@
   main.list .fav.on { color:#e11d48; }
   main.list .txt { padding-right:44px; }
   .empty svg { width:34px; height:34px; fill:none; stroke:var(--mute); stroke-width:1.6; }
+
+  /* Favorites: sync with your other devices */
+  .sync { margin-top:14px; padding:14px 16px; display:grid; gap:8px; background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); }
+  .sync p { margin:0; color:var(--body); font-size:14px; }
+  .sync .st, .sync .sf2 { display:flex; gap:8px 10px; align-items:center; flex-wrap:wrap; }
+  .sync .st b { font-size:15px; }
+  .sync code { font:700 15px/1 ui-monospace, Consolas, monospace; letter-spacing:.06em; background:var(--raise); padding:5px 8px; border-radius:6px; margin-left:4px; }
+  .sync #syncIn { flex:0 1 190px; min-width:150px; text-transform:uppercase; letter-spacing:.06em; font-family:ui-monospace, Consolas, monospace; }
+  .sync .pri { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
+  .sync .or { color:var(--mute); font-size:13px; }
+  .sync .small { font-size:12.5px; color:var(--mute); }
+  .sync .smsg { color:var(--accent); font-weight:600; }
+  .lnk { border:0; background:none; padding:0; color:var(--link); text-decoration:underline; font-size:inherit; }
+  .toast { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:20; width:max-content; max-width:min(560px, calc(100% - 24px)); display:flex; gap:10px; align-items:center;
+    background:var(--text); color:var(--on); padding:12px 10px 12px 16px; border-radius:12px; box-shadow:0 8px 30px rgba(0,0,0,.25); font-size:14px; line-height:1.4; }
+  .toast button { background:var(--accent); border:0; color:#fff; font-weight:700; padding:6px 10px; border-radius:8px; white-space:nowrap; margin-left:6px; }
+  .toast .x { flex:none; background:none; color:var(--on); opacity:.7; font-size:20px; line-height:1; padding:2px 6px; margin:0; }
   select:disabled { opacity:.45; cursor:not-allowed; }
 
   /* badges for the kind of story */
@@ -190,13 +207,15 @@
   </div>
   <div id="info">Loading…</div>
   <section id="rel" class="rel" hidden><h2>Out this week</h2><div id="strip" class="strip"></div></section>
+  <section id="syncBox" class="sync" aria-label="Sync favorites" hidden></section>
   <main id="list" class="grid"><div class="end">Loading…</div></main>
   <footer>
-    <p><b>About.</b> Creative AI News puts creative AI first: new video, image, music and 3D models the moment they come out, tutorials, workflows, tips and reviews from AI creators, and what happens in film, music and design. Switch to <b>All AI news</b> for everything else: Claude, ChatGPT, coding, agents, business, research, chips, policy and Dutch AI news. Tap the heart on any story to keep it in <b>Favorites</b>. It collects headlines and short excerpts from public feeds and YouTube channels and links to the originals. All articles, videos, excerpts and images belong to their makers. Updated every 15 minutes.</p>
-    <p><b>Privacy.</b> This site uses no cookies, no tracking and no analytics. Your view, light/dark choice, followed tools, favorites and last filters are stored only in your own browser. Images are loaded directly from the publishers' websites.</p>
+    <p><b>About.</b> Creative AI News puts creative AI first: new video, image, music and 3D models the moment they come out, tutorials, workflows, tips and reviews from AI creators, and what happens in film, music and design. Switch to <b>All AI news</b> for everything else: Claude, ChatGPT, coding, agents, business, research, chips, policy and Dutch AI news. Tap the heart on any story to keep it in <b>Favorites</b>, and sync them to your other devices with a code, no account needed. It collects headlines and short excerpts from public feeds and YouTube channels and links to the originals. All articles, videos, excerpts and images belong to their makers. Updated every 15 minutes.</p>
+    <p><b>Privacy.</b> This site uses no cookies, no tracking and no analytics. Your view, light/dark choice, followed tools, favorites and last filters are stored only in your own browser. If you turn on sync in Favorites, your list of favorite stories (their links, titles and excerpts, nothing else: no name, e-mail or IP address) is also kept on this site's server under your sync code, so your other devices can open it. Anyone who has the code can see and change that list. You can delete it there at any time, and a list that is not used for a year is deleted automatically. Images are loaded directly from the publishers' websites.</p>
     <details><summary>Sources</summary><ul id="status"></ul></details>
   </footer>
 </div>
+<div id="toast" class="toast" role="status" hidden></div>
 
 <script>
 const $ = (s) => document.querySelector(s);
@@ -228,36 +247,127 @@ let view = "grid"; try { view = localStorage.getItem("view2") || "grid"; } catch
 let follow = []; try { follow = JSON.parse(localStorage.getItem("follow") || "[]"); } catch {}
 const wide = matchMedia("(min-width: 701px)");
 
-// favorites: a copy of each saved story, kept in this browser (so it stays after it has left the news)
-let favs = []; try { favs = JSON.parse(localStorage.getItem("favs") || "[]"); } catch {}
-let favLinks = new Set(favs.map((x) => x.link));
-let ghosts = [];   // taken out while looking at Favorites: they stay visible with an empty heart, so a mis-tap is easy to undo
-function storeFavs() { favLinks = new Set(favs.map((x) => x.link)); try { localStorage.setItem("favs", JSON.stringify(favs)); } catch {} }
+// favorites: a copy of each saved story, kept in this browser (so it stays after it has left the news).
+// A story you take out is remembered for 30 days as "removed", so your other devices hear about it too when you sync.
+let favAll = [], favs = [], favLinks = new Set();
+let ghosts = [];   // links taken out while looking at Favorites: they stay visible with an empty heart, so a mis-tap is easy to undo
+const stamp = (x) => x.removed || x.saved || "";
+// per story the newest action wins (saved or removed); the same rule as on the sync server
+function mergeFavs(a = [], b = []) {
+  const m = new Map();
+  for (const x of [...a, ...b]) { if (!x || !/^https?:\/\//i.test(x.link || "")) continue; const o = m.get(x.link); if (!o || stamp(x) > stamp(o)) m.set(x.link, x); }
+  const old = new Date(Date.now() - 30 * 864e5).toISOString();
+  let n = 0;
+  return [...m.values()].filter((x) => !x.removed || x.removed > old).sort((x, y) => stamp(y).localeCompare(stamp(x))).filter((x) => x.removed || ++n <= 1000);
+}
+function setFavs(list, keep = true) {
+  favAll = mergeFavs([], list); favs = favAll.filter((x) => !x.removed); favLinks = new Set(favs.map((x) => x.link));
+  if (keep) try { localStorage.setItem("favs", JSON.stringify(favAll)); } catch {}
+}
+try { setFavs(JSON.parse(localStorage.getItem("favs") || "[]"), false); } catch {}
 function toggleFav(link) {
+  const now = new Date().toISOString();
   if (favLinks.has(link)) {
-    const x = favs.find((y) => y.link === link); favs = favs.filter((y) => y.link !== link);
-    if (f.scope === FAV) ghosts.push(x);
+    setFavs(favAll.map((x) => (x.link === link ? { ...x, removed: now } : x)));
+    if (f.scope === FAV) ghosts.push(link);
   } else {
-    const g = ghosts.find((y) => y.link === link), i = g || data.items.find((y) => y.link === link); if (!i) return;
-    ghosts = ghosts.filter((y) => y.link !== link);
+    const i = data.items.find((y) => y.link === link) || favAll.find((y) => y.link === link); if (!i) return;
     const { title, text, img, source, feed, date, kind, crafts, tools, topics, cr, yt } = i;
-    favs.unshift({ link, title, text, img, source, feed, date, kind, crafts, tools, topics, cr, yt, saved: g?.saved || new Date().toISOString() });
+    setFavs([{ link, title, text, img, source, feed, date, kind, crafts, tools, topics, cr, yt, saved: now }, ...favAll.filter((y) => y.link !== link)]);
+    ghosts = ghosts.filter((y) => y !== link);
+    if (!sync) firstTip();
   }
-  storeFavs(); render();
+  render(); syncSoon();
 }
 // newest saved first; the latest version of the story when it is still in the news
 function favItems() {
   const by = new Map(data.items.map((i) => [i.link, i]));
-  return [...favs, ...ghosts].sort((a, b) => (b.saved || "").localeCompare(a.saved || "")).map((x) => ({ ...(by.get(x.link) || x), saved: x.saved }));
+  return favAll.filter((x) => !x.removed || ghosts.includes(x.link)).sort((a, b) => (b.saved || "").localeCompare(a.saved || ""))
+    .map((x) => ({ ...(by.get(x.link) || x), saved: x.saved }));
 }
+
+// sync between devices with a code, no account: the list is kept on this site's server under that code
+const SYNC_ABC = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+let sync = null; try { sync = JSON.parse(localStorage.getItem("sync") || "null"); } catch {}
+let syncMsg = "", syncBusy = false, syncAgain = false, syncTimer = 0, pendingCode = "";
+const fmtCode = (c) => c.slice(0, 5) + "-" + c.slice(5);
+const normCode = (s) => String(s).toUpperCase().replace(new RegExp(`[^${SYNC_ABC}]`, "g"), "");
+const sigOf = (items) => items.map((x) => x.link + "|" + stamp(x)).sort().join("\n");
+function saveSync() { try { sync ? localStorage.setItem("sync", JSON.stringify(sync)) : localStorage.removeItem("sync"); } catch {} }
+async function api(method, path, items) {
+  const r = await fetch("/api/sync" + path, { method, cache: "no-store", headers: items ? { "content-type": "application/json" } : {}, body: items ? JSON.stringify({ items }) : undefined });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.status === 204 ? {} : r.json();
+}
+// fetch the list of the code, add what is new here, send back what the server does not have yet
+async function syncNow() {
+  if (!sync) return;
+  if (syncBusy) { syncAgain = true; return; }
+  syncBusy = true;
+  try {
+    const got = await api("GET", "/" + sync.code);
+    if (!got) { syncMsg = "This sync code no longer exists, so syncing has stopped. Your favorites are still here."; sync = null; saveSync(); return; }
+    const merged = mergeFavs(favAll, got.items);
+    const put = sigOf(merged) !== sigOf(got.items) ? await api("PUT", "/" + sync.code, merged) : null;
+    setFavs(mergeFavs(favAll, put ? put.items : got.items));
+    sync.at = Date.now(); saveSync(); syncMsg = "";
+  } catch { syncMsg = "Could not reach the sync server. Your favorites are safe here and will sync later."; }
+  finally { syncBusy = false; render(); if (syncAgain) { syncAgain = false; syncSoon(); } }
+}
+function syncSoon() { if (!sync) return; clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 1500); }
+async function createCode() {
+  syncMsg = "Creating a code…"; render();
+  try { const r = await api("POST", "", favAll); sync = { code: r.code, at: Date.now() }; saveSync(); setFavs(mergeFavs(favAll, r.items)); syncMsg = ""; }
+  catch { syncMsg = "Could not create a code right now. Please try again in a moment."; }
+  render();
+}
+async function connect(raw) {
+  const code = normCode(raw);
+  if (code.length !== 10) { syncMsg = "A sync code has 10 letters and numbers, like K7QM2-XPD9A."; return render(); }
+  if (sync?.code === code) return syncNow();
+  if (sync && !confirm(`This device already syncs with code ${fmtCode(sync.code)}. Switch to ${fmtCode(code)}? Your favorites here are added to that list.`)) return;
+  syncMsg = "Connecting…"; render();
+  try {
+    if (!(await api("GET", "/" + code))) { syncMsg = "That code was not found. Check the letters and numbers and try again."; return render(); }
+    sync = { code, at: Date.now() }; saveSync(); syncMsg = "";
+    await syncNow();
+    toast(`Connected. Your favorites now sync with this device (${favs.length}).`);
+  } catch { syncMsg = "Could not reach the sync server. Please try again in a moment."; render(); }
+}
+
+// small message at the bottom; the first heart tells you about syncing (once)
+let toastTimer = 0;
+function toast(html, ms = 6000) {
+  const t = $("#toast"); t.innerHTML = `<span>${html}</span><button class="x" aria-label="Close">×</button>`; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), ms);
+}
+function firstTip() {
+  try { if (localStorage.getItem("syncTip")) return; localStorage.setItem("syncTip", "1"); } catch { return; }
+  toast('Saved to <b>Favorites</b>. Want them on your phone or computer too? <button id="tipGo">Sync my devices</button>', 15000);
+}
+function syncHTML() {
+  const msg = syncMsg ? `<p class="smsg">${esc(syncMsg)}</p>` : "";
+  if (sync) return `<div class="st"><b>✓ Synced across your devices</b><span>Code <code>${fmtCode(sync.code)}</code></span><button id="syncLink">${navigator.share ? "Share link" : "Copy link"}</button><button id="syncStop">Stop syncing</button></div>
+    <p>On your other phone or computer: open this site, tap <b>♥ Favorites</b> and enter this code, or open the link there. Keep the code to yourself: anyone who has it can see and change this list.</p>
+    <p class="small">${sync.at ? "Last synced " + (Date.now() - sync.at < 60e3 ? "just now" : ago(new Date(sync.at).toISOString())) + ". " : ""}<button class="lnk" id="syncDel">Delete the synced list from the server</button></p>${msg}`;
+  return `<div class="st"><b>See your favorites on all your devices</b></div>
+    <p>No account needed. Create a sync code here and enter it on your phone or computer, or enter a code you already have.</p>
+    <div class="sf2"><button id="syncNew" class="pri">Create sync code</button><span class="or">or</span><input id="syncIn" placeholder="Enter a code" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Sync code"><button id="syncGo">Connect</button></div>${msg}`;
+}
+
 // saved in another tab of the same browser: show it here too
-addEventListener("storage", (e) => { if (e.key !== "favs") return; try { favs = JSON.parse(e.newValue || "[]"); } catch { favs = []; } favLinks = new Set(favs.map((x) => x.link)); render(); });
+addEventListener("storage", (e) => {
+  if (e.key === "favs") { try { setFavs(JSON.parse(e.newValue || "[]"), false); } catch {} render(); }
+  if (e.key === "sync") { try { sync = JSON.parse(e.newValue || "null"); } catch { sync = null; } render(); }
+});
 
 // filters live in the address, e.g. #all-ai-news,new-models,claude or #tutorials,video,kling,this-month
 function readHash() {
   f = blank(); let scope = "", when = "7";
   for (let s of decodeURIComponent(location.hash.slice(1)).toLowerCase().split(",")) {
     s = s in ALIAS ? ALIAS[s] : s; if (!s) continue;
+    if (s.startsWith("sync-")) { pendingCode = s.slice(5); scope = FAV; continue; }   // a sync link: #favorites,sync-k7qm2xpd9a
     if (s === ALL || s === "creative" || s === FAV) scope = s;
     else if (s in WHEN) when = WHEN[s];
     else if (KS.includes(s)) f.kind = s; else if (CS.includes(s)) f.craft = s; else if (TS.includes(s)) f.topic = s; else f.tool = s;
@@ -343,7 +453,7 @@ function render() {
   $("#scope").innerHTML = SCOPES.map(([s, n]) => `<button class="${f.scope === s ? "on" : ""} ${s === FAV ? "sf" : ""}" data-scope="${s}" ${s === FAV ? 'aria-label="Favorites"' : ""}>${n}<span>${sc[s]}</span></button>`).join("");
   $("#kinds").innerHTML = KINDS.map((k) => { const s = slug(k); return `<button class="tab ${f.kind === s ? "on" : ""}" data-kind="${s}">${esc(k)}<span>${kc[s] || 0}</span></button>`; }).join("");
   $("#crafts").innerHTML = '<span class="lbl">Craft</span>' + CRAFTS.map((c) => `<button class="chip ${f.craft === slug(c) ? "on" : ""}" data-craft="${slug(c)}">${esc(c)}<span>${cc[c] || 0}</span></button>`).join("");
-  $("#topics").hidden = f.scope === "creative";
+  $("#topics").hidden = f.scope === "creative" || (!Object.keys(pc).length && !f.topic);
   $("#topics").innerHTML = '<span class="lbl">Topic</span>' + TOPICS.filter((t) => pc[t] || f.topic === slug(t)).map((t) => `<button class="chip ${f.topic === slug(t) ? "on" : ""}" data-topic="${slug(t)}">${esc(t)}<span>${pc[t] || 0}</span></button>`).join("");
   // tools: under All AI news Claude, ChatGPT and Claude / ChatGPT first; then the ones you follow, then the most talked about
   let tools = Object.keys(tc).filter((t) => t !== BOTH).sort((a, b) => tc[b] - tc[a] || GENERAL.includes(a) - GENERAL.includes(b));
@@ -360,6 +470,9 @@ function render() {
   // out this week: the newest launches (only on the "All" tab)
   const rel = !fav && f.kind === "all" && !q ? data.items.filter((i) => ms(i) && kindOf(i) === "New models" && i.date && Date.now() - new Date(i.date) < 7 * 864e5 && mc(i) && mp(i) && mt(i) && (!src || i.source === src)).slice(0, 14) : [];
   $("#rel").hidden = !rel.length;
+  // Favorites: the sync box on top (only rebuilt when it changes, so typing a code is not interrupted)
+  const sb = $("#syncBox"); sb.hidden = !fav;
+  if (fav) { const h = syncHTML(); if (sb.dataset.h !== h) { const typed = $("#syncIn")?.value || ""; sb.innerHTML = h; sb.dataset.h = h; if ($("#syncIn")) $("#syncIn").value = typed; } }
   $("#strip").innerHTML = rel.map((i) => { const t = toolsOf(i).find((x) => !GENERAL.includes(x)) || toolsOf(i)[0] || i.source.replace(/ · YouTube$/, ""); return `<a class="rc" href="${esc(i.link)}" target="_blank" rel="noopener"><span class="top"><span class="badge k-new">New</span><b>${esc(t)}</b></span><span class="rt">${esc(i.title)}</span><span class="rm">${esc(i.source)} · ${ago(i.date)}</span></a>`; }).join("");
 
   const items = all.slice(0, shown);
@@ -400,7 +513,30 @@ document.addEventListener("click", (e) => {
   else if (b.dataset.tool) f.tool = toggle(f.tool, b.dataset.tool);
   writeHash(); reset();
 });
-window.onhashchange = () => { if (location.hash === written) return; readHash(); save(); reset(); };
+// sync buttons in Favorites and the message at the bottom
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("#syncNew,#syncGo,#syncLink,#syncStop,#syncDel,#tipGo,.toast .x");
+  if (!b) return;
+  if (b.matches(".toast .x")) { $("#toast").hidden = true; return; }
+  if (b.id === "tipGo") { $("#toast").hidden = true; f.scope = FAV; writeHash(); reset(); return; }
+  if (b.id === "syncNew") return createCode();
+  if (b.id === "syncGo") return connect($("#syncIn").value);
+  if (b.id === "syncStop") { sync = null; saveSync(); syncMsg = "Syncing stopped on this device. Your favorites are still here."; return render(); }
+  if (b.id === "syncDel") {
+    if (!confirm("Delete the synced list from the server? Your favorites stay on this device, and other devices stop syncing.")) return;
+    try { await api("DELETE", "/" + sync.code); sync = null; saveSync(); syncMsg = "The synced list is deleted from the server. Your favorites are still here."; }
+    catch { syncMsg = "Could not reach the sync server. Please try again in a moment."; }
+    return render();
+  }
+  if (b.id === "syncLink") {
+    const url = location.origin + location.pathname + "#favorites,sync-" + sync.code.toLowerCase();
+    if (navigator.share) { try { await navigator.share({ title: "My favorites · Creative AI News", url }); } catch {} return; }
+    try { await navigator.clipboard.writeText(url); toast("Link copied. Open it on your other device."); } catch { prompt("Copy this link and open it on your other device:", url); }
+  }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "syncIn") connect(e.target.value); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncNow(); });
+window.onhashchange = () => { if (location.hash === written) return; readHash(); save(); reset(); if (pendingCode) { const c = pendingCode; pendingCode = ""; writeHash(); connect(c); } };
 $("#when").onchange = () => { writeHash(); reset(); };
 $("#q").oninput = () => { save(); reset(); };
 $("#src").onchange = () => { pendingSrc = ""; save(); reset(); };
@@ -427,11 +563,13 @@ showTheme();
 // the first stories are already inside the page: show them at once, load the rest right after
 restore();
 readHash();
-save();
+const linkCode = pendingCode; pendingCode = "";
+if (linkCode) writeHash(); else save();   // a sync link: the code is taken out of the address again
 const FIRST = /*FIRST*/null;
 if (FIRST) { data = FIRST; render(); }
 load();
-setInterval(() => load(), 10 * 60e3);
+if (linkCode) connect(linkCode); else syncNow();
+setInterval(() => { load(); syncNow(); }, 10 * 60e3);
 </script>
 </body>
 </html>

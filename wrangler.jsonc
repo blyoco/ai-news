@@ -5,5 +5,7 @@
   "assets": { "directory": "./dist", "binding": "ASSETS" },
   // Cloudflare geeft elke 15 minuten het startsein (zie worker.js); de GitHub-klok is daar te onbetrouwbaar voor
   "triggers": { "crons": ["*/15 * * * *"] },
-  "vars": { "GH_REPO": "blyoco/ai-news" }
+  "vars": { "GH_REPO": "blyoco/ai-news" },
+  // opslag voor de favorieten-sync; zonder "id" maakt Wrangler de KV-opslag zelf aan bij de eerste deploy en houdt die daarna aan
+  "kv_namespaces": [{ "binding": "FAVS" }]
 }
