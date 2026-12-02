@@ -34,7 +34,7 @@ Sources are in `FEEDS`. Sources without a flag are creative sources: all their s
 
 **My feed**: pick kinds, crafts, topics and tools (localStorage `mine`, e.g. `k:new-models`, `c:animation`, `t:claude`); My feed shows every story about any of them, and can be the page the site opens on. "Add to My feed" appears for whatever filter you are looking at. Tools you followed in the previous version are taken over.
 
-**Favorites**: the heart on every story saves a copy in the browser (localStorage `favs`). In Favorites you can create a sync code (10 characters) or enter one, to share the list and My feed between devices without an account. The Worker (`worker.js`, `/api/sync`) keeps each list in Workers KV (binding `FAVS`, created by Wrangler on the first deploy) under its code: only the stories and the My feed choices, no name, e-mail or IP address. Per story the newest action wins (saved or removed); a list that is not used for a year is deleted automatically. Test locally with `npx wrangler dev` (after `node server.mjs --build`).
+**Favorites**: the heart on every story saves a copy in the browser (localStorage `favs`). In Favorites you can create a sync code (10 characters) or enter one, to share the list and My feed between devices without an account. The Worker (`worker.js`, `/api/sync`) keeps each list in Workers KV (binding `FAVS`, created by Wrangler on the first deploy) under its code: only the stories and the My feed choices, no name, e-mail or IP address. Per story the newest action wins (saved or removed); a list that is not used for a year is deleted automatically. Test locally with the Worker, see below.
 
 **Letter**: Familjen Grotesk (SIL Open Font License, see `public/font-familjen-license.txt`), hosted on the site itself (`public/font-familjen-*.woff2`, Latin and Latin Extended), so the page never asks Google for anything; other scripts (Cyrillic, Arabic, Japanese ...) use the system font. Small labels are written normally, not in capitals.
 
@@ -44,8 +44,10 @@ Filters live in the address, e.g. `#all-ai-news,new-models,claude` or `#tutorial
 
 Live: https://ainews.rodneybalai.workers.dev
 
-- Local: double-click `start.bat` (or `node server.mjs`) and open http://localhost:3333
+- Local: `node server.mjs` (on Windows also `start.bat`) and open http://localhost:3333
 - Build the static site: `node server.mjs --build` -> `dist/`
+- Local with the Worker (sync, alerts, translations, search online): after the build, `npx --yes wrangler@4.170.0 dev --config wrangler.dev.jsonc --port 8787 --ip 127.0.0.1` and open http://localhost:8787 (no AI there: translations come back as "[nl] ...")
+- Working rules for Claude Code (privacy checks, how to put changes live): `CLAUDE.md`
 - Deploy by hand: `npx wrangler deploy`
 - Every 15 minutes a Cloudflare cron trigger (`worker.js`) starts the GitHub Action (`.github/workflows/update.yml`), which rebuilds and deploys. Nothing has to run on your own computer.
   - The Worker needs the secret `GITHUB_TOKEN`: a fine-grained GitHub token for this repository only, with the permission "Actions: Read and write".
