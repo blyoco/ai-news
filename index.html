@@ -562,7 +562,7 @@ const LANGS = [["", "🌐 Original language"], ["nl", "Nederlands"], ["fr", "Fra
   ["tr", "Türkçe"], ["uk", "Українська"], ["ar", "العربية"], ["hi", "हिन्दी"], ["id", "Bahasa Indonesia"], ["ja", "日本語"], ["ko", "한국어"], ["zh-CN", "中文"]];
 let lang = ""; try { lang = localStorage.getItem("lang") || ""; } catch {}
 if (!LANGS.some(([c]) => c === lang)) lang = "";
-const isYT = (i) => !!(i.yt || / · YouTube$/.test(i.source || "") || /youtube\.com|youtu\.be/.test(i.link || ""));
+const isYT = (i) => !!(i.yt || / · YouTube$/.test(i.source || "") || /^https?:\/\/([\w-]+\.)*(youtube\.com|youtu\.be)\//i.test(i.link || ""));
 const WEB = /^https?:\/\//i;   // only real web links can be clicked (a "javascript:" link would be code)
 const linkOf = (i) => (!WEB.test(i.link || "") ? "#" : lang && !isYT(i) ? `https://translate.google.com/translate?sl=auto&tl=${lang}&hl=${lang}&u=${encodeURIComponent(i.link)}` : i.link);
 const langName = () => (LANGS.find(([c]) => c === lang) || ["", ""])[1];
@@ -842,7 +842,10 @@ function toolHTML() {
 
 // ---------- watch mode: YouTube videos inside the site, one after the other ----------
 let pl = { list: [], k: 0, player: null }, ytApi = null, lastList = [];
-const vidOf = (link) => { try { const u = new URL(link); return u.searchParams.get("v") || (u.hostname === "youtu.be" ? u.pathname.slice(1) : (u.pathname.match(/\/(shorts|embed|live)\/([\w-]{6,})/) || [])[2] || ""); } catch { return ""; } };
+// only a real YouTube address, and only a real video id (11 letters, digits, - and _): it goes into the player's address
+const vidOf = (link) => { try { const u = new URL(link); if (!/(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be)$/i.test(u.hostname)) return "";
+  const id = /youtu\.be$/i.test(u.hostname) ? u.pathname.slice(1) : u.searchParams.get("v") || (u.pathname.match(/\/(shorts|embed|live)\/([\w-]+)/) || [])[2] || "";
+  return /^[\w-]{11}$/.test(id) ? id : ""; } catch { return ""; } };
 function loadYT() {
   return (ytApi ??= new Promise((res, rej) => {
     if (window.YT?.Player) return res(window.YT);
@@ -869,7 +872,7 @@ async function playAt(k) {
     else pl.player = new YT.Player("pFrame", { host: "https://www.youtube-nocookie.com", videoId: id, playerVars: { autoplay: 1, rel: 0, playsinline: 1 },
       events: { onStateChange: (e) => { if (e.data === 0) playAt(pl.k + 1); }, onError: () => setTimeout(() => playAt(pl.k + 1), 1200) } });
   } catch {   // without YouTube's player script: a plain embed (then the next video does not start by itself)
-    $(".pframe").innerHTML = `<iframe id="pFrame" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(L("video"))}"></iframe>`;
+    $(".pframe").innerHTML = `<iframe id="pFrame" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(L("video"))}"></iframe>`;
   }
 }
 function closePlayer() {

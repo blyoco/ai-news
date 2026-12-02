@@ -8,6 +8,8 @@
   "vars": { "GH_REPO": "blyoco/ai-news", "SITE": "https://ainews.rodneybalai.workers.dev" },
   // opslag voor de favorieten-sync, de briefing en de meldingen; zonder "id" maakt Wrangler de KV-opslag zelf aan en houdt die daarna aan
   "kv_namespaces": [{ "binding": "FAVS" }],
+  // rem tegen volspammen: hooguit 30 keer per minuut schrijven (sync, meldingen) per bezoeker (worker.js, env.LIMIT)
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }],
   // de AI van Cloudflare voor de dagelijkse samenvatting (gratis dagtegoed)
   "ai": { "binding": "AI" },
   // bewaarde vertalingen (koppen en intro's in de gekozen taal), één keer gemaakt en daarna voor iedereen; SQLite, ook op het gratis plan

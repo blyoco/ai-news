@@ -623,7 +623,13 @@ const page = () => {
   const firstItems = cache ? cache.items.filter((i, n) => (i.cr && c++ < 16) || n < 16) : [];
   const first = cache ? JSON.stringify({ ...cache, items: firstItems, status: [], partial: true }).replace(/</g, "\\u003c") : "null";
   const tools = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, "public", "tools.json"), "utf8"))).replace(/</g, "\\u003c");
-  return fs.readFileSync(path.join(ROOT, "index.html"), "utf8").replace("/*TOOLS*/{}", () => tools).replace("/*FIRST*/null", first).replace('/*V*/""', JSON.stringify(pageVersion()));
+  // always replace with a function: with a plain string, JavaScript would treat $` $' $& in a headline as "paste a piece of the page here"
+  const src = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), v = JSON.stringify(pageVersion());
+  const html = src.replace("/*TOOLS*/{}", () => tools).replace("/*FIRST*/null", () => first).replace('/*V*/""', () => v);
+  // safety net: the news may never add or split a script block (then its fingerprint would be allowed too); stop the build instead
+  const blocks = (h) => (h.match(/<script\b/gi) || []).length + ":" + (h.match(/<\/script/gi) || []).length;
+  if (blocks(html) !== blocks(src)) throw new Error("page check failed: the script blocks changed while filling in the news");
+  return html;
 };
 
 // Beveiliging voor elke pagina en elk bestand: niet in te bedden op andere sites, geen camera/microfoon/locatie, bestandstypes niet raden,

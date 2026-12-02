@@ -26,8 +26,11 @@ Sources are in `FEEDS`. Sources without a flag are creative sources: all their s
 - Everything from outside (feed titles and texts, synced lists, the AI summary) is shown as plain text, never as HTML; only `http(s)` links are kept and clickable.
 - Filters in the address are letters, digits and dashes only; a broken address never stops the page; a sync link asks before it connects.
 - `_headers` (written by the build) sets a strict Content-Security-Policy: the browser only runs the site's own scripts, recognised by their sha256 fingerprint, plus YouTube's player script. No inline event handlers in the page (`onerror` etc.), or the fingerprints would not be enough. Also no framing, nosniff, referrer and permissions policy.
-- The Worker only accepts known fields, keeps a stored list under 1 MB, only sends alerts to real push services, and rate-limits writes when a rate limit binding is present.
-- The build has read-only permissions and a pinned Wrangler version. Secrets live only in Cloudflare (`GITHUB_TOKEN`) and GitHub (`CLOUDFLARE_API_TOKEN`), never in the code.
+- The Worker only accepts known fields, reads at most a set number of bytes per request, keeps a stored list under 1 MB and only sends alerts to real push services.
+- Limits on writing (shared storage, free plan): at most 30 writes a minute per visitor (rate limit binding `LIMIT` in `wrangler.jsonc`), and per day 5 new sync codes, 200 sync updates and 5 alert sign-ups per visitor, with a maximum for the whole site (`WRITES` in `worker.js`; counted in the Durable Object with a scrambled address, deleted the next day; IPv6 counts per /64 block). The AI summary is tried at most once per 10 minutes per version for the whole site, also when it fails.
+- The build fills the news into the page with a replace function (never as a replacement string, where `$` signs in a headline would copy parts of the page) and stops when the number of script blocks changes.
+- Videos only play from real YouTube addresses with a real video id.
+- The build has read-only permissions, the GitHub actions are pinned to an exact commit, and the Wrangler version is pinned. Secrets live only in Cloudflare (`GITHUB_TOKEN`) and GitHub (`CLOUDFLARE_API_TOKEN`), never in the code.
 
 **My feed**: pick kinds, crafts, topics and tools (localStorage `mine`, e.g. `k:new-models`, `c:animation`, `t:claude`); My feed shows every story about any of them, and can be the page the site opens on. "Add to My feed" appears for whatever filter you are looking at. Tools you followed in the previous version are taken over.
 

@@ -16,6 +16,36 @@ const CODE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{10}$/;
 // een lijst die een jaar niet gebruikt wordt, verdwijnt vanzelf; een opgeslagen lijst is hooguit 1 MB (niemand kan de opslag volstoppen)
 const MAX_ITEMS = 1000, MAX_BODY = 1_000_000, MAX_STORED = 1_000_000, KEEP_SECONDS = 365 * 86400;
 
+// a visitor, for counting: the IPv4 address, or the IPv6 /64 block (one internet connection gets a whole block of IPv6 addresses)
+function ipOf(request) {
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  if (!ip.includes(":") || ip.includes(".")) return ip;
+  const [a, b] = ip.split("::"), head = a ? a.split(":") : [], tail = b ? b.split(":") : [];
+  const all = b === undefined ? head : [...head, ...Array(Math.max(0, 8 - head.length - tail.length)).fill("0"), ...tail];
+  return all.slice(0, 4).map((g) => (parseInt(g, 16) || 0).toString(16)).join(":") + "::/64";
+}
+// read a request body, but never more than max bytes (also when the sender does not say how big it is)
+async function readText(request, max) {
+  if (+(request.headers.get("content-length") || 0) > max) throw new TooBig("too big");
+  if (!request.body) return "";
+  const reader = request.body.getReader(), parts = []; let n = 0;
+  for (;;) {
+    const { done, value } = await reader.read(); if (done) break;
+    n += value.byteLength; if (n > max) { reader.cancel().catch(() => {}); throw new TooBig("too big"); }
+    parts.push(value);
+  }
+  const all = new Uint8Array(n); let o = 0; for (const p of parts) { all.set(p, o); o += p.byteLength; }
+  return new TextDecoder().decode(all);
+}
+// writes to the shared storage (KV, free plan: 1000 a day for the whole site) are counted per visitor and per day, so nobody can use them all up
+const WRITES = { new: [5, 150], put: [200, 450], sub: [5, 100] };   // [per visitor, whole site] per day
+async function mayWrite(env, request, kind) {
+  if (!env.TR) return true;
+  const [mine, all] = WRITES[kind];
+  if (await trStore(env).allow(kind, ipOf(request), mine, all)) return true;
+  throw new TooMany("daily limit");
+}
+
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
 const str = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
 const words = (v) => (Array.isArray(v) ? v.filter((s) => typeof s === "string").slice(0, 12).map((s) => s.slice(0, 40)) : []);
@@ -54,16 +84,15 @@ const newerMine = (a, b) => (!b ? a : !a ? b : (b.at || "") > (a.at || "") ? b :
 
 class BadRequest extends Error {}
 class TooBig extends Error {}
+class TooMany extends Error {}
 async function readBody(request) {
-  if (+(request.headers.get("content-length") || 0) > MAX_BODY) throw new TooBig("too big");
-  const t = await request.text();
-  if (t.length > MAX_BODY) throw new TooBig("too big");
+  const t = await readText(request, MAX_BODY);
   let j; try { j = JSON.parse(t); } catch { throw new BadRequest("no json"); }
   return { items: (Array.isArray(j?.items) ? j.items : []).map(clean).filter(Boolean), mine: cleanMine(j?.mine) };
 }
 function store(env, code, items, mine) {
   const value = JSON.stringify({ items, mine, updated: Date.now() });
-  if (value.length > MAX_STORED) throw new TooBig("list too big");
+  if (new TextEncoder().encode(value).length > MAX_STORED) throw new TooBig("list too big");
   return env.FAVS.put("fav:" + code, value, { expirationTtl: KEEP_SECONDS });
 }
 
@@ -73,6 +102,7 @@ async function sync(request, env, path) {
   if (path === "/api/sync") {
     if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
     const body = await readBody(request), items = merge([], body.items);
+    await mayWrite(env, request, "new");
     for (let n = 0; n < 5; n++) {
       const code = Array.from(crypto.getRandomValues(new Uint32Array(10)), (v) => ABC[v % ABC.length]).join("");
       if ((await env.FAVS.get("fav:" + code)) !== null) continue;
@@ -92,7 +122,7 @@ async function sync(request, env, path) {
   }
   if (request.method === "PUT") {
     const body = await readBody(request), items = merge(cur.items, body.items), mine = newerMine(cur.mine ?? null, body.mine);
-    if (sig(items) !== sig(cur.items) || mine !== (cur.mine ?? null)) await store(env, code, items, mine);
+    if (sig(items) !== sig(cur.items) || mine !== (cur.mine ?? null)) { await mayWrite(env, request, "put"); await store(env, code, items, mine); }
     return json({ items, mine });
   }
   if (request.method === "DELETE") { await env.FAVS.delete("fav:" + code); return new Response(null, { status: 204 }); }
@@ -185,6 +215,8 @@ async function briefingEn(env, scope, simple = false) {
   const key = "brief:" + scope + (simple ? ":simple" + SIMPLE_V : ""), cur = env.FAVS ? await env.FAVS.get(key, { type: "json" }) : null;
   if (cur?.text && (cur.basis === today.updated || Date.now() - cur.at < 60 * 60e3)) return { text: cur.text, links: cur.links, at: cur.at };
   if (!env.AI || items.length < 3) return { text: cur?.text ?? null, links: cur?.links ?? links, at: cur?.at ?? null };
+  // one new attempt per 10 minutes for the whole site, also when it fails: visitors never make the AI run over and over
+  if (env.TR && !(await trStore(env).once(key, 10 * 60e3))) return { text: cur?.text ?? null, links: cur?.links ?? links, at: cur?.at ?? null };
   const text = await summarize(env, items, scope, simple, simple ? await asset(env, "/tools.json").catch(() => ({})) : {});
   if (!text) return { text: cur?.text ?? null, links: cur?.links ?? links, at: cur?.at ?? null };
   const at = Date.now();
@@ -219,13 +251,13 @@ async function push(request, env, path) {
   if (!env.FAVS) return json({ error: "alerts are not set up" }, 503);
   if (path === "/api/push/key" && request.method === "GET") return json({ key: (await vapid(env)).pub });
   if (path !== "/api/push/sub") return json({ error: "not found" }, 404);
-  const t = await request.text(); if (t.length > 20000) throw new BadRequest("too big");
+  const t = await readText(request, 20000);
   let j; try { j = JSON.parse(t); } catch { throw new BadRequest("no json"); }
   const endpoint = str(j?.endpoint, 1000);
   if (!PUSH_HOSTS.test(endpoint)) return json({ error: "unknown push service" }, 400);
   const key = await subKey(endpoint);
   if (request.method === "DELETE") { await env.FAVS.delete(key); return new Response(null, { status: 204 }); }
-  if (request.method === "POST") { await env.FAVS.put(key, JSON.stringify({ endpoint, mine: cleanMine(j.mine), at: Date.now() }), { expirationTtl: KEEP_SECONDS }); return json({ ok: true }, 201); }
+  if (request.method === "POST") { await mayWrite(env, request, "sub"); await env.FAVS.put(key, JSON.stringify({ endpoint, mine: cleanMine(j.mine), at: Date.now() }), { expirationTtl: KEEP_SECONDS }); return json({ ok: true }, 201); }
   return json({ error: "method not allowed" }, 405);
 }
 // elke 15 minuten: nieuwe lanceringen sinds de vorige keer? Dan een melding naar wie het in My feed heeft (max. 40 per ronde: limiet gratis plan)
@@ -239,6 +271,7 @@ async function alerts(env) {
   await env.FAVS.put("push:last", fresh.reduce((m, i) => (i.date > m ? i.date : m), last));
   const subs = (await env.FAVS.list({ prefix: "sub:" })).keys;
   if (!subs.length) return;
+  subs.sort(() => Math.random() - 0.5);   // a different order every round: the 40 per round are not always the same ones
   const v = await vapid(env);
   let sent = 0;
   for (const k of subs) {
@@ -273,22 +306,43 @@ export class Translations extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS ffp (k TEXT PRIMARY KEY, at INTEGER NOT NULL)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS fday (day TEXT PRIMARY KEY, n INTEGER NOT NULL, salt TEXT NOT NULL)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS fwho (day TEXT NOT NULL, h TEXT NOT NULL, n INTEGER NOT NULL, hits INTEGER NOT NULL, PRIMARY KEY (day, h))");
+    // writes per visitor per day (h = scrambled address, "*" = the whole site), and when something was last tried (briefing)
+    this.sql.exec("CREATE TABLE IF NOT EXISTS wday (day TEXT NOT NULL, kind TEXT NOT NULL, h TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, kind, h))");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS once (k TEXT PRIMARY KEY, at INTEGER NOT NULL)");
+  }
+  // may this visitor write once more today (kind: new code, update, alert sign-up)? Counted right away.
+  async allow(kind, ip, mine, all) {
+    const day = new Date().toISOString().slice(0, 10), h = await fingerprint(this.dayStart(day, Date.now()) + "|" + ip);
+    // (read after the await: another request may have counted in between)
+    const n = (who) => this.sql.exec("SELECT n FROM wday WHERE day = ? AND kind = ? AND h = ?", day, kind, who).toArray()[0]?.n ?? 0;
+    if (n(h) >= mine || n("*") >= all) return false;
+    for (const who of [h, "*"]) this.sql.exec("INSERT INTO wday (day, kind, h, n) VALUES (?, ?, ?, 1) ON CONFLICT(day, kind, h) DO UPDATE SET n = n + 1", day, kind, who);
+    return true;
+  }
+  // today's random value for scrambling addresses; the first call of a new day forgets yesterday's counts and results older than FIND_KEEP
+  dayStart(day, now) {
+    const d = this.sql.exec("SELECT salt FROM fday WHERE day = ?", day).toArray()[0];
+    if (d) return d.salt;
+    for (const t of ["fday", "fwho", "wday"]) this.sql.exec(`DELETE FROM ${t} WHERE day < ?`, day);
+    this.sql.exec("DELETE FROM find WHERE at < ?", now - FIND_KEEP);
+    this.sql.exec("DELETE FROM ffp WHERE at < ?", now - FIND_KEEP);
+    this.sql.exec("DELETE FROM once WHERE at < ?", now - 864e5);
+    const salt = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    this.sql.exec("INSERT OR IGNORE INTO fday (day, n, salt) VALUES (?, 0, ?)", day, salt);
+    return this.sql.exec("SELECT salt FROM fday WHERE day = ?", day).toArray()[0].salt;
+  }
+  // true for the first one in `ms` milliseconds (then it is noted), false for everyone after that
+  once(k, ms) {
+    const now = Date.now(), at = this.sql.exec("SELECT at FROM once WHERE k = ?", k).toArray()[0]?.at ?? 0;
+    if (now - at < ms) return false;
+    this.sql.exec("INSERT OR REPLACE INTO once (k, at) VALUES (?, ?)", k, now);
+    return true;
   }
   // Search online: the kept result of a topic, and whether a new look-up is allowed now.
   // The internet address is only used as a scrambled code (sha256 with a random value of today), and today's counts are deleted tomorrow.
   async findBegin(q, ip) {
     const day = new Date().toISOString().slice(0, 10), now = Date.now();
-    let d = this.sql.exec("SELECT salt FROM fday WHERE day = ?", day).toArray()[0];
-    if (!d) {   // the first search of a new day: forget yesterday's counts, results older than FIND_KEEP
-      this.sql.exec("DELETE FROM fday WHERE day < ?", day);
-      this.sql.exec("DELETE FROM fwho WHERE day < ?", day);
-      this.sql.exec("DELETE FROM find WHERE at < ?", now - FIND_KEEP);
-      this.sql.exec("DELETE FROM ffp WHERE at < ?", now - FIND_KEEP);
-      const salt = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
-      this.sql.exec("INSERT OR IGNORE INTO fday (day, n, salt) VALUES (?, 0, ?)", day, salt);
-      d = this.sql.exec("SELECT salt FROM fday WHERE day = ?", day).toArray()[0];
-    }
-    const h = await fingerprint(d.salt + "|" + ip);
+    const h = await fingerprint(this.dayStart(day, now) + "|" + ip);
     // (read after the await: another request may have counted in between)
     const total = this.sql.exec("SELECT n FROM fday WHERE day = ?", day).toArray()[0]?.n ?? 0;
     const who = this.sql.exec("SELECT n, hits FROM fwho WHERE day = ? AND h = ?", day, h).toArray()[0] || { n: 0, hits: 0 };
@@ -351,7 +405,7 @@ async function translateText(env, text, from, to) {
 async function translate(request, env) {
   if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
   if (!env.TR) return json({ error: "translation is not set up" }, 503);
-  const body = await request.text(); if (body.length > 60000) throw new TooBig("too big");
+  const body = await readText(request, 60000);
   let j; try { j = JSON.parse(body); } catch { throw new BadRequest("no json"); }
   const lang = str(j?.lang, 8); if (!TR_LANGS.has(lang)) throw new BadRequest("unknown language");
   const items = (Array.isArray(j?.items) ? j.items : []).slice(0, TR_ASK).map((x) => [str(x?.[0], 400), str(x?.[1], 400)]);
@@ -451,7 +505,7 @@ async function find(request, env, url) {
   if (!env.TR) return json({ error: "search is not set up" }, 503);
   const q = findTerm(url.searchParams.get("q"));
   if (q.length < 2) throw new BadRequest("too short");
-  const store = trStore(env), b = await store.findBegin(q, request.headers.get("cf-connecting-ip") || "unknown");
+  const store = trStore(env), b = await store.findBegin(q, ipOf(request));
   const kept = b.data ? JSON.parse(b.data) : null;
   // kept result (fresh, or the last one when a limit is reached), or only the limit
   if (!b.look) return kept ? json({ q, items: kept, at: b.at, limit: b.over }) : json({ q, limit: b.over || "busy" }, 429);
@@ -465,10 +519,12 @@ async function find(request, env, url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url), p = url.pathname;
-    const fail = (e) => (e instanceof BadRequest ? json({ error: "bad request" }, 400) : e instanceof TooBig ? json({ error: "too big" }, 413) : json({ error: "busy, try again later" }, 503));
-    // schrijven (sync, meldingen) hooguit 30 keer per minuut per bezoeker, tegen volspammen; het IP-adres wordt alleen hiervoor even geteld, niet bewaard
-    if (request.method !== "GET" && p.startsWith("/api/") && env.LIMIT) {
-      try { if (!(await env.LIMIT.limit({ key: request.headers.get("cf-connecting-ip") || "unknown" })).success) return json({ error: "too many requests, try again in a minute" }, 429); } catch {}
+    const fail = (e) => (e instanceof BadRequest ? json({ error: "bad request" }, 400) : e instanceof TooBig ? json({ error: "too big" }, 413)
+      : e instanceof TooMany ? json({ error: "daily limit reached, try again tomorrow" }, 429) : json({ error: "busy, try again later" }, 503));
+    // schrijven (sync, meldingen) hooguit 30 keer per minuut per bezoeker, tegen volspammen (binding LIMIT in wrangler.jsonc);
+    // het IP-adres wordt alleen hiervoor even geteld, niet bewaard
+    if (request.method !== "GET" && (p.startsWith("/api/sync") || p.startsWith("/api/push/")) && env.LIMIT) {
+      try { if (!(await env.LIMIT.limit({ key: ipOf(request) })).success) return json({ error: "too many requests, try again in a minute" }, 429); } catch {}
     }
     if (p === "/api/sync" || p.startsWith("/api/sync/")) { try { return await sync(request, env, p); } catch (e) { return fail(e); } }
     if (p === "/api/briefing") { try { return await briefing(env, url); } catch (e) { return fail(e); } }
