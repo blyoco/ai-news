@@ -38,6 +38,8 @@ Sources are in `FEEDS`. Sources without a flag are creative sources: all their s
 
 **Letter**: Familjen Grotesk (SIL Open Font License, see `public/font-familjen-license.txt`), hosted on the site itself (`public/font-familjen-*.woff2`, Latin and Latin Extended), so the page never asks Google for anything; other scripts (Cyrillic, Arabic, Japanese ...) use the system font. Small labels are written normally, not in capitals.
 
+**Logo**: the app icon (red play sign and a sparkle on a dark tile, an SVG in the page) with the word CreAItive News, AI in red. The I gets small bars at the top and bottom (CSS `.logo .I`), because in this letter a plain capital I looks like a small l. Screen readers read "Creative AI News"; the page title and the app name stay Creative AI News.
+
 Filters live in the address, e.g. `#all-ai-news,new-models,claude` or `#tutorials,kling,this-month`. A refresh always comes back to the same filters (also in browsers that drop the `#` part when reloading).
 
 Live: https://ainews.rodneybalai.workers.dev

@@ -14,14 +14,14 @@
 <style>
   /* studio look: a visual grid of cards, videos first, with tabs for the kind of story and chips for craft and tool */
   :root { color-scheme:light; --bg:#f3f4f6; --card:#ffffff; --raise:#e8eaee; --text:#101216; --body:#3b404b; --mute:#666d7c; --line:#dfe2e8; --field:#c9cdd6;
-    --accent:#d9322a; --link:#2148c0; --on:#ffffff; --ph:#9aa0ad; --shadow:0 1px 2px rgba(16,18,22,.05), 0 6px 18px rgba(16,18,22,.06);
+    --accent:#d9322a; --link:#2148c0; --on:#ffffff; --ph:#9aa0ad; --tile:#14161b; --tline:#14161b; --shadow:0 1px 2px rgba(16,18,22,.05), 0 6px 18px rgba(16,18,22,.06);
     --k-new:#c2410c; --k-tut:#2346c8; --k-tip:#15803d; --k-rev:#0e7490; --k-show:#a21caf; --k-ind:#4b5563; --k-news:#5b6170; }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) { color-scheme:dark; --bg:#0b0c0f; --card:#14161b; --raise:#1d2027; --text:#eef0f4; --body:#c2c6cf; --mute:#8b91a0; --line:#252831; --field:#383c48;
-      --accent:#ff5146; --link:#93b1ff; --on:#0b0c0f; --ph:#5d6370; --shadow:none; }
+      --accent:#ff5146; --link:#93b1ff; --on:#0b0c0f; --ph:#5d6370; --tile:#1d2027; --tline:#383c48; --shadow:none; }
   }
   :root[data-theme="dark"] { color-scheme:dark; --bg:#0b0c0f; --card:#14161b; --raise:#1d2027; --text:#eef0f4; --body:#c2c6cf; --mute:#8b91a0; --line:#252831; --field:#383c48;
-    --accent:#ff5146; --link:#93b1ff; --on:#0b0c0f; --ph:#5d6370; --shadow:none; }
+    --accent:#ff5146; --link:#93b1ff; --on:#0b0c0f; --ph:#5d6370; --tile:#1d2027; --tline:#383c48; --shadow:none; }
   /* the letter: Familjen Grotesk (SIL Open Font License, public/font-familjen-license.txt), hosted on this site itself (no Google, no tracking);
      other scripts (Cyrillic, Arabic, Japanese ...) fall back to the system font */
   @font-face { font-family:"Familjen Grotesk"; font-style:normal; font-display:swap; font-weight:400 700; src:url(/font-familjen-latin.woff2) format("woff2"); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
@@ -36,8 +36,15 @@
   /* header (sticky): logo, search, controls and the kind tabs */
   header { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); }
   .row { display:flex; gap:10px; align-items:center; padding:12px 0 10px; flex-wrap:wrap; }
-  .logo { font-weight:800; font-size:24px; letter-spacing:-.03em; color:var(--text); text-decoration:none; white-space:nowrap; margin-right:6px; }
-  .logo span { color:var(--accent); } .logo small { font-size:inherit; font-weight:600; color:var(--mute); }
+  /* logo: the app icon (red play sign and a sparkle on a dark tile) + CreAItive News, with AI in red */
+  .logo { display:inline-flex; align-items:center; font-weight:800; font-size:24px; line-height:1; letter-spacing:-.03em; color:var(--text); text-decoration:none; white-space:nowrap; margin-right:6px; }
+  .logo .ai { color:var(--accent); } .logo small { font-size:inherit; font-weight:600; color:var(--mute); }
+  .logo .mk { flex:none; width:1.15em; height:1.15em; margin-right:.32em; }
+  .mk .tl { fill:var(--tile); stroke:var(--tline); } .mk .pl { fill:var(--accent); stroke:var(--accent); stroke-width:1.6; stroke-linejoin:round; } .mk .sp { fill:#fff; }
+  /* the I of AI gets small bars at the top and bottom, or this letter reads as a small l ("CreAltive"); positions in em, measured on Familjen Grotesk */
+  .logo .I { position:relative; display:inline-block; margin:0 .055em; }
+  .logo .I::before, .logo .I::after { content:""; position:absolute; left:.133em; width:.36em; height:.088em; margin-left:-.18em; background:currentColor; }
+  .logo .I::before { top:.244em; } .logo .I::after { top:.812em; }
   input, select, button { background:var(--card); color:var(--text); border:1px solid var(--field); border-radius:8px; padding:8px 12px; font-size:14px; }
   input { flex:1; min-width:180px; }
   button { cursor:pointer; } button:hover { border-color:var(--mute); }
@@ -302,7 +309,7 @@
 <body>
 <header><div class="wrap">
   <div class="row">
-    <a class="logo" href="./">Creative <span>AI</span><small> News</small></a>
+    <a class="logo" href="./" aria-label="Creative AI News"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><rect class="tl" x=".5" y=".5" width="23" height="23" rx="6"/><path class="pl" d="M7.6 6.2 18.4 12.4 7.6 18.6Z"/><path class="sp" d="M17.6 2.6Q18.1 5.4 20.9 5.9 18.1 6.4 17.6 9.2 17.1 6.4 14.3 5.9 17.1 5.4 17.6 2.6Z"/></svg><span>Cre<span class="ai">A<span class="I">I</span></span>tive<small> News</small></span></a>
     <input id="q" type="search" placeholder="Search a tool, model or technique" aria-label="Search" data-ip="search" data-ia="searchLabel">
     <button id="filtersBtn" aria-expanded="false" data-i="filters">Filters</button>
     <button id="themeBtn" type="button"></button>
