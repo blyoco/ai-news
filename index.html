@@ -30,7 +30,8 @@
   [hidden] { display:none !important; }
   body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 "Familjen Grotesk", ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing:antialiased; }
   button, select, input { font:inherit; }
-  .wrap { max-width:1240px; margin:0 auto; padding:0 20px; }
+  .wrap { max-width:1760px; margin:0 auto; padding:0 20px; }
+  @media (min-width:1400px) { .wrap { padding:0 32px; } }
 
   /* header (sticky): logo, search, controls and the kind tabs */
   header { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); }
@@ -152,6 +153,10 @@
   .seg button { border:0; background:none; padding:3px 9px; font-size:12.5px; font-weight:650; color:var(--mute); border-radius:6px; }
   .seg button:hover { color:var(--text); }
   .seg button.on { background:var(--text); color:var(--on); }
+  /* a wide screen: the summary on the left, the top stories on the right (instead of very long lines over the whole width) */
+  .tsum, .ttop { display:grid; gap:8px; align-content:start; min-width:0; }
+  .tcols { display:grid; gap:8px; }
+  @media (min-width:1100px) { .tcols:has(.tsum) { grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:44px; } .today .brief { font-size:16px; line-height:1.6; } }
   .today .brief.loading { display:grid; gap:7px; }
   .today .brief.loading span { height:11px; border-radius:6px; background:linear-gradient(90deg, var(--raise), var(--line), var(--raise)); background-size:200% 100%; animation:shine 1.2s linear infinite; }
   .today .brief.loading span:last-child { width:60%; }
@@ -177,7 +182,7 @@
   /* watch mode */
   body.noscroll { overflow:hidden; }
   .player { position:fixed; inset:0; z-index:40; background:rgba(5,6,8,.94); color:#eef0f4; }
-  .pwrap { height:100%; max-width:1320px; margin:0 auto; padding:18px; display:grid; grid-template-columns:minmax(0, 1fr) 340px; gap:18px; }
+  .pwrap { height:100%; max-width:1760px; margin:0 auto; padding:18px; display:grid; grid-template-columns:minmax(0, 1fr) 360px; gap:18px; }
   .pmain { display:flex; flex-direction:column; gap:12px; min-width:0; }
   .pframe { position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:12px; overflow:hidden; }
   .pframe iframe, .pframe #pFrame { position:absolute; inset:0; width:100%; height:100%; border:0; }
@@ -235,6 +240,8 @@
   main.list .pic { flex:0 0 240px; aspect-ratio:16/9; border-radius:10px; align-self:flex-start; }
   main.list .txt { flex:1; min-width:0; display:flex; flex-direction:column; }
   main.list .title { font-size:18px; }
+  /* a wide screen: the list in two columns, so the lines stay readable */
+  @media (min-width:1400px) { main.list { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); column-gap:48px; } }
   .end { grid-column:1/-1; padding:30px 0; text-align:center; color:var(--mute); display:grid; gap:12px; justify-items:center; }
 
   footer { border-top:1px solid var(--line); color:var(--mute); font-size:13px; line-height:1.6; padding:16px 0 40px; }
@@ -811,13 +818,13 @@ function todayHTML(pool) {
   if (!top.length) return "";
   const title = esc(L(f.scope === ALL ? "todayAI" : f.scope === MINE ? "todayMine" : "todayCreative"));
   if (todayClosed()) return `<div class="st"><span>☀️ ${title}</span><button class="lnk" id="todayOpen">${esc(L("show"))}</button></div>`;
-  const text = b?.loading ? '<p class="brief loading"><span></span><span></span><span></span></p>'
-    : b?.text ? `<p class="brief" title="${esc(L(simple ? "aiSimple" : "aiSummary"))}">${esc(b.text)}</p><span class="ainote">${esc(L(simple ? "aiSimple" : "aiSummary"))}${b.lang ? " · " + esc(L("translated")) : ""} · ${esc(L("checkOriginals"))}</span>` : "";
+  const text = b?.loading ? '<div class="tsum"><p class="brief loading"><span></span><span></span><span></span></p></div>'
+    : b?.text ? `<div class="tsum"><p class="brief" title="${esc(L(simple ? "aiSimple" : "aiSummary"))}">${esc(b.text)}</p><span class="ainote">${esc(L(simple ? "aiSimple" : "aiSummary"))}${b.lang ? " · " + esc(L("translated")) : ""} · ${esc(L("checkOriginals"))}</span></div>` : "";
   const seg = sc ? `<span class="seg" role="group"><button data-simple="0" class="${simple ? "" : "on"}" aria-pressed="${!simple}">${esc(L("briefNormal"))}</button><button data-simple="1" class="${simple ? "on" : ""}" aria-pressed="${simple}">${esc(L("briefSimple"))}</button></span>` : "";
   const rise = rising(pool), firstN = wide.matches ? 5 : 3;   // a phone shows 3, so the news itself starts soon
-  return `<div class="st"><b>☀️ ${title}</b><span class="small">${esc(new Date().toLocaleDateString(lang || "en-GB", { weekday: "long", day: "numeric", month: "long" }))}</span>${seg}<button class="lnk close" id="todayClose">${esc(L("hideToday"))}</button></div>${text}
+  return `<div class="st"><b>☀️ ${title}</b><span class="small">${esc(new Date().toLocaleDateString(lang || "en-GB", { weekday: "long", day: "numeric", month: "long" }))}</span>${seg}<button class="lnk close" id="todayClose">${esc(L("hideToday"))}</button></div><div class="tcols">${text}<div class="ttop">
     <ol class="tlist">${top.slice(0, todayMore ? 10 : firstN).map((i) => `<li><a href="${esc(linkOf(i))}" target="_blank" rel="noopener" data-tt="${esc(tk(i))}">${esc(T(i))}</a><span>${heat(i)}${i.n > 1 ? " · " : ""}${esc(i.source)} · ${ago(i.date)}</span></li>`).join("")}</ol>
-    ${top.length > firstN ? `<button class="lnk" id="todayMore">${esc(todayMore ? L("showFewer") : L("showAll", { n: top.length }))}</button>` : ""}
+    ${top.length > firstN ? `<button class="lnk" id="todayMore">${esc(todayMore ? L("showFewer") : L("showAll", { n: top.length }))}</button>` : ""}</div></div>
     ${rise.length ? `<div class="rise"><span class="lbl">${esc(L("rising"))}</span>${rise.map(([t, s]) => `<button class="chip" data-tool="${slug(t)}">${esc(t)} <span class="up">${esc(growthLabel(s))}</span></button>`).join("")}</div>` : ""}`;
 }
 // a page per tool: what it is, how much it is in the news, the latest launch
