@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#0b0c0f">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/font-familjen-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
   /* studio look: a visual grid of cards, videos first, with tabs for the kind of story and chips for craft and tool */
@@ -21,9 +22,13 @@
   }
   :root[data-theme="dark"] { color-scheme:dark; --bg:#0b0c0f; --card:#14161b; --raise:#1d2027; --text:#eef0f4; --body:#c2c6cf; --mute:#8b91a0; --line:#252831; --field:#383c48;
     --accent:#ff5146; --link:#93b1ff; --on:#0b0c0f; --ph:#5d6370; --shadow:none; }
+  /* the letter: Familjen Grotesk (SIL Open Font License, public/font-familjen-license.txt), hosted on this site itself (no Google, no tracking);
+     other scripts (Cyrillic, Arabic, Japanese ...) fall back to the system font */
+  @font-face { font-family:"Familjen Grotesk"; font-style:normal; font-display:swap; font-weight:400 700; src:url(/font-familjen-latin.woff2) format("woff2"); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  @font-face { font-family:"Familjen Grotesk"; font-style:normal; font-display:swap; font-weight:400 700; src:url(/font-familjen-latin-ext.woff2) format("woff2"); unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
   * { box-sizing:border-box; }
   [hidden] { display:none !important; }
-  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing:antialiased; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 "Familjen Grotesk", ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing:antialiased; }
   button, select, input { font:inherit; }
   .wrap { max-width:1240px; margin:0 auto; padding:0 20px; }
 
@@ -69,7 +74,7 @@
   /* craft and tool chips */
   .filters { padding-top:14px; display:grid; gap:8px; }
   .chips { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
-  .chips .lbl { font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); margin-right:4px; min-width:44px; }
+  .chips .lbl { font-size:13px; font-weight:600; color:var(--mute); margin-right:4px; min-width:44px; }
   .chip { border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:999px; padding:5px 12px; font-size:13px; font-weight:500; }
   .chip.on { background:var(--text); color:var(--on); border-color:var(--text); } .chip.on span { color:var(--on); opacity:.7; }
   .chip.more { color:var(--link); border-style:dashed; }
@@ -79,7 +84,7 @@
 
   /* "out this week": the newest launches in a strip */
   .rel { padding-top:18px; }
-  .rel h2, .sect { font-size:12px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--mute); margin:0 0 10px; }
+  .rel h2, .sect { font-size:18px; font-weight:750; line-height:1.2; color:var(--text); margin:0 0 10px; }
   .strip { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(220px, 1fr); gap:10px; overflow-x:auto; padding-bottom:6px; scrollbar-width:thin; }
   .rc { display:grid; gap:6px; align-content:start; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; color:var(--text); text-decoration:none; box-shadow:var(--shadow); min-width:0; }
   .rc:hover { border-color:var(--k-new); }
@@ -119,7 +124,7 @@
   .mine .mtags { display:flex; gap:6px; flex-wrap:wrap; }
   .mine .mtag { background:var(--raise); border-radius:999px; padding:3px 10px; font-size:13px; font-weight:600; }
   .mine .mg { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
-  .mine .mg .lbl { font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); min-width:52px; }
+  .mine .mg .lbl { font-size:13px; font-weight:600; color:var(--mute); min-width:52px; }
   .mine .sf2 { justify-content:space-between; }
   .chk { display:inline-flex; gap:7px; align-items:center; font-size:14px; font-weight:600; cursor:pointer; }
   .chk input { flex:none; width:18px; height:18px; min-width:0; padding:0; margin:0; accent-color:var(--accent); }
@@ -141,7 +146,7 @@
 
   /* Today: AI summary, top stories, rising tools */
   .today .brief { font-size:15px; line-height:1.55; color:var(--text); }
-  .today .ainote { display:block; margin-top:-4px; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--mute); }
+  .today .ainote { display:block; margin-top:-4px; font-size:12.5px; color:var(--mute); }
   /* the summary as usual, or simply explained (for people who do not follow AI) */
   .seg { display:inline-flex; flex:none; gap:2px; padding:2px; border-radius:8px; background:var(--raise); }
   .seg button { border:0; background:none; padding:3px 9px; font-size:12.5px; font-weight:650; color:var(--mute); border-radius:6px; }
@@ -156,7 +161,7 @@
   .tlist a { color:var(--text); font-weight:650; text-decoration:none; line-height:1.35; } .tlist a:hover { color:var(--link); }
   .tlist span { display:block; font-size:12.5px; color:var(--mute); }
   .rise { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
-  .rise .lbl { font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); margin-right:2px; }
+  .rise .lbl { font-size:13px; font-weight:600; color:var(--mute); margin-right:2px; }
   .up { color:#16a34a !important; font-weight:700; } .down { color:var(--accent) !important; font-weight:700; }
   .today.slim, .sync.slim { padding:8px 14px; box-shadow:none; }
 
@@ -197,7 +202,7 @@
   #sheetList span { display:block; font-size:12.5px; color:var(--mute); }
 
   /* badges for the kind of story */
-  .badge { display:inline-block; font-size:10.5px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:#fff; padding:4px 7px; border-radius:5px; line-height:1; background:var(--k-news); }
+  .badge { display:inline-block; font-size:12px; font-weight:700; color:#fff; padding:4px 7px; border-radius:5px; line-height:1; background:var(--k-news); }
   .k-web { background:#0f766e; }   /* found online for you (Search online) */
   .k-new { background:var(--k-new); } .k-tut { background:var(--k-tut); } .k-tip { background:var(--k-tip); } .k-rev { background:var(--k-rev); } .k-show { background:var(--k-show); } .k-ind { background:var(--k-ind); }
 

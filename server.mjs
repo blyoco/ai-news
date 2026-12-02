@@ -652,8 +652,8 @@ if (process.argv.includes("--build")) {
   fs.writeFileSync(path.join(out, "index.html"), html);
   // vaste bestanden: de service worker (meldingen), het app-manifest en de pictogrammen
   for (const f of fs.readdirSync(path.join(ROOT, "public"))) fs.copyFileSync(path.join(ROOT, "public", f), path.join(out, f));
-  // de pagina zelf altijd even nagaan bij de server (dan zie je na een update meteen de nieuwe versie); het nieuws mag 5 minuten bewaard worden
-  fs.writeFileSync(path.join(out, "_headers"), securityHeaders(html) + "/news.json\n  Cache-Control: public, max-age=300\n/today.json\n  Cache-Control: public, max-age=300\n/launches.json\n  Cache-Control: no-cache\n/\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n");
+  // de pagina zelf altijd even nagaan bij de server (dan zie je na een update meteen de nieuwe versie); het nieuws mag 5 minuten bewaard worden, de letters een week
+  fs.writeFileSync(path.join(out, "_headers"), securityHeaders(html) + "/news.json\n  Cache-Control: public, max-age=300\n/today.json\n  Cache-Control: public, max-age=300\n/launches.json\n  Cache-Control: no-cache\n/\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/font-*\n  Cache-Control: public, max-age=604800\n");
   console.log("dist/ klaar:", cache.count, "berichten"); process.exit(0);
 }
 
@@ -670,7 +670,7 @@ http.createServer(async (req, res) => {
   // vaste bestanden uit public/ (service worker, manifest, pictogrammen)
   const file = path.join(ROOT, "public", path.basename(u.pathname));
   if (u.pathname !== "/" && fs.existsSync(file)) {
-    const type = { ".js": "text/javascript", ".webmanifest": "application/manifest+json", ".png": "image/png" }[path.extname(file)] ?? "application/octet-stream";
+    const type = { ".js": "text/javascript", ".webmanifest": "application/manifest+json", ".png": "image/png", ".woff2": "font/woff2", ".json": "application/json; charset=utf-8", ".txt": "text/plain; charset=utf-8" }[path.extname(file)] ?? "application/octet-stream";
     res.writeHead(200, { "Content-Type": type }); return res.end(fs.readFileSync(file));
   }
   res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); res.end(page());

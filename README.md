@@ -33,6 +33,8 @@ Sources are in `FEEDS`. Sources without a flag are creative sources: all their s
 
 **Favorites**: the heart on every story saves a copy in the browser (localStorage `favs`). In Favorites you can create a sync code (10 characters) or enter one, to share the list and My feed between devices without an account. The Worker (`worker.js`, `/api/sync`) keeps each list in Workers KV (binding `FAVS`, created by Wrangler on the first deploy) under its code: only the stories and the My feed choices, no name, e-mail or IP address. Per story the newest action wins (saved or removed); a list that is not used for a year is deleted automatically. Test locally with `npx wrangler dev` (after `node server.mjs --build`).
 
+**Letter**: Familjen Grotesk (SIL Open Font License, see `public/font-familjen-license.txt`), hosted on the site itself (`public/font-familjen-*.woff2`, Latin and Latin Extended), so the page never asks Google for anything; other scripts (Cyrillic, Arabic, Japanese ...) use the system font. Small labels are written normally, not in capitals.
+
 Filters live in the address, e.g. `#all-ai-news,new-models,claude` or `#tutorials,kling,this-month`. A refresh always comes back to the same filters (also in browsers that drop the `#` part when reloading).
 
 Live: https://ainews.rodneybalai.workers.dev
