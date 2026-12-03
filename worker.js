@@ -532,8 +532,9 @@ export default {
     if (request.method !== "GET" && (p.startsWith("/api/sync") || p.startsWith("/api/push/")) && env.LIMIT) {
       try { if (!(await env.LIMIT.limit({ key: ipOf(request) })).success) return json({ error: "too many requests, try again in a minute" }, 429); } catch {}
     }
-    // een synccode opvragen ook hooguit 30 keer per minuut per bezoeker (binding READS): zo kan niemand met duizenden
-    // gegokte codes de leesruimte van de opslag opmaken (de pagina zelf vraagt hooguit eens per 1,5 seconde)
+    // een synccode opvragen ook hooguit ~30 keer per minuut per bezoeker (binding READS): een rem tegen het gokken van duizenden codes,
+    // die anders de leesruimte van de opslag opmaken. Cloudflare telt per machine, dus het is een ruwe rem, geen exacte grens.
+    // De pagina zelf vraagt normaal maar af en toe (na een wijziging, bij terugkomen, elke 10 minuten); een 429 toont ze als "offline"
     if (request.method === "GET" && p.startsWith("/api/sync/") && env.READS) {
       try { if (!(await env.READS.limit({ key: ipOf(request) })).success) return json({ error: "too many requests, try again in a minute" }, 429); } catch {}
     }
