@@ -9,7 +9,8 @@
   "assets": { "directory": "./dist", "binding": "ASSETS" },
   "vars": { "GH_REPO": "blyoco/ai-news", "SITE": "http://localhost:8787", "FAKE_AI": "1" },
   "kv_namespaces": [{ "binding": "FAVS" }],
-  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } },
+                 { "name": "READS", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } }],
   "durable_objects": { "bindings": [{ "name": "TR", "class_name": "Translations" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Translations"] }]
 }

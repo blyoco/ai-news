@@ -291,7 +291,8 @@ async function alerts(env) {
 // at most TR_DAY new ones a day; after that the site simply shows English until the next day.
 // TR_MAKE: new translations per request; 6 at a time is the quickest (measured: 6 take ~3 s, 12 take ~9 s), the page asks again for the rest
 const TR_LANGS = new Set(["nl", "fr", "de", "es", "it", "pt", "pl", "tr", "uk", "ar", "hi", "id", "ja", "ko", "zh-CN"]);
-const TR_MODEL = "@cf/meta/m2m100-1.2b", TR_DAY = 1500, TR_ASK = 40, TR_MAKE = 6, TR_KEEP = 60 * 864e5;
+// TR_IP: new translations per visitor per day (a visitor who reads everything in one language needs far fewer; translations made by others are free)
+const TR_MODEL = "@cf/meta/m2m100-1.2b", TR_DAY = 1500, TR_IP = 300, TR_ASK = 40, TR_MAKE = 6, TR_KEEP = 60 * 864e5;
 const shorten = (s, n) => (s.length > n ? s.slice(0, n).replace(/\s+\S*$/, "") + "…" : s);
 const fingerprint = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 24);
 
@@ -367,9 +368,12 @@ export class Translations extends DurableObject {
     keys = keys.slice(0, TR_ASK);
     return keys.length ? this.sql.exec(`SELECT k FROM ffp WHERE k IN (${keys.map(() => "?").join(",")})`, ...keys).toArray().map((r) => r.k) : [];
   }
-  // what is already translated, and how many new ones may be made now (counted against the daily maximum)
-  begin(lang, keys, max) {
+  // what is already translated, and how many new ones may be made now (counted against the daily maximum,
+  // and with ip also against TR_IP per visitor, so one visitor cannot use up the whole day for everybody)
+  async begin(lang, keys, max, ip = "") {
     keys = keys.slice(0, TR_ASK);
+    const h = ip ? await fingerprint(this.dayStart(new Date().toISOString().slice(0, 10), Date.now()) + "|" + ip) : "";
+    // (read after the await: another request may have counted in between)
     const found = keys.length ? this.sql.exec(`SELECT k, t, x FROM tr WHERE lang = ? AND k IN (${keys.map(() => "?").join(",")})`, lang, ...keys).toArray().map((r) => [r.k, r.t, r.x]) : [];
     const want = Math.min(max, keys.length - found.length);
     if (want <= 0) return { found, allowed: 0, full: false };
@@ -379,8 +383,10 @@ export class Translations extends DurableObject {
       this.sql.exec("DELETE FROM used WHERE day < ?", day);
       this.sql.exec("DELETE FROM tr WHERE at < ?", Date.now() - TR_KEEP);
     }
-    const used = row?.n || 0, allowed = Math.max(0, Math.min(want, TR_DAY - used));
+    const mine = h ? this.sql.exec("SELECT n FROM wday WHERE day = ? AND kind = 'tr' AND h = ?", day, h).toArray()[0]?.n ?? 0 : 0;
+    const used = row?.n || 0, allowed = Math.max(0, Math.min(want, TR_DAY - used, h ? TR_IP - mine : want));
     this.sql.exec("INSERT INTO used (day, n) VALUES (?, ?) ON CONFLICT(day) DO UPDATE SET n = excluded.n", day, used + allowed);
+    if (h && allowed) this.sql.exec("INSERT INTO wday (day, kind, h, n) VALUES (?, 'tr', ?, ?) ON CONFLICT(day, kind, h) DO UPDATE SET n = n + excluded.n", day, h, allowed);
     return { found, allowed, full: allowed < want };
   }
   save(lang, rows) {
@@ -423,7 +429,7 @@ async function translate(request, env) {
   const done = new Map();
   let wait = false;
   if (ask.length) {
-    const store = trStore(env), { found, allowed, full } = await store.begin(lang, ask, TR_MAKE);
+    const store = trStore(env), { found, allowed, full } = await store.begin(lang, ask, TR_MAKE, ipOf(request));
     for (const [k, t, x] of found) done.set(k, [t, x]);
     wait = full;
     const todo = ask.filter((k) => !done.has(k)).slice(0, allowed);
@@ -525,6 +531,11 @@ export default {
     // het IP-adres wordt alleen hiervoor even geteld, niet bewaard
     if (request.method !== "GET" && (p.startsWith("/api/sync") || p.startsWith("/api/push/")) && env.LIMIT) {
       try { if (!(await env.LIMIT.limit({ key: ipOf(request) })).success) return json({ error: "too many requests, try again in a minute" }, 429); } catch {}
+    }
+    // een synccode opvragen ook hooguit 30 keer per minuut per bezoeker (binding READS): zo kan niemand met duizenden
+    // gegokte codes de leesruimte van de opslag opmaken (de pagina zelf vraagt hooguit eens per 1,5 seconde)
+    if (request.method === "GET" && p.startsWith("/api/sync/") && env.READS) {
+      try { if (!(await env.READS.limit({ key: ipOf(request) })).success) return json({ error: "too many requests, try again in a minute" }, 429); } catch {}
     }
     if (p === "/api/sync" || p.startsWith("/api/sync/")) { try { return await sync(request, env, p); } catch (e) { return fail(e); } }
     if (p === "/api/briefing") { try { return await briefing(env, url); } catch (e) { return fail(e); } }
