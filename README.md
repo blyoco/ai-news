@@ -42,7 +42,7 @@ Sources are in `FEEDS`. Sources without a flag are creative sources: all their s
 
 Filters live in the address, e.g. `#all-ai-news,new-models,claude` or `#tutorials,kling,this-month`. A refresh always comes back to the same filters (also in browsers that drop the `#` part when reloading).
 
-Live: https://ainews.rodneybalai.workers.dev
+Live: https://ainevia.com (the old address https://ainews.rodneybalai.workers.dev keeps working)
 
 - Local: `node server.mjs` (on Windows also `start.bat`) and open http://localhost:3333
 - Build the static site: `node server.mjs --build` -> `dist/`

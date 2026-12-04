@@ -241,7 +241,7 @@ async function vapid(env) {
 // een lege melding: de service worker op het apparaat zoekt zelf op wat er nieuw is (dan hoeft er niets versleuteld te worden)
 async function sendPush(env, endpoint, v) {
   const head = b64u(JSON.stringify({ typ: "JWT", alg: "ES256" }));
-  const body = b64u(JSON.stringify({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: env.SITE || "https://ainews.rodneybalai.workers.dev" }));
+  const body = b64u(JSON.stringify({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: env.SITE || "https://ainevia.com" }));
   const key = await crypto.subtle.importKey("jwk", v.jwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
   const sig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode(head + "." + body)));
   return fetch(endpoint, { method: "POST", headers: { TTL: "43200", Urgency: "normal", Authorization: `vapid t=${head}.${body}.${b64u(sig)}, k=${v.pub}`, "Content-Length": "0" } });
@@ -525,6 +525,8 @@ async function find(request, env, url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url), p = url.pathname;
+    // www.ainevia.com -> ainevia.com (one address for the site; same page, same filters)
+    if (url.hostname === "www.ainevia.com") { url.hostname = "ainevia.com"; return Response.redirect(url.toString(), 301); }
     const fail = (e) => (e instanceof BadRequest ? json({ error: "bad request" }, 400) : e instanceof TooBig ? json({ error: "too big" }, 413)
       : e instanceof TooMany ? json({ error: "daily limit reached, try again tomorrow" }, 429) : json({ error: "busy, try again later" }, 503));
     // schrijven (sync, meldingen) hooguit 30 keer per minuut per bezoeker, tegen volspammen (binding LIMIT in wrangler.jsonc);

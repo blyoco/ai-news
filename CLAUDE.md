@@ -1,6 +1,6 @@
 # Werkafspraken voor Claude: Creative AI News
 
-Live: https://ainews.rodneybalai.workers.dev · repo: github.com/blyoco/ai-news (openbaar). Wat de site doet staat in `README.md`.
+Live: https://ainevia.com (oud adres, werkt nog: https://ainews.rodneybalai.workers.dev) · repo: github.com/blyoco/ai-news (openbaar). Wat de site doet staat in `README.md`.
 
 ## Samenwerken met Rodney
 - Praat altijd Nederlands met Rodney, ook in de korte berichtjes tussendoor. De site zelf is Engels, met vertalingen.
@@ -11,7 +11,7 @@ Live: https://ainews.rodneybalai.workers.dev · repo: github.com/blyoco/ai-news 
 ## Live zetten
 - Vaste toestemming van Rodney: "je hoeft niet te vragen van zet maar live. Zet het altijd gelijk live." Dus na het testen meteen committen en pushen naar `main`. De push start de GitHub Action, die bouwt en deployt (1 tot 3 minuten).
 - Altijd eerst de privacycheck hieronder.
-- Daarna de live site controleren: wacht tot `v` in `https://ainews.rodneybalai.workers.dev/news.json` de nieuwe PAGE_V is (sha1 van `index.html` + `public/ui-*.json` + `public/tools.json`, eerste 10 tekens; na een lokale build staat hij ook als `v` in `dist/news.json`). Poll niet de GitHub-API (zonder login maar 60 vragen per uur).
+- Daarna de live site controleren: wacht tot `v` in `https://ainevia.com/news.json` de nieuwe PAGE_V is (sha1 van `index.html` + `public/ui-*.json` + `public/tools.json`, eerste 10 tekens; na een lokale build staat hij ook als `v` in `dist/news.json`). Poll niet de GitHub-API (zonder login maar 60 vragen per uur).
 - Elke 15 minuten geeft de Cloudflare-cron (`worker.js`) de GitHub Action het startsein. Er draait niets op Rodneys computer.
 
 ## Privacy: openbare repo, altijd extra controleren
@@ -40,7 +40,12 @@ Live: https://ainews.rodneybalai.workers.dev · repo: github.com/blyoco/ai-news 
 - `index.html`: de hele pagina; Engelse teksten in `EN`. Nieuwe tekst = sleutel in `EN` én in alle 14 bestanden `public/ui-<taal>.json` (zelfde sleutels). Op een telefoon moet de bovenste balk (Creative / All AI news / My feed / ♥) blijven passen.
 - `worker.js`: API (`/api/sync`, `/api/push`, `/api/translate`, `/api/find`, `/api/briefing`), cron en de Durable Object `Translations`. `wrangler.jsonc`: live instellingen; `wrangler.dev.jsonc`: alleen voor lokaal testen.
 
+## Domein
+- ainevia.com: gekocht bij Hostnet (4 december 2026), nameservers bij Cloudflare (alina/carlos.ns.cloudflare.com). DNS en de koppeling met de Worker staan in het Cloudflare-dashboard, niet in `wrangler.jsonc`.
+- In de DNS staan alleen nog de e-mailbeveiligingsrecords (SPF en DMARC "p=reject"): er wordt geen mail verstuurd of ontvangen op @ainevia.com.
+
 ## Nog open
+- Favorieten en meldingen bewaart de browser per adres. Wie ze op het oude workers.dev-adres heeft zonder synccode, ziet ze niet vanzelf op ainevia.com. Het oude adres stuurt daarom (nog) niet door.
 - Cloudflare Web Analytics: wacht op de script-regel van Rodney. Daarna de privacytekst aanpassen (nu staat er "no analytics") en de CSP uitbreiden: `static.cloudflareinsights.com` in script-src, `cloudflareinsights.com` in connect-src.
 - Het GitHub-secret `CLOUDFLARE_API_TOKEN` verloopt in november 2027. Op tijd vernieuwen, anders wordt de site niet meer bijgewerkt.
 - Advies: Wranglers afhankelijkheden vastzetten met `package.json` + lockfile (`npm ci`); tweestapsverificatie aan op GitHub en Cloudflare.

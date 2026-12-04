@@ -4,8 +4,9 @@
   "main": "worker.js",
   "assets": { "directory": "./dist", "binding": "ASSETS" },
   // Cloudflare geeft elke 15 minuten het startsein (zie worker.js); de GitHub-klok is daar te onbetrouwbaar voor
+  // ainevia.com en www.ainevia.com zijn in het Cloudflare-dashboard aan deze Worker gekoppeld (Workers > ainews > Domains); www stuurt door naar ainevia.com (worker.js)
   "triggers": { "crons": ["*/15 * * * *"] },
-  "vars": { "GH_REPO": "blyoco/ai-news", "SITE": "https://ainews.rodneybalai.workers.dev" },
+  "vars": { "GH_REPO": "blyoco/ai-news", "SITE": "https://ainevia.com" },
   // opslag voor de favorieten-sync, de briefing en de meldingen; zonder "id" maakt Wrangler de KV-opslag zelf aan en houdt die daarna aan
   "kv_namespaces": [{ "binding": "FAVS" }],
   // rem tegen volspammen: hooguit 30 keer per minuut schrijven (sync, meldingen) per bezoeker (worker.js, env.LIMIT), en een synccode opvragen ook hooguit 30 keer per minuut (env.READS)
