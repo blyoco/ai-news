@@ -671,10 +671,11 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeA
 async function review(request, env, url) {
   const head = { "cache-control": "no-store", "x-content-type-options": "nosniff", "x-robots-tag": "noindex", "referrer-policy": "same-origin", "content-type": "text/html; charset=utf-8",
     "content-security-policy": "default-src 'none'; img-src https://i.ytimg.com; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'" };
-  const deny = (status, text = "Geen toegang. Deze pagina is alleen voor de beheerder.") => new Response(`<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Inloggen · Ainevia</title><style>:root { color-scheme:light dark; } body { font:17px/1.5 system-ui, sans-serif; max-width:480px; margin:12vh auto; padding:16px; } a { display:inline-block; padding:12px 20px; border-radius:8px; background:#187a3c; color:#fff; font-weight:600; text-decoration:none; }</style><h1>Ainevia</h1><p>${text}</p>`, { status, headers: head });
+  // closed: only the logo, no words (it tells nobody what is behind it); for the owner the logo is the way to the login
+  const deny = (status) => new Response(`<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ainevia</title><style>body { margin:0; min-height:100vh; display:grid; place-items:center; background:#0b0c0f; } a { display:block; border-radius:22px; } svg { display:block; width:120px; height:120px; }</style><a href="/api/review/login" aria-label="Ainevia"><svg viewBox="0 0 1000 1000" aria-hidden="true"><g transform="translate(500 500) scale(1.38) translate(-390 -344)"><path fill="#fff" d="M220 227H285L345 327 310 386 249 283 136 461H61ZM319 227H401L360 296ZM436 227H496L356 461H291ZM525 227H587L719 461H651L554.5 287.4 452 461H383Z"/><path fill="#e96b22" d="M250 352 281 396 235 461H171Z"/></g></svg></a>`, { status, headers: head });
   if (url.origin !== env.SITE || !env.GH_LOGIN_ID || !env.GH_LOGIN_SECRET) return deny(403);
   if (url.pathname !== "/api/review") return ownerLogin(request, env, url, deny);
-  if (!(await isOwner(request, env))) return deny(403, 'Deze pagina is alleen voor de beheerder.</p><p><a href="/api/review/login">Inloggen met GitHub</a>');
+  if (!(await isOwner(request, env))) return deny(403);
   const store = trStore(env);
   if (request.method === "POST") {
     if (!sameSite(request, url)) return new Response("Niet toegestaan", { status: 403, headers: head });
