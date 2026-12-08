@@ -1,0 +1,3 @@
+# overal dezelfde regeleindes (LF), ook op Windows: de browser rekent de vingerafdruk van de scripts (CSP) met LF uit
+* text=auto eol=lf
+*.bat text eol=crlf

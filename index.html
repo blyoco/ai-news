@@ -1,0 +1,1327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- SEO: title, description, canonical, share tags and JSON-LD; the build (seo.mjs) writes them again for every page -->
+<!--SEO-->
+<title>Ainevia · Creative AI news, new models and tutorials</title>
+<meta name="description" content="AI news without borders: new AI video, image, music and 3D models, tutorials and tips from AI creators, plus all other AI news. Free, in 15 languages.">
+<link rel="canonical" href="https://ainevia.com/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="application-name" content="Ainevia">
+<meta name="apple-mobile-web-app-title" content="Ainevia">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ainevia">
+<meta property="og:title" content="Ainevia · Creative AI news, new models and tutorials">
+<meta property="og:description" content="AI news without borders: new AI video, image, music and 3D models, tutorials and tips from AI creators, plus all other AI news. Free, in 15 languages.">
+<meta property="og:url" content="https://ainevia.com/">
+<meta property="og:image" content="https://ainevia.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ainevia logo: AI news without borders">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ainevia · Creative AI news, new models and tutorials">
+<meta name="twitter:description" content="AI news without borders: new AI video, image, music and 3D models, tutorials and tips from AI creators, plus all other AI news. Free, in 15 languages.">
+<meta name="twitter:image" content="https://ainevia.com/og-image.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!-- for search engines: what this site is (data only, never run as a script) -->
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://ainevia.com/#website","name":"Ainevia","alternateName":"Ainevia: AI news without borders","url":"https://ainevia.com/","description":"AI news without borders: new AI video, image, music and 3D models, tutorials and tips from AI creators, plus all other AI news. Free, in 15 languages.","inLanguage":"en","publisher":{"@id":"https://ainevia.com/#org"}},{"@type":"Organization","@id":"https://ainevia.com/#org","name":"Ainevia","slogan":"AI news without borders","url":"https://ainevia.com/","logo":{"@type":"ImageObject","url":"https://ainevia.com/icon-512.png","width":512,"height":512}}]}</script>
+<!--/SEO-->
+<link rel="preload" href="/font-familjen-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<style>
+  /* studio look: a visual grid of cards, videos first, with tabs for the kind of story and chips for craft and tool */
+  :root { color-scheme:light; --bg:#f3f4f6; --card:#ffffff; --raise:#e8eaee; --text:#101216; --body:#3b404b; --mute:#5b6170; --line:#dfe2e8; --field:#c9cdd6;
+    --accent:#d9322a; --link:#2148c0; --on:#ffffff; --ph:#5b6170; --heat:#c2410c; --up:#166534; --tile:#14161b; --tline:#14161b; --shadow:0 1px 2px rgba(16,18,22,.05), 0 6px 18px rgba(16,18,22,.06);
+    --k-new:#c2410c; --k-tut:#2346c8; --k-tip:#15803d; --k-rev:#0e7490; --k-show:#a21caf; --k-ind:#4b5563; --k-news:#5b6170; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { color-scheme:dark; --bg:#0b0c0f; --card:#14161b; --raise:#1d2027; --text:#eef0f4; --body:#c2c6cf; --mute:#8b91a0; --line:#252831; --field:#383c48;
+      --accent:#ff5146; --link:#93b1ff; --on:#0b0c0f; --ph:#8b91a0; --heat:#f06a24; --up:#4ade80; --tile:#1d2027; --tline:#383c48; --shadow:none; }
+  }
+  :root[data-theme="dark"] { color-scheme:dark; --bg:#0b0c0f; --card:#14161b; --raise:#1d2027; --text:#eef0f4; --body:#c2c6cf; --mute:#8b91a0; --line:#252831; --field:#383c48;
+    --accent:#ff5146; --link:#93b1ff; --on:#0b0c0f; --ph:#8b91a0; --heat:#f06a24; --up:#4ade80; --tile:#1d2027; --tline:#383c48; --shadow:none; }
+  /* the letter: Familjen Grotesk (SIL Open Font License, public/font-familjen-license.txt), hosted on this site itself (no Google, no tracking);
+     other scripts (Cyrillic, Arabic, Japanese ...) fall back to the system font */
+  @font-face { font-family:"Familjen Grotesk"; font-style:normal; font-display:swap; font-weight:400 700; src:url(/font-familjen-latin.woff2) format("woff2"); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  @font-face { font-family:"Familjen Grotesk"; font-style:normal; font-display:swap; font-weight:400 700; src:url(/font-familjen-latin-ext.woff2) format("woff2"); unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 "Familjen Grotesk", ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing:antialiased; }
+  button, select, input { font:inherit; }
+  .wrap { max-width:1760px; margin:0 auto; padding:0 20px; }
+  @media (min-width:1400px) { .wrap { padding:0 32px; } }
+
+  /* header (sticky): logo, search, controls and the kind tabs */
+  header { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); }
+  .row { display:flex; gap:10px; align-items:center; padding:12px 0 10px; flex-wrap:wrap; }
+  /* logo: the Ainevia symbol, a thin line and the name AINEVIA, drawn as one SVG (traced from the logo); dark parts follow the text colour (light/dark), the orange stays orange.
+     The tagline "AI news without borders" is too small to read at header size, so it is in the page title, the share image and the footer instead */
+  .brand { margin:0; flex:none; line-height:0; font-size:inherit; }
+  .logo { display:inline-block; color:var(--text); text-decoration:none; margin-right:6px; line-height:0; }
+  .logo svg { display:block; height:28px; width:auto; }
+  .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  input, select, button { background:var(--card); color:var(--text); border:1px solid var(--field); border-radius:8px; padding:8px 12px; font-size:14px; }
+  input { flex:1; min-width:180px; }
+  button { cursor:pointer; } button:hover { border-color:var(--mute); }
+  :focus-visible { outline:2px solid var(--link); outline-offset:2px; }
+  .controls { display:contents; }
+  #lang { max-width:200px; }
+  .view { display:inline-flex; gap:4px; }
+  .view button.on { background:var(--text); color:var(--on); border-color:var(--text); }
+  #themeBtn { order:1; display:inline-flex; align-items:center; gap:6px; }
+  #themeBtn svg { display:block; flex:none; }
+  #filtersBtn { display:none; }
+  /* Creative or All AI news, then the kind tabs */
+  .bar { display:flex; align-items:center; gap:14px; }
+  .scope { display:inline-flex; flex:none; gap:2px; padding:3px; border-radius:10px; background:var(--raise); }
+  .scope button { border:0; background:none; border-radius:8px; padding:6px 12px; font-size:13.5px; font-weight:700; color:var(--mute); white-space:nowrap; }
+  .scope button:hover { color:var(--text); }
+  .scope button.on { background:var(--text); color:var(--on); }
+  .scope button span { margin-left:6px; font-size:12px; font-weight:500; opacity:.7; font-variant-numeric:tabular-nums; }
+  .scope button b { font-weight:inherit; }
+  .scope .sf { display:inline-flex; align-items:center; gap:5px; }
+  .scope .sf svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2.2; }
+  .scope .sf.on svg { fill:#ff4d6d; stroke:#ff4d6d; }
+  .scope .sf span { margin-left:0; }
+  .scope .sm { display:inline-flex; align-items:center; gap:5px; }
+  .scope .sm svg { fill:currentColor; } .scope .sm.on svg { fill:#f5b301; }
+  .scope .sm span { margin-left:1px; }
+  .bar .tabs { flex:1; min-width:0; }
+  .tabs { display:flex; gap:2px; overflow-x:auto; scrollbar-width:none; margin:0 -4px; }
+  .tabs::-webkit-scrollbar { display:none; }
+  .tab { flex:none; border:0; background:none; border-radius:0; padding:9px 12px 11px; font-weight:600; color:var(--mute); border-bottom:2px solid transparent; }
+  a.tab { text-decoration:none; } .tab:hover { color:var(--text); }
+  .tab.on { color:var(--text); border-bottom-color:var(--accent); }
+  .tab span, .chip span { margin-left:5px; font-weight:500; color:var(--mute); font-size:12px; font-variant-numeric:tabular-nums; }
+
+  /* craft and tool chips */
+  .filters { padding-top:14px; display:grid; gap:8px; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .chips .lbl { font-size:13px; font-weight:600; color:var(--mute); margin-right:4px; min-width:44px; }
+  .chip { border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:999px; padding:5px 12px; font-size:13px; font-weight:500; }
+  .chip.on { background:var(--text); color:var(--on); border-color:var(--text); } .chip.on span { color:var(--on); opacity:.7; }
+  .chip.more { color:var(--link); border-style:dashed; }
+  #info { color:var(--mute); font-size:13px; padding:10px 0 2px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  #mineBtn { padding:4px 10px; font-size:13px; border-radius:999px; }
+  #mineBtn.on, [data-addmine].on, #findFollow.on { background:#f5b301; border-color:#f5b301; color:#111; }
+
+  /* "out this week": the newest launches in a strip */
+  .rel { padding-top:18px; }
+  .rel h2, .sect { font-size:18px; font-weight:750; line-height:1.2; color:var(--text); margin:0 0 10px; }
+  .strip { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(220px, 1fr); gap:10px; overflow-x:auto; padding-bottom:6px; scrollbar-width:thin; }
+  .rc { display:grid; gap:6px; align-content:start; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; color:var(--text); text-decoration:none; box-shadow:var(--shadow); min-width:0; }
+  .rc:hover { border-color:var(--k-new); }
+  .rc .top { display:flex; gap:8px; align-items:center; }
+  .rc b { font-weight:800; font-size:15px; letter-spacing:-.01em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rc .rt { font-size:13.5px; line-height:1.35; color:var(--body); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .rc .rm { font-size:12px; color:var(--mute); }
+
+  /* the heart: save a story to Favorites */
+  .item { position:relative; }
+  .fav { position:absolute; top:8px; right:8px; z-index:1; width:36px; height:36px; padding:0; display:grid; place-items:center; border:0; border-radius:50%; background:rgba(0,0,0,.55); color:#fff; }
+  .fav:hover { background:rgba(0,0,0,.75); }
+  .fav svg { fill:none; stroke:currentColor; stroke-width:2.2; }
+  .fav.on { color:#ff4d6d; } .fav.on svg { fill:currentColor; }
+  main.list .fav { top:14px; right:0; background:var(--raise); color:var(--mute); }
+  main.list .fav.on { color:#e11d48; }
+  main.list .txt { padding-right:44px; }
+  .empty svg { width:34px; height:34px; fill:none; stroke:var(--mute); stroke-width:1.6; }
+
+  /* Favorites: sync with your other devices */
+  .sync { margin-top:14px; padding:14px 16px; display:grid; gap:8px; background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); }
+  .sync p { margin:0; color:var(--body); font-size:14px; }
+  .sync > * { min-width:0; overflow-wrap:anywhere; }   /* nothing in these boxes may make the page wider than a phone */
+  .sync .st, .sync .sf2 { display:flex; gap:8px 10px; align-items:center; flex-wrap:wrap; }
+  .sync .st b { font-size:15px; }
+  .sync code { font:700 15px/1 ui-monospace, Consolas, monospace; letter-spacing:.06em; background:var(--raise); padding:5px 8px; border-radius:6px; margin-left:4px; }
+  .sync #syncIn { flex:0 1 190px; min-width:150px; text-transform:uppercase; letter-spacing:.06em; font-family:ui-monospace, Consolas, monospace; }
+  .sync .pri { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
+  .sync .or { color:var(--mute); font-size:13px; }
+  .sync .small { font-size:12.5px; color:var(--mute); }
+  .sync .smsg { color:var(--accent); font-weight:600; }
+  .sync.slim { padding:8px 14px; box-shadow:none; }
+  .sync.slim .st { font-size:13.5px; color:var(--body); }
+  .sync.slim code { font-size:13px; padding:3px 6px; }
+  .sync .close { margin-left:auto; color:var(--mute); }
+  .mine .st svg { fill:#f5b301; vertical-align:-2px; }
+  .mine .mtags { display:flex; gap:6px; flex-wrap:wrap; }
+  .mine .mtag { background:var(--raise); border-radius:999px; padding:3px 10px; font-size:13px; font-weight:600; }
+  .mine .mg { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .mine .mg .lbl { font-size:13px; font-weight:600; color:var(--mute); min-width:52px; }
+  .mine .sf2 { justify-content:space-between; }
+  .chk { display:inline-flex; gap:7px; align-items:center; font-size:14px; font-weight:600; cursor:pointer; }
+  .chk input { flex:none; width:18px; height:18px; min-width:0; padding:0; margin:0; accent-color:var(--accent); }
+  .subline { margin:0 0 12px; font-size:14px; }
+  .lnk { border:0; background:none; padding:0; color:var(--link); text-decoration:underline; font-size:inherit; }
+  .toast { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:20; width:max-content; max-width:min(560px, calc(100% - 24px)); display:flex; gap:10px; align-items:center;
+    background:var(--text); color:var(--on); padding:12px 10px 12px 16px; border-radius:12px; box-shadow:0 8px 30px rgba(0,0,0,.25); font-size:14px; line-height:1.4; }
+  .toast button { background:var(--accent); border:0; color:#fff; font-weight:700; padding:6px 10px; border-radius:8px; white-space:nowrap; margin-left:6px; }
+  .toast .x { flex:none; background:none; color:var(--on); opacity:.7; font-size:20px; line-height:1; padding:2px 6px; margin:0; }
+  select:disabled { opacity:.45; cursor:not-allowed; }
+
+  /* info line buttons: new since your last visit, watch, add to My feed */
+  #info button { padding:4px 10px; font-size:13px; border-radius:999px; }
+  #newBtn.on, #watchBtn:hover { border-color:var(--text); }
+  .nd { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--accent); margin-right:6px; vertical-align:1px; }
+  /* trending: the same story at several sources */
+  .heat { border:0; background:none; padding:0; font-size:inherit; font-weight:700; color:var(--heat); }
+  .heat:hover { text-decoration:underline; }
+  .meta .heat { font-size:12px; }
+
+  /* Today: AI summary, top stories, rising tools */
+  .today .brief { font-size:15px; line-height:1.55; color:var(--text); }
+  .today .ainote { display:block; margin-top:-4px; font-size:12.5px; color:var(--mute); }
+  /* the summary as usual, or simply explained (for people who do not follow AI) */
+  .seg { display:inline-flex; flex:none; gap:2px; padding:2px; border-radius:8px; background:var(--raise); }
+  .seg button { border:0; background:none; padding:3px 9px; font-size:12.5px; font-weight:650; color:var(--mute); border-radius:6px; }
+  .seg button:hover { color:var(--text); }
+  .seg button.on { background:var(--text); color:var(--on); }
+  /* a wide screen: the summary on the left, the top stories on the right (instead of very long lines over the whole width) */
+  .tsum, .ttop { display:grid; gap:8px; align-content:start; min-width:0; }
+  .tcols { display:grid; gap:8px; }
+  @media (min-width:1100px) { .tcols:has(.tsum) { grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:44px; } .today .brief { font-size:16px; line-height:1.6; } }
+  .today .brief.loading { display:grid; gap:7px; }
+  .today .brief.loading span { height:11px; border-radius:6px; background:linear-gradient(90deg, var(--raise), var(--line), var(--raise)); background-size:200% 100%; animation:shine 1.2s linear infinite; }
+  .today .brief.loading span:last-child { width:60%; }
+  @keyframes shine { to { background-position:-200% 0; } }
+  .tlist { margin:0; padding-left:22px; display:grid; gap:7px; }
+  .tlist li::marker { color:var(--mute); font-weight:700; }
+  .tlist a { color:var(--text); font-weight:650; text-decoration:none; line-height:1.35; } .tlist a:hover { color:var(--link); }
+  .tlist span { display:block; font-size:12.5px; color:var(--mute); }
+  .rise { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .rise .lbl { font-size:13px; font-weight:600; color:var(--mute); margin-right:2px; }
+  .up { color:var(--up) !important; font-weight:700; } .down { color:var(--accent) !important; font-weight:700; }
+  .today.slim, .sync.slim { padding:8px 14px; box-shadow:none; }
+
+  /* a page per tool */
+  .tool .tname { font-size:20px; letter-spacing:-.01em; }
+  .tool .tby { color:var(--mute); font-size:14px; }
+  .tstats { display:flex; gap:22px; flex-wrap:wrap; align-items:flex-end; }
+  .tstats > div { display:grid; gap:1px; }
+  .tstats b { font-size:22px; font-weight:800; line-height:1.1; }
+  .tstats span { font-size:12px; color:var(--mute); }
+  .spark { width:84px; height:26px; fill:var(--accent); opacity:.85; }
+
+  /* watch mode */
+  body.noscroll { overflow:hidden; }
+  .player { position:fixed; inset:0; z-index:40; background:rgba(5,6,8,.94); color:#eef0f4; }
+  .pwrap { height:100%; max-width:1760px; margin:0 auto; padding:18px; display:grid; grid-template-columns:minmax(0, 1fr) 360px; gap:18px; }
+  .pmain { display:flex; flex-direction:column; gap:12px; min-width:0; }
+  .pframe { position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:12px; overflow:hidden; }
+  .pframe iframe, .pframe #pFrame { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .pinfo { display:flex; gap:14px; justify-content:space-between; align-items:flex-start; }
+  .pt { display:grid; gap:3px; min-width:0; } .pt b { font-size:17px; line-height:1.3; } .pt span { font-size:13px; color:#9aa0ad; }
+  .pbtns { display:flex; gap:6px; flex:none; align-items:center; }
+  .pbtns button, .pbtns a { background:#1d2027; color:#eef0f4; border:1px solid #383c48; border-radius:8px; padding:7px 11px; font-size:14px; text-decoration:none; }
+  .plist { list-style:none; margin:0; padding:0; overflow-y:auto; display:grid; gap:6px; align-content:start; }
+  .plist button { display:flex; gap:10px; width:100%; text-align:left; background:none; border:1px solid transparent; color:#eef0f4; padding:6px; border-radius:10px; }
+  .plist li.on button { background:#1d2027; border-color:#383c48; }
+  .plist img { width:112px; aspect-ratio:16/9; object-fit:cover; border-radius:6px; flex:none; background:#14161b; }
+  .plist span { display:grid; gap:3px; min-width:0; } .plist b { font-size:13px; line-height:1.3; font-weight:600; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .plist small { font-size:11.5px; color:#9aa0ad; }
+
+  /* the same story at other sources */
+  .sheet { position:fixed; inset:0; z-index:35; background:rgba(5,6,8,.55); display:flex; align-items:center; justify-content:center; padding:20px; }
+  .sbody { background:var(--card); color:var(--text); width:min(620px, 100%); max-height:80vh; overflow:auto; border-radius:14px; padding:16px 18px; box-shadow:0 20px 60px rgba(0,0,0,.35); }
+  .shead { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; } .shead b { font-size:16px; }
+  .shead button { border:0; background:none; font-size:18px; padding:4px 8px; }
+  #sheetList { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+  #sheetList a { color:var(--text); font-weight:650; text-decoration:none; } #sheetList a:hover { color:var(--link); }
+  #sheetList span { display:block; font-size:12.5px; color:var(--mute); }
+
+  /* badges for the kind of story */
+  .badge { display:inline-block; font-size:12px; font-weight:700; color:#fff; padding:4px 7px; border-radius:5px; line-height:1; background:var(--k-news); }
+  .k-web { background:#0f766e; }   /* found online for you (Search online) */
+  .k-new { background:var(--k-new); } .k-tut { background:var(--k-tut); } .k-tip { background:var(--k-tip); } .k-rev { background:var(--k-rev); } .k-show { background:var(--k-show); } .k-ind { background:var(--k-ind); }
+
+  /* the stories */
+  main { padding:18px 0 40px; }
+  .pic { position:relative; display:block; overflow:hidden; background:var(--raise); }
+  .pic img { width:100%; height:100%; object-fit:cover; display:block; }
+  .pic .ph { display:none; position:absolute; inset:0; align-items:center; justify-content:center; text-align:center; padding:12px; color:var(--ph); font-weight:800; font-size:15px; }
+  .pic.none .ph { display:flex; }
+  .pic .badge { position:absolute; left:10px; top:10px; }
+  .play { position:absolute; right:10px; bottom:10px; width:38px; height:38px; border-radius:50%; background:rgba(0,0,0,.6); }
+  .play::after { content:""; position:absolute; left:15px; top:11px; border-left:12px solid #fff; border-top:8px solid transparent; border-bottom:8px solid transparent; }
+  .meta { font-size:12px; color:var(--mute); margin-bottom:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .meta b { color:var(--text); font-weight:700; } .meta .mk { color:var(--text); text-decoration:underline; text-underline-offset:2px; }
+  .title { font-size:16.5px; line-height:1.3; font-weight:700; letter-spacing:-.01em; margin:0 0 6px; }
+  .title a { color:var(--text); text-decoration:none; } .title a:hover { color:var(--link); }
+  .text { color:var(--body); font-size:14px; margin:0 0 8px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .tags { display:flex; gap:5px; flex-wrap:wrap; margin-top:auto; }
+  .tg { border:0; background:var(--raise); color:var(--body); border-radius:6px; padding:3px 8px; font-size:12px; font-weight:600; }
+  .tg:hover { color:var(--text); }
+  .tg.cr { background:none; color:var(--mute); padding-left:2px; padding-right:2px; font-weight:500; }
+
+  main.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:18px; }
+  main.grid .item { display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow:var(--shadow); min-width:0; }
+  main.grid .pic { aspect-ratio:16/9; max-width:100%; }
+  main.grid .txt { padding:12px 14px 14px; display:flex; flex-direction:column; flex:1; min-width:0; }
+  main.grid .title { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+
+  main.list .item { display:flex; gap:18px; padding:16px 0; border-bottom:1px solid var(--line); }
+  main.list .pic { flex:0 0 240px; aspect-ratio:16/9; border-radius:10px; align-self:flex-start; }
+  main.list .txt { flex:1; min-width:0; display:flex; flex-direction:column; }
+  main.list .title { font-size:18px; }
+  /* a wide screen: the list in two columns, so the lines stay readable */
+  @media (min-width:1400px) { main.list { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); column-gap:48px; } }
+  .end { grid-column:1/-1; padding:30px 0; text-align:center; color:var(--mute); display:grid; gap:12px; justify-items:center; }
+
+  footer { border-top:1px solid var(--line); color:var(--mute); font-size:13px; line-height:1.6; padding:16px 0 40px; }
+  footer p { margin:0 0 8px; max-width:80ch; }
+  /* a wide screen: About and Privacy side by side over the whole width, instead of one narrow column on the left */
+  @media (min-width:900px) { footer { font-size:13.5px; padding-top:22px; } footer .fcols { display:grid; grid-template-columns:1fr 1fr; gap:0 48px; } footer .fcols p { max-width:none; margin:0; } }
+  footer li.bad { color:var(--accent); }
+  /* links to the page per tool, craft, kind and topic (for visitors and search engines) */
+  .browse { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:4px 28px; margin:14px 0 6px; padding-top:12px; border-top:1px solid var(--line); }
+  .browse h2 { font-size:13px; margin:0 0 4px; color:var(--body); }
+  .browse ul { list-style:none; margin:0 0 10px; padding:0; display:flex; flex-wrap:wrap; gap:0 16px; }
+  .browse a { display:inline-block; padding:4px 0; color:var(--mute); text-decoration:none; }   /* tall enough to tap (24px+) */ .browse a:hover { color:var(--link); text-decoration:underline; }
+  /* a page per topic: its heading and intro, and the headlines as plain links until the cards are drawn */
+  .intro { padding:14px 0 2px; } .intro h1 { font-size:22px; line-height:1.2; margin:0 0 4px; letter-spacing:-.01em; }
+  .guides { margin-top:8px; } .guides summary { cursor:pointer; font-weight:600; padding:6px 0; } .guides ul { margin:4px 0 8px; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:2px 20px; } .guides li { padding:5px 0; color:var(--mute); font-size:14px; } .guides li a { font-weight:600; }
+  .intro p { margin:0; color:var(--body); max-width:90ch; } .intro a { color:var(--link); } .intro .also { margin-top:4px; font-size:13.5px; color:var(--mute); } .intro .also a { display:inline-block; padding:3px 0; }
+  ol.seo { grid-column:1 / -1; margin:0; padding-left:22px; display:grid; gap:6px; }
+  ol.seo a { color:var(--text); font-weight:600; text-decoration:none; } ol.seo span { color:var(--mute); font-size:13px; }
+  footer .made { margin-top:14px; padding-top:12px; border-top:1px solid var(--line); color:var(--body); max-width:none; }
+  footer .made a { color:var(--link); text-decoration:none; } footer .made a:hover { text-decoration:underline; }
+
+  /* phone: compact header, everything scrolls sideways, one card per row */
+  @media (max-width:700px) {
+    .wrap { padding:0 12px; }
+    .row { gap:8px; flex-wrap:nowrap; padding:8px 0 6px; }
+    .logo { margin:0; } .logo svg { height:19px; } .logo .dv { display:none; } .logo .nm { transform:translate(-26px, 36.5px); }
+    input { min-width:0; padding:8px 10px; font-size:16px; }
+    #filtersBtn { display:block; flex:none; padding:8px 10px; }
+    #filtersBtn[aria-expanded="true"] { background:var(--text); color:var(--on); border-color:var(--text); }
+    #themeBtn { order:0; flex:none; padding:8px 9px; } #themeBtn .lbl { display:none; }
+    /* phone: tap the search field and it slides open over the logo and the buttons; with words in it, it stays wide over the logo */
+    .brand, #filtersBtn, #themeBtn { max-width:170px; overflow:hidden; white-space:nowrap; transition:max-width .22s ease, margin .22s ease, padding .22s ease, opacity .15s ease; }
+    .row:has(#q:focus) .brand, .row:has(#q:not(:placeholder-shown)) .brand { max-width:0; margin-right:-8px; opacity:0; }
+    #q:focus ~ #filtersBtn, #q:focus ~ #themeBtn { max-width:0; margin-left:-8px; padding-left:0; padding-right:0; border-width:0; opacity:0; }
+    .controls { display:none; }
+    .controls.open { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding-top:8px; flex:0 0 100%; }
+    .controls.open select { width:100%; min-width:0; max-width:none; } .controls.open .view { display:flex; } .controls.open .view button { flex:1; }
+    .row:has(.controls.open) { flex-wrap:wrap; }
+    .bar { flex-direction:column; align-items:stretch; gap:2px; }
+    .scope { display:flex; margin-top:2px; overflow-x:auto; scrollbar-width:none; } .scope::-webkit-scrollbar { display:none; }   /* a long name in some language: the bar scrolls instead of cutting off */
+    .scope button { flex:1 1 auto; padding:6px 8px; justify-content:center; }
+    .scope .sl { display:none; }
+    .scope button:not(.sf) span { display:none; }   /* phone: no numbers on Creative, All AI news and My feed, so four buttons fit */
+    #info .m2 { display:none; }   /* phone: no "sources · updated" in the info line */
+    .today .brief { font-size:14.5px; }
+    .today .brief:not(.open) { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; cursor:pointer; }
+    .tool .tname { font-size:18px; }
+    .tstats { gap:16px; } .tstats b { font-size:19px; }
+    /* phone: the video on top, the list under it */
+    .pwrap { display:flex; flex-direction:column; padding:0; gap:0; }
+    .pframe { border-radius:0; flex:none; }
+    .pinfo { padding:10px 12px; flex-direction:column; gap:8px; } .pt b { font-size:15px; }
+    .plist { padding:0 8px 20px; flex:1; }
+    .plist img { width:96px; }
+    .sheet { align-items:flex-end; padding:0; }
+    .sbody { border-radius:14px 14px 0 0; max-height:75vh; }
+    main.list .fav { top:10px; }
+    .tab { padding:8px 10px 10px; font-size:14px; }
+    .filters { padding-top:10px; gap:6px; }
+    .chips { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin:0 -12px; padding:0 12px 2px; }
+    .chips::-webkit-scrollbar { display:none; }
+    .chips .lbl { display:none; } .chip { flex:none; }
+    .strip { grid-auto-columns:78%; margin:0 -12px; padding:0 12px 6px; }
+    main { padding-top:14px; }
+    main.grid { grid-template-columns:1fr; gap:14px; }
+    main.list .item { gap:12px; padding:12px 0; }
+    main.list .pic { flex-basis:128px; }
+    main.list .title { font-size:15.5px; } main.list .text { display:none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto !important; } .brand, #filtersBtn, #themeBtn { transition:none !important; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="row">
+    <div class="brand"><a class="logo" href="/"><span class="vh">Ainevia</span><svg viewBox="61 226 1869 236" fill="currentColor" aria-hidden="true" focusable="false"><path d="M220 227H285L345 327 310 386 249 283 136 461H61ZM319 227H401L360 296ZM436 227H496L356 461H291ZM525 227H587L719 461H651L554.5 287.4 452 461H383Z"/><path fill="#e96b22" d="M250 352 281 396 235 461H171Z"/><path class="dv" d="M741 226H746V462H741Z"/><path class="nm" transform="translate(0 36.5)" d="M777 381 870 234H895L988 381H945L882.5 287 824 381ZM1003 234H1040V381H1003ZM1067 234H1084L1206 325.5V234H1244V381H1223L1105 293V381H1067ZM1272 235H1418V265H1272ZM1272 292H1416V321H1272ZM1272 349H1418V380H1272ZM1432 235H1477L1541 337 1606 235H1650L1558 381H1524ZM1665 235H1702V380H1665ZM1719 381 1812 234H1837L1930 381H1887L1824.5 287 1766 381Z"/></svg></a></div>
+    <input id="q" type="search" enterkeyhint="search" placeholder="Search a tool, model or technique" aria-label="Search" data-ip="search" data-ia="searchLabel">
+    <button id="filtersBtn" aria-expanded="false" data-i="filters">Filters</button>
+    <button id="themeBtn" type="button"></button>
+    <div class="controls">
+      <select id="when" aria-label="Time" data-ia="time"><option value="1" data-i="w1">Today</option><option value="3" data-i="w3">Last 3 days</option><option value="7" selected data-i="w7">This week</option><option value="30" data-i="w30">This month</option><option value="0" data-i="w0">Any time</option></select>
+      <select id="lang" aria-label="Read the news in your language (translated by AI)" title="Read the news in your language (translated by AI)" data-ia="langLabel" data-it="langLabel"></select>
+      <span class="view"><button data-v="grid" title="Tiles" data-it="tiles">▦ <span data-i="tiles">Tiles</span></button><button data-v="list" title="List" data-it="list">☰ <span data-i="list">List</span></button></span>
+    </div>
+  </div>
+  <div class="bar">
+    <div id="scope" class="scope" aria-label="Which news" data-ia="whichNews"></div>
+    <nav id="kinds" class="tabs" aria-label="Kind of story" data-ia="kindLabel"></nav>
+  </div>
+</div></header>
+
+<div class="wrap">
+  <!--INTRO--><h1 class="vh">Ainevia: creative AI news, new models and tutorials</h1><!--/INTRO-->
+  <div class="filters">
+    <div id="crafts" class="chips" aria-label="Craft" data-ia="craft"></div>
+    <div id="topics" class="chips" aria-label="Topic" data-ia="topic" hidden></div>
+    <div id="tools" class="chips" aria-label="Tool" data-ia="tool"></div>
+  </div>
+  <div id="info">Loading…</div>
+  <section id="findBox" class="sync find" aria-label="Search online" data-ia="findLabel" hidden></section>
+  <section id="toolBox" class="sync tool" aria-label="Tool" data-ia="tool" hidden></section>
+  <section id="mineBox" class="sync mine" aria-label="My feed" data-ia="sMine" hidden></section>
+  <section id="todayBox" class="sync today" aria-label="Today's briefing" data-ia="todayBriefing" hidden></section>
+  <section id="syncBox" class="sync" aria-label="Sync favorites" data-ia="syncFavs" hidden></section>
+  <section id="rel" class="rel" hidden><h2 data-i="outThisWeek">Out this week</h2><div id="strip" class="strip"></div></section>
+  <p id="subLine" class="subline" hidden><a class="lnk" href="/submit/" data-i="submitWork">Submit your AI work</a></p>
+  <main id="list" class="grid"><!--LIST--><div class="end">Loading…</div><!--/LIST--></main>
+  <footer>
+    <div class="fcols">
+    <p><span data-ih="about"><b>About.</b> Ainevia puts creative AI first: new video, image, music and 3D models the moment they come out, tutorials, workflows, tips and reviews from AI creators, and what happens in film, music and design. Switch to <b>All AI news</b> for everything else: Claude, ChatGPT, coding, agents, business, research, chips, policy and Dutch AI news. Make <b>My feed</b> with only what you follow, tap the heart on any story to keep it in <b>Favorites</b>, and sync both to your other devices with a code, no account needed. <b>Today</b> sums up the biggest stories (written by AI, so check the originals), 🔥 shows how many sources cover the same story, ▶ plays videos one after the other, and you can get alerts and read the news in your own language. It collects headlines and short excerpts from public feeds and YouTube channels and links to the originals. All articles, videos, excerpts and images belong to their makers. Updated every 15 minutes.</span> <span data-ih="aboutFind">Missing a topic? Search for it and look it up online with one tap; follow it and it stays in your My feed, only for you.</span></p>
+    <p><span data-ih="privacy"><b>Privacy.</b> This site uses no cookies, no tracking and no analytics. Your view, light/dark choice, language, My feed, favorites and last filters are stored only in your own browser. If you turn on sync in Favorites, your list of favorite stories (their links, titles and excerpts) and your My feed choices, nothing else (no name, e-mail or IP address), is also kept on this site's server under your sync code, so your other devices can open it. Anyone who has the code can see and change that list. You can delete it there at any time, and a list that is not used for a year is deleted automatically. If you turn on alerts, the server keeps the address your browser gives for notifications and your My feed choices, until you turn alerts off. Videos play through YouTube's privacy-enhanced mode, only after you press play. If you choose a language, the headlines and intros are translated on this site's server by Cloudflare's translation model (only the public headlines, nothing about you), and articles open through Google Translate. The daily summary is written by Cloudflare's AI from the headlines; it gets no data about you. Images are loaded directly from the publishers' websites.</span> <span data-ih="privacyFind">If you search online, your search words go to this site's server, which looks them up at Bing News or Google News (they do not see who you are) and keeps the results for a few days, without who asked. Topics you follow are kept in your browser (and with your sync code if you sync). To prevent misuse, the server counts per day how often each internet address searches, translates, syncs or turns on alerts, using a scrambled code that is deleted the next day.</span> <span data-ih="privacySubmit">If you submit a video, the server keeps the YouTube link, its title and channel name, the category, where you found this site (if you tell us) and the date, but not who sent it. Submissions are counted per day in the same scrambled way.</span></p>
+    </div>
+    <!--BROWSE--><!--/BROWSE-->
+    <p class="small"><a class="lnk" href="/submit/" data-i="submitWork">Submit your AI work</a> <button class="lnk" id="installBtn" data-i="install" hidden>Install Ainevia as an app</button></p>
+    <p class="made"><span data-i="madeBy">Made by</span> <b>Rodney Balai</b> · <a href="https://www.balai.music" target="_blank" rel="noopener">balai.music</a> · <a href="https://www.visualdj.music" target="_blank" rel="noopener">visualdj.music</a> · <a id="mail" href="#">Contact</a></p>
+  </footer>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+<!-- watch mode: YouTube videos play here, one after the other -->
+<div id="player" class="player" role="dialog" aria-modal="true" aria-label="Video player" data-ia="player" hidden>
+  <div class="pwrap">
+    <div class="pmain">
+      <div class="pframe"><div id="pFrame"></div></div>
+      <div class="pinfo"><div class="pt"><b id="pTitle"></b><span id="pSrc"></span></div>
+        <div class="pbtns"><button id="pPrev" aria-label="Previous video" data-ia="prevVideo">⏮</button><button id="pNext" aria-label="Next video" data-ia="nextVideo">⏭</button><a id="pOpen" target="_blank" rel="noopener">YouTube ↗</a><button id="pClose" aria-label="Close the player" data-ia="closePlayer">✕</button></div></div>
+    </div>
+    <ol id="pList" class="plist"></ol>
+  </div>
+</div>
+<!-- the same story at other sources -->
+<div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="sbody"><div class="shead"><b id="sheetTitle"></b><button id="sheetClose" aria-label="Close" data-ia="close">✕</button></div><ul id="sheetList"></ul></div>
+</div>
+
+<!-- a page per topic: its stories as data (never run), so the first view is already complete and nothing jumps when the rest loads -->
+<!--PD--><!--/PD-->
+<script>
+const $ = (s) => document.querySelector(s);
+// a page per topic has a real path (/kling/, /video/): that is its filter, unless the # says otherwise; its title is the one in <title>
+const CANON = location.pathname.length > 1 ? new URL(document.querySelector("link[rel=canonical]")?.href || "/", location.href).pathname : "/", PAGE = CANON.split("/")[1].toLowerCase().replace(/[^a-z0-9@._-]/g, ""), PAGE_TITLE = document.title;
+// the time filter a page per topic opens with: this week, or longer when there is little news (seo.mjs); ownPage: its own filter is on
+const PAGE_W = { 30: "30", 0: "0" }[document.querySelector("#pd")?.dataset.w] || "7"; let ownPage = false;
+const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const PAGE_V = /*V*/"";   // the version of this page and its translations, filled in when the site is built
+// "5 min ago": in English as before, in another language through the browser's own words for it ("5 min. geleden", "gisteren")
+let rtf = [null, null];
+const ago = (d) => {
+  if (!d) return ""; const m = (Date.now() - new Date(d)) / 60000;
+  if (lang) try {
+    if (rtf[0] !== lang) rtf = [lang, new Intl.RelativeTimeFormat(lang, { numeric: "auto", style: "short" })];
+    return m < 60 ? rtf[1].format(-Math.max(1, m | 0), "minute") : m < 1440 ? rtf[1].format(-(m / 60 | 0), "hour") : rtf[1].format(-(m / 1440 | 0), "day");
+  } catch {}
+  if (m < 60) return Math.max(1, m | 0) + " min ago"; if (m < 1440) { const h = m / 60 | 0; return h + (h === 1 ? " hour ago" : " hours ago"); } const dd = m / 1440 | 0; return dd === 1 ? "yesterday" : dd + " days ago";
+};
+
+const KINDS = ["All", "New models", "Tutorials", "Tips & prompts", "Reviews", "Showcases", "Industry", "News"];
+const BADGE = { "New models": ["New", "k-new"], "Tutorials": ["Tutorial", "k-tut"], "Tips & prompts": ["Tips", "k-tip"], "Reviews": ["Review", "k-rev"], "Showcases": ["Showcase", "k-show"], "Industry": ["Industry", "k-ind"], "News": ["News", "k-news"] };
+const CRAFTS = ["Video", "Animation", "Image", "Audio & Music", "3D & VFX", "Design"];
+// topics of All AI news, like the previous version of the site
+const TOPICS = ["Code", "Models & Chatbots", "Agents & Automation", "Business & Funding", "Research", "Hardware & Chips", "Policy & Safety", "Robotics", "Prompts", "YouTube", "Social", "Newsletters", "Dutch"];
+// chatbots and general AI: these belong to All AI news
+const GENERAL = ["Claude", "ChatGPT", "Gemini", "Copilot", "Cursor", "DeepSeek", "Llama", "Grok", "Mistral", "Perplexity", "Qwen"];
+const BOTH = "Claude / ChatGPT", PIN = ["Claude", "ChatGPT", BOTH];   // first in the tool row of All AI news
+const ALL = "all-ai-news", FAV = "favorites";
+const HEART = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20.5s-7.3-4.4-9.3-8.9C1.2 8.2 3.3 4.5 7 4.5c2.1 0 3.9 1.1 5 2.8 1.1-1.7 2.9-2.8 5-2.8 3.7 0 5.8 3.7 4.3 7.1-2 4.5-9.3 8.9-9.3 8.9z"/></svg>';
+const MINE = "my-feed", STAR = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.5-4.2 6.1-.8z"/></svg>';
+const SCOPES = [["creative", "sCreative"], [ALL, "sAll"], [MINE, "sMine"], [FAV, "sFav"]];
+const WHEN = { "today": "1", "last-3-days": "3", "this-month": "30", "any-time": "0" };   // "This week" is the default
+// old links from the previous versions of the site keep working
+const ALIAS = { "music-audio": "audio-music", "images": "image", "video-animation": "video", "latest": ALL, "other": ALL, "tutorials-tips": "tutorials" };
+const LEARN = "learn-ai-video";   // a tab of its own: tutorials and tips about AI video and animation (i.learn, server.mjs)
+const KS = KINDS.map(slug), CS = CRAFTS.map(slug), TS = TOPICS.map(slug), GS = [...GENERAL, BOTH].map(slug);
+const kindOf = (i) => i.kind || "News", craftsOf = (i) => i.crafts || [], toolsOf = (i) => i.tools || [], topicsOf = (i) => i.topics || [];
+const isCr = (i) => i.cr !== false;
+
+const blank = (scope = "creative") => ({ scope, kind: "all", craft: "", topic: "", tool: "", maker: "" });   // maker: /@Name, the work of one maker (in small letters)
+let data = null, shown = 48, moreTools = false, f = blank(), written = null;
+let view = "grid"; try { view = localStorage.getItem("view2") || "grid"; } catch {}
+// My feed: the kinds, crafts, topics and tools you choose ("k:new-models", "c:animation", "p:code", "t:claude"); it can be your home page.
+// Tools you followed in the previous version are taken over (without making My feed the home page).
+const MINE_TYPES = { k: "kind", c: "craft", p: "topic", t: "tool" };
+let mine = { items: [], start: false, at: "" }, mineEdit = false;
+try {
+  const m = JSON.parse(localStorage.getItem("mine") || "null");
+  if (m && Array.isArray(m.items)) mine = m;
+  else { const old = JSON.parse(localStorage.getItem("follow") || "[]"); if (old.length) mine = { items: old.map((t) => "t:" + slug(t)), start: false, at: "" }; }
+} catch {}
+const inMine = (key) => mine.items.includes(key);
+const mineTools = () => mine.items.filter((k) => k[0] === "t").map((k) => k.slice(2));
+const homeScope = () => (mine.start && mine.items.length ? MINE : "creative");
+function storeMine(touch = true) { if (touch) mine.at = new Date().toISOString(); try { localStorage.setItem("mine", JSON.stringify(mine)); } catch {} if (touch) syncSoon(); alertsSoon(); }
+function toggleMine(key) { mine.items = inMine(key) ? mine.items.filter((x) => x !== key) : [...mine.items, key]; storeMine(); }
+const wide = matchMedia("(min-width: 701px)");
+
+// favorites: a copy of each saved story, kept in this browser (so it stays after it has left the news).
+// A story you take out is remembered for 30 days as "removed", so your other devices hear about it too when you sync.
+let favAll = [], favs = [], favLinks = new Set();
+let ghosts = [];   // links taken out while looking at Favorites: they stay visible with an empty heart, so a mis-tap is easy to undo
+const stamp = (x) => x.removed || x.saved || "";
+// per story the newest action wins (saved or removed); the same rule as on the sync server
+function mergeFavs(a = [], b = []) {
+  const m = new Map();
+  for (const x of [...a, ...b]) { if (!x || !/^https?:\/\//i.test(x.link || "")) continue; const o = m.get(x.link); if (!o || stamp(x) > stamp(o)) m.set(x.link, x); }
+  const old = new Date(Date.now() - 30 * 864e5).toISOString();
+  let n = 0;
+  return [...m.values()].filter((x) => !x.removed || x.removed > old).sort((x, y) => stamp(y).localeCompare(stamp(x))).filter((x) => x.removed || ++n <= 1000);
+}
+function setFavs(list, keep = true) {
+  favAll = mergeFavs([], list); favs = favAll.filter((x) => !x.removed); favLinks = new Set(favs.map((x) => x.link));
+  if (keep) try { localStorage.setItem("favs", JSON.stringify(favAll)); } catch {}
+}
+try { setFavs(JSON.parse(localStorage.getItem("favs") || "[]"), false); } catch {}
+function toggleFav(link) {
+  const now = new Date().toISOString();
+  if (favLinks.has(link)) {
+    setFavs(favAll.map((x) => (x.link === link ? { ...x, removed: now } : x)));
+    if (f.scope === FAV) ghosts.push(link);
+  } else {
+    const i = data.items.find((y) => y.link === link) || favAll.find((y) => y.link === link) || allWeb().find((y) => y.link === link); if (!i) return;
+    const { title, text, img, source, feed, date, kind, crafts, tools, topics, cr, yt } = i;
+    setFavs([{ link, title, text, img, source, feed, date, kind, crafts, tools, topics, cr, yt, saved: now }, ...favAll.filter((y) => y.link !== link)]);
+    ghosts = ghosts.filter((y) => y !== link);
+    if (!sync) firstTip();
+  }
+  render(); syncSoon();
+}
+// newest saved first; the latest version of the story when it is still in the news
+function favItems() {
+  const by = new Map(data.items.map((i) => [i.link, i]));
+  return favAll.filter((x) => !x.removed || ghosts.includes(x.link)).sort((a, b) => (b.saved || "").localeCompare(a.saved || ""))
+    .map((x) => ({ ...(by.get(x.link) || x), saved: x.saved }));
+}
+
+// sync between devices with a code, no account: the list is kept on this site's server under that code
+const SYNC_ABC = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+let sync = null; try { sync = JSON.parse(localStorage.getItem("sync") || "null"); } catch {}
+let syncMsg = "", syncBusy = false, syncAgain = false, syncTimer = 0, pendingCode = "";
+const fmtCode = (c) => c.slice(0, 5) + "-" + c.slice(5);
+const normCode = (s) => String(s).toUpperCase().replace(new RegExp(`[^${SYNC_ABC}]`, "g"), "");
+const sigOf = (items) => items.map((x) => x.link + "|" + stamp(x)).sort().join("\n");
+function saveSync() { try { sync ? localStorage.setItem("sync", JSON.stringify(sync)) : localStorage.removeItem("sync"); } catch {} }
+async function api(method, path, body) {
+  const r = await fetch("/api/sync" + path, { method, cache: "no-store", headers: body ? { "content-type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.status === 204 ? {} : r.json();
+}
+// My feed choices: the newest version wins (on this device or from the server)
+const newerMine = (m) => m && Array.isArray(m.items) && (m.at || "") > (mine.at || "");
+function takeMine(m) { if (newerMine(m)) { mine = { items: m.items, start: m.start === true, at: m.at }; storeMine(false); } }
+// fetch the list of the code, add what is new here, send back what the server does not have yet
+async function syncNow() {
+  if (!sync) return;
+  if (syncBusy) { syncAgain = true; return; }
+  syncBusy = true;
+  try {
+    const got = await api("GET", "/" + sync.code);
+    if (!got) { syncMsg = L("syncGone"); sync = null; saveSync(); return; }
+    takeMine(got.mine);
+    const merged = mergeFavs(favAll, got.items), mineNewer = (mine.at || "") > (got.mine?.at || "");
+    const put = sigOf(merged) !== sigOf(got.items) || mineNewer ? await api("PUT", "/" + sync.code, { items: merged, mine }) : null;
+    setFavs(mergeFavs(favAll, put ? put.items : got.items));
+    if (put) takeMine(put.mine);
+    sync.at = Date.now(); saveSync(); syncMsg = "";
+  } catch { syncMsg = L("syncOffline"); }
+  finally { syncBusy = false; render(); if (syncAgain) { syncAgain = false; syncSoon(); } }
+}
+function syncSoon() { if (!sync) return; clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 1500); }
+async function createCode() {
+  syncMsg = L("creating"); render();
+  try { const r = await api("POST", "", { items: favAll, mine }); sync = { code: r.code, at: Date.now() }; saveSync(); setFavs(mergeFavs(favAll, r.items)); syncMsg = ""; }
+  catch { syncMsg = L("createFail"); }
+  render();
+}
+async function connect(raw) {
+  const code = normCode(raw);
+  if (code.length !== 10) { syncMsg = L("codeFormat"); return render(); }
+  if (sync?.code === code) return syncNow();
+  if (sync && !confirm(L("switchCode", { a: fmtCode(sync.code), b: fmtCode(code) }))) return;
+  syncMsg = L("connecting"); render();
+  try {
+    if (!(await api("GET", "/" + code))) { syncMsg = L("codeNotFound"); return render(); }
+    sync = { code, at: Date.now() }; saveSync(); syncMsg = "";
+    await syncNow();
+    toast(esc(L("connected", { n: favs.length })));
+  } catch { syncMsg = L("syncTryLater"); render(); }
+}
+
+function askConnect(raw) {
+  const code = normCode(raw); if (code.length !== 10 || sync?.code === code) return code.length === 10 ? syncNow() : connect(code);
+  if (confirm(L("askConnect", { code: fmtCode(code) }))) connect(code);
+}
+
+// small message at the bottom; the first heart tells you about syncing (once)
+let toastTimer = 0;
+function toast(html, ms = 6000) {
+  const t = $("#toast"); t.innerHTML = `<span>${html}</span><button class="x" aria-label="${esc(L("close"))}">×</button>`; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), ms);
+}
+function firstTip() {
+  try { if (localStorage.getItem("syncTip")) return; localStorage.setItem("syncTip", "1"); } catch { return; }
+  toast(`${H("firstTip")} <button id="tipGo">${esc(L("syncMyDevices"))}</button>`, 15000);
+}
+// one small line above your favorites; it opens when you click it (or when there is something to tell)
+let syncOpen = false;
+const syncSlim = () => !syncOpen && !syncMsg;
+function syncHTML() {
+  const msg = syncMsg ? `<p class="smsg">${esc(syncMsg)}</p>` : "";
+  const close = `<button class="lnk close" id="syncLess" aria-label="${esc(L("close"))}">${esc(L("close"))}</button>`;
+  if (syncSlim()) return sync
+    ? `<div class="st"><span>${esc(L("syncedSlim"))} <code>${fmtCode(sync.code)}</code></span><button class="lnk" id="syncMore">${esc(L("manage"))}</button></div>`
+    : `<div class="st"><span>${esc(L("wantToo"))}</span><button class="lnk" id="syncMore">${esc(L("syncYourDevices"))}</button></div>`;
+  if (sync) return `<div class="st"><b>${esc(L("syncedTitle"))}</b><span>${esc(L("code"))} <code>${fmtCode(sync.code)}</code></span><button id="syncLink">${esc(L(navigator.share ? "shareLink" : "copyLink"))}</button><button id="syncStop">${esc(L("stopSync"))}</button>${close}</div>
+    <p>${H("syncHow")}</p>
+    <p class="small">${sync.at ? esc(L("lastSynced", { when: Date.now() - sync.at < 60e3 ? L("justNow") : ago(new Date(sync.at).toISOString()) })) + " " : ""}<button class="lnk" id="syncDel">${esc(L("deleteSynced"))}</button></p>${msg}`;
+  return `<div class="st"><b>${esc(L("syncTitle"))}</b>${close}</div>
+    <p>${esc(L("syncIntro"))}</p>
+    <div class="sf2"><button id="syncNew" class="pri">${esc(L("createCode"))}</button><span class="or">${esc(L("or"))}</span><input id="syncIn" placeholder="${esc(L("enterCode"))}" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${esc(L("syncCode"))}"><button id="syncGo">${esc(L("connect"))}</button></div>${msg}`;
+}
+
+// My feed on top: what you follow, or the screen to choose it
+function mineHTML() {
+  const start = `<label class="chk"><input type="checkbox" id="mineStart" ${mine.start ? "checked" : ""}> ${esc(L("openOnMine"))}</label>`;
+  if (!mineEdit && mine.items.length) return `<div class="st"><b>${STAR} ${esc(L("sMine"))}</b><span class="mtags">${mine.items.map((k) => `<span class="mtag">${esc(mineName(k))}</span>`).join("")}</span><button id="mineEditBtn">${esc(L("edit"))}</button></div>
+    <div class="sf2"><p class="small">${esc(L("mineNote"))}${sync ? "" : ` <button class="lnk" id="tipGo">${esc(L("syncOther"))}</button>`}</p>${start}</div>
+    <div class="sf2"><button id="${alertsEndpoint ? "alertOff" : "alertBtn"}">${esc(L(alertsEndpoint ? "alertsOff" : "alertsMine"))}</button></div>`;
+  const cnt = {}; for (const i of data.items) for (const t of toolsOf(i)) cnt[t] = (cnt[t] || 0) + 1;
+  const tools = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 40);
+  for (const s of mineTools()) { const nm = toolName(s); if (!tools.includes(nm)) tools.push(nm); }
+  const group = (t, names) => `<div class="mg"><span class="lbl">${esc(L(MINE_TYPES[t]))}</span>${names.map((n) => { const key = t + ":" + slug(n); return `<button class="chip ${inMine(key) ? "on" : ""}" data-mine="${esc(key)}">${inMine(key) ? "✓ " : ""}${esc(t === "t" ? n : N(n))}</button>`; }).join("")}</div>`;
+  return `<div class="st"><b>${STAR} ${esc(L(mine.items.length ? "editMine" : "makeMine"))}</b></div>
+    <p>${esc(L("mineIntro"))}</p>
+    ${group("k", KINDS.slice(1))}${group("c", CRAFTS)}${group("p", TOPICS)}${group("t", tools)}
+    <div class="mg"><span class="lbl">${esc(L("yourTopics"))}</span>${ownTerms().map((s) => `<button class="chip on" data-mine="${esc("z:" + s)}">✓ ${esc(s)}</button>`).join("")}<span class="small">${esc(L("topicsHint"))}</span></div>
+    <div class="sf2">${start}${mine.items.length ? `<button id="mineDone" class="pri">${esc(L("done"))}</button>` : ""}</div>`;
+}
+
+// ---------- read in your language: articles open through Google Translate (videos stay on YouTube) ----------
+const LANGS = [["", "🌐 Original language"], ["nl", "Nederlands"], ["fr", "Français"], ["de", "Deutsch"], ["es", "Español"], ["it", "Italiano"], ["pt", "Português"], ["pl", "Polski"],
+  ["tr", "Türkçe"], ["uk", "Українська"], ["ar", "العربية"], ["hi", "हिन्दी"], ["id", "Bahasa Indonesia"], ["ja", "日本語"], ["ko", "한국어"], ["zh-CN", "中文"]];
+let lang = ""; try { lang = localStorage.getItem("lang") || ""; } catch {}
+if (!LANGS.some(([c]) => c === lang)) lang = "";
+const isYT = (i) => !!(i.yt || / · YouTube$/.test(i.source || "") || /^https?:\/\/([\w-]+\.)*(youtube\.com|youtu\.be)\//i.test(i.link || ""));
+const WEB = /^https?:\/\//i;   // only real web links can be clicked (a "javascript:" link would be code)
+const linkOf = (i) => (!WEB.test(i.link || "") ? "#" : lang && !isYT(i) ? `https://translate.google.com/translate?sl=auto&tl=${lang}&hl=${lang}&u=${encodeURIComponent(i.link)}` : i.link);
+const langName = () => (LANGS.find(([c]) => c === lang) || ["", ""])[1];
+
+// ---------- the words of the site itself (menus, buttons, messages) ----------
+// English is here; every other language has its own file /ui-<language>.json, written by hand (not by AI on the fly).
+// The file is kept in this browser, so the page opens in your language at once. A word that is missing stays English.
+const EN = {"learnVideo":"Learn AI video","community":"Community","submitWork":"Submit your AI work","report":"Report","privacySubmit":"If you submit a video, the server keeps the YouTube link, its title and channel name, the category, where you found this site (if you tell us) and the date, but not who sent it. Submissions are counted per day in the same scrambled way.","search":"Search a tool, model or technique","searchLabel":"Search","filters":"Filters","time":"Time","w1":"Today","w3":"Last 3 days","w7":"This week","w30":"This month","w0":"Any time","langLabel":"Read the news in your language (translated by AI)","original":"Original language","tiles":"Tiles","list":"List","light":"Light","dark":"Dark","toLight":"Switch to light mode","toDark":"Switch to dark mode","whichNews":"Which news","kindLabel":"Kind of story","kind":"Kind","craft":"Craft","topic":"Topic","tool":"Tool","loading":"Loading…","loadingRest":"Loading the rest…","loadFail":"Could not load the news.","todayBriefing":"Today's briefing","syncFavs":"Sync favorites","outThisWeek":"Out this week","about":"<b>About.</b> Ainevia puts creative AI first: new video, image, music and 3D models the moment they come out, tutorials, workflows, tips and reviews from AI creators, and what happens in film, music and design. Switch to <b>All AI news</b> for everything else: Claude, ChatGPT, coding, agents, business, research, chips, policy and Dutch AI news. Make <b>My feed</b> with only what you follow, tap the heart on any story to keep it in <b>Favorites</b>, and sync both to your other devices with a code, no account needed. <b>Today</b> sums up the biggest stories (written by AI, so check the originals), 🔥 shows how many sources cover the same story, ▶ plays videos one after the other, and you can get alerts and read the news in your own language. It collects headlines and short excerpts from public feeds and YouTube channels and links to the originals. All articles, videos, excerpts and images belong to their makers. Updated every 15 minutes.","privacy":"<b>Privacy.</b> This site uses no cookies, no tracking and no analytics. Your view, light/dark choice, language, My feed, favorites and last filters are stored only in your own browser. If you turn on sync in Favorites, your list of favorite stories (their links, titles and excerpts) and your My feed choices, nothing else (no name, e-mail or IP address), is also kept on this site's server under your sync code, so your other devices can open it. Anyone who has the code can see and change that list. You can delete it there at any time, and a list that is not used for a year is deleted automatically. If you turn on alerts, the server keeps the address your browser gives for notifications and your My feed choices, until you turn alerts off. Videos play through YouTube's privacy-enhanced mode, only after you press play. If you choose a language, the headlines and intros are translated on this site's server by Cloudflare's translation model (only the public headlines, nothing about you), and articles open through Google Translate. The daily summary is written by Cloudflare's AI from the headlines; it gets no data about you. Images are loaded directly from the publishers' websites.","install":"Install Ainevia as an app","madeBy":"Made by","player":"Video player","prevVideo":"Previous video","nextVideo":"Next video","closePlayer":"Close the player","close":"Close","video":"Video","ofN":"{k} of {n}","sCreative":"Creative","sAll":"All AI news","sMine":"My feed","sFav":"Favorites","syncGone":"This sync code no longer exists, so syncing has stopped. Your favorites are still here.","syncOffline":"Could not reach the sync server. Your favorites are safe here and will sync later.","creating":"Creating a code…","createFail":"Could not create a code right now. Please try again in a moment.","codeFormat":"A sync code has 10 letters and numbers, like K7QM2-XPD9A.","switchCode":"This device already syncs with code {a}. Switch to {b}? Your favorites here are added to that list.","connecting":"Connecting…","codeNotFound":"That code was not found. Check the letters and numbers and try again.","connected":"Connected. Your favorites ({n}) and My feed now sync with this device.","syncTryLater":"Could not reach the sync server. Please try again in a moment.","askConnect":"Connect this device to sync code {code}?\n\nYour favorites and My feed are then shared with everyone who has this code. Only do this with a code of your own.","firstTip":"Saved to <b>Favorites</b>. Want them on your phone or computer too?","syncMyDevices":"Sync my devices","syncedSlim":"✓ Synced with your other devices · code","manage":"Manage","wantToo":"Want these on your phone or computer too?","syncYourDevices":"Sync your devices","syncedTitle":"✓ Favorites and My feed synced","code":"Code","shareLink":"Share link","copyLink":"Copy link","stopSync":"Stop syncing","syncHow":"On your other phone or computer: open this site, tap <b>♥ Favorites</b> and enter this code, or open the link there. Your favorites and My feed then stay the same everywhere. Keep the code to yourself: anyone who has it can see and change this list.","lastSynced":"Last synced {when}.","justNow":"just now","deleteSynced":"Delete the synced list from the server","syncTitle":"See your favorites and My feed on all your devices","syncIntro":"No account needed. Create a sync code here and enter it on your phone or computer, or enter a code you already have.","createCode":"Create sync code","or":"or","enterCode":"Enter a code","syncCode":"Sync code","connect":"Connect","syncStopped":"Syncing stopped on this device. Your favorites are still here.","confirmDelete":"Delete the synced list from the server? Your favorites stay on this device, and other devices stop syncing.","deleted":"The synced list is deleted from the server. Your favorites are still here.","shareTitle":"My favorites · Ainevia","linkCopied":"Link copied. Open it on your other device.","copyThis":"Copy this link and open it on your other device:","openOnMine":"Open the site on My feed","edit":"Edit","mineNote":"Every story about any of these, from all sources.","syncOther":"Sync with your other devices","alertsOff":"🔕 Turn off alerts","alertsMine":"🔔 Get a notification when something launches for My feed","editMine":"Edit My feed","makeMine":"Make your own feed","mineIntro":"Pick what you want to follow, for example New models, Animation and Claude. My feed then shows every story about any of them, from all sources, in one overview.","done":"Done","langOn":"Headlines and intros are now shown in {lang}, translated by AI (new stories take a few seconds). Articles open through Google Translate. Change the language with 🌐 at the top (under Filters on a phone).","suggest":"Read the news in {lang}?","yesTranslate":"Yes, translate","sameStory":"The same story at {n} sources","nSources":{"one":"🔥 {n} source","other":"🔥 {n} sources"},"coverStory":"{n} sources cover this story","upNew":"↑ new","todayAI":"Today in AI","todayMine":"Today in My feed","todayCreative":"Today in creative AI","show":"Show","hideToday":"Hide today","showFewer":"Show fewer","showAll":"Show all {n}","rising":"Rising this week","aiSummary":"AI summary of today's headlines","translated":"translated","checkOriginals":"check the originals","officialSite":"Official site ↗","storiesWeek":"stories this week","vsLastWeek":"vs last week","last14":"last 14 days","latestLaunch":"Latest launch:","inMine":"★ In My feed","addMine":"☆ Add to My feed","alertsOn":"🔔 Alerts on","alertMe":"🔔 Alert me about launches","iphone":"On iPhone and iPad: tap <b>Share → Add to Home Screen</b>, open Ainevia from your home screen, and turn on alerts there.","noNotify":"This browser can't show notifications.","blocked":"Notifications are blocked for this site. You can allow them in your browser settings.","alertsOnMine":"Alerts are on: you get a notification when something launches for My feed.","alertsOnAll":"Alerts are on: you get a notification for new creative AI launches. Make My feed to choose what.","alertsFail":"Could not turn on alerts right now. Please try again later.","alertsAreOff":"Alerts are off.","alertsIncl":"Alerts are on for everything in My feed, now including <b>{name}</b>.","swOne":"Something new launched in your feed.","swMore":{"one":"and {n} more new launch","other":"and {n} more new launches"},"unfav":"Remove from favorites","fav":"Save to favorites","playHere":"Play here","newSince":"New since your last visit","fewerTools":"Fewer tools","moreTools":"+ {n} more","loadMore":"Load more ({n})","noFavs":"No favorites yet. Tap the heart on any story to keep it here.","chooseAbove":"Choose above what you want to follow, and My feed fills itself.","nothing":"Nothing found with these filters.","clear":"Clear filters","favCount":{"one":"{n} favorite","other":"{n} favorites"},"newestSaved":"newest saved first","stories":{"one":"{n} story","other":"{n} stories"},"sourcesN":{"one":"{n} source","other":"{n} sources"},"updated":"updated {time}","fetching":"fetching new stories…","newTitle":"Stories that came out since your last visit","newCount":"{n} new since your last visit","watchTitle":"Play the videos here, one after the other","watch":{"one":"▶ Watch {n} video","other":"▶ Watch {n} videos"},"mineTitle":"My feed shows everything about your choices","inMineX":"★ In My feed: {name}","addMineX":"☆ Add to My feed: {name}","added":"Added <b>{name}</b> to My feed.","openMine":"Open My feed","findLabel":"Search online","findFew":"Little found on this site about “{q}”.","findAlso":"Look for more news about “{q}” on the web?","findBtn":"🔎 Search online","finding":"Searching online for news about “{q}”…","foundN":{"one":"{n} story found online about “{q}”","other":"{n} stories found online about “{q}”"},"foundNone":"Nothing found online about “{q}”. Try other words.","onlyYou":"Found on the web just for you: only you see this. Follow it to keep it in My feed.","follow":"☆ Follow “{q}”","following":"★ Following “{q}”","findLimitYou":"You have searched online a lot today, so new searches wait until tomorrow.","findLimitDay":"Online search has reached its daily maximum for the whole site. Please try again tomorrow.","findFail":"Could not search online right now. Please try again in a moment.","topicsMax":"You already follow 10 topics of your own. Remove one in My feed first.","yourTopics":"Your topics","topicsHint":"Search for anything at the top and choose Follow to add a topic of your own.","aboutFind":"Missing a topic? Search for it and look it up online with one tap; follow it and it stays in your My feed, only for you.","privacyFind":"If you search online, your search words go to this site's server, which looks them up at Bing News or Google News (they do not see who you are) and keeps the results for a few days, without who asked. Topics you follow are kept in your browser (and with your sync code if you sync). To prevent misuse, the server counts per day how often each internet address searches, translates, syncs or turns on alerts, using a scrambled code that is deleted the next day.","briefNormal":"Normal","briefSimple":"💡 Simply explained","aiSimple":"Explained simply by AI from today's headlines"};
+let UI = {};
+let plr = [null, null];
+const plural = (n) => { if (plr[0] !== lang) try { plr = [lang, new Intl.PluralRules(lang || "en")]; } catch { plr = [lang, new Intl.PluralRules("en")]; } return plr[1].select(n); };
+function word(k, n) {
+  const u = UI[k], e = EN[k];
+  let v = typeof u === "string" || (u && typeof u === "object") ? u : e;
+  if (v && typeof v === "object") v = v[plural(n)] ?? v.other;
+  if (typeof v !== "string") v = e && typeof e === "object" ? (n === 1 ? e.one : e.other) : e;
+  return typeof v === "string" ? v : k;
+}
+const fill = (s, p, how) => s.replace(/\{(\w+)\}/g, (m, x) => (Object.prototype.hasOwnProperty.call(p, x) ? how(String(p[x])) : m));
+// L: plain text (put into the page with esc or textContent); H: the same as HTML, where only <b> is kept as bold
+const L = (k, p = {}) => fill(word(k, p.n ?? 0), p, (x) => x);
+const H = (k, p = {}) => fill(esc(word(k, p.n ?? 0)).replace(/&lt;(\/?)b&gt;/g, "<$1b>"), p, esc);
+// names of kinds, crafts and topics ("n:"), badges ("b:") and tool descriptions ("t:"): English is the name itself
+const tx = (pre, x) => (typeof UI[pre + x] === "string" ? UI[pre + x] : x);
+const N = (x) => tx("n:", x);
+function readUI() {   // from this browser; true when it is the newest version
+  UI = {}; if (!lang) return true;
+  try { const s = JSON.parse(localStorage.getItem("ui:" + lang) || "null"); if (s?.d && typeof s.d === "object" && !Array.isArray(s.d)) { UI = s.d; return !!PAGE_V && s.v === PAGE_V; } } catch {}
+  return false;
+}
+async function fetchUI(l) {
+  try {
+    const r = await fetch(`/ui-${encodeURIComponent(l)}.json?v=${PAGE_V}`); if (!r.ok) return null;
+    const d = await r.json(); if (!d || typeof d !== "object" || Array.isArray(d)) return null;
+    try { localStorage.setItem("ui:" + l, JSON.stringify({ v: PAGE_V, d })); } catch {}
+    return d;
+  } catch { return null; }
+}
+async function refreshUI() {
+  const l = lang; if (readUI()) return;
+  const d = await fetchUI(l); if (!d || lang !== l) return;
+  UI = d; paintUI(); render();
+}
+// the fixed parts of the page: data-i = text, data-ih = text with bold, data-ia = aria-label, data-it = title, data-ip = placeholder
+function paintUI() {
+  for (const el of document.querySelectorAll("[data-i]")) el.textContent = L(el.dataset.i);
+  for (const el of document.querySelectorAll("[data-ih]")) el.innerHTML = H(el.dataset.ih);
+  for (const el of document.querySelectorAll("[data-ia]")) el.setAttribute("aria-label", L(el.dataset.ia));
+  for (const el of document.querySelectorAll("[data-it]")) el.title = L(el.dataset.it);
+  for (const el of document.querySelectorAll("[data-ip]")) el.placeholder = L(el.dataset.ip);
+  const o = $("#lang").options[0]; if (o) o.textContent = "🌐 " + L("original");
+  showTheme(); if (alertsEndpoint) tellSW();
+}
+async function setLang(v, announce) {
+  lang = v; try { localStorage.setItem("lang", v); } catch {} $("#lang").value = v; document.documentElement.lang = v || "en";
+  loadTr(); readUI(); paintUI(); render();
+  if (v) await refreshUI();
+  if (announce && v && lang === v) toast(H("langOn", { lang: langName() }), 9000);
+}
+
+// the overview in your language: titles and intros translated on the server (Cloudflare's translation model), once for everybody,
+// and kept in this browser too. Shown as plain text, like everything else. Dutch news stays as it is for Dutch readers.
+let tr = new Map(), trFail = new Set(), trBusy = false, trPause = 0, trT = 0;
+const trKey = () => "tr2:" + lang;
+function loadTr() {
+  tr = new Map(); trFail = new Set(); trPause = 0;
+  if (lang) try { tr = new Map(JSON.parse(localStorage.getItem(trKey()) || "[]")); } catch {}
+}
+function saveTr() { try { localStorage.setItem(trKey(), JSON.stringify([...tr].slice(-600))); } catch {} }
+// a story is known by its link plus the length of its title and intro (two stories can share a link)
+const tk = (i) => i.link + "#" + i.title.length + "#" + (i.text || "").length;
+const trOf = (i) => (lang ? tr.get(tk(i)) : null);
+const T = (i) => trOf(i)?.[0] || i.title;
+const X = (i) => trOf(i)?.[1] || i.text || "";
+const isDutch = (i) => topicsOf(i).includes("Dutch");
+// after a render: ask for what is on screen, top of the page first
+function queueTr() { clearTimeout(trT); trT = setTimeout(pumpTr, 250); }
+async function pumpTr() {
+  if (!lang || trBusy || Date.now() < trPause || !data) return;
+  trBusy = true;
+  const want = lang, by = new Map([...favItems(), ...data.items, ...allWeb()].map((i) => [tk(i), i]));
+  try {
+    for (let round = 0; round < 16 && lang === want; round++) {
+      const seen = new Set(), batch = [];
+      for (const el of document.querySelectorAll("[data-tt]")) {
+        const i = by.get(el.dataset.tt);
+        if (!i || seen.has(tk(i)) || trOf(i) || trFail.has(tk(i)) || (lang === "nl" && isDutch(i))) continue;
+        seen.add(tk(i)); batch.push(i); if (batch.length === 40) break;
+      }
+      if (!batch.length) break;
+      const r = await fetch("/api/translate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lang: want, items: batch.map((i) => [i.title, i.text || ""]) }) });
+      if (!r.ok) { trPause = Date.now() + 10 * 60e3; break; }
+      const d = await r.json(); let got = 0;
+      batch.forEach((i, n) => { const x = d.tr?.[n]; if (x === 0) trFail.add(tk(i)); else if (Array.isArray(x)) { tr.set(tk(i), [String(x[0]), String(x[1] || "")]); got++; } });
+      if (lang !== want) break;
+      if (got) { saveTr(); applyTr(); }
+      if (d.wait) { trPause = Date.now() + 15 * 60e3; break; }   // the daily maximum is reached, or the service is busy: English for now
+      if (!got) break;
+    }
+  } catch { trPause = Date.now() + 60e3; }
+  trBusy = false;
+}
+// put the translations into what is already on screen (no full redraw, so nothing jumps)
+function applyTr() {
+  const by = new Map([...favItems(), ...data.items, ...allWeb()].map((i) => [tk(i), i]));
+  for (const el of document.querySelectorAll("[data-tt]")) { const i = by.get(el.dataset.tt); if (i && trOf(i) && el.textContent !== T(i)) el.textContent = T(i); }
+  for (const el of document.querySelectorAll("[data-tx]")) { const i = by.get(el.dataset.tx); if (i && trOf(i) && el.textContent !== X(i)) el.textContent = X(i); }
+}
+// first visit with a browser in another language: offer it once
+// (asked again once since the menus are translated too; the question comes in that language)
+async function suggestLang() {
+  let asked = ""; try { asked = localStorage.getItem("langAsked2") || ""; } catch {}
+  if (lang || asked) return;
+  const nav = (navigator.language || "").toLowerCase(), code = nav.startsWith("zh") ? "zh-CN" : nav.split("-")[0];
+  const l = LANGS.find(([c]) => c && c === code); if (!l) return;
+  try { localStorage.setItem("langAsked2", "1"); } catch {}
+  const d = (await fetchUI(l[0])) || {}; if (lang) return;
+  const q = typeof d.suggest === "string" ? d.suggest : EN.suggest, yes = typeof d.yesTranslate === "string" ? d.yesTranslate : EN.yesTranslate;
+  toast(`<span lang="${l[0]}">${esc(q.replace("{lang}", l[1]))}</span> <button id="langYes" data-lang="${l[0]}" lang="${l[0]}">${esc(yes)}</button>`, 15000);
+}
+
+// ---------- search online: news about a topic of your own (only you see it) ----------
+// The site first looks in its own news. "Search online" asks this site's server, which looks the words up at Bing News (results kept an hour there).
+// Follow it and it becomes an own topic in My feed ("z:<words>"): kept in this browser (and with your sync code), looked up again after an hour.
+const term = (s) => String(s || "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}\s.+#&'-]/gu, " ").replace(/\s+/g, " ").slice(0, 60).trim();   // the same rule as on the server
+const OWN_MAX = 10, FOUND_FRESH = 60 * 60e3;
+let found = {}; try { const o = JSON.parse(localStorage.getItem("found") || "{}"); if (o && typeof o === "object" && !Array.isArray(o)) found = o; } catch {}
+let finding = new Set(), findMsg = ["", ""], ownBusy = false;
+const ownTerms = () => mine.items.filter((k) => k.startsWith("z:")).map((k) => k.slice(2));
+// the stories found for one topic, shown like the site's own: plain text, only web links, a "Web" badge
+const webItems = (t) => (Array.isArray(found[t]?.items) ? found[t].items : []).filter((i) => i && typeof i.title === "string" && WEB.test(i.link || ""))
+  .map((i) => ({ title: i.title, text: typeof i.text === "string" ? i.text : "", link: i.link, img: typeof i.img === "string" && /^https:\/\//i.test(i.img) ? i.img : "", source: String(i.source || ""), date: String(i.date || ""), kind: "News", web: t }));
+const allWeb = () => Object.keys(found).flatMap(webItems);
+// keep the topics you follow, and the last 5 other searches
+function saveFound() {
+  const own = new Set(ownTerms()), recent = Object.keys(found).filter((k) => !own.has(k)).sort((a, b) => (found[b].at || 0) - (found[a].at || 0)).slice(0, 5);
+  for (const k of Object.keys(found)) if (!own.has(k) && !recent.includes(k)) delete found[k];
+  try { localStorage.setItem("found", JSON.stringify(found)); } catch {}
+}
+async function findOnline(t, quiet = false) {
+  if (!t || finding.has(t)) return;
+  finding.add(t); if (!quiet) { findMsg = ["", ""]; render(); }
+  let msg = "";
+  try {
+    const r = await fetch("/api/find?q=" + encodeURIComponent(t), { cache: "no-store" });
+    const d = await r.json().catch(() => ({}));
+    if (Array.isArray(d.items)) { found[t] = { at: +d.at || Date.now(), items: d.items.slice(0, 40) }; saveFound(); }
+    if (d.limit === "you" || d.limit === "day") msg = L(d.limit === "day" ? "findLimitDay" : "findLimitYou");
+    else if (!Array.isArray(d.items)) msg = L("findFail");
+  } catch { msg = L("findFail"); }
+  finding.delete(t);
+  if (!quiet && msg) findMsg = [t, msg];
+  render();
+}
+// own topics: looked up again when the result is older than an hour, one after the other
+async function refreshOwn() {
+  if (ownBusy) return; ownBusy = true;
+  try { for (const t of ownTerms()) if (!found[t] || Date.now() - (found[t].at || 0) > FOUND_FRESH) await findOnline(t, true); } finally { ownBusy = false; }
+}
+function followOwn(t) {
+  const key = "z:" + t;
+  if (!t) return;
+  if (!inMine(key) && ownTerms().length >= OWN_MAX) return toast(esc(L("topicsMax")));
+  const added = !inMine(key); toggleMine(key); saveFound(); render();
+  if (added && f.scope !== MINE) toast(`${H("added", { name: mineName(key) })} <button id="mineGo">${esc(L("openMine"))}</button>`);
+}
+// the box above the stories while you search: look it up online, what was found, follow it
+function findHTML(t, localN) {
+  const msg = findMsg[0] === t && findMsg[1] ? `<p class="smsg">${esc(findMsg[1])}</p>` : "";
+  if (finding.has(t)) return `<div class="st"><span>${esc(L("finding", { q: t }))}</span></div>`;
+  if (found[t]) {
+    const n = webItems(t).length, on = inMine("z:" + t);
+    return `<div class="st"><b>${esc(n ? L("foundN", { n, q: t }) : L("foundNone", { q: t }))}</b><button id="findFollow" class="${on ? "on" : ""}">${esc(L(on ? "following" : "follow", { q: t }))}</button></div><p class="small">${esc(L("onlyYou"))}</p>${msg}`;
+  }
+  return `<div class="st"><span>${esc(L(localN < 5 ? "findFew" : "findAlso", { q: t }))}</span><button id="findGo" class="${localN < 5 ? "pri" : ""}">${esc(L("findBtn"))}</button></div>${msg}`;
+}
+
+// ---------- new since your last visit (kept in this browser only) ----------
+let prevVisit = "", onlyNew = false;
+try {
+  prevVisit = sessionStorage.getItem("prevVisit") || "";
+  if (!prevVisit) { prevVisit = localStorage.getItem("lastVisit") || new Date().toISOString(); sessionStorage.setItem("prevVisit", prevVisit); }
+  localStorage.setItem("lastVisit", new Date().toISOString());
+} catch {}
+const isNew = (i) => !!(prevVisit && i.date && i.date > prevVisit);
+
+// ---------- trending: the same story at several sources ----------
+// one card per story (the one with a picture, or the newest); the 🔥 button lists all sources
+function onePerStory(list) {
+  const rep = new Map();
+  for (const i of list) if (i.c) { const r = rep.get(i.c); if (!r || (!r.img && i.img)) rep.set(i.c, i); }
+  return list.filter((i) => !i.c || rep.get(i.c) === i);
+}
+const heat = (i) => (i.n > 1 && i.c ? `<button class="heat" data-cluster="${esc(i.c)}" title="${esc(L("sameStory", { n: i.n }))}">${esc(L("nSources", { n: i.n }))}</button>` : "");
+// the player and the list of sources lie on top of the page: the back button closes them, instead of leaving the site
+let layer = false, leaving = false;
+function pushLayer() { leaving = false; if (!layer) { layer = true; history.pushState(null, ""); } }
+function popLayer() { if (layer) { layer = false; leaving = true; history.back(); } }   // closed with a button: take the extra step out again
+addEventListener("popstate", () => {
+  if (!layer && !leaving) return;
+  layer = leaving = false;
+  if (!$("#player").hidden) closePlayer();
+  if (!$("#sheet").hidden) closeSheet();
+  if (written !== null && location.hash !== written) writeHash();   // filters chosen in the meantime stay
+});
+function openSheet(c) {
+  const list = data.items.filter((i) => i.c === c); if (!list.length) return;
+  $("#sheetTitle").textContent = L("coverStory", { n: list[0].n });
+  $("#sheetList").innerHTML = list.map((i) => `<li><a href="${esc(linkOf(i))}" target="_blank" rel="noopener" data-tt="${esc(tk(i))}">${esc(T(i))}</a><span>${esc(i.source)} · ${ago(i.date)}</span></li>`).join("");
+  $("#sheet").hidden = false; document.body.classList.add("noscroll"); $("#sheetClose").focus(); pushLayer();
+}
+function closeSheet() { $("#sheet").hidden = true; if ($("#player").hidden) document.body.classList.remove("noscroll"); popLayer(); }
+
+// ---------- rising tools, tool pages and today's top stories ----------
+const DAY = 864e5;
+let statsMemo = [null, null];
+function toolStats() {   // per tool: stories this week, the week before, and per day for the last 14 days (all news)
+  if (statsMemo[0] === data) return statsMemo[1];
+  const now = Date.now(), st = {};
+  for (const i of data.items) {
+    if (!i.date) continue; const age = (now - Date.parse(i.date)) / DAY; if (age >= 14 || age < 0) continue;
+    for (const t of toolsOf(i)) { const s = (st[t] ??= { week: 0, prev: 0, days: Array(14).fill(0) }); if (age < 7) s.week++; else s.prev++; s.days[13 - Math.floor(age)]++; }
+  }
+  statsMemo = [data, st]; return st;
+}
+const growth = (s) => Math.round(((s.week - s.prev) / Math.max(s.prev, 1)) * 100);
+// how much more than last week; "new" when it was (almost) not in the news last week (no silly numbers like +4900%)
+const growthLabel = (s) => (s.prev < 2 ? (s.week ? L("upNew") : "–") : `${s.week >= s.prev ? "↑" : "↓"} ${Math.abs(growth(s))}%`);
+function rising(pool, n = 5) {
+  const st = toolStats(), here = new Set(pool.flatMap(toolsOf));
+  return Object.entries(st).filter(([t, s]) => here.has(t) && (f.scope !== "creative" || !GENERAL.includes(t)) && s.week >= 5 && s.week > s.prev * 1.3)
+    .sort((a, b) => b[1].week / Math.max(b[1].prev, 2) - a[1].week / Math.max(a[1].prev, 2) || b[1].week - a[1].week).slice(0, n);
+}
+const spark = (days) => { const m = Math.max(1, ...days); return `<svg class="spark" viewBox="0 0 70 22" aria-hidden="true">${days.map((d, k) => { const h = Math.max(1.5, (d / m) * 22); return `<rect x="${k * 5}" y="${22 - h}" width="4" height="${h}" rx="1"/>`; }).join("")}</svg>`; };
+// the biggest stories of today: most sources first, launches count extra, newer goes first; one per story (as on the server)
+function topToday(pool) {
+  const now = Date.now();
+  const score = (i) => (i.n || 1) * 2 + (kindOf(i) === "New models" ? 3 : 0) + (i.img ? 1 : 0) - (now - Date.parse(i.date)) / 3600e3 / 12;
+  for (const hours of [24, 36, 72]) {
+    const list = pool.filter((i) => i.date && now - Date.parse(i.date) < hours * 3600e3 && ["New models", "News", "Industry"].includes(kindOf(i)));
+    const seen = new Set(), out = [];
+    for (const i of list.sort((a, b) => score(b) - score(a))) { const k = i.c || i.link; if (seen.has(k)) continue; seen.add(k); out.push(i); if (out.length === 10) break; }
+    if (out.length >= 6 || hours === 72) return out;
+  }
+}
+// the AI summary comes from the server (Creative and All AI news); while it loads, three grey lines.
+// "Simply explained": the same news in plain words, for people who do not follow AI (your choice is remembered in this browser)
+const briefs = {};
+let simple = false; try { simple = localStorage.getItem("simple") === "1"; } catch {}
+const briefKey = (sc) => sc + ":" + lang + (simple ? ":s" : "");
+async function loadBrief(sc) {
+  const k = briefKey(sc); if (k in briefs) return; briefs[k] = { loading: true };
+  try { const r = await fetch("/api/briefing?scope=" + sc + (lang ? "&lang=" + encodeURIComponent(lang) : "") + (simple ? "&style=simple" : ""), { cache: "no-store" }); briefs[k] = r.ok ? await r.json() : {}; } catch { briefs[k] = {}; }
+  render();
+}
+let todayMore = false;
+const todayKey = () => new Date().toISOString().slice(0, 10);
+const todayClosed = () => { try { return localStorage.getItem("todayClosed") === todayKey(); } catch { return false; } };
+function todayHTML(pool) {
+  const sc = f.scope === ALL ? "all" : f.scope === "creative" ? "creative" : "", b = sc ? briefs[briefKey(sc)] : null;
+  const by = new Map(data.items.map((i) => [i.link, i]));
+  let top = b?.links?.length ? b.links.map((l) => by.get(l)).filter((i) => i && ms(i)) : [];
+  if (top.length < 3) top = topToday(pool);
+  if (!top.length) return "";
+  const title = esc(L(f.scope === ALL ? "todayAI" : f.scope === MINE ? "todayMine" : "todayCreative"));
+  if (todayClosed()) return `<div class="st"><span>☀️ ${title}</span><button class="lnk" id="todayOpen">${esc(L("show"))}</button></div>`;
+  const text = b?.loading ? '<div class="tsum"><p class="brief loading"><span></span><span></span><span></span></p></div>'
+    : b?.text ? `<div class="tsum"><p class="brief" title="${esc(L(simple ? "aiSimple" : "aiSummary"))}">${esc(b.text)}</p><span class="ainote">${esc(L(simple ? "aiSimple" : "aiSummary"))}${b.lang ? " · " + esc(L("translated")) : ""} · ${esc(L("checkOriginals"))}</span></div>` : "";
+  const seg = sc ? `<span class="seg" role="group"><button data-simple="0" class="${simple ? "" : "on"}" aria-pressed="${!simple}">${esc(L("briefNormal"))}</button><button data-simple="1" class="${simple ? "on" : ""}" aria-pressed="${simple}">${esc(L("briefSimple"))}</button></span>` : "";
+  const rise = rising(pool), firstN = wide.matches ? 5 : 3;   // a phone shows 3, so the news itself starts soon
+  return `<div class="st"><b>☀️ ${title}</b><span class="small">${esc(new Date().toLocaleDateString(lang || "en-GB", { weekday: "long", day: "numeric", month: "long" }))}</span>${seg}<button class="lnk close" id="todayClose">${esc(L("hideToday"))}</button></div><div class="tcols">${text}<div class="ttop">
+    <ol class="tlist">${top.slice(0, todayMore ? 10 : firstN).map((i) => `<li><a href="${esc(linkOf(i))}" target="_blank" rel="noopener" data-tt="${esc(tk(i))}">${esc(T(i))}</a><span>${heat(i)}${i.n > 1 ? " · " : ""}${esc(i.source)} · ${ago(i.date)}</span></li>`).join("")}</ol>
+    ${top.length > firstN ? `<button class="lnk" id="todayMore">${esc(todayMore ? L("showFewer") : L("showAll", { n: top.length }))}</button>` : ""}</div></div>
+    ${rise.length ? `<div class="rise"><span class="lbl">${esc(L("rising"))}</span>${rise.map(([t, s]) => `<button class="chip" data-tool="${slug(t)}">${esc(t)} <span class="up">${esc(growthLabel(s))}</span></button>`).join("")}</div>` : ""}`;
+}
+// a page per tool: what it is, how much it is in the news, the latest launch
+// what each tool is and its official site: public/tools.json (the server uses it too, for the simple summary); put in here when the site is built
+const TOOL_INFO = /*TOOLS*/{};
+const showTool = () => f.tool && f.tool !== slug(BOTH) && f.scope !== FAV;
+function toolHTML() {
+  const name = toolName(f.tool), info = TOOL_INFO[name], st = toolStats()[name] || { week: 0, prev: 0, days: Array(14).fill(0) }, g = growth(st);
+  const latest = data.items.find((i) => kindOf(i) === "New models" && toolsOf(i).includes(name)), key = "t:" + f.tool, on = inMine(key);
+  return `<div class="st"><b class="tname">${esc(name)}</b>${info ? `<span class="tby">${esc(tx("t:", name) === name ? info[0] : tx("t:", name))}</span>` : ""}${info?.[1] ? `<a class="lnk" href="${info[1]}" target="_blank" rel="noopener">${esc(L("officialSite"))}</a>` : ""}</div>
+    <div class="tstats"><div><b>${st.week}</b><span>${esc(L("storiesWeek"))}</span></div><div><b class="${st.prev < 2 ? (st.week ? "up" : "") : g > 0 ? "up" : g < 0 ? "down" : ""}">${esc(growthLabel(st))}</b><span>${esc(L("vsLastWeek"))}</span></div><div class="sp">${spark(st.days)}<span>${esc(L("last14"))}</span></div></div>
+    ${latest ? `<p class="small">${esc(L("latestLaunch"))} <a href="${esc(linkOf(latest))}" target="_blank" rel="noopener" data-tt="${esc(tk(latest))}">${esc(T(latest))}</a> · ${ago(latest.date)}</p>` : ""}
+    <div class="sf2"><button class="${on ? "on" : ""}" data-addmine="${esc(key)}">${esc(L(on ? "inMine" : "addMine"))}</button><button id="alertTool" data-key="${esc(key)}">${esc(L(alertsEndpoint && on ? "alertsOn" : "alertMe"))}</button></div>`;
+}
+
+// ---------- watch mode: YouTube videos inside the site, one after the other ----------
+let pl = { list: [], k: 0, player: null }, ytApi = null, lastList = [];
+// only a real YouTube address, and only a real video id (11 letters, digits, - and _): it goes into the player's address
+const vidOf = (link) => { try { const u = new URL(link); if (!/(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be)$/i.test(u.hostname)) return "";
+  const id = /youtu\.be$/i.test(u.hostname) ? u.pathname.slice(1) : u.searchParams.get("v") || (u.pathname.match(/\/(shorts|embed|live)\/([\w-]+)/) || [])[2] || "";
+  return /^[\w-]{11}$/.test(id) ? id : ""; } catch { return ""; } };
+function loadYT() {
+  return (ytApi ??= new Promise((res, rej) => {
+    if (window.YT?.Player) return res(window.YT);
+    window.onYouTubeIframeAPIReady = () => res(window.YT);
+    const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.onerror = () => rej(new Error("no api")); document.head.append(s);
+    setTimeout(() => rej(new Error("timeout")), 8000);
+  }).catch((e) => { ytApi = null; throw e; }));
+}
+function openPlayer(list, start) {
+  pl.list = list.filter((i) => isYT(i) && vidOf(i.link)); if (!pl.list.length) return;
+  pl.k = Math.max(0, pl.list.findIndex((i) => i.link === start));
+  $("#player").hidden = false; document.body.classList.add("noscroll"); pushLayer();
+  playAt(pl.k);
+}
+async function playAt(k) {
+  if (k < 0 || k >= pl.list.length) return;
+  pl.k = k; const it = pl.list[k], id = vidOf(it.link);
+  $("#pTitle").textContent = T(it); $("#pSrc").textContent = `${it.source.replace(/ · YouTube$/, "")} · ${ago(it.date)} · ${L("ofN", { k: k + 1, n: pl.list.length })}`; $("#pOpen").href = it.link;
+  $("#pList").innerHTML = pl.list.map((i, n) => `<li class="${n === k ? "on" : ""}"><button data-pk="${n}"><img src="${esc(i.img || `https://i.ytimg.com/vi/${vidOf(i.link)}/mqdefault.jpg`)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span><b data-tt="${esc(tk(i))}">${esc(T(i))}</b><small>${esc(i.source.replace(/ · YouTube$/, ""))} · ${ago(i.date)}</small></span></button></li>`).join("");
+  $("#pList .on")?.scrollIntoView({ block: "nearest" });
+  try {
+    const YT = await loadYT(); if ($("#player").hidden) return;
+    if (pl.player?.loadVideoById) pl.player.loadVideoById(id);
+    else pl.player = new YT.Player("pFrame", { host: "https://www.youtube-nocookie.com", videoId: id, playerVars: { autoplay: 1, rel: 0, playsinline: 1 },
+      events: { onStateChange: (e) => { if (e.data === 0) playAt(pl.k + 1); }, onError: () => setTimeout(() => playAt(pl.k + 1), 1200) } });
+  } catch {   // without YouTube's player script: a plain embed (then the next video does not start by itself)
+    $(".pframe").innerHTML = `<iframe id="pFrame" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(L("video"))}"></iframe>`;
+  }
+}
+function closePlayer() {
+  try { pl.player?.destroy?.(); } catch {} pl.player = null;
+  $(".pframe").innerHTML = '<div id="pFrame"></div>'; $("#player").hidden = true;
+  if ($("#sheet").hidden) document.body.classList.remove("noscroll");
+  popLayer();
+}
+
+// ---------- alerts: a notification on your phone or computer when something launches that fits My feed ----------
+const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+let alertsEndpoint = ""; try { alertsEndpoint = localStorage.getItem("alerts") || ""; } catch {}
+const b64uBytes = (s) => { const b = atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)); return Uint8Array.from(b, (c) => c.charCodeAt(0)); };
+// the service worker also gets the words for the notification, in your language
+async function tellSW() { try { const reg = await navigator.serviceWorker?.ready; reg?.active?.postMessage({ type: "mine", mine, ui: { lang: lang || "en", one: L("swOne"), more: UI.swMore || EN.swMore } }); } catch {} }
+const sendSub = (endpoint) => fetch("/api/push/sub", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ endpoint, mine }) });
+let alertTimer = 0;
+function alertsSoon() { if (!alertsEndpoint) return; clearTimeout(alertTimer); alertTimer = setTimeout(() => { sendSub(alertsEndpoint).catch(() => {}); tellSW(); }, 2000); }
+async function enableAlerts() {
+  if (!pushOK()) return toast(/iPhone|iPad|iPod/.test(navigator.userAgent) ? H("iphone") : esc(L("noNotify")), 15000);
+  if ((await Notification.requestPermission()) !== "granted") return toast(esc(L("blocked")), 9000);
+  try {
+    const reg = await navigator.serviceWorker.register("/sw.js"); await navigator.serviceWorker.ready;
+    const { key } = await (await fetch("/api/push/key")).json();
+    const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(key) }));
+    if (!(await sendSub(sub.endpoint)).ok) throw new Error("server");
+    alertsEndpoint = sub.endpoint; try { localStorage.setItem("alerts", alertsEndpoint); } catch {}
+    tellSW();
+    toast(esc(L(mine.items.length ? "alertsOnMine" : "alertsOnAll")), 9000);
+  } catch { toast(esc(L("alertsFail"))); }
+  render();
+}
+async function disableAlerts() {
+  try { await fetch("/api/push/sub", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ endpoint: alertsEndpoint }) }); } catch {}
+  try { const sub = await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription(); await sub?.unsubscribe(); } catch {}
+  alertsEndpoint = ""; try { localStorage.removeItem("alerts"); } catch {}
+  toast(esc(L("alertsAreOff"))); render();
+}
+
+// saved in another tab of the same browser: show it here too
+addEventListener("storage", (e) => {
+  if (e.key === "favs") { try { setFavs(JSON.parse(e.newValue || "[]"), false); } catch {} render(); }
+  if (e.key === "sync") { try { sync = JSON.parse(e.newValue || "null"); } catch { sync = null; } render(); }
+  if (e.key === "mine") { try { mine = JSON.parse(e.newValue) || mine; } catch {} render(); }
+});
+
+// filters live in the address, e.g. #all-ai-news,new-models,claude or #tutorials,video,kling,this-month
+// the page an address without a page name opens: All AI news for a topic or a chatbot (like #claude from the previous version),
+// otherwise the home page (Creative, or My feed if you chose that)
+// (a page per topic is always Creative or All AI news, also for who opens the site on My feed)
+const implied = (home = homeScope()) => (f.topic || GS.includes(f.tool) ? ALL : home);
+function readHash() {
+  ownPage = !!PAGE && location.pathname !== "/" && location.hash.length < 2;
+  f = blank(); let scope = "", when = ownPage ? PAGE_W : "7";
+  let raw = ownPage ? PAGE : location.hash.slice(1); try { raw = decodeURIComponent(raw); } catch {}   // a broken link must not stop the page
+  for (let s of raw.toLowerCase().split(",")) {
+    s = s in ALIAS ? ALIAS[s] : s; if (!s) continue;
+    if (s.startsWith("sync-")) { pendingCode = s.slice(5); scope = FAV; continue; }   // a sync link: #favorites,sync-k7qm2xpd9a
+    if (s === ALL || s === "creative" || s === FAV || s === MINE) scope = s;
+    else if (s in WHEN) when = WHEN[s];
+    else if (s === "community") f.maker = "*";   // everything that makers sent in themselves
+    else if (s[0] === "@") f.maker = s.replace(/[^a-z0-9._-]/g, "");
+    else if (KS.includes(s) || s === LEARN) f.kind = s; else if (CS.includes(s)) f.craft = s; else if (TS.includes(s)) f.topic = s; else f.tool = slug(s);   // only letters, digits and dashes: nothing from a link can end up in the page as code
+  }
+  f.scope = scope || implied(ownPage ? "creative" : homeScope());
+  if (f.scope === "creative") f.topic = "";
+  $("#when").value = when;
+  ghosts = [];
+}
+function writeHash() {
+  const w = Object.keys(WHEN).find((k) => WHEN[k] === $("#when").value) || "";
+  const key = (home, w) => [f.scope === implied(home) ? "" : f.scope, f.kind !== "all" ? f.kind : "", f.craft, f.topic, f.tool, f.maker && (f.maker === "*" ? "community" : "@" + f.maker), w].filter(Boolean).join(",");
+  ownPage = !!PAGE && $("#when").value === PAGE_W && key("creative", "") === PAGE;
+  const p = ownPage ? "" : key(homeScope(), w);
+  written = p ? "#" + p : "";
+  // on a page per topic the address stays /kling/ while its own filter is on; another filter goes to /#... (the topic page's text then hides)
+  history.replaceState(null, "", ownPage ? CANON : PAGE ? "/" + written : written || location.pathname + location.search);
+  save();
+}
+// the last filters of this tab, so a refresh always comes back to them (also in browsers that drop the # part when reloading)
+function save() { try { sessionStorage.setItem("state", JSON.stringify({ path: location.pathname, hash: location.hash, q: $("#q").value })); } catch {} }
+function restore() {
+  const nav = performance.getEntriesByType?.("navigation")?.[0]?.type;
+  if (nav !== "reload" && nav !== "back_forward") return;
+  let s = null; try { s = JSON.parse(sessionStorage.getItem("state") || "null"); } catch {}
+  if (!s || (s.path || "/") !== location.pathname) return;   // the filters of another page (/kling/) are not for this one
+  if (s.hash !== location.hash) history.replaceState(null, "", s.hash || location.pathname + location.search);
+  $("#q").value = s.q || "";
+}
+const mk = (i) => f.kind === "all" || (f.kind === LEARN ? !!i.learn : slug(kindOf(i)) === f.kind);
+const mc = (i) => !f.craft || craftsOf(i).some((c) => slug(c) === f.craft);
+const mp = (i) => !f.topic || topicsOf(i).some((t) => slug(t) === f.topic);
+const hasTool = (i, s) => s === slug(BOTH) ? toolsOf(i).some((t) => t === "Claude" || t === "ChatGPT") : toolsOf(i).some((t) => slug(t) === s);
+const mm = (i) => !f.maker || (f.maker === "*" ? !!i.m : i.m?.toLowerCase() === f.maker);
+const mt = (i) => (!f.tool || hasTool(i, f.tool)) && mm(i);
+const toolName = (s) => { if (s === slug(BOTH)) return BOTH; for (const i of data.items) for (const t of toolsOf(i)) if (slug(t) === s) return t; return s; };
+// My feed: a story belongs in it when it is about any of your choices
+const matchMine = (i) => mine.items.some((key) => {
+  const t = key[0], s = key.slice(2);
+  return t === "k" ? slug(kindOf(i)) === s : t === "c" ? craftsOf(i).some((c) => slug(c) === s) : t === "p" ? topicsOf(i).some((x) => slug(x) === s)
+    : t === "z" ? i.web === s || (i.title + " " + (i.text || "")).toLowerCase().includes(s) : hasTool(i, s);   // an own topic: found for it online, or the words in the story
+});
+const mineName = (key) => { if (key[0] === "z") return "🔎 " + key.slice(2); const t = key[0], s = key.slice(2), list = t === "k" ? KINDS : t === "c" ? CRAFTS : t === "p" ? TOPICS : null; const n = list ? list.find((x) => slug(x) === s) : toolName(s); return n ? (list ? N(n) : n) : s; };
+// which page: Creative = creative stories, My feed = your choices, All AI news and Favorites = everything
+const ms = (i) => (f.scope === "creative" ? isCr(i) : f.scope === MINE ? matchMine(i) : true);
+
+async function load(q = "") {
+  try { data = await (await fetch("/news.json" + q, { cache: "no-cache" })).json(); } catch { if (!data) $("#info").textContent = L("loadFail"); return; }
+  // a newer version of the site is out and this browser showed an old copy of the page: load the new one (once)
+  if (data.v && PAGE_V && data.v !== PAGE_V) {
+    let done = ""; try { done = sessionStorage.getItem("reloadedFor") || ""; } catch {}
+    if (done !== data.v) { try { sessionStorage.setItem("reloadedFor", data.v); } catch {} location.reload(); return; }
+  }
+  render();
+  if (ownTerms().length) refreshOwn();
+  if (data.busy) load("?wait");          // local server is fetching new stories: update when done
+}
+function card(i, n) {
+  const [bl, bc] = i.web ? ["Web", "k-web"] : BADGE[kindOf(i)] || BADGE.News, badge = esc(tx("b:", bl));
+  const tools = toolsOf(i).slice(0, 4), crafts = craftsOf(i).slice(0, 2), yt = i.yt || / · YouTube$/.test(i.source);
+  const topics = f.scope !== "creative" ? topicsOf(i).filter((t) => t !== "YouTube").slice(0, crafts.length ? 1 : 2) : [];
+  const fv = favLinks.has(i.link), fl = esc(L(fv ? "unfav" : "fav"));
+  return `<article class="item">
+    <button class="fav ${fv ? "on" : ""}" data-fav="${esc(i.link)}" aria-pressed="${fv}" aria-label="${fl}" title="${fl}">${HEART}</button>
+    <a class="pic ${i.img ? "" : "none"}" href="${esc(linkOf(i))}" target="_blank" rel="noopener" ${yt ? `data-play="${esc(i.link)}" title="${esc(L("playHere"))}"` : ""}>${i.img ? `<img src="${esc(i.img)}" loading="${n < 6 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer" alt="">` : ""}<span class="ph">${esc(i.source.replace(/ · YouTube$/, ""))}</span><span class="badge ${bc}">${badge}</span>${yt ? '<span class="play" aria-hidden="true"></span>' : ""}</a>
+    <div class="txt">
+      <div class="meta">${f.scope !== FAV && isNew(i) ? `<span class="nd" title="${esc(L("newSince"))}"></span>` : ""}${i.m ? `<a class="mk" href="/@${encodeURIComponent(i.m)}"><b>${esc(i.source)}</b></a>` : `<b>${esc(i.source)}</b>`} · ${ago(i.date)}${i.n > 1 ? " · " + heat(i) : ""}${i.feed === "Submitted" ? ` · <a href="/submit/#report">${esc(L("report"))}</a>` : ""}</div>
+      <h2 class="title"><a href="${esc(linkOf(i))}" target="_blank" rel="noopener" data-tt="${esc(tk(i))}">${esc(T(i))}</a></h2>
+      ${i.text ? `<p class="text" data-tx="${esc(tk(i))}">${esc(X(i))}</p>` : ""}
+      ${tools.length || crafts.length || topics.length ? `<div class="tags">${tools.map((t) => `<button class="tg" data-tool="${slug(t)}">${esc(t)}</button>`).join("")}${crafts.map((c) => `<button class="tg cr" data-craft="${slug(c)}">${esc(N(c))}</button>`).join("")}${topics.map((t) => `<button class="tg cr" data-topic="${slug(t)}">${esc(N(t))}</button>`).join("")}</div>` : ""}
+    </div>
+  </article>`;
+}
+
+function render() {
+  if (!data) return;
+  const q = $("#q").value.trim().toLowerCase(), days = +$("#when").value, fav = f.scope === FAV;
+  const okTime = (i) => !days || (i.date && Date.now() - new Date(i.date) < days * 864e5);
+  const words = q.split(/\s+/), hasAll = (t) => words.every((w) => t.includes(w));   // every word you type, in any order
+  const okSrcQ = (i) => (!q || hasAll((i.title + " " + i.text + " " + (lang && trOf(i) ? T(i) + " " + X(i) + " " : "") + i.source + " " + toolsOf(i).join(" ") + " " + topicsOf(i).join(" ")).toLowerCase()));
+  // favorites: everything you saved, however old (the time filter does not apply)
+  $("#when").disabled = fav;
+  // own topics (Search online) in My feed, and what was found online for the words you search now; never a story twice
+  const local = new Set(data.items.map((i) => i.link)), byDate = (a, b) => (b.date || "").localeCompare(a.date || "");
+  const uniq = (list) => { const m = new Map(); for (const i of list) if (!local.has(i.link) && !m.has(i.link)) m.set(i.link, i); return [...m.values()]; };
+  const webMine = !fav && mine.items.length ? uniq(ownTerms().flatMap(webItems)) : [];
+  const qt = term(q), webQ = !fav && qt.length >= 2 && found[qt] ? webItems(qt) : [];
+  const base = fav ? favItems().filter(okSrcQ) : (f.scope === MINE && webMine.length ? [...data.items, ...webMine].sort(byDate) : data.items).filter((i) => okTime(i) && okSrcQ(i));
+  // the numbers on each button: how many stories you get when you click it (with the other filters kept)
+  const sc = { creative: 0, [ALL]: 0, [MINE]: 0, [FAV]: favs.length }, kc = {}, cc = {}, pc = {}, tc = {}, com = f.maker === "*", own = com || f.kind === LEARN;
+  for (const i of data.items) if (okTime(i) && okSrcQ(i) && mk(i) && mc(i) && mp(i) && mt(i)) { sc[ALL]++; if (isCr(i)) sc.creative++; if (mine.items.length && matchMine(i)) sc[MINE]++; }
+  for (const i of webMine) if (okTime(i) && okSrcQ(i) && mk(i) && mc(i) && mp(i) && mt(i)) sc[MINE]++;
+  for (const i of base) {
+    const a = mk(i), b = mc(i), p = mp(i), c = mt(i);
+    if (!ms(i)) continue;
+    if (b && p && (own ? (!f.tool || hasTool(i, f.tool)) && Date.now() - new Date(i.date) < 7 * 864e5 : c)) { kc.all = (kc.all || 0) + 1; const k = slug(kindOf(i)); kc[k] = (kc[k] || 0) + 1; }
+    if (!mm(i)) continue;
+    if (a && p && c) for (const x of craftsOf(i)) cc[x] = (cc[x] || 0) + 1;
+    if (a && b && c) for (const x of topicsOf(i)) pc[x] = (pc[x] || 0) + 1;
+    if (a && b && p) { const ts = toolsOf(i); for (const x of ts) tc[x] = (tc[x] || 0) + 1; if (ts.includes("Claude") || ts.includes("ChatGPT")) tc[BOTH] = (tc[BOTH] || 0) + 1; }
+  }
+  const scName = (s, n) => (s === MINE ? STAR + esc(L(n)) : s === FAV ? HEART + `<b class="sl">${esc(L(n))}</b>` : esc(L(n)));
+  $("#scope").innerHTML = SCOPES.map(([s, n]) => `<button class="${f.scope === s ? "on" : ""} ${s === FAV ? "sf" : s === MINE ? "sm" : ""}" data-scope="${s}" ${s === FAV ? `aria-label="${esc(L(n))}"` : ""}>${scName(s, n)}<span>${s === MINE && !mine.items.length ? "+" : sc[s]}</span></button>`).join("");
+  // Learn AI video (this month) and Community (everything) are tabs with a page of their own: choosing another tab leaves them
+  const ownTab = (on, page, name, n) => (n && f.scope !== FAV && f.scope !== MINE ? `<a class="tab ${on ? "on" : ""}" href="/${page}/">${esc(L(name))}${data.partial ? "" : `<span>${n}</span>`}</a>` : "");
+  const ownTabs = ownTab(f.kind === LEARN && !com, LEARN, "learnVideo", data.items.filter((i) => i.learn && Date.now() - new Date(i.date) < 30 * 864e5).length) + ownTab(com, "community", "community", data.items.filter((i) => i.m).length);
+  $("#kinds").innerHTML = KINDS.map((k, n) => { const s = slug(k); return `<button class="tab ${f.kind === s && !com ? "on" : ""}" data-kind="${s}">${esc(N(k))}<span>${kc[s] || 0}</span></button>` + (n ? "" : ownTabs); }).join("");
+  $("#crafts").innerHTML = `<span class="lbl">${esc(L("craft"))}</span>` + CRAFTS.map((c) => `<button class="chip ${f.craft === slug(c) ? "on" : ""}" data-craft="${slug(c)}">${esc(N(c))}<span>${cc[c] || 0}</span></button>`).join("");
+  $("#topics").hidden = f.scope === "creative" || (!Object.keys(pc).length && !f.topic);
+  $("#topics").innerHTML = `<span class="lbl">${esc(L("topic"))}</span>` + TOPICS.filter((t) => pc[t] || f.topic === slug(t)).map((t) => `<button class="chip ${f.topic === slug(t) ? "on" : ""}" data-topic="${slug(t)}">${esc(N(t))}<span>${pc[t] || 0}</span></button>`).join("");
+  // tools: under All AI news Claude, ChatGPT and Claude / ChatGPT first; then the ones in My feed (★), then the most talked about
+  const fol = mineTools();
+  let tools = Object.keys(tc).filter((t) => t !== BOTH).sort((a, b) => tc[b] - tc[a] || GENERAL.includes(a) - GENERAL.includes(b));
+  tools = [...tools.filter((t) => fol.includes(slug(t))), ...tools.filter((t) => !fol.includes(slug(t)))];
+  if (f.scope === ALL) { const pin = PIN.filter((t) => tc[t]); tools = [...pin, ...tools.filter((t) => !pin.includes(t))]; }
+  if (f.tool && !tools.some((t) => slug(t) === f.tool)) tools.unshift(toolName(f.tool));
+  const LIMIT = 16, cut = wide.matches && !moreTools && tools.length > LIMIT + 2;
+  const vis = cut ? tools.slice(0, LIMIT) : tools;
+  if (cut && f.tool && !vis.some((t) => slug(t) === f.tool)) vis.push(toolName(f.tool));
+  $("#tools").innerHTML = `<span class="lbl">${esc(L("tool"))}</span>` + vis.map((t) => `<button class="chip ${slug(t) === f.tool ? "on" : ""}" data-tool="${slug(t)}">${fol.includes(slug(t)) ? "★ " : ""}${esc(t)}<span>${tc[t] || 0}</span></button>`).join("")
+    + (wide.matches && tools.length > LIMIT + 2 ? `<button class="chip more" id="moreTools">${esc(moreTools ? L("fewerTools") : L("moreTools", { n: tools.length - LIMIT }))}</button>` : "");
+
+  let all = base.filter((i) => ms(i) && mk(i) && mc(i) && mp(i) && mt(i));
+  // the same story at several sources: one card (not in Favorites, where you saved them yourself)
+  if (!fav) all = onePerStory(all);
+  // searching: the box to look it up online, and what was found online among the stories (whatever their date)
+  const localN = all.length;
+  if (webQ.length) { const have = new Set(all.map((i) => i.link)); all = [...all, ...webQ.filter((i) => !have.has(i.link))].sort(byDate); }
+  const fb = $("#findBox"), showFind = !fav && qt.length >= 2; fb.hidden = !showFind;
+  if (showFind) { const h = findHTML(qt, localN); if (fb.dataset.h !== h) { fb.innerHTML = h; fb.dataset.h = h; } }
+  const newCount = fav ? 0 : all.filter(isNew).length;
+  if (onlyNew && !fav) all = all.filter(isNew);
+  lastList = all;
+  // out this week: the newest launches (only on the "All" tab)
+  const rel = !fav && f.kind === "all" && !q && !onlyNew ? onePerStory(data.items.filter((i) => ms(i) && kindOf(i) === "New models" && i.date && Date.now() - new Date(i.date) < 7 * 864e5 && mc(i) && mp(i) && mt(i))).slice(0, 14) : [];
+  $("#rel").hidden = !rel.length;
+  // a tool page on top when one tool is chosen
+  const tb = $("#toolBox"); tb.hidden = !showTool(); if (showTool()) tb.innerHTML = toolHTML();
+  // today's briefing on top of the main pages (not when you filter or search)
+  $("#subLine").hidden = (f.kind !== "showcases" && f.maker !== "*") || ownPage;   // (the page /showcases/ has this link in its intro)
+  const td = $("#todayBox"), showToday = !fav && f.kind === "all" && !f.craft && !f.topic && !f.tool && !f.maker && !q && !onlyNew && (f.scope !== MINE || mine.items.length);
+  if (showToday && f.scope !== MINE) loadBrief(f.scope === ALL ? "all" : "creative");
+  const th = showToday ? todayHTML(data.items.filter((i) => ms(i) && okTime(i))) : "";
+  td.hidden = !th; td.classList.toggle("slim", !!th && todayClosed()); if (th && td.dataset.h !== th) { td.innerHTML = th; td.dataset.h = th; }
+  // Favorites: the sync box on top (only rebuilt when it changes, so typing a code is not interrupted)
+  const sb = $("#syncBox"); sb.hidden = !fav; sb.classList.toggle("slim", syncSlim());
+  if (fav) { const h = syncHTML(); if (sb.dataset.h !== h) { const typed = $("#syncIn")?.value || ""; sb.innerHTML = h; sb.dataset.h = h; if ($("#syncIn")) $("#syncIn").value = typed; } }
+  // My feed: what you follow, or the screen to choose it
+  const mf = f.scope === MINE, mb = $("#mineBox"); mb.hidden = !mf;
+  if (mf) { const h = mineHTML(); if (mb.dataset.h !== h) { mb.innerHTML = h; mb.dataset.h = h; } }
+  $("#strip").innerHTML = rel.map((i) => { const t = toolsOf(i).find((x) => !GENERAL.includes(x)) || toolsOf(i)[0] || i.source.replace(/ · YouTube$/, ""); return `<a class="rc" href="${esc(linkOf(i))}" target="_blank" rel="noopener"><span class="top"><span class="badge k-new">${esc(tx("b:", "New"))}</span><b>${esc(t)}</b></span><span class="rt" data-tt="${esc(tk(i))}">${esc(T(i))}</span><span class="rm">${esc(i.source)} · ${ago(i.date)}</span></a>`; }).join("");
+
+  const items = all.slice(0, shown);
+  $("#list").className = view;
+  document.querySelectorAll(".view button").forEach((b) => b.classList.toggle("on", b.dataset.v === view));
+  $("#list").innerHTML = items.length ? items.map(card).join("") + (all.length > shown ? `<div class="end"><button id="moreBtn">${esc(L("loadMore", { n: all.length - shown }))}</button></div>` : "")
+    : `<div class="end">${fav && !favs.length && !ghosts.length ? `<span class="empty">${HEART}</span>${esc(L("noFavs"))}`
+      : mf && !mine.items.length ? esc(L("chooseAbove"))
+      : data.partial && !fav ? esc(L("loading")) : `${esc(L("nothing"))}<button id="clearBtn">${esc(L("clear"))}</button>`}</div>`;
+
+  // "Add to My feed" for what you are looking at now (the most specific choice: craft, topic, kind; a tool has its own page above)
+  const pick = f.tool && !showTool() && f.tool !== slug(BOTH) ? "t:" + f.tool : f.craft ? "c:" + f.craft : f.topic ? "p:" + f.topic : f.kind !== "all" && f.kind !== LEARN ? "k:" + f.kind : "";
+  const n = new Set(data.items.map((i) => i.source)).size;
+  const nf = fav ? all.filter((i) => favLinks.has(i.link)).length : 0, ytN = all.filter(isYT).length;
+  const when = new Date(data.updated).toLocaleString(lang || "en-GB", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" });
+  $("#info").innerHTML = (fav ? `<span>${esc(L("favCount", { n: nf }))} · ${esc(L("newestSaved"))}</span>`
+    : data.partial ? esc(L("loadingRest"))
+    : `<span>${esc(L("stories", { n: all.length }))}<span class="m2"> · ${esc(L("sourcesN", { n }))} · ${esc(L("updated", { time: when }))}${data.busy ? " · " + esc(L("fetching")) : ""}</span></span>`)
+      + (newCount || onlyNew ? `<button id="newBtn" class="${onlyNew ? "on" : ""}" title="${esc(L("newTitle"))}">${onlyNew ? "✓ " : '<span class="nd"></span>'}${esc(L("newCount", { n: newCount }))}</button>` : "")
+      + (f.maker && f.maker !== "*" ? `<button id="makerOff" title="${esc(L("clear"))}">✕ ${esc((data.items.find((i) => i.m?.toLowerCase() === f.maker)?.source || f.maker).replace(/ · YouTube$/, ""))}</button>` : "")
+      + (ytN ? `<button id="watchBtn" title="${esc(L("watchTitle"))}">${esc(L("watch", { n: ytN }))}</button>` : "")
+      + (pick ? `<button id="mineBtn" data-addmine="${esc(pick)}" class="${inMine(pick) ? "on" : ""}" title="${esc(L("mineTitle"))}">${esc(L(inMine(pick) ? "inMineX" : "addMineX", { name: mineName(pick) }))}</button>` : "");
+  if (lang) queueTr();
+  // on a page per topic: its own title and intro while its own filter is on
+  $("#seoIntro")?.toggleAttribute("hidden", !ownPage);
+  document.title = ownPage ? PAGE_TITLE : f.scope === ALL ? L("sAll") + " · Ainevia" : fav ? L("sFav") + " · Ainevia" : mf ? L("sMine") + " · Ainevia" : "Ainevia · Creative AI news, new models and tutorials";
+}
+
+const reset = () => { shown = 48; render(); window.scrollTo(0, 0); };
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-play],[data-cluster],[data-pk],[data-fav],[data-addmine],[data-mine],[data-scope],[data-kind],[data-craft],[data-topic],[data-tool],#moreTools,#mineEditBtn,#mineDone,#moreBtn,#clearBtn");
+  if (!b) return;
+  // a video picture: play it here (with Ctrl, Cmd or Shift it still opens YouTube)
+  if (b.dataset.play) { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); return openPlayer(lastList, b.dataset.play); }
+  if (b.dataset.cluster) return openSheet(b.dataset.cluster);
+  if (b.dataset.pk) return playAt(+b.dataset.pk);
+  if (b.dataset.fav) return toggleFav(b.dataset.fav);
+  if (b.dataset.mine) { mineEdit = true; toggleMine(b.dataset.mine); writeHash(); return render(); }   // the choice screen stays open until Done
+  if (b.dataset.addmine) {
+    const key = b.dataset.addmine, added = !inMine(key); toggleMine(key); writeHash(); render();
+    if (added && f.scope !== MINE) toast(`${H("added", { name: mineName(key) })} <button id="mineGo">${esc(L("openMine"))}</button>`);
+    return;
+  }
+  if (b.id === "mineEditBtn") { mineEdit = true; return render(); }
+  if (b.id === "mineDone") { mineEdit = false; return reset(); }
+  if (b.id === "moreTools") { moreTools = !moreTools; return render(); }
+  if (b.id === "moreBtn") { shown += 48; return render(); }
+  const toggle = (cur, v) => (cur === v && !b.classList.contains("tg") ? "" : v);   // a chip switches off again, a tag on a card always selects
+  if (b.id === "clearBtn") { f = blank(f.scope); $("#q").value = ""; $("#when").value = "7"; }
+  else if (b.dataset.scope) {
+    const s = b.dataset.scope; ghosts = [];
+    // Favorites and My feed always open with everything in them (newest first); the tabs and chips above then narrow it down
+    if (s === FAV || s === MINE) { f = blank(s); $("#q").value = ""; syncOpen = false; }
+    else { f.scope = s; f.maker = ""; if (s === "creative") f.topic = ""; }
+  }
+  else if (b.dataset.kind) { if (f.maker === "*" || f.kind === LEARN) { f.maker = ""; $("#when").value = "7"; } f.kind = b.dataset.kind; }
+  else if (b.dataset.craft) f.craft = toggle(f.craft, b.dataset.craft);
+  else if (b.dataset.topic) { f.topic = toggle(f.topic, b.dataset.topic); if (f.scope === "creative") f.scope = ALL; }
+  else if (b.dataset.tool) f.tool = toggle(f.tool, b.dataset.tool);
+  writeHash(); reset();
+});
+// sync buttons in Favorites and the message at the bottom
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("#syncNew,#syncGo,#syncLink,#syncStop,#syncDel,#syncMore,#syncLess,#tipGo,#mineGo,.toast .x");
+  if (!b) return;
+  if (b.matches(".toast .x")) { $("#toast").hidden = true; return; }
+  if (b.id === "mineGo") { $("#toast").hidden = true; f = blank(MINE); writeHash(); reset(); return; }
+  if (b.id === "tipGo") { $("#toast").hidden = true; f = blank(FAV); syncOpen = true; writeHash(); reset(); return; }
+  if (b.id === "syncMore") { syncOpen = true; return render(); }
+  if (b.id === "syncLess") { syncOpen = false; syncMsg = ""; return render(); }
+  if (b.id === "syncNew") return createCode();
+  if (b.id === "syncGo") return connect($("#syncIn").value);
+  if (b.id === "syncStop") { sync = null; saveSync(); syncMsg = L("syncStopped"); return render(); }
+  if (b.id === "syncDel") {
+    if (!confirm(L("confirmDelete"))) return;
+    try { await api("DELETE", "/" + sync.code); sync = null; saveSync(); syncMsg = L("deleted"); }
+    catch { syncMsg = L("syncTryLater"); }
+    return render();
+  }
+  if (b.id === "syncLink") {
+    const url = location.origin + "/#favorites,sync-" + sync.code.toLowerCase();
+    if (navigator.share) { try { await navigator.share({ title: L("shareTitle"), url }); } catch {} return; }
+    try { await navigator.clipboard.writeText(url); toast(esc(L("linkCopied"))); } catch { prompt(L("copyThis"), url); }
+  }
+});
+// today, new since your last visit, watch mode, the sources list, alerts and language
+document.addEventListener("click", async (e) => {
+  if (e.target.id === "sheet") return closeSheet();   // a tap next to the list closes it
+  if (e.target.closest(".today .brief")) e.target.closest(".brief").classList.add("open");   // phone: tap the summary to read all of it
+  const b = e.target.closest("#todayClose,#todayOpen,#todayMore,#newBtn,#watchBtn,#makerOff,#pPrev,#pNext,#pClose,#sheetClose,#alertBtn,#alertOff,#alertTool,#langYes,#findGo,#findFollow,[data-simple]");
+  if (!b) return;
+  if (b.dataset.simple) { simple = b.dataset.simple === "1"; try { localStorage.setItem("simple", simple ? "1" : "0"); } catch {} return render(); }
+  if (b.id === "findGo") return findOnline(term($("#q").value));
+  if (b.id === "findFollow") return followOwn(term($("#q").value));
+  if (b.id === "todayClose") { try { localStorage.setItem("todayClosed", todayKey()); } catch {} return render(); }
+  if (b.id === "todayOpen") { try { localStorage.removeItem("todayClosed"); } catch {} return render(); }
+  if (b.id === "todayMore") { todayMore = !todayMore; return render(); }
+  if (b.id === "newBtn") { onlyNew = !onlyNew; return reset(); }
+  if (b.id === "makerOff") { f.maker = ""; $("#when").value = "7"; writeHash(); return reset(); }
+  if (b.id === "watchBtn") return openPlayer(lastList, "");
+  if (b.id === "pPrev") return playAt(pl.k - 1);
+  if (b.id === "pNext") return playAt(pl.k + 1);
+  if (b.id === "pClose") return closePlayer();
+  if (b.id === "sheetClose") return closeSheet();
+  if (b.id === "alertBtn") return enableAlerts();
+  if (b.id === "alertOff") return disableAlerts();
+  if (b.id === "alertTool") {
+    if (!inMine(b.dataset.key)) { toggleMine(b.dataset.key); writeHash(); }
+    if (alertsEndpoint) { alertsSoon(); toast(H("alertsIncl", { name: mineName(b.dataset.key) })); return render(); }
+    return enableAlerts();
+  }
+  if (b.id === "langYes") { $("#toast").hidden = true; setLang(b.dataset.lang, true); }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { if (!$("#player").hidden) closePlayer(); else if (!$("#sheet").hidden) closeSheet(); }
+  if (e.key === "Enter" && e.target.id === "syncIn") connect(e.target.value);
+  if (e.key === "Enter" && e.target.id === "q") $("#findGo")?.click();   // Enter in the search bar: look it up online
+});
+document.addEventListener("change", (e) => { if (e.target.id === "mineStart") { mine.start = e.target.checked; storeMine(); writeHash(); render(); } });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncNow(); });
+window.onhashchange = () => { if (location.hash === written) return; readHash(); save(); reset(); if (pendingCode) { const c = pendingCode; pendingCode = ""; writeHash(); askConnect(c); } };
+$("#when").onchange = () => { writeHash(); reset(); };
+$("#q").oninput = () => { save(); reset(); };
+// phone: the search key closes the keyboard, so you see what was found
+$("#q").onkeydown = (e) => { if (e.key === "Enter" && matchMedia("(pointer:coarse)").matches) e.target.blur(); };
+document.querySelector(".view").onclick = (e) => { const b = e.target.closest("button"); if (b) { view = b.dataset.v; try { localStorage.setItem("view2", view); } catch {} render(); } };
+$("#filtersBtn").onclick = () => { const open = $(".controls").classList.toggle("open"); $("#filtersBtn").setAttribute("aria-expanded", open); };
+wide.addEventListener?.("change", render);
+
+// light / dark: follows the device setting until you click the button, then your choice is remembered
+const darkMq = matchMedia("(prefers-color-scheme: dark)");
+const isDark = () => (document.documentElement.dataset.theme || (darkMq.matches ? "dark" : "light")) === "dark";
+const ICON = (d) => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const MOON = ICON('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>');
+const SUN = ICON('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>');
+function showTheme() {
+  const d = isDark(), b = $("#themeBtn");
+  b.innerHTML = (d ? SUN : MOON) + `<span class="lbl">${esc(L(d ? "light" : "dark"))}</span>`;
+  b.title = L(d ? "toLight" : "toDark");
+  b.setAttribute("aria-label", b.title);
+}
+$("#themeBtn").onclick = () => { const t = isDark() ? "light" : "dark"; document.documentElement.dataset.theme = t; try { localStorage.setItem("theme", t); } catch {} showTheme(); };
+darkMq.addEventListener?.("change", showTheme);
+showTheme();
+
+// a picture that does not load: show the source name instead (no code inside the HTML, so the strict security rules can forbid that)
+document.addEventListener("error", (e) => { const img = e.target; if (img?.tagName === "IMG" && img.parentNode?.classList?.contains("pic")) { img.parentNode.classList.add("none"); img.remove(); } }, true);
+
+// the contact address is put together here, so it is not written out in the page for spam bots to collect
+{ const m = ["info", "bassfactor.com"].join("@"); $("#mail").href = "mailto:" + m; $("#mail").textContent = m; }
+
+// language choice (under Filters on a phone)
+$("#lang").innerHTML = LANGS.map(([c, n]) => `<option value="${c}" ${c === lang ? "selected" : ""}>${esc(n)}</option>`).join("");
+$("#lang").onchange = () => setLang($("#lang").value, true);
+// install as an app, and the service worker for alerts (it does not store pages, so you always get the newest site)
+let installEvt = null;
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; $("#installBtn").hidden = false; });
+$("#installBtn").onclick = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch {} installEvt = null; $("#installBtn").hidden = true; };
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").then(() => { if (alertsEndpoint) tellSW(); }).catch(() => {});
+
+// the first stories are already inside the page: show them at once, load the rest right after
+document.documentElement.lang = lang || "en"; loadTr();
+if (lang) { readUI(); paintUI(); refreshUI(); }   // the menus in your language straight away (from this browser), the newest words right after
+restore();
+readHash();
+const linkCode = pendingCode; pendingCode = "";
+if (linkCode) writeHash(); else save();   // a sync link: the code is taken out of the address again
+
+const FIRST = /*FIRST*/null;
+let PD = null; try { PD = JSON.parse($("#pd")?.textContent || "null"); } catch {}
+if (FIRST && Array.isArray(PD)) { const have = new Set(FIRST.items.map((i) => i.link)); FIRST.items = FIRST.items.concat(PD.filter((i) => i && i.link && !have.has(i.link))).sort((a, b) => (b.date || "").localeCompare(a.date || "")); }
+if (FIRST) { data = FIRST; render(); }
+load();
+if (linkCode) askConnect(linkCode); else syncNow();
+setTimeout(suggestLang, 2500);
+setInterval(() => { load(); syncNow(); }, 10 * 60e3);
+</script>
+</body>
+</html>

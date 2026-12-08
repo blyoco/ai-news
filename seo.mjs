@@ -1,0 +1,291 @@
+// SEO: one findable page per tool, craft, kind and topic (/kling/, /video/, /tutorials/, /code/ ...), plus the sitemap.
+// Search engines ignore the # part of an address, so the filters in the # (#kling) are invisible to them; these pages have a real path.
+// Every page is the normal page with its own head (title, description, canonical, share tags, JSON-LD), its own heading and intro,
+// and the latest matching headlines as plain HTML (readable without JavaScript). The page script reads the filter from the path.
+// The <script> blocks stay exactly the same as on the home page: the CSP allows only their fingerprints (sha256), one list for the whole site.
+// No imports: this file can be tested on its own (also with the JavaScript engine of macOS, jsc).
+
+export const SITE = "https://ainevia.com";
+const BRAND = "Ainevia";
+const HOME_TITLE = "Ainevia · Creative AI news, new models and tutorials";
+const HOME_DESC = "AI news without borders: new AI video, image, music and 3D models, tutorials and tips from AI creators, plus all other AI news. Free, in 15 languages.";
+const MIN_ITEMS = 5;     // fewer matching stories than this: the page stays (no broken address when a tool is quiet for a while), but with noindex, not in the sitemap and not in the footer
+const LIST_N = 30;       // headlines in the HTML of each page
+const PD_DAYS = 14, PD_MAX = 300;   // stories given to the page script as data (enough for its first view and the tool box)
+const VIEW_MIN = 12;     // a page per topic opens on this week, or on this month / any time when that gives fewer stories than this (or a quiet tool would open on an empty page)
+const TITLE_MAX = 60, DESC_MAX = 158;   // longer is cut off in the search results
+
+const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+export const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const okLink = (u) => /^https?:\/\//i.test(u || "");
+const ld = (o) => JSON.stringify(o).replace(/</g, "\\u003c");
+
+// what each page is about: heading (h1), one sentence for the description and intro, and the title for the search results
+const CRAFT_PAGES = {
+  "Video": ["AI video news", "new AI video models like Kling, Veo, Sora and Runway, text-to-video and image-to-video tutorials, tips and AI films.", "AI video news: new models, tutorials and tips"],
+  "Animation": ["AI animation news", "AI animation tools, motion control, consistent characters, anime and cartoon workflows, tutorials and tips.", "AI animation news: tools, workflows and tips"],
+  "Image": ["AI image news", "new AI image models like Midjourney, Flux and Nano Banana, image editing, prompts, tutorials and tips.", "AI image news: new models, tutorials and tips"],
+  "Audio & Music": ["AI music and audio news", "AI music and voice models like Suno, Udio and ElevenLabs, AI songs, voice cloning, tutorials and the music industry.", "AI music news: Suno, Udio, voices and tutorials"],
+  "3D & VFX": ["AI 3D and VFX news", "AI 3D models, text-to-3D and image-to-3D, Gaussian splatting, VFX and virtual production.", "AI 3D and VFX news: models, tutorials and tips"],
+  "Design": ["AI design news", "AI for graphic design, logos, typography, ads and branding, with Figma, Canva, Firefly and more.", "AI design news: logos, ads, Figma and Firefly"],
+};
+const KIND_PAGES = {
+  "New models": ["New AI models", "every new AI video, image, music and 3D model the moment it launches, with release notes from the makers.", "New AI models: video, image, music and 3D"],
+  "Tutorials": ["AI tutorials", "step-by-step AI tutorials and workflows from AI creators: video, image, music, ComfyUI and more.", "AI tutorials: video, image, music and ComfyUI"],
+  "Tips & prompts": ["AI tips and prompts", "practical AI tips, tricks, prompts and settings for video, image and music tools.", "AI tips and prompts for video, image and music"],
+  "Reviews": ["AI reviews and comparisons", "hands-on AI reviews, tests and comparisons of video, image and music models.", "AI reviews and comparisons: the latest tests"],
+  "Showcases": ["AI films and showcases", "AI short films, music videos, trailers and other work made with AI.", "AI films, music videos and other showcases"],
+  "Industry": ["Creative AI industry news", "AI in Hollywood, music labels, copyright, lawsuits, funding and the creative industry.", "AI industry news: film, music and copyright"],
+};
+const TOPIC_PAGES = {
+  "Code": ["AI coding news", "AI for programming: coding assistants, Claude Code, Codex, Cursor, Copilot, vibe coding and developer tools.", "AI coding news: Claude Code, Codex and Cursor"],
+  "Models & Chatbots": ["AI models and chatbots news", "new language models and chatbots: ChatGPT, Claude, Gemini, Llama, DeepSeek, Grok and more.", "AI chatbot news: ChatGPT, Claude and Gemini"],
+  "Agents & Automation": ["AI agents and automation news", "AI agents, automation, MCP, computer use and AI assistants.", "AI agents news: automation, MCP and assistants"],
+  "Business & Funding": ["AI business and funding news", "AI startups, funding rounds, acquisitions, valuations and deals.", "AI business news: startups, funding and deals"],
+  "Research": ["AI research news", "AI research, papers, benchmarks and breakthroughs.", "AI research news: papers and breakthroughs"],
+  "Hardware & Chips": ["AI hardware and chips news", "AI chips, GPUs, Nvidia, data centers and the hardware behind AI.", "AI chip news: Nvidia, GPUs and data centers"],
+  "Policy & Safety": ["AI policy and safety news", "AI laws and regulation, the EU AI Act, safety, copyright, privacy and deepfakes.", "AI policy news: laws, the EU AI Act and safety"],
+  "Robotics": ["AI robotics news", "robots, humanoids and self-driving cars.", "AI robotics news: humanoids and robots"],
+  "Prompts": ["AI prompts and prompting news", "prompts, prompting techniques and prompt engineering.", "AI prompts: techniques and prompt engineering"],
+  "Dutch": ["Dutch AI news", "AI news from the Netherlands and Belgium, in Dutch (AI-nieuws in het Nederlands).", "AI-nieuws in het Nederlands: Dutch AI news"],
+};
+
+// all pages that could exist; which ones are made depends on the news (MIN_ITEMS)
+function candidates(tools, general) {
+  const out = [];
+  for (const [name, [h, about, t]] of Object.entries(CRAFT_PAGES)) out.push({ group: "craft", name, h, about, t, match: (i) => i.cr && (i.crafts || []).includes(name) });
+  for (const [name, [h, about, t]] of Object.entries(KIND_PAGES)) out.push({ group: "kind", name, h, about, t, match: (i) => i.cr && i.kind === name });
+  for (const [name, [desc, site]] of Object.entries(tools)) {
+    const gen = general.includes(name);
+    out.push({ group: "tool", name, h: gen ? `${name} news` : `${name} AI news`, about: `news, releases, tutorials and tips about ${name} (${desc}).`, official: okLink(site) ? site : "",
+      // a creative tool opens on Creative, a chatbot on All AI news (like the page itself does)
+      match: (i) => (gen || i.cr) && (i.tools || []).includes(name) });
+  }
+  for (const [name, [h, about, t]] of Object.entries(TOPIC_PAGES)) out.push({ group: "topic", name, h, about, t, match: (i) => (i.topics || []).includes(name) });
+  out.push({ group: "all", name: "All AI news", path: "all-ai-news", h: "All AI news", t: "All AI news today: ChatGPT, Claude and Gemini", about: "everything about AI: ChatGPT, Claude, Gemini, coding, agents, business, research, chips, policy and creative AI.", match: () => true });
+  out.push({ group: "community", name: "Community", h: "Ainevia Community", t: "AI community: videos, music and tutorials", about: "music, videos, animations and tutorials about AI or made with AI, sent in by the makers themselves.", match: (i) => !!i.m });
+  out.push({ group: "learn", name: "Learn AI video", h: "Learn AI video and animation", t: "Learn AI video: free tutorials per tool", about: "free tutorials for AI video, film and animation, from first clip to full workflow: Higgsfield, Kling, Seedance, Runway, ComfyUI and more.", match: (i) => !!i.learn });
+  for (const c of out) c.path ||= slug(c.name);
+  return out;
+}
+
+// a page for every maker who asked for a place (i.m, see makerKey in server.mjs), so they can find and share their own work.
+// At most MAKERS pages (the newest): every page is uploaded again with each build
+const MAKERS = 100;
+function makerPages(items) {
+  const names = new Map();
+  for (const i of items) if (i.m && !names.has(i.m.toLowerCase()) && names.size < MAKERS) names.set(i.m.toLowerCase(), [i.m, String(i.source).replace(/ · YouTube$/, "")]);
+  return [...names].map(([key, [m, name]]) => ({ group: "maker", name, path: "@" + m, dir: "maker/" + key, h: name, about: `music, videos and other work that ${name} made with AI.`,
+    t: fit(50, `${name}: music and videos made with AI`, `${name}: made with AI`, name.slice(0, 50)), match: (i) => i.m?.toLowerCase() === key }));
+}
+// the address of a page: /kling/, and /@Name for a maker (the Worker shows dist/maker/<name>/ there)
+const href = (p) => "/" + (p.path ? p.path + (p.group === "maker" ? "" : "/") : "");
+
+// the first text that fits in max characters (the last one always counts)
+const fit = (max, ...list) => list.find((s) => s.length <= max) || list[list.length - 1];
+const cap = (s) => s.replace(/^\w/, (c) => c.toUpperCase());
+
+const fmtDate = (d) => { const t = new Date(d); return isNaN(t) ? "" : t.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }); };
+
+function headBlock(p) {
+  const url = SITE + href(p);
+  const graph = [{ "@type": "WebSite", "@id": SITE + "/#website", name: BRAND, alternateName: "Ainevia: AI news without borders", url: SITE + "/", description: HOME_DESC, inLanguage: "en", publisher: { "@id": SITE + "/#org" } },
+    { "@type": "Organization", "@id": SITE + "/#org", name: BRAND, slogan: "AI news without borders", url: SITE + "/", logo: { "@type": "ImageObject", url: SITE + "/icon-512.png", width: 512, height: 512 } }];
+  if (p.path) graph.push({ "@type": p.body ? "WebPage" : "CollectionPage", "@id": url + "#page", name: p.h, url, description: p.desc, inLanguage: "en", isPartOf: { "@id": SITE + "/#website" } },
+    { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: BRAND, item: SITE + "/" }, { "@type": "ListItem", position: 2, name: p.h, item: url }] });
+  return `<title>${esc(p.title)}</title>
+<meta name="description" content="${esc(p.desc)}">
+${p.file ? "" : `<link rel="canonical" href="${url}">`}
+<meta name="robots" content="${p.thin ? "noindex, follow" : "index, follow, max-image-preview:large"}">
+<meta name="application-name" content="Ainevia">
+<meta name="apple-mobile-web-app-title" content="Ainevia">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ainevia">
+<meta property="og:title" content="${esc(p.title)}">
+<meta property="og:description" content="${esc(p.desc)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${SITE}/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ainevia logo: AI news without borders">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(p.title)}">
+<meta name="twitter:description" content="${esc(p.desc)}">
+<meta name="twitter:image" content="${SITE}/og-image.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!-- for search engines: what this page is (data only, never run as a script) -->
+<script type="application/ld+json">${ld({ "@context": "https://schema.org", "@graph": graph })}</script>`;
+}
+
+// the latest headlines as plain links (the page script replaces them with the normal cards right away)
+function listBlock(items) {
+  const li = items.filter((i) => okLink(i.link) && i.title).slice(0, LIST_N).map((i) => {
+    const d = new Date(i.date), iso = isNaN(d) ? "" : d.toISOString();
+    return `<li><a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title)}</a> <span>${esc(i.source || "")}${iso ? ` · <time datetime="${iso}">${esc(fmtDate(i.date))}</time>` : ""}</span></li>`;
+  }).join("");
+  return `<ol class="seo">${li}</ol>`;
+}
+
+function browseBlock(pages) {
+  const groups = [["craft", "Craft"], ["kind", "Kind"], ["tool", "Tool"], ["topic", "Topic"]];
+  const label = (p) => p.name;   // the same names as the buttons on the site
+  const cols = groups.map(([g, title]) => {
+    const ps = pages.filter((p) => p.group === g); if (!ps.length) return "";
+    return `<div><h2 data-i="${g}">${title}</h2><ul>${ps.map((p) => `<li><a href="/${p.path}/">${esc(label(p))}</a></li>`).join("")}</ul></div>`;
+  }).join("");
+  const all = pages.find((p) => p.group === "all");
+  return `<nav class="browse" aria-label="Browse by topic">${cols}${all ? `<div><h2>Ainevia</h2><ul><li><a href="/">Creative AI news</a></li><li><a href="/${all.path}/">All AI news</a></li><li><a href="/learn-ai-video/">Learn AI video</a></li><li><a href="/community/">Community</a></li><li><a href="/submit/">Submit your work</a></li><li><a href="/about/">About</a></li><li><a href="/submit/#contact">Contact</a></li><li><a href="/privacy/">Privacy</a></li></ul></div>` : ""}</nav>`;
+}
+
+// links to the tools that are in the news together with this page's subject
+function alsoBlock(p, made) {
+  const n = new Map();
+  for (const i of p.items.slice(0, 400)) for (const t of i.tools || []) if (t !== p.name) n.set(t, (n.get(t) || 0) + 1);
+  const ps = [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t]) => made.find((m) => m.group === "tool" && m.name === t && !m.thin)).filter(Boolean).slice(0, 6);
+  return ps.length ? `<p class="also">See also: ${ps.map((m) => `<a href="/${m.path}/">${esc(m.name)}</a>`).join(" · ")}</p>` : "";
+}
+
+const makerBlock = (made) => { const ps = made.filter((m) => m.group === "maker").slice(0, 12); return ps.length ? `<p class="also">Makers: ${ps.map((m) => `<a href="${href(m)}">${esc(m.name)}</a>`).join(" · ")}</p>` : ""; };
+
+// free official guides per tool (guides.json, checked by hand): the best place to start, above the tutorials of /learn-ai-video/
+const guideBlock = (guides) => !guides.length ? "" : `<details class="guides"><summary>New to AI video? Free official guides for ${new Set(guides.map((g) => g.tool)).size} tools</summary><ul>${guides.map((g) => `<li><a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.tool)}</a> ${esc(g.what)}</li>`).join("")}</ul></details>`;
+
+// plain text pages (About, Privacy, the 404 page): no news and no page script, only the small script for light/dark that the CSP already knows
+const ABOUT = `<h1>About Ainevia</h1>
+<p>Ainevia collects AI news in one place, with creative AI first: new video, image, music and 3D models, tutorials, tips and reviews from AI creators, and what AI does to film, music and design. <a href="/all-ai-news/">All AI news</a> shows everything else. It is made for people who want to know what is going on in AI without following hundreds of sites and channels.</p>
+<h2>Who makes it</h2>
+<p>Ainevia is made by <b>Rodney Balai</b> (<a href="https://www.balai.music" target="_blank" rel="noopener">balai.music</a>, <a href="https://www.visualdj.music" target="_blank" rel="noopener">visualdj.music</a>). It is free and non-commercial: no ads, no subscriptions, no account.</p>
+<h2>How it works</h2>
+<ul><li>Every 15 minutes the site reads public feeds: AI makers' own blogs and release notes, trade press, newsletters, YouTube channels of AI creators and news searches.</li>
+<li>A program, not an editor, sorts the stories by craft, kind, tool and topic, and groups the same story from several sources. It sometimes gets one wrong.</li>
+<li>You see the headline, a short excerpt and a link. The full story is always at the original source.</li>
+<li>The short summary under Today and the translations are written by AI. They can contain mistakes, so check the original.</li></ul>
+<h2>Publishers and creators</h2>
+<p>All articles, videos, excerpts and images belong to their makers. Do you want your site or channel removed, or is something wrong? Send a message and it will be taken care of. Do you make things with AI yourself? <a href="/submit/">Submit your work</a>.</p>
+<h2>Contact</h2><p>info (at) bassfactor (dot) com</p>`;
+const SUBMIT = `<h1>Submit your AI work</h1>
+<p>Did you make a music video, song, short film or animation with AI, or a tutorial about AI? Paste the YouTube link. It is free and you need no account. Every video is checked by hand before it appears in the <a href="/community/">Community</a>.</p>
+<form id="sub" class="sub"><label for="subLink">YouTube link of one video</label><input id="subLink" type="url" inputmode="url" maxlength="300" autocomplete="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=..." required>
+<label for="subCraft">What is it?</label><select id="subCraft" required><option value="">Choose</option><option value="Audio &amp; Music">Song or music</option><option value="Video">Music video or short film</option><option value="Animation">Animation</option><option value="3D &amp; VFX">3D or visual effects</option><option value="Design">Design</option><option value="Image">Images</option><option value="Tutorial">Tutorial about AI</option></select>
+<label for="subVia">Where did you find Ainevia? (optional)</label><select id="subVia"><option value="">Choose</option><option value="search">Google or another search engine</option><option value="youtube">YouTube</option><option value="social">Social media</option><option value="ai">ChatGPT, Claude or another AI</option><option value="site">Another website</option><option value="friend">A friend or another maker</option><option value="other">Somewhere else</option></select>
+<label class="own"><input id="subOwn" type="checkbox" required> I made this myself, or the maker allows me to submit it</label>
+<button id="subGo">Submit</button><p id="subMsg" role="status"></p><noscript><p>This form needs JavaScript. You can also send the link by e-mail, see below.</p></noscript></form>
+<h2>What is welcome</h2>
+<ul><li>Your own work, made completely or partly with AI, or your own tutorial about AI.</li>
+<li>Public on YouTube, with playing on other sites (embedding) turned on.</li>
+<li>No work of others without permission, no real people without their consent, no hate, sexual or violent content, and no ads or scams.</li></ul>
+<h2>What happens next</h2>
+<ul><li>The site shows the title, channel name and thumbnail from YouTube, and links to your video. Nothing is copied or uploaded, and your rights stay yours.</li>
+<li>Not everything is placed. The site does not know who sent a link, so you get no message: look in the Community after a few days.</li>
+<li>Every maker gets a short link of their own to share, with the same name as on YouTube. For example: <a href="/@MaiSequenceMusic">ainevia.com/@MaiSequenceMusic</a></li>
+<li>Do you want your whole channel as a source? Send an e-mail.</li></ul>
+<h2 id="report">Report or remove a video</h2>
+<p>Is this your work and do you want it removed, or is something wrong with a video? Send its link and what is wrong by e-mail. It will be looked at as soon as possible.</p>
+<h2 id="contact">Contact</h2><p>Rodney Balai, maker of Ainevia: <span class="mail">info (at) bassfactor (dot) com</span></p>`;
+const PRIVACY = `<h1>Privacy</h1>
+<p>Short version: no cookies, no tracking, no analytics, no ads and no account. Ainevia is run by Rodney Balai, who is responsible for the data described here. Contact: info (at) bassfactor (dot) com.</p>
+<h2>In your own browser</h2><p>Your view, light or dark choice, language, My feed, favorites and last filters are stored only in your own browser. Clear the site data in your browser to delete them.</p>
+<h2>On the server, only if you use it</h2>
+<ul><li><b>Sync:</b> your favorite stories and My feed choices, under your sync code, without name, e-mail or internet address. Anyone with the code can see and change the list. You can delete it in Favorites at any time; a list that is not used for a year is deleted automatically.</li>
+<li><b>Alerts:</b> the address your browser gives for notifications and your My feed choices, until you turn alerts off.</li>
+<li><b>Search online:</b> your search words go to this site's server, which looks them up at Bing News or Google News. They do not see who you are. The results are kept for a few days, without who asked.</li>
+<li><b>Submit your work:</b> the YouTube link, the category you chose, where you found the site (if you tell us), the date, and the title and channel name that YouTube gives. Not who sent it. Refused or removed videos are deleted after 90 days.</li>
+<li><b>Translations and summaries:</b> made by Cloudflare's AI from public headlines only. It gets nothing about you.</li></ul>
+<h2>Against misuse</h2><p>To keep the site free and working, the server counts per day how often each internet address searches, translates, syncs, turns on alerts or submits a video. It uses a scrambled code that is deleted the next day.</p>
+<h2>Other companies</h2>
+<ul><li><b>Cloudflare</b> hosts the site. Like every host, it handles your internet address to send you the page and to stop attacks.</li>
+<li><b>Images</b> are loaded directly from the publishers' websites and YouTube, so they see your internet address.</li>
+<li><b>YouTube</b> videos play in privacy-enhanced mode, only after you press play.</li>
+<li><b>Google Translate</b> opens an article only if you chose a language and click that article.</li></ul>
+<h2>Your rights</h2><p>The data above is used only to make the functions you choose work and to protect the site (legitimate interest). You can ask what is stored about you, or have it corrected or deleted, at the address above; for a synced list your sync code is needed, because the site does not know who you are. You can also complain to your national data protection authority.</p>`;
+const LOST = `<h1>This page does not exist</h1><p>The address may be wrong, or the page has moved. Go to the <a href="/">latest creative AI news</a> or to <a href="/all-ai-news/">all AI news</a>.</p>`;
+function textPage(html, p, body, browse) {
+  const theme = (html.match(/<script>try \{ var t[\s\S]*?<\/script>/) || [""])[0], logo = (html.match(/<a class="logo"[\s\S]*?<\/a>/) || ['<a class="logo" href="/">Ainevia</a>'])[0];
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+${headBlock(p)}
+${theme}
+<style>
+  @font-face { font-family:"Familjen Grotesk"; font-display:swap; font-weight:400 700; src:url(/font-familjen-latin.woff2) format("woff2"); }
+  :root { color-scheme:light; --bg:#f3f4f6; --text:#101216; --body:#3b404b; --mute:#5b6170; --line:#dfe2e8; --link:#2148c0; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme:dark; --bg:#0b0c0f; --text:#eef0f4; --body:#c2c6cf; --mute:#8b91a0; --line:#252831; --link:#93b1ff; } }
+  :root[data-theme="dark"] { color-scheme:dark; --bg:#0b0c0f; --text:#eef0f4; --body:#c2c6cf; --mute:#8b91a0; --line:#252831; --link:#93b1ff; }
+  body { margin:0; background:var(--bg); color:var(--body); font:16px/1.6 "Familjen Grotesk", system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
+  .wrap { max-width:1100px; margin:0 auto; padding:0 20px; } header { border-bottom:1px solid var(--line); padding:14px 0; } main { max-width:70ch; padding:18px 0 30px; }
+  .logo { display:inline-block; color:var(--text); line-height:0; } .logo svg { display:block; height:28px; width:auto; } .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  h1 { font-size:28px; line-height:1.2; color:var(--text); margin:10px 0; } main h2 { font-size:19px; color:var(--text); margin:24px 0 4px; } p { margin:0 0 10px; } ul { padding-left:20px; } a { color:var(--link); } b { color:var(--text); }
+  .sub { display:grid; gap:6px; max-width:520px; margin:16px 0; padding:16px; border:1px solid var(--line); border-radius:12px; } .sub label { color:var(--text); font-weight:600; margin-top:6px; } .sub .own { font-weight:400; display:flex; gap:10px; align-items:flex-start; } .own input { margin-top:5px; }
+  .sub input:not([type=checkbox]), .sub select { font:inherit; width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid var(--mute); border-radius:8px; background:var(--bg); color:var(--text); } .sub button { font:inherit; font-weight:600; justify-self:start; margin-top:8px; padding:10px 20px; border:0; border-radius:8px; background:var(--text); color:var(--bg); cursor:pointer; } .sub button:disabled { opacity:.5; } #subMsg { margin:6px 0 0; color:var(--text); } #subMsg:empty { display:none; }
+  .browse { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:4px 28px; padding:14px 0; border-top:1px solid var(--line); font-size:13.5px; } .browse h2 { font-size:13px; margin:0 0 4px; }
+  .browse ul { list-style:none; margin:0 0 10px; padding:0; display:flex; flex-wrap:wrap; gap:0 16px; } .browse a { display:inline-block; padding:4px 0; color:var(--mute); text-decoration:none; } .browse a:hover { text-decoration:underline; }
+</style>
+</head>
+<body><header><div class="wrap">${logo}</div></header><div class="wrap"><main>${body}</main><footer>${browse}</footer></div>${p.js ? `<script src="${p.js}" defer></script>` : ""}</body>
+</html>
+`;
+}
+
+const between = (html, a, b, fn) => {
+  const i = html.indexOf(a), j = html.indexOf(b, i + a.length);
+  if (i < 0 || j < 0) throw new Error("seo: marker missing: " + a);
+  return html.slice(0, i + a.length) + fn() + html.slice(j);
+};
+const scripts = (h) => [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\u0000");
+
+// html: the finished home page (page() in server.mjs); news: { items, ... }; tools: public/tools.json; general: chatbot names
+// returns { pages: [{ path, html }], sitemap } with path "" for the home page
+export function buildSeo(html, news, tools, general, guides = []) {
+  const items = [...(news.items || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const nSrc = new Set(items.map((i) => i.source)).size;
+  const made = [...candidates(tools, general), ...makerPages(items)].map((c) => ({ ...c, items: items.filter(c.match) }));
+  for (const p of made) {
+    p.thin = p.items.length < MIN_ITEMS;
+    p.title = p.t ? `${p.t} · ${BRAND}` : fit(TITLE_MAX, `${p.h}: latest releases, tutorials and tips · ${BRAND}`, `${p.h}: releases, tutorials and tips · ${BRAND}`, `${p.h}: releases and tutorials · ${BRAND}`, `${p.h} · ${BRAND}`);
+    p.desc = fit(DESC_MAX, `${cap(p.about)} Updated every 15 minutes, free, no account needed.`, `${cap(p.about)} Updated every 15 minutes, free.`, `${cap(p.about)} Updated all day.`, cap(p.about));
+  }
+  const browse = browseBlock(made.filter((p) => !p.thin));
+  const home = { path: "", title: HOME_TITLE, desc: HOME_DESC, items: items.filter((i) => i.cr) };
+  const out = [];
+  for (const p of [home, ...made]) {
+    let h = between(html, "<!--SEO-->", "<!--/SEO-->", () => "\n" + headBlock(p) + "\n");
+    h = between(h, "<!--INTRO-->", "<!--/INTRO-->", () => p.path
+      ? `<div id="seoIntro" class="intro"><h1>${esc(p.h)}</h1><p>${esc(p.group === "maker" ? p.about.replace(/^m/, "M") : cap(p.about))} ${p.group === "maker" ? `The videos play from YouTube and belong to their maker. Share this page: <b>ainevia.com/${esc(p.path)}</b>. <a href="/submit/">Submit your own work</a>` : p.path === "community" ? "Every video or channel is approved by hand." : `Updated every 15 minutes from ${nSrc} sources.`}${p.official ? ` <a href="${esc(p.official)}" target="_blank" rel="noopener">Official ${esc(p.name)} site</a>` : ""}${p.path === "showcases" || p.path === "community" ? ` <a href="/submit/">Submit your own work</a>` : ""}</p>${p.path === "community" ? makerBlock(made) : p.group === "learn" ? guideBlock(guides) : ""}${["maker", "community", "learn"].includes(p.group) ? "" : alsoBlock(p, made)}</div>`
+      : `<h1 class="vh">Ainevia: creative AI news, new models and tutorials</h1>`);
+    h = between(h, "<!--LIST-->", "<!--/LIST-->", () => listBlock(p.items));
+    h = between(h, "<!--BROWSE-->", "<!--/BROWSE-->", () => browse);
+    // the page's own stories as data (type application/json is never run, so the CSP and the script check do not change)
+    h = between(h, "<!--PD-->", "<!--/PD-->", () => {
+      if (!p.path) return "";
+      const now = Date.parse(news.updated) || Date.now(), last = (days) => p.items.filter((i) => !days || Date.parse(i.date) >= now - days * 864e5);
+      const view = p.group === "maker" || p.group === "community" ? 0 : p.group === "learn" ? 30 : [7, 30].find((d) => last(d).length >= VIEW_MIN) || 0;   // the time filter this page opens with (0 = any time; work of makers never disappears by age)
+      const pd = last(view === 7 ? PD_DAYS : view).slice(0, PD_MAX);
+      // a tool page also shows its latest launch, however old
+      const launch = p.group === "tool" && items.find((i) => i.kind === "New models" && (i.tools || []).includes(p.name));
+      if (launch && !pd.includes(launch)) pd.push(launch);
+      return `<script type="application/json" id="pd" data-w="${view}">${JSON.stringify(pd).replace(/</g, "\\u003c")}</script>`;
+    });
+    // safety net: the scripts must stay exactly those of the home page (the CSP knows only their fingerprints)
+    if (scripts(h) !== scripts(html)) throw new Error("seo: script blocks changed on /" + p.path);
+    out.push({ path: p.path, dir: p.dir, group: p.group, html: h, thin: p.thin, newest: p.items[0]?.date });
+  }
+  // the text pages; file: the 404 page is one file (Cloudflare shows it for every unknown address, see wrangler.jsonc)
+  const text = [{ path: "about", h: "About Ainevia", title: "About Ainevia: free AI news without ads", desc: "What Ainevia is, who makes it, how the AI news is collected and sorted, and how to get in touch or have a source removed.", body: ABOUT },
+    { path: "submit", js: "/submit.js", h: "Submit your AI work", title: "Submit your AI video, song or animation · Ainevia", desc: "Show your AI music video, song, short film or animation on Ainevia. Free, no account: paste the YouTube link. Also for contact and removal requests.", body: SUBMIT },
+    { path: "privacy", h: "Privacy", title: "Privacy · Ainevia", desc: "Ainevia uses no cookies, no tracking and no analytics. What is stored, where and for how long.", body: PRIVACY },
+    { path: "404", file: "404.html", h: "Page not found", title: "Page not found · Ainevia", desc: "This page does not exist.", thin: true, body: LOST }];
+  for (const p of text) out.push({ path: p.path, file: p.file, thin: p.thin, text: true, html: textPage(html, p, p.body, browse) });
+  // lastmod: the newest story on that page, not the time of the build (search engines ignore the date when it is always "now")
+  const up = Date.parse(news.updated) || Date.now(), mod = (p) => { const d = Math.min(Date.parse(p.newest), up); return d ? `<lastmod>${new Date(d).toISOString()}</lastmod>` : ""; };
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`
+    + out.filter((p) => !p.thin).map((p) => `  <url><loc>${SITE}${href(p)}</loc>${mod(p)}</url>\n`).join("")
+    + `</urlset>\n`;
+  return { pages: out, sitemap };
+}

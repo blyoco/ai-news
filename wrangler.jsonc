@@ -1,0 +1,23 @@
+﻿{
+  "name": "ainews",
+  "compatibility_date": "2026-11-19",
+  "main": "worker.js",
+  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/api/*", "/@*", "/%40*"] },
+  // Cloudflare geeft elke 15 minuten het startsein (zie worker.js); de GitHub-klok is daar te onbetrouwbaar voor
+  // ainevia.com en www.ainevia.com zijn in het Cloudflare-dashboard aan deze Worker gekoppeld (Workers > ainews > Domains); www stuurt door naar ainevia.com (worker.js)
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "vars": { "GH_REPO": "blyoco/ai-news", "SITE": "https://ainevia.com", "OWNER_GH": "268465102" },
+  // OWNER_GH: het (openbare) nummer van Rodneys GitHub-account, het enige account dat op de goedkeurpagina kan inloggen (worker.js, "Login with GitHub")
+  // opslag voor de favorieten-sync, de briefing en de meldingen; zonder "id" maakt Wrangler de KV-opslag zelf aan en houdt die daarna aan
+  "kv_namespaces": [{ "binding": "FAVS" }],
+  // rem tegen volspammen: hooguit 30 keer per minuut schrijven (sync, meldingen) per bezoeker (worker.js, env.LIMIT), en een synccode opvragen ook hooguit 30 keer per minuut (env.READS)
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } },
+                 { "name": "READS", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } }],
+  // mailtje naar Rodney bij een nieuwe inzending (worker.js, mailNew); het adres staat in de secret MAIL_TO
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["melding@ainevia.com"] }],
+  // de AI van Cloudflare voor de dagelijkse samenvatting (gratis dagtegoed)
+  "ai": { "binding": "AI" },
+  // bewaarde vertalingen (koppen en intro's in de gekozen taal), één keer gemaakt en daarna voor iedereen; SQLite, ook op het gratis plan
+  "durable_objects": { "bindings": [{ "name": "TR", "class_name": "Translations" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Translations"] }]
+}
