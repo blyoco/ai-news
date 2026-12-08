@@ -104,7 +104,7 @@ ${p.file ? "" : `<link rel="canonical" href="${url}">`}
 <meta property="og:title" content="${esc(p.title)}">
 <meta property="og:description" content="${esc(p.desc)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE}/og-image.png">
+<meta property="og:image" content="${SITE}/og-image.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Ainevia logo: AI news without borders">
@@ -112,7 +112,7 @@ ${p.file ? "" : `<link rel="canonical" href="${url}">`}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(p.title)}">
 <meta name="twitter:description" content="${esc(p.desc)}">
-<meta name="twitter:image" content="${SITE}/og-image.png">
+<meta name="twitter:image" content="${SITE}/og-image.png?v=2">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0b0c0f">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -168,25 +168,31 @@ const ABOUT = `<h1>About Ainevia</h1>
 <h2>Publishers and creators</h2>
 <p>All articles, videos, excerpts and images belong to their makers. Do you want your site or channel removed, or is something wrong? Send a message and it will be taken care of. Do you make things with AI yourself? <a href="/submit/">Submit your work</a>.</p>
 <h2>Contact</h2><p>info (at) bassfactor (dot) com</p>`;
-const SUBMIT = `<h1>Submit your AI work</h1>
-<p>Did you make a music video, song, short film or animation with AI, or a tutorial about AI? Paste the YouTube link. It is free and you need no account. Every video is checked by hand before it appears in the <a href="/community/">Community</a>.</p>
+// a row of work from the Community on /submit/: first one of every maker, then the newest
+function sentIn(items) {
+  const all = items.filter((i) => i.m && okLink(i.img) && i.title), one = all.filter((i, n) => all.findIndex((x) => x.m === i.m) === n);
+  const list = [...new Set([...one, ...all])].slice(0, 6);
+  return list.length < 4 ? "" : `<section class="sent"><h2>From the <a href="/community/">Community</a></h2><ul>${list.map((i) => `<li><a href="/@${esc(i.m)}"><img src="${esc(i.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><b dir="auto">${esc(i.title)}</b><span dir="auto">${esc(String(i.source).replace(/ · YouTube$/, ""))}</span></a></li>`).join("")}</ul></section>\n`;
+}
+const SUBMIT = (items) => `<div class="subtop"><div><h1>Submit your AI work</h1>
+<p class="lead">Did you make a music video, song, short film or animation with AI, or a tutorial about AI? Paste the YouTube link.</p>
+<ul class="ticks"><li>It is free and you need no account.</li><li>Every video is checked by hand before it appears in the <a href="/community/">Community</a>.</li><li>You get a page of your own to share, with the same name as on YouTube. For example: <a href="/@MaiSequenceMusic">ainevia.com/@MaiSequenceMusic</a></li></ul></div>
 <form id="sub" class="sub"><label for="subLink">YouTube link of one video</label><input id="subLink" type="url" inputmode="url" maxlength="300" autocomplete="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=..." required>
-<label for="subCraft">What is it?</label><select id="subCraft" required><option value="">Choose</option><option value="Audio &amp; Music">Song or music</option><option value="Video">Music video or short film</option><option value="Animation">Animation</option><option value="3D &amp; VFX">3D or visual effects</option><option value="Design">Design</option><option value="Image">Images</option><option value="Tutorial">Tutorial about AI</option></select>
-<label for="subVia">Where did you find Ainevia? (optional)</label><select id="subVia"><option value="">Choose</option><option value="search">Google or another search engine</option><option value="youtube">YouTube</option><option value="social">Social media</option><option value="ai">ChatGPT, Claude or another AI</option><option value="site">Another website</option><option value="friend">A friend or another maker</option><option value="other">Somewhere else</option></select>
+<div class="two"><div><label for="subCraft">What is it?</label><select id="subCraft" required><option value="">Choose</option><option value="Audio &amp; Music">Song or music</option><option value="Video">Music video or short film</option><option value="Animation">Animation</option><option value="3D &amp; VFX">3D or visual effects</option><option value="Design">Design</option><option value="Image">Images</option><option value="Tutorial">Tutorial about AI</option></select>
+</div><div><label for="subVia">Where did you find us? (optional)</label><select id="subVia"><option value="">Choose</option><option value="search">Google or another search engine</option><option value="youtube">YouTube</option><option value="social">Social media</option><option value="ai">ChatGPT, Claude or another AI</option><option value="site">Another website</option><option value="friend">A friend or another maker</option><option value="other">Somewhere else</option></select></div></div>
 <label class="own"><input id="subOwn" type="checkbox" required> I made this myself, or the maker allows me to submit it</label>
-<button id="subGo">Submit</button><p id="subMsg" role="status"></p><noscript><p>This form needs JavaScript. You can also send the link by e-mail, see below.</p></noscript></form>
-<h2>What is welcome</h2>
+<button id="subGo">Submit</button><p id="subMsg" role="status"></p><noscript><p>This form needs JavaScript. You can also send the link by e-mail, see below.</p></noscript></form></div>
+${sentIn(items)}<div class="cards"><section><h2>What is welcome</h2>
 <ul><li>Your own work, made completely or partly with AI, or your own tutorial about AI.</li>
 <li>Public on YouTube, with playing on other sites (embedding) turned on.</li>
-<li>No work of others without permission, no real people without their consent, no hate, sexual or violent content, and no ads or scams.</li></ul>
-<h2>What happens next</h2>
+<li>No work of others without permission, no real people without their consent, no hate, sexual or violent content, and no ads or scams.</li></ul></section>
+<section><h2>What happens next</h2>
 <ul><li>The site shows the title, channel name and thumbnail from YouTube, and links to your video. Nothing is copied or uploaded, and your rights stay yours.</li>
 <li>Not everything is placed. The site does not know who sent a link, so you get no message: look in the Community after a few days.</li>
-<li>Every maker gets a short link of their own to share, with the same name as on YouTube. For example: <a href="/@MaiSequenceMusic">ainevia.com/@MaiSequenceMusic</a></li>
-<li>Do you want your whole channel as a source? Send an e-mail.</li></ul>
-<h2 id="report">Report or remove a video</h2>
+<li>Do you want your whole channel as a source? Send an e-mail.</li></ul></section>
+<section><h2 id="report">Report or remove a video</h2>
 <p>Is this your work and do you want it removed, or is something wrong with a video? Send its link and what is wrong by e-mail. It will be looked at as soon as possible.</p>
-<h2 id="contact">Contact</h2><p>Rodney Balai, maker of Ainevia: <span class="mail">info (at) bassfactor (dot) com</span></p>`;
+<h2 id="contact">Contact</h2><p>Rodney Balai, maker of Ainevia: <span class="mail">info (at) bassfactor (dot) com</span></p></section></div>`;
 const PRIVACY = `<h1>Privacy</h1>
 <p>Short version: no cookies, no tracking, no analytics, no ads and no account. Ainevia is run by Rodney Balai, who is responsible for the data described here. Contact: info (at) bassfactor (dot) com.</p>
 <h2>In your own browser</h2><p>Your view, light or dark choice, language, My feed, favorites and last filters are stored only in your own browser. Clear the site data in your browser to delete them.</p>
@@ -215,20 +221,28 @@ ${headBlock(p)}
 ${theme}
 <style>
   @font-face { font-family:"Familjen Grotesk"; font-display:swap; font-weight:400 700; src:url(/font-familjen-latin.woff2) format("woff2"); }
-  :root { color-scheme:light; --bg:#f3f4f6; --text:#101216; --body:#3b404b; --mute:#5b6170; --line:#dfe2e8; --link:#2148c0; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme:dark; --bg:#0b0c0f; --text:#eef0f4; --body:#c2c6cf; --mute:#8b91a0; --line:#252831; --link:#93b1ff; } }
-  :root[data-theme="dark"] { color-scheme:dark; --bg:#0b0c0f; --text:#eef0f4; --body:#c2c6cf; --mute:#8b91a0; --line:#252831; --link:#93b1ff; }
+  :root { color-scheme:light; --bg:#f3f4f6; --text:#101216; --body:#3b404b; --mute:#5b6170; --line:#dfe2e8; --link:#2148c0; --card:#fff; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme:dark; --bg:#0b0c0f; --text:#eef0f4; --body:#c2c6cf; --mute:#8b91a0; --line:#252831; --link:#93b1ff; --card:#14161b; } }
+  :root[data-theme="dark"] { color-scheme:dark; --bg:#0b0c0f; --text:#eef0f4; --body:#c2c6cf; --mute:#8b91a0; --line:#252831; --link:#93b1ff; --card:#14161b; }
   body { margin:0; background:var(--bg); color:var(--body); font:16px/1.6 "Familjen Grotesk", system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
-  .wrap { max-width:1100px; margin:0 auto; padding:0 20px; } header { border-bottom:1px solid var(--line); padding:14px 0; } main { max-width:70ch; padding:18px 0 30px; }
+  .wrap { max-width:1760px; margin:0 auto; padding:0 20px; } header { border-bottom:1px solid var(--line); padding:14px 0; } main { padding:18px 0 30px; }   /* as wide as the site itself */
+  header .wrap { display:flex; flex-wrap:wrap; align-items:center; gap:8px 28px; } header nav { display:flex; gap:20px; } header nav a { color:var(--body); text-decoration:none; font-weight:600; font-size:15px; padding:4px 0; } header nav a:hover { color:var(--text); text-decoration:underline; }
+  @media (max-width:700px) { header nav { display:none; } }
+  @media (min-width:1000px) { .wrap { padding:0 32px; } main { padding:34px 0 44px; } main.txt { columns:3 420px; column-gap:56px; } main.txt h1 { column-span:all; font-size:40px; margin:0 0 18px; } main.txt h2 { break-after:avoid; } main.txt li { break-inside:avoid; } main.txt > h1 + p { margin-top:0; } }
   .logo { display:inline-block; color:var(--text); line-height:0; } .logo svg { display:block; height:28px; width:auto; } .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   h1 { font-size:28px; line-height:1.2; color:var(--text); margin:10px 0; } main h2 { font-size:19px; color:var(--text); margin:24px 0 4px; } p { margin:0 0 10px; } ul { padding-left:20px; } a { color:var(--link); } b { color:var(--text); }
-  .sub { display:grid; gap:6px; max-width:520px; margin:16px 0; padding:16px; border:1px solid var(--line); border-radius:12px; } .sub label { color:var(--text); font-weight:600; margin-top:6px; } .sub .own { font-weight:400; display:flex; gap:10px; align-items:flex-start; } .own input { margin-top:5px; }
+  .lead { font-size:17px; } .ticks { list-style:none; padding:0; margin:0; display:grid; gap:8px; } .ticks li { position:relative; padding-left:28px; overflow-wrap:anywhere; } .ticks li::before { content:""; position:absolute; left:3px; top:.38em; width:6px; height:11px; border:solid #e96b22; border-width:0 2.5px 2.5px 0; transform:rotate(45deg); }
+  .sent h2 { margin-top:8px; } .sent ul { list-style:none; margin:10px 0 0; padding:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; } .sent li a { display:grid; gap:3px; color:var(--mute); text-decoration:none; font-size:14px; line-height:1.35; } .sent img { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:10px; background:var(--line); margin-bottom:5px; } .sent b { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .sent li a:hover b { text-decoration:underline; }
+  @media (max-width:999px) { .sent li:nth-child(n+5) { display:none; } }
+  @media (min-width:1000px) { .subtop { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:clamp(40px, 5vw, 96px); align-items:center; } .subp h1 { font-size:clamp(40px, 3.6vw, 64px); line-height:1.05; letter-spacing:-.02em; margin:0 0 18px; } .lead { font-size:20px; line-height:1.5; max-width:34em; margin-bottom:22px; } .ticks { font-size:17px; gap:12px; max-width:38em; }
+    .subp .sub { margin:0; padding:30px 32px 32px; border-radius:16px; gap:8px; } .sent { margin-top:44px; } .sent ul { grid-template-columns:repeat(6, minmax(0, 1fr)); gap:18px; } .cards { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:18px; margin-top:40px; } .cards section { padding:22px 26px; border:1px solid var(--line); border-radius:14px; background:var(--card); } .cards h2:first-child { margin-top:0; } .cards ul { margin:8px 0 0; } .cards li + li { margin-top:6px; } }
+  .sub { display:grid; gap:6px; margin:20px 0; padding:16px; border:1px solid var(--line); border-radius:12px; background:var(--card); } .two { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap:6px 16px; } .two > div { display:grid; gap:6px; align-content:start; } .sub label { color:var(--text); font-weight:600; margin-top:6px; } .sub .own { font-weight:400; display:flex; gap:10px; align-items:flex-start; } .own input { margin-top:5px; }
   .sub input:not([type=checkbox]), .sub select { font:inherit; width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid var(--mute); border-radius:8px; background:var(--bg); color:var(--text); } .sub button { font:inherit; font-weight:600; justify-self:start; margin-top:8px; padding:10px 20px; border:0; border-radius:8px; background:var(--text); color:var(--bg); cursor:pointer; } .sub button:disabled { opacity:.5; } #subMsg { margin:6px 0 0; color:var(--text); } #subMsg:empty { display:none; }
   .browse { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:4px 28px; padding:14px 0; border-top:1px solid var(--line); font-size:13.5px; } .browse h2 { font-size:13px; margin:0 0 4px; }
   .browse ul { list-style:none; margin:0 0 10px; padding:0; display:flex; flex-wrap:wrap; gap:0 16px; } .browse a { display:inline-block; padding:4px 0; color:var(--mute); text-decoration:none; } .browse a:hover { text-decoration:underline; }
 </style>
 </head>
-<body><header><div class="wrap">${logo}</div></header><div class="wrap"><main>${body}</main><footer>${browse}</footer></div>${p.js ? `<script src="${p.js}" defer></script>` : ""}</body>
+<body><header><div class="wrap">${logo}<nav aria-label="Ainevia"><a href="/">Creative AI news</a><a href="/all-ai-news/">All AI news</a><a href="/learn-ai-video/">Learn AI video</a><a href="/community/">Community</a></nav></div></header><div class="wrap"><main class="${p.cls || "txt"}">${body}</main><footer>${browse}</footer></div>${p.js ? `<script src="${p.js}" defer></script>` : ""}</body>
 </html>
 `;
 }
@@ -278,7 +292,7 @@ export function buildSeo(html, news, tools, general, guides = []) {
   }
   // the text pages; file: the 404 page is one file (Cloudflare shows it for every unknown address, see wrangler.jsonc)
   const text = [{ path: "about", h: "About Ainevia", title: "About Ainevia: free AI news without ads", desc: "What Ainevia is, who makes it, how the AI news is collected and sorted, and how to get in touch or have a source removed.", body: ABOUT },
-    { path: "submit", js: "/submit.js", h: "Submit your AI work", title: "Submit your AI video, song or animation · Ainevia", desc: "Show your AI music video, song, short film or animation on Ainevia. Free, no account: paste the YouTube link. Also for contact and removal requests.", body: SUBMIT },
+    { path: "submit", js: "/submit.js", h: "Submit your AI work", title: "Submit your AI video, song or animation · Ainevia", desc: "Show your AI music video, song, short film or animation on Ainevia. Free, no account: paste the YouTube link. Also for contact and removal requests.", cls: "subp", body: SUBMIT(items) },
     { path: "privacy", h: "Privacy", title: "Privacy · Ainevia", desc: "Ainevia uses no cookies, no tracking and no analytics. What is stored, where and for how long.", body: PRIVACY },
     { path: "404", file: "404.html", h: "Page not found", title: "Page not found · Ainevia", desc: "This page does not exist.", thin: true, body: LOST }];
   for (const p of text) out.push({ path: p.path, file: p.file, thin: p.thin, text: true, html: textPage(html, p, p.body, browse) });
