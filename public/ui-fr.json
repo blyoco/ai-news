@@ -294,5 +294,16 @@
  "community": "Communauté",
  "submitWork": "Proposer votre création IA",
  "report": "Signaler",
- "privacySubmit": "Si vous proposez une vidéo, le serveur conserve le lien YouTube, le titre et le nom de la chaîne, la catégorie, la façon dont vous avez trouvé ce site (si vous l'indiquez) et la date, mais pas qui l'a envoyée. Les envois sont comptés par jour de la même manière brouillée."
+ "privacySubmit": "Si vous proposez une vidéo, le serveur conserve le lien YouTube, le titre et le nom de la chaîne, la catégorie, la façon dont vous avez trouvé ce site (si vous l'indiquez) et la date, mais pas qui l'a envoyée. Les envois sont comptés par jour de la même manière brouillée.",
+ "beginners": "Débutants",
+ "begH": "Nouveau dans l'IA ? Commencez ici.",
+ "begP": "Choisissez ce que vous voulez créer : vous obtenez les cinq premières étapes, puis tous les tutoriels du site qui conviennent, par outil et par technique.",
+ "begTool": "Nouveau sur {name} ? Commencez ici",
+ "begCraft": "Guide débutant : {name}",
+ "technique": "Technique",
+ "tBeg": "Pour débutants",
+ "tChar": "Personnages & références",
+ "tPrompt": "Écrire des prompts",
+ "tEdit": "Montage",
+ "tSound": "Musique & voix"
 }

@@ -287,5 +287,16 @@
  "community": "Community",
  "submitWork": "Stuur je AI-werk in",
  "report": "Melden",
- "privacySubmit": "Als je een video instuurt, bewaart de server de YouTube-link, de titel en kanaalnaam, de categorie, waar je deze site vond (als je dat invult) en de datum, maar niet wie hem instuurde. Inzendingen worden per dag op dezelfde onherkenbare manier geteld."
+ "privacySubmit": "Als je een video instuurt, bewaart de server de YouTube-link, de titel en kanaalnaam, de categorie, waar je deze site vond (als je dat invult) en de datum, maar niet wie hem instuurde. Inzendingen worden per dag op dezelfde onherkenbare manier geteld.",
+ "beginners": "Beginners",
+ "begH": "Nieuw met AI? Begin hier.",
+ "begP": "Kies wat je wilt maken: je krijgt de eerste vijf stappen, en daarna elke tutorial op de site die erbij past, per tool en techniek.",
+ "begTool": "Nieuw met {name}? Begin hier",
+ "begCraft": "Beginnersgids: {name}",
+ "technique": "Techniek",
+ "tBeg": "Voor beginners",
+ "tChar": "Personages & referenties",
+ "tPrompt": "Prompts schrijven",
+ "tEdit": "Monteren",
+ "tSound": "Muziek & stem"
 }

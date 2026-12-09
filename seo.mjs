@@ -64,6 +64,8 @@ function candidates(tools, general) {
   for (const [name, [h, about, t]] of Object.entries(TOPIC_PAGES)) out.push({ group: "topic", name, h, about, t, match: (i) => (i.topics || []).includes(name) });
   out.push({ group: "all", name: "All AI news", path: "all-ai-news", h: "All AI news", t: "All AI news today: ChatGPT, Claude and Gemini", about: "everything about AI: ChatGPT, Claude, Gemini, coding, agents, business, research, chips, policy and creative AI.", match: () => true });
   out.push({ group: "community", name: "Community", h: "Ainevia Community", t: "AI community: videos, music and tutorials", about: "music, videos, animations and tutorials about AI or made with AI, sent in by the makers themselves.", match: (i) => !!i.m });
+  // the same rule as isBeg in index.html: creative tutorials and tips with a craft, or from Learn AI video (any age)
+  out.push({ group: "beginners", name: "Beginners", h: "New to AI? Start here", t: "AI for beginners: where to start with AI video", about: "where to start with AI video, images, music and 3D: the first five steps, then every tutorial on the site by tool and technique.", match: (i) => (!!i.learn || (i.cr !== false && (i.crafts || []).length > 0)) && (i.kind === "Tutorials" || i.kind === "Tips & prompts") });
   out.push({ group: "learn", name: "Learn AI video", h: "Learn AI video and animation", t: "Learn AI video: free tutorials per tool", about: "free tutorials for AI video, film and animation, from first clip to full workflow: Higgsfield, Kling, Seedance, Runway, ComfyUI and more.", match: (i) => !!i.learn });
   for (const c of out) c.path ||= slug(c.name);
   return out;
@@ -139,7 +141,7 @@ function browseBlock(pages) {
     return `<div><h2 data-i="${g}">${title}</h2><ul>${ps.map((p) => `<li><a href="/${p.path}/">${esc(label(p))}</a></li>`).join("")}</ul></div>`;
   }).join("");
   const all = pages.find((p) => p.group === "all");
-  return `<nav class="browse" aria-label="Browse by topic">${cols}${all ? `<div><h2>Ainevia</h2><ul><li><a href="/">Creative AI news</a></li><li><a href="/${all.path}/">All AI news</a></li><li><a href="/learn-ai-video/">Learn AI video</a></li><li><a href="/community/">Community</a></li><li><a href="/submit/">Submit your work</a></li><li><a href="/about/">About</a></li><li><a href="/submit/#contact">Contact</a></li><li><a href="/privacy/">Privacy</a></li></ul></div>` : ""}</nav>`;
+  return `<nav class="browse" aria-label="Browse by topic">${cols}${all ? `<div><h2>Ainevia</h2><ul><li><a href="/">Creative AI news</a></li><li><a href="/${all.path}/">All AI news</a></li><li><a href="/beginners/">Beginners</a></li><li><a href="/learn-ai-video/">Learn AI video</a></li><li><a href="/community/">Community</a></li><li><a href="/submit/">Submit your work</a></li><li><a href="/about/">About</a></li><li><a href="/submit/#contact">Contact</a></li><li><a href="/privacy/">Privacy</a></li></ul></div>` : ""}</nav>`;
 }
 
 // links to the tools that are in the news together with this page's subject
@@ -242,7 +244,7 @@ ${theme}
   .browse ul { list-style:none; margin:0 0 10px; padding:0; display:flex; flex-wrap:wrap; gap:0 16px; } .browse a { display:inline-block; padding:4px 0; color:var(--mute); text-decoration:none; } .browse a:hover { text-decoration:underline; }
 </style>
 </head>
-<body><header><div class="wrap">${logo}<nav aria-label="Ainevia"><a href="/">Creative AI news</a><a href="/all-ai-news/">All AI news</a><a href="/learn-ai-video/">Learn AI video</a><a href="/community/">Community</a></nav></div></header><div class="wrap"><main class="${p.cls || "txt"}">${body}</main><footer>${browse}</footer></div>${p.js ? `<script src="${p.js}" defer></script>` : ""}</body>
+<body><header><div class="wrap">${logo}<nav aria-label="Ainevia"><a href="/">Creative AI news</a><a href="/all-ai-news/">All AI news</a><a href="/beginners/">Beginners</a><a href="/learn-ai-video/">Learn AI video</a><a href="/community/">Community</a></nav></div></header><div class="wrap"><main class="${p.cls || "txt"}">${body}</main><footer>${browse}</footer></div>${p.js ? `<script src="${p.js}" defer></script>` : ""}</body>
 </html>
 `;
 }
@@ -271,7 +273,7 @@ export function buildSeo(html, news, tools, general, guides = []) {
   for (const p of [home, ...made]) {
     let h = between(html, "<!--SEO-->", "<!--/SEO-->", () => "\n" + headBlock(p) + "\n");
     h = between(h, "<!--INTRO-->", "<!--/INTRO-->", () => p.path
-      ? `<div id="seoIntro" class="intro"><h1>${esc(p.h)}</h1><p>${esc(p.group === "maker" ? p.about.replace(/^m/, "M") : cap(p.about))} ${p.group === "maker" ? `The videos play from YouTube and belong to their maker. Share this page: <b>ainevia.com/${esc(p.path)}</b>. <a href="/submit/">Submit your own work</a>` : p.path === "community" ? "Every video or channel is approved by hand." : `Updated every 15 minutes from ${nSrc} sources.`}${p.official ? ` <a href="${esc(p.official)}" target="_blank" rel="noopener">Official ${esc(p.name)} site</a>` : ""}${p.path === "showcases" || p.path === "community" ? ` <a href="/submit/">Submit your own work</a>` : ""}</p>${p.path === "community" ? makerBlock(made) : p.group === "learn" ? guideBlock(guides) : ""}${["maker", "community", "learn"].includes(p.group) ? "" : alsoBlock(p, made)}</div>`
+      ? `<div id="seoIntro" class="intro"><h1>${esc(p.h)}</h1><p>${esc(p.group === "maker" ? p.about.replace(/^m/, "M") : cap(p.about))} ${p.group === "maker" ? `The videos play from YouTube and belong to their maker. Share this page: <b>ainevia.com/${esc(p.path)}</b>. <a href="/submit/">Submit your own work</a>` : p.path === "community" ? "Every video or channel is approved by hand." : `Updated every 15 minutes from ${nSrc} sources.`}${p.official ? ` <a href="${esc(p.official)}" target="_blank" rel="noopener">Official ${esc(p.name)} site</a>` : ""}${p.path === "showcases" || p.path === "community" ? ` <a href="/submit/">Submit your own work</a>` : ""}</p>${p.path === "community" ? makerBlock(made) : p.group === "learn" ? guideBlock(guides) : ""}${["maker", "community", "learn", "beginners"].includes(p.group) ? "" : alsoBlock(p, made)}</div>`
       : `<h1 class="vh">Ainevia: creative AI news, new models and tutorials</h1>`);
     h = between(h, "<!--LIST-->", "<!--/LIST-->", () => listBlock(p.items));
     h = between(h, "<!--BROWSE-->", "<!--/BROWSE-->", () => browse);
@@ -279,7 +281,7 @@ export function buildSeo(html, news, tools, general, guides = []) {
     h = between(h, "<!--PD-->", "<!--/PD-->", () => {
       if (!p.path) return "";
       const now = Date.parse(news.updated) || Date.now(), last = (days) => p.items.filter((i) => !days || Date.parse(i.date) >= now - days * 864e5);
-      const view = p.group === "maker" || p.group === "community" ? 0 : p.group === "learn" ? 30 : [7, 30].find((d) => last(d).length >= VIEW_MIN) || 0;   // the time filter this page opens with (0 = any time; work of makers never disappears by age)
+      const view = p.group === "maker" || p.group === "community" || p.group === "beginners" ? 0 : p.group === "learn" ? 30 : [7, 30].find((d) => last(d).length >= VIEW_MIN) || 0;   // the time filter this page opens with (0 = any time; work of makers never disappears by age)
       const pd = last(view === 7 ? PD_DAYS : view).slice(0, PD_MAX);
       // a tool page also shows its latest launch, however old
       const launch = p.group === "tool" && items.find((i) => i.kind === "New models" && (i.tools || []).includes(p.name));

@@ -280,5 +280,16 @@
  "community": "Komunitas",
  "submitWork": "Kirim karya AI Anda",
  "report": "Laporkan",
- "privacySubmit": "Jika Anda mengirim video, server menyimpan tautan YouTube, judul dan nama kanal, kategori, tempat Anda menemukan situs ini (jika diisi), dan tanggalnya, tetapi tidak menyimpan siapa pengirimnya. Kiriman dihitung per hari dengan cara acak yang sama."
+ "privacySubmit": "Jika Anda mengirim video, server menyimpan tautan YouTube, judul dan nama kanal, kategori, tempat Anda menemukan situs ini (jika diisi), dan tanggalnya, tetapi tidak menyimpan siapa pengirimnya. Kiriman dihitung per hari dengan cara acak yang sama.",
+ "beginners": "Pemula",
+ "begH": "Baru mengenal AI? Mulai di sini.",
+ "begP": "Pilih apa yang ingin kamu buat: kamu dapat lima langkah pertama, lalu semua tutorial yang cocok di situs ini, per alat dan teknik.",
+ "begTool": "Baru pakai {name}? Mulai di sini",
+ "begCraft": "Panduan pemula: {name}",
+ "technique": "Teknik",
+ "tBeg": "Untuk pemula",
+ "tChar": "Karakter & referensi",
+ "tPrompt": "Menulis prompt",
+ "tEdit": "Editing",
+ "tSound": "Musik & suara"
 }

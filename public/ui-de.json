@@ -287,5 +287,16 @@
  "community": "Community",
  "submitWork": "Eigenes KI-Werk einreichen",
  "report": "Melden",
- "privacySubmit": "Wenn du ein Video einreichst, speichert der Server den YouTube-Link, Titel und Kanalnamen, die Kategorie, wo du diese Seite gefunden hast (falls angegeben), und das Datum, aber nicht, wer es eingereicht hat. Einreichungen werden pro Tag auf dieselbe unkenntlich gemachte Weise gezählt."
+ "privacySubmit": "Wenn du ein Video einreichst, speichert der Server den YouTube-Link, Titel und Kanalnamen, die Kategorie, wo du diese Seite gefunden hast (falls angegeben), und das Datum, aber nicht, wer es eingereicht hat. Einreichungen werden pro Tag auf dieselbe unkenntlich gemachte Weise gezählt.",
+ "beginners": "Einsteiger",
+ "begH": "Neu bei KI? Fang hier an.",
+ "begP": "Wähle, was du machen willst: Du bekommst die ersten fünf Schritte und dann jedes passende Tutorial der Seite, nach Tool und Technik.",
+ "begTool": "Neu bei {name}? Fang hier an",
+ "begCraft": "Einsteiger-Guide: {name}",
+ "technique": "Technik",
+ "tBeg": "Für Einsteiger",
+ "tChar": "Figuren & Referenzen",
+ "tPrompt": "Prompts schreiben",
+ "tEdit": "Schnitt",
+ "tSound": "Musik & Stimme"
 }

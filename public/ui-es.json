@@ -294,5 +294,16 @@
  "community": "Comunidad",
  "submitWork": "Envía tu obra hecha con IA",
  "report": "Denunciar",
- "privacySubmit": "Si envías un vídeo, el servidor guarda el enlace de YouTube, el título y el nombre del canal, la categoría, dónde encontraste este sitio (si lo indicas) y la fecha, pero no quién lo envió. Los envíos se cuentan por día de la misma forma cifrada."
+ "privacySubmit": "Si envías un vídeo, el servidor guarda el enlace de YouTube, el título y el nombre del canal, la categoría, dónde encontraste este sitio (si lo indicas) y la fecha, pero no quién lo envió. Los envíos se cuentan por día de la misma forma cifrada.",
+ "beginners": "Principiantes",
+ "begH": "¿Nuevo en la IA? Empieza aquí.",
+ "begP": "Elige lo que quieres crear: verás los cinco primeros pasos y después todos los tutoriales del sitio que encajan, por herramienta y técnica.",
+ "begTool": "¿Nuevo en {name}? Empieza aquí",
+ "begCraft": "Guía para principiantes: {name}",
+ "technique": "Técnica",
+ "tBeg": "Para principiantes",
+ "tChar": "Personajes y referencias",
+ "tPrompt": "Escribir prompts",
+ "tEdit": "Edición",
+ "tSound": "Música y voz"
 }

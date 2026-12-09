@@ -294,5 +294,16 @@
  "community": "Community",
  "submitWork": "Invia la tua opera IA",
  "report": "Segnala",
- "privacySubmit": "Se invii un video, il server conserva il link di YouTube, il titolo e il nome del canale, la categoria, dove hai trovato questo sito (se lo indichi) e la data, ma non chi lo ha inviato. Gli invii vengono contati per giorno nello stesso modo cifrato."
+ "privacySubmit": "Se invii un video, il server conserva il link di YouTube, il titolo e il nome del canale, la categoria, dove hai trovato questo sito (se lo indichi) e la data, ma non chi lo ha inviato. Gli invii vengono contati per giorno nello stesso modo cifrato.",
+ "beginners": "Principianti",
+ "begH": "Nuovo all'IA? Inizia da qui.",
+ "begP": "Scegli cosa vuoi creare: trovi i primi cinque passi e poi tutti i tutorial del sito adatti, per strumento e tecnica.",
+ "begTool": "Nuovo su {name}? Inizia da qui",
+ "begCraft": "Guida per principianti: {name}",
+ "technique": "Tecnica",
+ "tBeg": "Per principianti",
+ "tChar": "Personaggi e riferimenti",
+ "tPrompt": "Scrivere prompt",
+ "tEdit": "Montaggio",
+ "tSound": "Musica e voce"
 }

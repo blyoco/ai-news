@@ -287,5 +287,16 @@
  "community": "Topluluk",
  "submitWork": "Yapay zekâ eserini gönder",
  "report": "Bildir",
- "privacySubmit": "Bir video gönderirsen sunucu YouTube bağlantısını, başlığı ve kanal adını, kategoriyi, (belirtirsen) bu siteyi nerede bulduğunu ve tarihi saklar, ama kimin gönderdiğini saklamaz. Gönderimler günlük olarak aynı karıştırılmış yöntemle sayılır."
+ "privacySubmit": "Bir video gönderirsen sunucu YouTube bağlantısını, başlığı ve kanal adını, kategoriyi, (belirtirsen) bu siteyi nerede bulduğunu ve tarihi saklar, ama kimin gönderdiğini saklamaz. Gönderimler günlük olarak aynı karıştırılmış yöntemle sayılır.",
+ "beginners": "Yeni başlayanlar",
+ "begH": "Yapay zekâda yeni misin? Buradan başla.",
+ "begP": "Ne yapmak istediğini seç: ilk beş adımı, ardından sitedeki uygun her eğitimi araç ve tekniğe göre görürsün.",
+ "begTool": "{name} için yeni misin? Buradan başla",
+ "begCraft": "Başlangıç rehberi: {name}",
+ "technique": "Teknik",
+ "tBeg": "Yeni başlayanlar için",
+ "tChar": "Karakterler ve referanslar",
+ "tPrompt": "Prompt yazma",
+ "tEdit": "Kurgu",
+ "tSound": "Müzik ve ses"
 }

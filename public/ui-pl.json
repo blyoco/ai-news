@@ -301,5 +301,16 @@
  "community": "Społeczność",
  "submitWork": "Zgłoś swoją pracę AI",
  "report": "Zgłoś problem",
- "privacySubmit": "Jeśli zgłosisz film, serwer przechowuje link do YouTube, tytuł i nazwę kanału, kategorię, informację, gdzie znaleziono tę stronę (jeśli ją podasz), i datę, ale nie to, kto go wysłał. Zgłoszenia są liczone dziennie w ten sam zaszyfrowany sposób."
+ "privacySubmit": "Jeśli zgłosisz film, serwer przechowuje link do YouTube, tytuł i nazwę kanału, kategorię, informację, gdzie znaleziono tę stronę (jeśli ją podasz), i datę, ale nie to, kto go wysłał. Zgłoszenia są liczone dziennie w ten sam zaszyfrowany sposób.",
+ "beginners": "Dla początkujących",
+ "begH": "Nowy w AI? Zacznij tutaj.",
+ "begP": "Wybierz, co chcesz tworzyć: dostaniesz pierwsze pięć kroków, a potem każdy pasujący poradnik z tej strony, według narzędzia i techniki.",
+ "begTool": "Nowy w {name}? Zacznij tutaj",
+ "begCraft": "Poradnik dla początkujących: {name}",
+ "technique": "Technika",
+ "tBeg": "Dla początkujących",
+ "tChar": "Postacie i referencje",
+ "tPrompt": "Pisanie promptów",
+ "tEdit": "Montaż",
+ "tSound": "Muzyka i głos"
 }
