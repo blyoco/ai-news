@@ -419,5 +419,6 @@
  "gMaker": "Bu yaratıcıdan daha fazlası",
  "gLearn": "Daha fazla yapay zekâ video eğitimi",
  "openTag": "Açık",
- "openTitle": "Açık model veya uygulama: kendi bilgisayarında çalıştırabilirsin"
+ "openTitle": "Açık model veya uygulama: kendi bilgisayarında çalıştırabilirsin",
+ "begWords": "Duyacağın kelimeler ({n})"
 }

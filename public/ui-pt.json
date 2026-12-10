@@ -426,5 +426,6 @@
  "gMaker": "Mais deste criador",
  "gLearn": "Mais tutoriais de vídeo com IA",
  "openTag": "Aberto",
- "openTitle": "Modelo ou app aberto: dá para rodar no seu computador"
+ "openTitle": "Modelo ou app aberto: dá para rodar no seu computador",
+ "begWords": "Palavras que você vai ouvir ({n})"
 }

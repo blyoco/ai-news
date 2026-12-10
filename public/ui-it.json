@@ -426,5 +426,6 @@
  "gMaker": "Altro da questo creatore",
  "gLearn": "Altri tutorial sui video IA",
  "openTag": "Aperto",
- "openTitle": "Modello o app aperti: puoi farlo girare sul tuo computer"
+ "openTitle": "Modello o app aperti: puoi farlo girare sul tuo computer",
+ "begWords": "Parole che sentirai ({n})"
 }

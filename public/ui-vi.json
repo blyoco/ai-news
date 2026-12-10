@@ -412,5 +412,6 @@
  "gMaker": "Thêm từ nhà sáng tạo này",
  "gLearn": "Thêm hướng dẫn video AI",
  "openTag": "Mở",
- "openTitle": "Mô hình hoặc ứng dụng mở: chạy được trên máy tính của bạn"
+ "openTitle": "Mô hình hoặc ứng dụng mở: chạy được trên máy tính của bạn",
+ "begWords": "Những từ bạn sẽ gặp ({n})"
 }

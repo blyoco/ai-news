@@ -412,5 +412,6 @@
  "gMaker": "Lainnya dari pembuat ini",
  "gLearn": "Tutorial video AI lainnya",
  "openTag": "Terbuka",
- "openTitle": "Model atau aplikasi terbuka: bisa dijalankan di komputermu"
+ "openTitle": "Model atau aplikasi terbuka: bisa dijalankan di komputermu",
+ "begWords": "Istilah yang akan kamu temui ({n})"
 }

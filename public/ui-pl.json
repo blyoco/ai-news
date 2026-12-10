@@ -433,5 +433,6 @@
  "gMaker": "Więcej od tego twórcy",
  "gLearn": "Więcej poradników o wideo AI",
  "openTag": "Otwarte",
- "openTitle": "Otwarty model lub aplikacja: uruchomisz na własnym komputerze"
+ "openTitle": "Otwarty model lub aplikacja: uruchomisz na własnym komputerze",
+ "begWords": "Słowa, które usłyszysz ({n})"
 }

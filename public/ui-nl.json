@@ -419,5 +419,6 @@
  "gMaker": "Meer van deze maker",
  "gLearn": "Meer tutorials over AI-video",
  "openTag": "Open",
- "openTitle": "Open model of app: je kunt het op je eigen computer draaien"
+ "openTitle": "Open model of app: je kunt het op je eigen computer draaien",
+ "begWords": "Woorden die je tegenkomt ({n})"
 }
