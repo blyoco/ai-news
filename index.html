@@ -1317,6 +1317,8 @@ const ytId = (l) => String(l).match(/(?:[?&]v=|shorts\/|youtu\.be\/|embed\/)([\w
 let rated = new Set(); try { rated = new Set(JSON.parse(localStorage.getItem("rated") || "[]")); } catch {}
 // the theme of the month on the Community (themeH and themeP in EN and ui-*.json say which); m: the month it is for, re: words in a video title that count
 const THEME = { m: "2026-12", re: /\b(winter\w*|snow\w*|christmas|xmas|holidays?|santa|reindeer|new year|frost\w*)\b/i };
+const comSeed = String(Math.random()).slice(2, 10);   // a new pick of each maker's work on every visit
+const hashStr = (t) => { let h = 2166136261; for (let n = 0; n < t.length; n++) h = Math.imul(h ^ t.charCodeAt(n), 16777619); return h >>> 0; };
 let comMore = {}, topList = null, topAt = 0, comSort = "week"; try { comSort = ["week", "all", "new"].find((x) => x === localStorage.getItem("comSort")) || "week"; } catch {}
 let fanOf = ""; try { fanOf = sessionStorage.getItem("fan") || ""; } catch {}   // came in through a maker's own page: a rating for that maker counts half
 const rateKey = () => { let k = ""; try { k = localStorage.getItem("rk") || ""; } catch {} if (!/^[0-9a-f]{32}$/.test(k)) { k = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join(""); try { localStorage.setItem("rk", k); } catch {} } return k; };
@@ -1452,12 +1454,16 @@ function render() {
     const extra = (star ? `<a class="motw" href="/@${encodeURIComponent(star.m)}">${star.img ? `<img src="${esc(star.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<span><small>✦ ${esc(L("motw"))}</small><b>${esc(star.source.replace(/ · YouTube$/, ""))}</b><span dir="auto">${esc(T(star))}</span></span></a>` : "")
       + (thm ? `<div class="theme"><p><b>${esc(L("themeH"))}</b> ${esc(L("themeP"))}</p>${thm.length ? `<div class="thl">${thm.map((i) => `<a href="/@${encodeURIComponent(i.m)}"><img src="${esc(i.img)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span dir="auto">${esc(T(i))}</span></a>`).join("")}</div>` : ""}</div>` : "");
     // one card per maker (their best, or their newest), so the feed is not one channel after another; the rest is on their own page
-    const pick = new Map(); comMore = {};
-    for (const i of all) { const k = who(i), b = pick.get(k); comMore[k] = (comMore[k] || 0) + 1; if (!b || score(i) > score(b)) pick.set(k, i); }
-    all = all.filter((i) => pick.get(who(i)) === i);
-    if (sc) all = all.map((i, n) => [i, n, score(i)]).sort((a, b) => b[2] - a[2] || a[1] - b[1]).map((x) => x[0]);
-    // Newest: by the newest work or by when the maker joined, whichever is later (a new maker is on top even with older videos)
-    else { const nw = (i) => Math.max(Date.parse(i.date) || 0, Date.parse(i.mj || "") || 0); all = all.map((i, n) => [i, n, nw(i)]).sort((a, b) => b[2] - a[2] || a[1] - b[1]).map((x) => x[0]); }
+    // one card per maker, so the feed is not one channel after another; the rest is on their own page.
+    // Which of their works you see is picked at random on every visit (the same while you stay), so you meet a different one each time;
+    // the order still goes by the maker's best work (this week or ever) or by their newest work / when they joined
+    const groups = new Map(); comMore = {};
+    for (const i of all) { const k = who(i); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); comMore[k] = (comMore[k] || 0) + 1; }
+    const nw = (i) => Math.max(Date.parse(i.date) || 0, Date.parse(i.mj || "") || 0);
+    all = [...groups].map(([k, l], n) => {
+      const pool = l.filter((i) => i.img).length ? l.filter((i) => i.img) : l;
+      return [pool[hashStr(k + comSeed) % pool.length], n, sc ? Math.max(...l.map(score)) : Math.max(...l.map(nw))];
+    }).sort((a, b) => b[2] - a[2] || a[1] - b[1]).map((x) => x[0]);
     const h = `<p><b><span class="st">✦</span> ${esc(L("rateH"))}</b> ${esc(L("rateP"))}</p><div class="rseg">${[["week", "sortWeek"], ["all", "sortAll"], ["new", "sortNew"]].map(([k, t]) => `<button data-csort="${k}" class="${comSort === k ? "on" : ""}" aria-pressed="${comSort === k}">${esc(L(t))}</button>`).join("")}</div>${extra}`;
     if (rb.dataset.h !== h) { rb.innerHTML = h; rb.dataset.h = h; }
   }
