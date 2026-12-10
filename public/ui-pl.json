@@ -334,5 +334,6 @@
  "rateP": "Widziałeś coś naprawdę dobrego? Stuknij pod spodem ✦ Świetna praca. Najlepsze prace idą na górę, więc najpierw widzisz najlepsze z najlepszych.",
  "sortWeek": "Najlepsze w tym tygodniu",
  "sortAll": "Najlepsze w historii",
- "sortNew": "Najnowsze"
+ "sortNew": "Najnowsze",
+ "moreFrom": "Wszystkie filmy ({n}) od {name} →"
 }

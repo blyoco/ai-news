@@ -320,5 +320,6 @@
  "rateP": "Etwas richtig Gutes gesehen? Tippe darunter auf ✦ Starke Arbeit. Die besten Werke steigen nach oben, so siehst du zuerst das Beste vom Besten.",
  "sortWeek": "Beste dieser Woche",
  "sortAll": "Beste aller Zeiten",
- "sortNew": "Neueste"
+ "sortNew": "Neueste",
+ "moreFrom": "Alle {n} Videos von {name} →"
 }

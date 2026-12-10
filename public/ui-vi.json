@@ -313,5 +313,6 @@
  "rateP": "Bạn thấy điều gì thật sự hay? Chạm ✦ Tác phẩm tuyệt vời bên dưới. Tác phẩm hay nhất sẽ lên đầu, để bạn xem cái hay nhất trước.",
  "sortWeek": "Hay nhất tuần này",
  "sortAll": "Hay nhất mọi thời đại",
- "sortNew": "Mới nhất"
+ "sortNew": "Mới nhất",
+ "moreFrom": "Tất cả {n} video của {name} →"
 }

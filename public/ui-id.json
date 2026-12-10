@@ -313,5 +313,6 @@
  "rateP": "Melihat sesuatu yang benar-benar bagus? Ketuk ✦ Karya hebat di bawahnya. Karya terbaik naik ke atas, jadi kamu melihat yang terbaik dari yang terbaik lebih dulu.",
  "sortWeek": "Terbaik minggu ini",
  "sortAll": "Terbaik sepanjang masa",
- "sortNew": "Terbaru"
+ "sortNew": "Terbaru",
+ "moreFrom": "Semua {n} video dari {name} →"
 }

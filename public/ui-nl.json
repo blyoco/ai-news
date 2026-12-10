@@ -320,5 +320,6 @@
  "rateP": "Iets echt goeds gezien? Tik eronder op ✦ Top werk. Het beste werk komt bovenaan, zodat je eerst het beste van het beste ziet.",
  "sortWeek": "Beste van deze week",
  "sortAll": "Beste ooit",
- "sortNew": "Nieuwste"
+ "sortNew": "Nieuwste",
+ "moreFrom": "Alle {n} video's van {name} →"
 }

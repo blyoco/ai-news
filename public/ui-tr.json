@@ -320,5 +320,6 @@
  "rateP": "Gerçekten iyi bir şey mi gördün? Altındaki ✦ Harika iş'e dokun. En iyi işler en üste çıkar, böylece önce en iyinin en iyisini görürsün.",
  "sortWeek": "Bu haftanın en iyileri",
  "sortAll": "Tüm zamanların en iyileri",
- "sortNew": "En yeni"
+ "sortNew": "En yeni",
+ "moreFrom": "{name} kanalının {n} videosunun tümü →"
 }

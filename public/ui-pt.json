@@ -327,5 +327,6 @@
  "rateP": "Viu algo muito bom? Toque em ✦ Ótimo trabalho embaixo. Os melhores trabalhos sobem para o topo, então você vê primeiro o melhor do melhor.",
  "sortWeek": "Melhores da semana",
  "sortAll": "Melhores de sempre",
- "sortNew": "Mais recentes"
+ "sortNew": "Mais recentes",
+ "moreFrom": "Todos os {n} vídeos de {name} →"
 }
