@@ -92,7 +92,9 @@
   .scope .sm { display:inline-flex; align-items:center; gap:5px; }
   .scope .sm svg { fill:currentColor; } .scope .sm.on svg { fill:#f5b301; }
   .scope .sm span { margin-left:1px; }
-  .bar .tabs { flex:1; min-width:0; }
+  .bar .tabw { flex:1; min-width:0; position:relative; }
+  .tarr { position:absolute; top:0; bottom:0; width:44px; border:0; padding:0 0 3px; font-size:26px; line-height:1; color:var(--text); cursor:pointer; }
+  .tarr.r { right:-4px; text-align:right; background:linear-gradient(to right, transparent, var(--bg) 55%); } .tarr.l { left:-4px; text-align:left; background:linear-gradient(to left, transparent, var(--bg) 55%); }
   .tabs { display:flex; gap:2px; overflow-x:auto; scrollbar-width:none; margin:0 -4px; }
   .tabs::-webkit-scrollbar { display:none; }
   .tab { flex:none; border:0; background:none; border-radius:0; padding:9px 12px 11px; font-weight:600; color:var(--mute); border-bottom:2px solid transparent; }
@@ -390,7 +392,7 @@
   </div>
   <div class="bar">
     <div id="scope" class="scope" aria-label="Which news" data-ia="whichNews"></div>
-    <nav id="kinds" class="tabs" aria-label="Kind of story" data-ia="kindLabel"></nav>
+    <div class="tabw"><nav id="kinds" class="tabs" aria-label="Kind of story" data-ia="kindLabel"></nav><button class="tarr l" id="tabL" tabindex="-1" aria-hidden="true" hidden>‹</button><button class="tarr r" id="tabR" tabindex="-1" aria-hidden="true" hidden>›</button></div>
   </div>
 </div></header>
 
@@ -1226,6 +1228,7 @@ function render() {
   const ownTab = (on, page, name, n) => (n && f.scope !== FAV && f.scope !== MINE ? `<a class="tab ${on ? "on" : ""}" href="/${page}/">${esc(L(name))}${data.partial ? "" : `<span>${n}</span>`}</a>` : "");
   // Community first: on a phone it is in sight right away (makers' own work, and the way to send in yours)
   const ownTabs = ownTab(com, "community", "community", data.items.filter((i) => i.m).length) + ownTab(f.kind === BEG && !com, BEG, "beginners", data.items.filter(isBeg).length) + ownTab(f.kind === LEARN && !com, LEARN, "learnVideo", data.items.filter((i) => i.learn && Date.now() - new Date(i.date) < 30 * 864e5).length);
+  requestAnimationFrame(tabArrows);
   $("#kinds").innerHTML = KINDS.map((k, n) => { const s = slug(k); return `<button class="tab ${f.kind === s && !com ? "on" : ""}" data-kind="${s}">${esc(N(k))}<span>${kc[s] || 0}</span></button>` + (n ? "" : ownTabs); }).join("");
   // Beginners: what you want to make (tiles), its first five steps, and the techniques
   const begOn = f.kind === BEG && !fav && f.scope !== MINE, bb = $("#begBox"); bb.hidden = !begOn; $("#crafts").hidden = begOn; $("#techs").hidden = !begOn;
@@ -1371,6 +1374,10 @@ document.addEventListener("click", (e) => {
   else if (b.dataset.tool) f.tool = toggle(f.tool, b.dataset.tool);
   writeHash(); reset();
 });
+// the tabs: arrows when not all of them fit (a mouse cannot swipe), so Reviews, Showcases and the rest are never hidden
+function tabArrows() { const k = $("#kinds"); $("#tabL").hidden = k.scrollLeft < 4; $("#tabR").hidden = k.scrollLeft + k.clientWidth >= k.scrollWidth - 4; }
+$("#kinds").addEventListener("scroll", tabArrows, { passive: true }); addEventListener("resize", tabArrows);
+for (const [id, d] of [["#tabL", -1], ["#tabR", 1]]) $(id).addEventListener("click", () => { const k = $("#kinds"); k.scrollBy({ left: d * k.clientWidth * 0.7, behavior: "smooth" }); });
 // opening a story (picture or title, also with the middle button): remember it, so it looks lighter next time
 const seenClick = (e) => { const a = e.target.closest(".item .pic, .item .title a"), it = a?.closest(".item"), l = it?.querySelector("[data-fav]")?.dataset.fav; if (l) { markSeen(l); it.classList.add("seen"); } };
 // a maker's page: the "You're on Ainevia!" card (seo.mjs): tabs, copy a line, download the badge as a picture (drawn here, so it is always sharp)

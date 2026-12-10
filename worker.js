@@ -340,7 +340,7 @@ export class Translations extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS sess (k TEXT PRIMARY KEY, until INTEGER NOT NULL)");
     // ratings: per video, a scrambled code of the browser (never an address), its weight and when
     this.sql.exec("CREATE TABLE IF NOT EXISTS rates (vid TEXT NOT NULL, who TEXT NOT NULL, w REAL NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (vid, who))");
-    for (const c of ["via", "handle"]) try { this.sql.exec("ALTER TABLE vids ADD COLUMN " + c + " TEXT NOT NULL DEFAULT ''"); } catch {}   // added later; fails when it is already there
+    for (const c of ["via", "handle", "pl"]) try { this.sql.exec("ALTER TABLE vids ADD COLUMN " + c + " TEXT NOT NULL DEFAULT ''"); } catch {}   // added later; fails when it is already there
   }
   // may this visitor write once more today (kind: new code, update, alert sign-up)? Counted right away.
   async allow(kind, ip, mine, all) {
@@ -426,7 +426,7 @@ export class Translations extends DurableObject {
     if (this.sql.exec("SELECT 1 FROM vids WHERE vid = ?", vid).toArray().length) return "known";
     return this.sql.exec("SELECT COUNT(*) AS n FROM vids WHERE st = 'new'").one().n >= SUB_WAIT ? "full" : "";
   }
-  subAdd(vid, title, author, craft, via, handle) {
+  subAdd(vid, title, author, craft, via, handle, pl = "") {
     // one channel, one place: approved = the whole channel is on the site (server.mjs); waiting or turned down = not again
     if (handle) {
       const st = this.sql.exec("SELECT st FROM vids WHERE lower(handle) = lower(?)", handle).toArray().map((r) => r.st);
@@ -436,12 +436,12 @@ export class Translations extends DurableObject {
       if (st.includes("no")) return "known";
     }
     const before = this.subCheck(vid); if (before) return before;
-    this.sql.exec("INSERT INTO vids (vid, title, author, craft, via, handle, at, st, done) VALUES (?, ?, ?, ?, ?, ?, ?, 'new', 0)", vid, title, author, craft, via, handle, Date.now());
+    this.sql.exec("INSERT INTO vids (vid, title, author, craft, via, handle, pl, at, st, done) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new', 0)", vid, title, author, craft, via, handle, pl, Date.now());
     return "ok";
   }
   subSet(vid, st) { this.sql.exec("UPDATE vids SET st = ?, done = ? WHERE vid = ? AND st != ?", st, Date.now(), vid, st); }
   subList() {
-    const get = (st, order, n) => this.sql.exec("SELECT vid, title, author, craft, via, handle, at FROM vids WHERE st = ? ORDER BY " + order + " LIMIT ?", st, n).toArray();
+    const get = (st, order, n) => this.sql.exec("SELECT vid, title, author, craft, via, handle, pl, at FROM vids WHERE st = ? ORDER BY " + order + " LIMIT ?", st, n).toArray();
     return { wait: get("new", "at", SUB_WAIT), live: get("ok", "done DESC", SUB_LIVE), no: get("no", "done DESC", 20), ban: get("ban", "done DESC", 100), via: this.sql.exec("SELECT via, COUNT(*) AS n FROM vids WHERE via != '' GROUP BY via ORDER BY n DESC").toArray() };
   }
   // for the mail to Rodney: how many are waiting, and when the newest one came in
@@ -450,7 +450,7 @@ export class Translations extends DurableObject {
   sessAdd(k) { this.sql.exec("DELETE FROM sess WHERE until < ?", Date.now()); this.sql.exec("INSERT OR REPLACE INTO sess (k, until) VALUES (?, ?)", k, Date.now() + OWN_DAYS * 864e5); }
   sessOk(k) { return this.sql.exec("SELECT 1 FROM sess WHERE k = ? AND until > ?", k, Date.now()).toArray().length > 0; }
   sessEnd() { this.sql.exec("DELETE FROM sess"); }
-  subLive() { return this.sql.exec("SELECT vid, title, author, craft, handle, done FROM vids WHERE st = 'ok' ORDER BY done DESC LIMIT ?", SUB_LIVE).toArray(); }
+  subLive() { return this.sql.exec("SELECT vid, title, author, craft, handle, pl, done FROM vids WHERE st = 'ok' ORDER BY done DESC LIMIT ?", SUB_LIVE).toArray(); }
   // "Great work": one rating per browser per video, and one per internet connection per video per day (scrambled, forgotten the next day)
   async rate(vid, k, ip, w, on) {
     const now = Date.now(), who = await fingerprint("rate|" + k), h = await fingerprint(this.dayStart(new Date().toISOString().slice(0, 10), now) + "|" + ip);
@@ -630,18 +630,25 @@ function chanOf(link) {
   const m = u.pathname.match(/^\/(@[\w.-]{3,60}|channel\/UC[\w-]{22}|c\/[\w.-]{1,100}|user\/[\w.-]{1,100})(\/|$)/);
   return m ? "https://www.youtube.com/" + m[1] : "";
 }
-// from a channel page: its @name and its newest video (that one is shown on the review page), from YouTube itself
-async function newestOf(chan) {
+// a link to a playlist (youtube.com/playlist?list=PL...): only that list goes on the site, for makers whose channel has more than AI work
+const PL = /^PL[\w-]{10,64}$/;
+function plOf(link) {
+  let u; try { u = new URL(/^https?:\/\//i.test(link) ? link : "https://" + link); } catch { return ""; }
+  if (!/^https?:$/.test(u.protocol) || !/^((www|m)\.)?youtube\.com$/i.test(u.hostname) || u.pathname.replace(/\/$/, "") !== "/playlist") return "";
+  const l = u.searchParams.get("list") || ""; return PL.test(l) ? l : "";
+}
+// from a channel page (or a playlist): its @name and its newest video (that one is shown on the review page), from YouTube itself
+async function newestOf(chan, pl = "") {
   const yt = { headers: { "user-agent": "Mozilla/5.0 (ai-news-reader/1.0)", "accept-language": "en" }, signal: AbortSignal.timeout(8000) };
   let id = chan.match(/\/channel\/(UC[\w-]{22})$/)?.[1];
-  if (!id) {   // @Name, /c/ or /user/: the channel code is on its page
+  if (!id && !pl) {   // @Name, /c/ or /user/: the channel code is on its page
     const r = await fetch(chan, yt);
     if (r.status === 404) return null;
     if (!r.ok) throw new Error("channel " + r.status);
     id = (await r.text()).slice(0, 3e6).match(/"externalId":"(UC[\w-]{22})"/)?.[1];
     if (!id) return null;
   }
-  const f = await fetch("https://www.youtube.com/feeds/videos.xml?channel_id=" + id, yt);
+  const f = await fetch("https://www.youtube.com/feeds/videos.xml?" + (pl ? "playlist_id=" + pl : "channel_id=" + id), yt);
   if (!f.ok) return f.status === 404 ? null : Promise.reject(new Error("feed " + f.status));
   const xml = (await f.text()).slice(0, 5e5), vid = xml.match(/<entry>[\s\S]*?<yt:videoId>([\w-]{11})<\/yt:videoId>/)?.[1] || "";
   if (!vid) return { vid: "" };
@@ -691,15 +698,15 @@ async function submit(request, env, url) {
   if (!env.TR) return json({ error: "not set up" }, 503);
   if (!sameSite(request, url) || !/^application\/json\b/i.test(request.headers.get("content-type") || "")) return json({ error: "not allowed" }, 403);
   let j; try { j = JSON.parse(await readText(request, 2000)); } catch (e) { if (e instanceof TooBig) throw e; throw new BadRequest("no json"); }
-  const link = str(j?.link, 500).trim(), vid = vidOf(link), chan = vid ? "" : chanOf(link), craft = SUB_CRAFTS.find((c) => c === j?.craft), via = Object.keys(SUB_VIA).find((v) => v === j?.via) || "";
-  if (!vid && !chan) return json({ error: "link" }, 400);
+  const link = str(j?.link, 500).trim(), vid = vidOf(link), pl = vid ? "" : plOf(link), chan = vid || pl ? "" : chanOf(link), craft = SUB_CRAFTS.find((c) => c === j?.craft), via = Object.keys(SUB_VIA).find((v) => v === j?.via) || "";
+  if (!vid && !chan && !pl) return json({ error: "link" }, 400);
   if (!craft || j.own !== true) throw new BadRequest("incomplete");
   await mayWrite(env, request, "vid");
-  if (chan) {   // a channel: its newest video stands for it on the review page
-    const n = await newestOf(chan);
-    if (!n) return json({ error: "channel" }, 422);
+  if (chan || pl) {   // a channel or a playlist: its newest video stands for it on the review page
+    const n = await newestOf(chan, pl);
+    if (!n) return json({ error: pl ? "playlist" : "channel" }, 422);
     if (!n.vid || !n.title || !n.author) return json({ error: "empty" }, 422);
-    const res = await trStore(env).subAdd(n.vid, n.title, n.author, craft, via, n.handle);
+    const res = await trStore(env).subAdd(n.vid, n.title, n.author, craft, via, n.handle, pl);
     return json({ result: res }, res === "full" ? 503 : 200);
   }
   const store = trStore(env), before = await store.subCheck(vid);
@@ -790,13 +797,13 @@ async function review(request, env, url) {
   const { wait, live, no, ban, via } = await store.subList(), rated = await store.rateRecent();
   const day = (ms) => new Date(ms).toLocaleDateString("nl-NL", { day: "numeric", month: "long", timeZone: "Europe/Amsterdam" });
   const btn = (i, st, text, cls = "") => `<form method="post" action="/api/review"><input type="hidden" name="id" value="${esc(i.vid)}"><button name="st" value="${st}" class="${cls}">${text}</button></form>`;
-  const row = (i, buttons) => `<li><a href="https://www.youtube.com/watch?v=${esc(i.vid)}" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/${esc(i.vid)}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" referrerpolicy="no-referrer"></a><div><b dir="auto">${esc(i.title)}</b><p dir="auto">${esc(i.author)}${i.handle ? " · ainevia.com/@" + esc(i.handle) : ""}</p><p>${esc(i.craft)} · ingestuurd op ${day(i.at)}${SUB_VIA[i.via] ? " · vond de site via: " + SUB_VIA[i.via] : ""}</p><p><a href="https://www.youtube.com/watch?v=${esc(i.vid)}" target="_blank" rel="noopener noreferrer">Bekijk op YouTube ↗</a></p><div class="b">${buttons}</div></div></li>`;
+  const row = (i, buttons) => `<li><a href="https://www.youtube.com/watch?v=${esc(i.vid)}" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/${esc(i.vid)}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" referrerpolicy="no-referrer"></a><div><b dir="auto">${esc(i.title)}</b><p dir="auto">${esc(i.author)}${i.handle ? " · ainevia.com/@" + esc(i.handle) : ""}</p><p>${esc(i.craft)} · ingestuurd op ${day(i.at)}${SUB_VIA[i.via] ? " · vond de site via: " + SUB_VIA[i.via] : ""}</p>${i.pl ? `<p><b>Alleen deze afspeellijst</b>, niet het hele kanaal: <a href="https://www.youtube.com/playlist?list=${esc(i.pl)}" target="_blank" rel="noopener noreferrer">bekijk de lijst ↗</a> (staat er alleen eigen AI-werk in?)</p>` : ""}<p><a href="https://www.youtube.com/watch?v=${esc(i.vid)}" target="_blank" rel="noopener noreferrer">Bekijk op YouTube ↗</a></p><div class="b">${buttons}</div></div></li>`;
   const part = (title, list, empty, buttons) => `<h2>${title} (${list.length})</h2>${list.length ? `<ul>${list.map((i) => row(i, buttons(i))).join("")}</ul>` : `<p>${empty}</p>`}`;
   return new Response(`<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Inzendingen · Ainevia</title><style>
 :root { color-scheme:light dark; } body { font:16px/1.5 system-ui, sans-serif; max-width:760px; margin:0 auto; padding:16px; } h1 { font-size:24px; margin:0 0 4px; } h2 { font-size:18px; margin:28px 0 8px; } p { margin:0 0 4px; }
 ul { list-style:none; margin:0; padding:0; } li { display:flex; flex-wrap:wrap; gap:14px; padding:14px 0; border-top:1px solid #8886; } li > div { flex:1 1 260px; min-width:0; overflow-wrap:anywhere; } img { width:260px; max-width:100%; height:auto; border-radius:8px; display:block; }
 .b { display:flex; gap:10px; margin-top:8px; } form { margin:0; } button { font:inherit; font-weight:600; padding:10px 16px; border-radius:8px; border:1px solid #888; background:none; color:inherit; cursor:pointer; } .ok { background:#187a3c; border-color:#187a3c; color:#fff; }
-</style></head><body><h1>Inzendingen</h1><p>Bekijk het kanaal even. Goedkeuren = het hele kanaal komt op de site (de nieuwste video's, en nieuwe komen vanzelf), binnen ongeveer 20 minuten, bij Community. Een kanaal kan maar één keer worden ingestuurd. Weghalen: haal alle video's van dat kanaal weg, dan verdwijnt het kanaal, en het kan zich nooit meer aanmelden.</p>
+</style></head><body><h1>Inzendingen</h1><p>Bekijk het kanaal even. Goedkeuren = het hele kanaal (of bij een afspeellijst alleen die lijst) komt op de site (de nieuwste video's, en nieuwe komen vanzelf), binnen ongeveer 20 minuten, bij Community. Een kanaal kan maar één keer worden ingestuurd. Weghalen: haal alle video's van dat kanaal weg, dan verdwijnt het kanaal, en het kan zich nooit meer aanmelden.</p>
 ${via.length ? `<p>Zo vonden makers je site: ${via.filter((v) => SUB_VIA[v.via]).map((v) => `${SUB_VIA[v.via]} (${v.n})`).join(" · ")}</p>` : ""}
 ${part("Wacht op jou", wait, "Er zijn geen nieuwe inzendingen.", (i) => btn(i, "ok", "Goedkeuren", "ok") + btn(i, "no", "Afwijzen"))}
 ${part("Staat op de site", live, "Nog niets goedgekeurd.", (i) => btn(i, "ban", "Haal weg (voor altijd)"))}

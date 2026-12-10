@@ -228,7 +228,7 @@ async function get(url) {
 
 // een goedgekeurde maker: zijn hele kanaal komt erbij (de nieuwste video's uit de feed van YouTube), niet alleen de ingestuurde video.
 // De kanaalcode (UC...) staat op de kanaalpagina van zijn @naam; die wordt onthouden in cache.json, zodat hij maar één keer wordt opgezocht.
-const CHAN_MAX = 200, CHAN_ID = /^UC[\w-]{22}$/;
+const CHAN_MAX = 200, CHAN_ID = /^UC[\w-]{22}$/, PL_ID = /^PL[\w-]{10,64}$/;
 async function channelOf(handle, chans) {
   if (CHAN_ID.test(chans[handle] || "")) return chans[handle];
   const r = await fetch("https://www.youtube.com/@" + encodeURIComponent(handle), { headers: { "User-Agent": UA, "Accept-Language": "en" }, signal: AbortSignal.timeout(12000) });
@@ -239,11 +239,12 @@ async function channelOf(handle, chans) {
 }
 async function channels(list, chans) {
   const by = new Map();
-  for (const i of list) if (/^\w[\w.-]{2,59}$/.test(i.handle || "") && !by.has(i.handle)) by.set(i.handle, i);
+  for (const i of list) if (/^\w[\w.-]{2,59}$/.test(i.handle || "") && (!by.has(i.handle) || (PL_ID.test(i.pl || "") && !by.get(i.handle).pl))) by.set(i.handle, i);
   const out = [];
   for (const [handle, i] of [...by].slice(0, CHAN_MAX)) {
     try {
-      const xml = await get("https://www.youtube.com/feeds/videos.xml?channel_id=" + (await channelOf(handle, chans)));
+      // a playlist: only that list (the maker's AI work), otherwise the whole channel
+      const xml = await get("https://www.youtube.com/feeds/videos.xml?" + (PL_ID.test(i.pl || "") ? "playlist_id=" + i.pl : "channel_id=" + (await channelOf(handle, chans))));
       const tut = i.craft === "Tutorial", src = "YT " + String(i.author).slice(0, 100);
       out.push(...parse(xml, src, 0, 15, {}).map((x) => {
         const crafts = x.crafts.length ? x.crafts : tut ? [] : [i.craft], kind = tut || /^(Tutorials|Tips & prompts)$/.test(x.kind) ? (tut && x.kind !== "Tips & prompts" ? "Tutorials" : x.kind) : "Showcases";
