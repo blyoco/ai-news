@@ -603,20 +603,26 @@ function chanOf(link) {
   const m = u.pathname.match(/^\/(@[\w.-]{3,60}|channel\/UC[\w-]{22}|c\/[\w.-]{1,100}|user\/[\w.-]{1,100})(\/|$)/);
   return m ? "https://www.youtube.com/" + m[1] : "";
 }
-const unxml = (s) => s.replace(/&(amp|lt|gt|quot|apos|#39);/g, (x, k) => ({ amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", "#39": "'" })[k]);
 // from a channel page: its @name and its newest video (that one is shown on the review page), from YouTube itself
 async function newestOf(chan) {
   const yt = { headers: { "user-agent": "Mozilla/5.0 (ai-news-reader/1.0)", "accept-language": "en" }, signal: AbortSignal.timeout(8000) };
-  const r = await fetch(chan, yt);
-  if (r.status === 404) return null;
-  if (!r.ok) throw new Error("channel " + r.status);
-  const page = (await r.text()).slice(0, 3e6), id = page.match(/"externalId":"(UC[\w-]{22})"/)?.[1], h = page.match(/"canonicalBaseUrl":"\/@([\w.-]{3,60})"/)?.[1] || "";
-  if (!id) return null;
+  let id = chan.match(/\/channel\/(UC[\w-]{22})$/)?.[1];
+  if (!id) {   // @Name, /c/ or /user/: the channel code is on its page
+    const r = await fetch(chan, yt);
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error("channel " + r.status);
+    id = (await r.text()).slice(0, 3e6).match(/"externalId":"(UC[\w-]{22})"/)?.[1];
+    if (!id) return null;
+  }
   const f = await fetch("https://www.youtube.com/feeds/videos.xml?channel_id=" + id, yt);
   if (!f.ok) return f.status === 404 ? null : Promise.reject(new Error("feed " + f.status));
-  const xml = (await f.text()).slice(0, 5e5), e = xml.match(/<entry>[\s\S]*?<\/entry>/)?.[0] || "";
-  const vid = e.match(/<yt:videoId>([\w-]{11})<\/yt:videoId>/)?.[1] || "", title = unxml(e.match(/<title>([^<]*)<\/title>/)?.[1] || ""), author = unxml(xml.match(/<author>\s*<name>([^<]*)<\/name>/)?.[1] || "");
-  return { vid, title: tidy(title, 200), author: tidy(author, 100), handle: HANDLE.test(h) ? h : "m-" + (await fingerprint("/channel/" + id)).slice(0, 8) };
+  const xml = (await f.text()).slice(0, 5e5), vid = xml.match(/<entry>[\s\S]*?<yt:videoId>([\w-]{11})<\/yt:videoId>/)?.[1] || "";
+  if (!vid) return { vid: "" };
+  // title, name and @name the same way as for a video link (oEmbed), so the same channel is always recognised
+  const o = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + vid), yt);
+  if (!o.ok) return o.status >= 400 && o.status < 500 && o.status !== 429 ? { vid: "" } : Promise.reject(new Error("oembed " + o.status));
+  const j = JSON.parse((await o.text()).slice(0, 20000));
+  return { vid, title: tidy(j?.title, 200), author: tidy(j?.author_name, 100), handle: await handleOf(j?.author_url) };
 }
 // text from YouTube: one line, without invisible signs that can turn text around or hide it
 const tidy = (v, n) => str(typeof v === "string" ? v.replace(/[\p{Cc}\p{Cf}]/gu, (c) => ([0x200c, 0x200d].includes(c.codePointAt(0)) ? c : " ")).replace(/\s+/g, " ").trim() : "", n);   // (two joiners stay: emoji and some scripts need them)
