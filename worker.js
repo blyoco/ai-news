@@ -85,6 +85,10 @@ function cleanMine(m) {
 const newerMine = (a, b) => (!b ? a : !a ? b : (b.at || "") > (a.at || "") ? b : a);
 // Beginners: the steps you checked ("video:0" = craft and step number); the newest version wins, like My feed
 const STEP_KEY = /^[a-z0-9-]{1,20}:[0-9]$/;
+// what you opened: short codes of the links (a hash, not the link itself), added up across devices, the newest 1000
+const SEEN_KEY = /^[0-9a-z]{1,8}$/, SEEN_MAX = 1000;
+const cleanSeen = (a) => (Array.isArray(a) ? [...new Set(a.filter((s) => typeof s === "string" && SEEN_KEY.test(s)))].slice(-SEEN_MAX) : []);
+const mergeSeen = (a, b) => [...new Set([...(a || []), ...(b || [])])].slice(-SEEN_MAX);
 function cleanDone(d) {
   if (!d || typeof d !== "object" || !Array.isArray(d.steps)) return null;
   return { steps: [...new Set(d.steps.filter((s) => typeof s === "string" && STEP_KEY.test(s)))].slice(0, 100), at: str(d.at, 40) };
@@ -96,10 +100,10 @@ class TooMany extends Error {}
 async function readBody(request) {
   const t = await readText(request, MAX_BODY);
   let j; try { j = JSON.parse(t); } catch { throw new BadRequest("no json"); }
-  return { items: (Array.isArray(j?.items) ? j.items : []).map(clean).filter(Boolean), mine: cleanMine(j?.mine), done: cleanDone(j?.done) };
+  return { items: (Array.isArray(j?.items) ? j.items : []).map(clean).filter(Boolean), mine: cleanMine(j?.mine), done: cleanDone(j?.done), seen: cleanSeen(j?.seen) };
 }
-function store(env, code, items, mine, done = null) {
-  const value = JSON.stringify({ items, mine, done, updated: Date.now() });
+function store(env, code, items, mine, done = null, seen = []) {
+  const value = JSON.stringify({ items, mine, done, seen, updated: Date.now() });
   if (new TextEncoder().encode(value).length > MAX_STORED) throw new TooBig("list too big");
   return env.FAVS.put("fav:" + code, value, { expirationTtl: KEEP_SECONDS });
 }
@@ -114,8 +118,8 @@ async function sync(request, env, path) {
     for (let n = 0; n < 5; n++) {
       const code = Array.from(crypto.getRandomValues(new Uint32Array(10)), (v) => ABC[v % ABC.length]).join("");
       if ((await env.FAVS.get("fav:" + code)) !== null) continue;
-      await store(env, code, items, body.mine, body.done);
-      return json({ code, items, mine: body.mine, done: body.done }, 201);
+      await store(env, code, items, body.mine, body.done, body.seen);
+      return json({ code, items, mine: body.mine, done: body.done, seen: body.seen }, 201);
     }
     return json({ error: "try again" }, 503);
   }
@@ -125,13 +129,13 @@ async function sync(request, env, path) {
   if (!cur) return json({ error: "unknown code" }, 404);
   if (request.method === "GET") {
     // af en toe opnieuw wegschrijven, zodat een lijst die alleen gelezen wordt niet na een jaar verdwijnt
-    if (Date.now() - (cur.updated || 0) > 30 * 864e5) await store(env, code, cur.items, cur.mine, cur.done ?? null);
-    return json({ items: cur.items, mine: cur.mine ?? null, done: cur.done ?? null });
+    if (Date.now() - (cur.updated || 0) > 30 * 864e5) await store(env, code, cur.items, cur.mine, cur.done ?? null, cur.seen ?? []);
+    return json({ items: cur.items, mine: cur.mine ?? null, done: cur.done ?? null, seen: cur.seen ?? [] });
   }
   if (request.method === "PUT") {
-    const body = await readBody(request), items = merge(cur.items, body.items), mine = newerMine(cur.mine ?? null, body.mine), done = newerMine(cur.done ?? null, body.done);
-    if (sig(items) !== sig(cur.items) || mine !== (cur.mine ?? null) || done !== (cur.done ?? null)) { await mayWrite(env, request, "put"); await store(env, code, items, mine, done); }
-    return json({ items, mine, done });
+    const body = await readBody(request), items = merge(cur.items, body.items), mine = newerMine(cur.mine ?? null, body.mine), done = newerMine(cur.done ?? null, body.done), seen = mergeSeen(cur.seen, body.seen);
+    if (sig(items) !== sig(cur.items) || mine !== (cur.mine ?? null) || done !== (cur.done ?? null) || seen.join() !== (cur.seen || []).join()) { await mayWrite(env, request, "put"); await store(env, code, items, mine, done, seen); }
+    return json({ items, mine, done, seen });
   }
   if (request.method === "DELETE") { await env.FAVS.delete("fav:" + code); return new Response(null, { status: 204 }); }
   return json({ error: "method not allowed" }, 405);
@@ -311,7 +315,7 @@ async function alerts(env) {
 // Every translation is made once and kept for everyone who reads in that language (Durable Object "Translations", SQLite),
 // at most TR_DAY new ones a day; after that the site simply shows English until the next day.
 // TR_MAKE: new translations per request; 6 at a time is the quickest (measured: 6 take ~3 s, 12 take ~9 s), the page asks again for the rest
-const TR_LANGS = new Set(["nl", "fr", "de", "es", "it", "pt", "pl", "tr", "uk", "ar", "hi", "id", "ja", "ko", "zh-CN"]);
+const TR_LANGS = new Set(["nl", "fr", "de", "es", "it", "pt", "pl", "tr", "uk", "ar", "hi", "id", "ja", "ko", "zh-CN", "zh-TW", "vi", "th"]);
 // TR_IP: new translations per visitor per day (a visitor who reads everything in one language needs far fewer; translations made by others are free)
 const TR_MODEL = "@cf/meta/m2m100-1.2b", TR_DAY = 1500, TR_IP = 300, TR_ASK = 40, TR_MAKE = 6, TR_KEEP = 60 * 864e5;
 const shorten = (s, n) => (s.length > n ? s.slice(0, n).replace(/\s+\S*$/, "") + "…" : s);
@@ -448,7 +452,7 @@ async function translateText(env, text, from, to) {
   if (!text) return "";
   if (!env.AI) return env.FAKE_AI ? `[${to}] ${text}` : null;   // FAKE_AI: only in the local test setup
   try {
-    const r = await env.AI.run(TR_MODEL, { text, source_lang: from, target_lang: to === "zh-CN" ? "zh" : to });
+    const r = await env.AI.run(TR_MODEL, { text, source_lang: from, target_lang: to.startsWith("zh") ? "zh" : to });
     const t = typeof r?.translated_text === "string" ? r.translated_text.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim() : "";
     return t ? t.slice(0, text.length * 3 + 40) : null;
   } catch { return null; }
