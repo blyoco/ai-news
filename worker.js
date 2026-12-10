@@ -442,7 +442,12 @@ export class Translations extends DurableObject {
   }
   // for the preview: is this maker already on the site, waiting, or kept out?
   subState(handle) { const st = this.sql.exec("SELECT st FROM vids WHERE lower(handle) = lower(?)", handle).toArray().map((r) => r.st); return ["ban", "ok", "new"].find((s) => st.includes(s)) || ""; }
-  subSet(vid, st) { this.sql.exec("UPDATE vids SET st = ?, done = ? WHERE vid = ? AND st != ?", st, Date.now(), vid, st); }
+  // a maker is kept out, or let back in, as a whole: every video of that channel (same handle) at once
+  subSet(vid, st) {
+    const r = this.sql.exec("SELECT st, handle FROM vids WHERE vid = ?", vid).toArray()[0]; if (!r) return;
+    if (r.handle && (st === "ban" || r.st === "ban")) this.sql.exec("UPDATE vids SET st = ?, done = ? WHERE lower(handle) = lower(?) AND st = ?", st, Date.now(), r.handle, r.st);
+    else this.sql.exec("UPDATE vids SET st = ?, done = ? WHERE vid = ? AND st != ?", st, Date.now(), vid, st);
+  }
   subList() {
     const get = (st, order, n) => this.sql.exec("SELECT vid, title, author, craft, via, handle, pl, at FROM vids WHERE st = ? ORDER BY " + order + " LIMIT ?", st, n).toArray();
     return { wait: get("new", "at", SUB_WAIT), live: get("ok", "done DESC", SUB_LIVE), no: get("no", "done DESC", 20), ban: get("ban", "done DESC", 100), via: this.sql.exec("SELECT via, COUNT(*) AS n FROM vids WHERE via != '' GROUP BY via ORDER BY n DESC").toArray() };
@@ -822,30 +827,38 @@ async function review(request, env, url) {
   const store = trStore(env);
   if (request.method === "POST") {
     if (!sameSite(request, url)) return new Response("Niet toegestaan", { status: 403, headers: head });
-    const q = new URLSearchParams(await readText(request, 500)), id = q.get("id") || "", st = q.get("st");
+    const q = new URLSearchParams(await readText(request, 500)), id = q.get("id") || "", st = q.get("st"), back = q.get("back") === "historie" ? "?tab=historie" : "";
     if (st === "out") await store.sessEnd();
     if (VID.test(id) && (st === "ok" || st === "no" || st === "ban")) await store.subSet(id, st);
     if (VID.test(id) && st === "reset") await store.rateReset(id);
-    return new Response(null, { status: 303, headers: { location: "/api/review", "cache-control": "no-store" } });
+    return new Response(null, { status: 303, headers: { location: "/api/review" + back, "cache-control": "no-store" } });
   }
   if (request.method !== "GET") return new Response(null, { status: 405, headers: head });
   const { wait, live, no, ban, via } = await store.subList(), rated = await store.rateRecent();
+  // two tabs: Inzendingen (what waits for you) and Historie (on the site, refused, kept out, ratings). ask: the check before taking a maker away
+  const tab = url.searchParams.get("tab") === "historie" ? "historie" : "", ask = live.find((i) => i.vid === url.searchParams.get("ask"));
   const day = (ms) => new Date(ms).toLocaleDateString("nl-NL", { day: "numeric", month: "long", timeZone: "Europe/Amsterdam" });
-  const btn = (i, st, text, cls = "") => `<form method="post" action="/api/review"><input type="hidden" name="id" value="${esc(i.vid)}"><button name="st" value="${st}" class="${cls}">${text}</button></form>`;
+  const btn = (i, st, text, cls = "") => `<form method="post" action="/api/review"><input type="hidden" name="id" value="${esc(i.vid)}"><input type="hidden" name="back" value="${tab}"><button name="st" value="${st}" class="${cls}">${text}</button></form>`;
   const row = (i, buttons) => `<li><a href="https://www.youtube.com/watch?v=${esc(i.vid)}" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/${esc(i.vid)}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" referrerpolicy="no-referrer"></a><div><b dir="auto">${esc(i.title)}</b><p dir="auto">${esc(i.author)}${i.handle ? " · ainevia.com/@" + esc(i.handle) : ""}</p><p>${esc(i.craft)} · ingestuurd op ${day(i.at)}${SUB_VIA[i.via] ? " · vond de site via: " + SUB_VIA[i.via] : ""}</p>${i.pl ? `<p><b>Alleen deze afspeellijst</b>, niet het hele kanaal: <a href="https://www.youtube.com/playlist?list=${esc(i.pl)}" target="_blank" rel="noopener noreferrer">bekijk de lijst ↗</a> (staat er alleen eigen AI-werk in?)</p>` : ""}<p><a href="https://www.youtube.com/watch?v=${esc(i.vid)}" target="_blank" rel="noopener noreferrer">Bekijk op YouTube ↗</a></p><div class="b">${buttons}</div></div></li>`;
-  const part = (title, list, empty, buttons) => `<h2>${title} (${list.length})</h2>${list.length ? `<ul>${list.map((i) => row(i, buttons(i))).join("")}</ul>` : `<p>${empty}</p>`}`;
-  return new Response(`<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Inzendingen · Ainevia</title><style>
-:root { color-scheme:light dark; } body { font:16px/1.5 system-ui, sans-serif; max-width:760px; margin:0 auto; padding:16px; } h1 { font-size:24px; margin:0 0 4px; } h2 { font-size:18px; margin:28px 0 8px; } p { margin:0 0 4px; }
-ul { list-style:none; margin:0; padding:0; } li { display:flex; flex-wrap:wrap; gap:14px; padding:14px 0; border-top:1px solid #8886; } li > div { flex:1 1 260px; min-width:0; overflow-wrap:anywhere; } img { width:260px; max-width:100%; height:auto; border-radius:8px; display:block; }
-.b { display:flex; gap:10px; margin-top:8px; } form { margin:0; } button { font:inherit; font-weight:600; padding:10px 16px; border-radius:8px; border:1px solid #888; background:none; color:inherit; cursor:pointer; } .ok { background:#187a3c; border-color:#187a3c; color:#fff; }
-</style></head><body><h1>Inzendingen</h1><p>Bekijk het kanaal even. Goedkeuren = het hele kanaal (of bij een afspeellijst alleen die lijst) komt op de site (de nieuwste video's, en nieuwe komen vanzelf), binnen ongeveer 20 minuten, bij Community. Een kanaal kan maar één keer worden ingestuurd. Weghalen: haal alle video's van dat kanaal weg, dan verdwijnt het kanaal, en het kan zich nooit meer aanmelden.</p>
-${via.length ? `<p>Zo vonden makers je site: ${via.filter((v) => SUB_VIA[v.via]).map((v) => `${SUB_VIA[v.via]} (${v.n})`).join(" · ")}</p>` : ""}
-${part("Wacht op jou", wait, "Er zijn geen nieuwe inzendingen.", (i) => btn(i, "ok", "Goedkeuren", "ok") + btn(i, "no", "Afwijzen"))}
-${part("Staat op de site", live, "Nog niets goedgekeurd.", (i) => btn(i, "ban", "Haal weg (voor altijd)"))}
+  const part = (title, list, empty, buttons, intro = "") => `<h2>${title} (${list.length})</h2>${intro ? `<p class="m">${intro}</p>` : ""}${list.length ? `<ul>${list.map((i) => row(i, buttons(i))).join("")}</ul>` : `<p>${empty}</p>`}`;
+  const what = (i) => (i.pl ? "de afspeellijst van " : "") + esc(i.author);
+  const inbox = `<p class="m">Bekijk het kanaal even. Goedkeuren = het hele kanaal (of bij een afspeellijst alleen die lijst) komt binnen ongeveer 20 minuten op de site, bij Community, en nieuwe video's komen er vanzelf bij. Afwijzen = het komt niet op de site; na 90 dagen mag het kanaal het opnieuw proberen.</p>
+${part("Wacht op jou", wait, "Er zijn geen nieuwe inzendingen. Alles is bijgewerkt.", (i) => btn(i, "ok", "Goedkeuren", "ok") + btn(i, "no", "Afwijzen"))}
+${via.length ? `<h2>Zo vonden makers je site</h2><p>${via.filter((v) => SUB_VIA[v.via]).map((v) => `${SUB_VIA[v.via]} (${v.n})`).join(" · ")}</p>` : ""}`;
+  const history = `${ask ? `<section class="ask" id="ask"><h2>Weet je het zeker?</h2><p><b dir="auto">${what(ask)}</b> verdwijnt binnen ongeveer 20 minuten helemaal van Ainevia: uit Community, Showcases en van de eigen pagina${ask.handle ? " ainevia.com/@" + esc(ask.handle) : ""}. Daarna kan deze maker zich niet opnieuw aanmelden. (Vergist? Dan kun je hem onder "Voor altijd geweerd" weer toelaten.)</p><div class="b">${btn(ask, "ban", "Ja, van de site halen", "bad")}<a class="btn" href="/api/review?tab=historie">Nee, laat staan</a></div></section>` : ""}
+${part("Staat op de site", live, "Nog niets goedgekeurd.", (i) => `<a class="btn" href="/api/review?tab=historie&amp;ask=${esc(i.vid)}#ask">Maker van de site halen…</a>`, "Iedere regel is één maker. Alleen nodig als er iets mis is, bijvoorbeeld als er ander werk dan AI op hun kanaal komt; opruimen hoeft niet.")}
 ${part("Afgewezen", no, "Niets. Wat hier staat, wordt na 90 dagen gewist; daarna mag het kanaal het opnieuw proberen.", (i) => btn(i, "ok", "Toch goedkeuren"))}
-${part("Voor altijd geweerd", ban, "Niemand. Hier komt een kanaal dat je van de site haalt, bijvoorbeeld omdat er ander werk dan AI op kwam. Het kan zich niet opnieuw aanmelden.", (i) => btn(i, "ok", "Toch weer toelaten"))}
-<h2>Waardering (✦ Great work)</h2><p>Video's met de meeste stemmen. Komen er bij één video ineens heel veel stemmen bij in een dag, dan probeert iemand misschien vals te spelen: zet ze dan op nul.</p>
-${rated.length ? `<ul>${rated.map((r) => `<li><a href="https://www.youtube.com/watch?v=${esc(r.vid)}" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/${esc(r.vid)}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" referrerpolicy="no-referrer"></a><div><b>${r.n} ${r.n === 1 ? "stem" : "stemmen"}</b><p>waarvan ${r.d} in de afgelopen 24 uur</p><div class="b">${btn(r, "reset", "Stemmen op nul")}</div></div></li>`).join("")}</ul>` : "<p>Nog geen stemmen.</p>"}
+${part("Voor altijd geweerd", ban, "Niemand.", (i) => btn(i, "ok", "Toch weer toelaten"), "Makers die je van de site hebt gehaald. Ze kunnen zich niet opnieuw aanmelden.")}
+<h2>Waardering (✦ Great work)</h2><p class="m">Video's met de meeste stemmen. Komen er bij één video ineens heel veel stemmen bij in een dag, dan probeert iemand misschien vals te spelen: zet ze dan op nul.</p>
+${rated.length ? `<ul>${rated.map((r) => `<li><a href="https://www.youtube.com/watch?v=${esc(r.vid)}" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/${esc(r.vid)}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" referrerpolicy="no-referrer"></a><div><b>${r.n} ${r.n === 1 ? "stem" : "stemmen"}</b><p>waarvan ${r.d} in de afgelopen 24 uur</p><div class="b">${btn(r, "reset", "Stemmen op nul")}</div></div></li>`).join("")}</ul>` : "<p>Nog geen stemmen.</p>"}`;
+  return new Response(`<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${tab ? "Historie" : "Inzendingen"} · Ainevia</title><style>
+:root { color-scheme:light dark; } body { font:16px/1.5 system-ui, sans-serif; max-width:760px; margin:0 auto; padding:16px; } h1 { font-size:24px; margin:0 0 12px; } h2 { font-size:18px; margin:28px 0 8px; } p { margin:0 0 4px; } .m { opacity:.8; margin-bottom:8px; }
+nav { display:flex; gap:6px; border-bottom:1px solid #8886; margin-bottom:8px; } nav a { padding:10px 14px; font-weight:600; text-decoration:none; color:inherit; opacity:.65; border-bottom:3px solid transparent; } nav a.on { opacity:1; border-bottom-color:#e96b22; }
+ul { list-style:none; margin:0; padding:0; } li { display:flex; flex-wrap:wrap; gap:14px; padding:14px 0; border-top:1px solid #8886; } li > div { flex:1 1 260px; min-width:0; overflow-wrap:anywhere; } img { width:260px; max-width:100%; height:auto; border-radius:8px; display:block; }
+.b { display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; } form { margin:0; } button, .btn { font:inherit; font-weight:600; padding:10px 16px; border-radius:8px; border:1px solid #888; background:none; color:inherit; cursor:pointer; text-decoration:none; display:inline-block; } .ok { background:#187a3c; border-color:#187a3c; color:#fff; } .bad { background:#b42318; border-color:#b42318; color:#fff; }
+.ask { margin:16px 0; padding:16px; border:2px solid #b42318; border-radius:12px; } .ask h2 { margin-top:0; }
+</style></head><body><h1>Ainevia · makers</h1><nav><a href="/api/review" class="${tab ? "" : "on"}">Inzendingen (${wait.length})</a><a href="/api/review?tab=historie" class="${tab ? "on" : ""}">Historie</a></nav>
+${tab ? history : inbox}
 <h2>Klaar?</h2><form method="post" action="/api/review"><button name="st" value="out">Uitloggen op al je apparaten</button></form>
 </body></html>`, { headers: head });
 }
