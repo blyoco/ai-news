@@ -11,6 +11,7 @@
 
 // - Eigen werk insturen: /api/submit, /api/approved en /api/review (zie "Submit your AI work").
 // - Waarderen ("Great work" bij werk van makers): /api/rate en /api/top (zie "Rate the work").
+// - Voorbeeld op /submit/: /api/preview laat zien welke video's op de site komen, vóór het insturen (er wordt niets bewaard).
 
 import { DurableObject } from "cloudflare:workers";
 
@@ -41,7 +42,7 @@ async function readText(request, max) {
   return new TextDecoder().decode(all);
 }
 // writes to the shared storage (KV, free plan: 1000 a day for the whole site) are counted per visitor and per day, so nobody can use them all up
-const WRITES = { new: [5, 150], put: [200, 450], sub: [5, 100], vid: [5, 100], rate: [40, 20000] };   // [per visitor, whole site] per day
+const WRITES = { new: [5, 150], put: [200, 450], sub: [5, 100], vid: [5, 100], rate: [40, 20000], prev: [60, 3000] };   // [per visitor, whole site] per day
 async function mayWrite(env, request, kind) {
   if (!env.TR) return true;
   const [mine, all] = WRITES[kind];
@@ -439,6 +440,8 @@ export class Translations extends DurableObject {
     this.sql.exec("INSERT INTO vids (vid, title, author, craft, via, handle, pl, at, st, done) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new', 0)", vid, title, author, craft, via, handle, pl, Date.now());
     return "ok";
   }
+  // for the preview: is this maker already on the site, waiting, or kept out?
+  subState(handle) { const st = this.sql.exec("SELECT st FROM vids WHERE lower(handle) = lower(?)", handle).toArray().map((r) => r.st); return ["ban", "ok", "new"].find((s) => st.includes(s)) || ""; }
   subSet(vid, st) { this.sql.exec("UPDATE vids SET st = ?, done = ? WHERE vid = ? AND st != ?", st, Date.now(), vid, st); }
   subList() {
     const get = (st, order, n) => this.sql.exec("SELECT vid, title, author, craft, via, handle, pl, at FROM vids WHERE st = ? ORDER BY " + order + " LIMIT ?", st, n).toArray();
@@ -741,6 +744,38 @@ async function rate(request, env, url) {
   return json({ result: await trStore(env).rate(j.vid, j.k, ipOf(request), j.fan === true ? 0.5 : 1, on) });
 }
 
+// Preview on /submit/: the videos that would appear (the newest of the channel, or the top of the playlist) and whether the maker is already known.
+// Only what YouTube itself shows publicly; nothing is kept. Counted per visitor per day (it asks YouTube a few times).
+const unxml = (s) => s.replace(/&(amp|lt|gt|quot|apos|#39);/g, (x, k) => ({ amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", "#39": "'" })[k]);
+async function preview(request, env, url) {
+  if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
+  if (!env.TR) return json({ error: "not set up" }, 503);
+  if (!sameSite(request, url) || !/^application\/json\b/i.test(request.headers.get("content-type") || "")) return json({ error: "not allowed" }, 403);
+  let j; try { j = JSON.parse(await readText(request, 1000)); } catch (e) { if (e instanceof TooBig) throw e; throw new BadRequest("no json"); }
+  const link = str(j?.link, 500).trim(), vid = vidOf(link), pl = vid ? "" : plOf(link), chan = vid || pl ? "" : chanOf(link);
+  if (!vid && !pl && !chan) return json({ error: "link" }, 400);
+  await mayWrite(env, request, "prev");
+  const yt = { headers: { "user-agent": "Mozilla/5.0 (ai-news-reader/1.0)", "accept-language": "en" }, signal: AbortSignal.timeout(8000) };
+  const oembed = async (v) => { const o = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + v), yt); if (!o.ok) return o.status >= 400 && o.status < 500 && o.status !== 429 ? null : Promise.reject(new Error("oembed " + o.status)); return JSON.parse((await o.text()).slice(0, 20000)); };
+  let feed = pl ? "playlist_id=" + pl : "";
+  if (!feed) {
+    let page = chan;
+    if (vid) { const o = await oembed(vid); if (!o) return json({ error: "video" }, 422); page = String(o.author_url || ""); }
+    let id = page.match(/\/channel\/(UC[\w-]{22})$/)?.[1];
+    if (!id && /^https:\/\/www\.youtube\.com\//.test(page)) { const r = await fetch(page, yt); if (r.ok) id = (await r.text()).slice(0, 3e6).match(/"externalId":"(UC[\w-]{22})"/)?.[1]; else if (r.status !== 404) throw new Error("channel " + r.status); }
+    if (!id) return json({ error: "channel" }, 422);
+    feed = "channel_id=" + id;
+  }
+  const f = await fetch("https://www.youtube.com/feeds/videos.xml?" + feed, yt);
+  if (!f.ok) { if (f.status === 404) return json({ error: pl ? "playlist" : "channel" }, 422); throw new Error("feed " + f.status); }
+  const xml = (await f.text()).slice(0, 5e5), entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map((m) => m[1]);
+  const items = entries.slice(0, 6).map((e) => ({ vid: e.match(/<yt:videoId>([\w-]{11})<\/yt:videoId>/)?.[1] || "", title: tidy(unxml(e.match(/<title>([^<]*)<\/title>/)?.[1] || ""), 200) })).filter((i) => i.vid && i.title);
+  if (!items.length) return json({ error: "empty" }, 422);
+  const o = await oembed(items[0].vid).catch(() => null), handle = o ? await handleOf(o.author_url) : "";
+  const state = handle ? await trStore(env).subState(handle) : "";
+  return json({ kind: pl ? "playlist" : "channel", name: tidy(o?.author_name || unxml(xml.match(/<author>\s*<name>([^<]*)<\/name>/)?.[1] || ""), 100), n: entries.length, items, state, page: state === "ok" && HANDLE.test(handle) ? handle : "" });
+}
+
 async function approved(request, env) {
   if (request.method !== "GET") return json({ error: "method not allowed" }, 405);
   return json({ items: await trStore(env).subLive() });
@@ -830,7 +865,7 @@ export default {
       : e instanceof TooMany ? json({ error: "daily limit reached, try again tomorrow" }, 429) : json({ error: "busy, try again later" }, 503));
     // schrijven (sync, meldingen) hooguit 30 keer per minuut per bezoeker, tegen volspammen (binding LIMIT in wrangler.jsonc);
     // het IP-adres wordt alleen hiervoor even geteld, niet bewaard
-    if (request.method !== "GET" && (p.startsWith("/api/sync") || p.startsWith("/api/push/") || p === "/api/submit" || p === "/api/rate") && env.LIMIT) {
+    if (request.method !== "GET" && (p.startsWith("/api/sync") || p.startsWith("/api/push/") || p === "/api/submit" || p === "/api/rate" || p === "/api/preview") && env.LIMIT) {
       try { if (!(await env.LIMIT.limit({ key: ipOf(request) })).success) return json({ error: "too many requests, try again in a minute" }, 429); } catch {}
     }
     // een synccode opvragen ook hooguit ~30 keer per minuut per bezoeker (binding READS): een rem tegen het gokken van duizenden codes,
@@ -845,6 +880,7 @@ export default {
     if (p === "/api/find") { try { return await find(request, env, url); } catch (e) { return fail(e); } }
     if (p.startsWith("/api/push/")) { try { return await push(request, env, p); } catch (e) { return fail(e); } }
     if (p === "/api/submit") { try { return await submit(request, env, url); } catch (e) { return fail(e); } }
+    if (p === "/api/preview") { try { return await preview(request, env, url); } catch (e) { return fail(e); } }
     if (p === "/api/rate" || p === "/api/top") { try { return await rate(request, env, url); } catch (e) { return fail(e); } }
     if (p === "/api/approved") { try { return await approved(request, env); } catch (e) { return fail(e); } }
     if (p === "/api/review" || p.startsWith("/api/review/")) { try { return await review(request, env, url); } catch (e) { return fail(e); } }

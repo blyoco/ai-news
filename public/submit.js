@@ -16,6 +16,29 @@
     video: "YouTube cannot find this video, or it is private or may not play on other sites.",
     429: "That was your maximum for now. Please try again tomorrow.", fail: "That did not work. Please try again later.",
   };
+  // a preview while you type: which videos will appear on Ainevia (worker.js /api/preview). Titles come from YouTube, so only as plain text.
+  const box = $("subPrev"), el = (tag, text, cls) => { const x = document.createElement(tag); if (text) x.textContent = text; if (cls) x.className = cls; return x; };
+  let timer = 0, asked = "";
+  const preview = async () => {
+    const link = $("subLink").value.trim();
+    if (link === asked) return; asked = link;
+    if (!/youtu|^@?[\w.-]{3,}$/i.test(link)) { box.hidden = true; return; }
+    box.hidden = false; box.replaceChildren(el("p", "Looking it up on YouTube…"));
+    let r, j; try { r = await fetch("/api/preview", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ link }) }); j = await r.json().catch(() => ({})); } catch { j = {}; }
+    if (link !== $("subLink").value.trim()) return;   // typed on in the meantime
+    if (!j.items) { box.replaceChildren(el("p", MSG[j.error] || MSG[r?.status] || MSG.fail, "warn")); return; }
+    const parts = [];
+    if (j.state === "ok") parts.push(el("p", MSG.listed, "warn")); else if (j.state === "new") parts.push(el("p", MSG.waiting, "warn")); else if (j.state === "ban") parts.push(el("p", MSG.banned, "warn"));
+    parts.push(el("p", j.kind === "playlist" ? `Only this playlist${j.name ? " by " + j.name : ""} will appear on Ainevia, not the rest of your channel. The videos at the top of the list:` : `Your whole channel${j.name ? ", " + j.name + "," : ""} will appear on Ainevia. Its newest videos:`));
+    const ul = el("ul");
+    for (const i of j.items) { const li = el("li"), img = el("img"); img.src = `https://i.ytimg.com/vi/${i.vid}/mqdefault.jpg`; img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer"; li.append(img, el("span", i.title)); ul.append(li); }
+    parts.push(ul);
+    parts.push(el("p", j.kind === "playlist" ? "Tip: in the settings of your playlist on YouTube, turn on “Add new videos to top of playlist”. Ainevia shows the 15 videos at the top of the list, so new ones then appear by themselves." : "Not everything on your channel is AI work? Send a playlist with only your AI work instead: then only that list appears.", "tip"));
+    box.replaceChildren(...parts);
+  };
+  $("subLink").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(preview, 900); });
+  $("subLink").addEventListener("change", () => { clearTimeout(timer); preview(); });
+  $("sub").addEventListener("reset", () => { asked = ""; box.hidden = true; });
   $("sub").addEventListener("submit", async (e) => {
     e.preventDefault();
     const go = $("subGo"); go.disabled = true; say("One moment…");
