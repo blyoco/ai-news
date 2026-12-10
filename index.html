@@ -295,6 +295,7 @@
   .share h2 { font-size:19px; margin:0 0 4px; } .share p { color:var(--mute); font-size:14.5px; margin:0 0 8px; }
   .shtabs { display:flex; gap:6px; margin:6px 0 10px; } .shtabs button { font:inherit; font-size:13px; padding:5px 12px; border-radius:999px; border:1px solid var(--line); background:none; color:var(--mute); }
   .shtabs button.on { background:var(--text); color:var(--bg); border-color:var(--text); }
+  .share [data-shp="web"] .shbadges { margin:14px 0 8px; } .share [data-shp="web"] .shc { font:12.5px/1.45 ui-monospace, Menlo, monospace; } .shsmall { font-size:13.5px; color:var(--mute); margin-top:14px; }
   .shc { background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:14.5px; overflow-wrap:anywhere; }
   .shb { font:inherit; font-weight:600; font-size:14px; padding:7px 14px; border-radius:999px; border:1px solid var(--text); background:var(--text); color:var(--bg); margin-top:10px; } .shb.g { background:none; color:var(--text); border-color:var(--line); }
   .shbadges { display:flex; flex-wrap:wrap; gap:10px; } .badge { display:inline-flex; align-items:center; gap:10px; padding:8px 16px 8px 8px; border-radius:999px; background:#fff; color:#111; font-weight:700; font-size:15px; border:1px solid #d9dbe0; }
@@ -1164,6 +1165,15 @@ async function toggleRate(link, m) {
   render();
   try { await fetch("/api/rate", { method: on ? "POST" : "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ vid: v, k: rateKey(), fan: !!fanOf && fanOf === String(m).toLowerCase() }) }); } catch {}
 }
+function mixMakers(list) {
+  const who = (i) => (i.m || i.source).toLowerCase(), wait = [...list], out = [];
+  while (wait.length) {
+    const near = new Set(out.slice(-3).map(who)); let k = wait.findIndex((i) => !near.has(who(i)));
+    if (k < 0 || k > 60) k = 0;   // nobody else left nearby: just the next one
+    out.push(wait.splice(k, 1)[0]);
+  }
+  return out;
+}
 function card(i, n) {
   const [bl, bc] = i.web ? ["Web", "k-web"] : BADGE[kindOf(i)] || BADGE.News, badge = esc(tx("b:", bl));
   const tools = toolsOf(i).slice(0, 4), crafts = craftsOf(i).slice(0, 2), yt = i.yt || / · YouTube$/.test(i.source);
@@ -1256,6 +1266,8 @@ function render() {
   if (showFind) { const h = findHTML(qt, localN); if (fb.dataset.h !== h) { fb.innerHTML = h; fb.dataset.h = h; } }
   const newCount = fav ? 0 : all.filter(isNew).length;
   if (onlyNew && !fav) all = all.filter(isNew);
+  // Showcases: no maker twice within four cards (still newest first), so one busy channel does not fill the screen
+  if (f.kind === "showcases" && !fav && !f.maker) all = mixMakers(all);
   // Community: the best first (this week or ever), the rest by date
   const rateOn = f.maker === "*" && !fav, rb = $("#rateBox"); rb.hidden = !rateOn;
   if (rateOn) {

@@ -89,8 +89,10 @@ function shareCard(p) {
 <div class="shtabs" role="tablist"><button class="on" data-sh="yt" aria-selected="true">YouTube</button><button data-sh="ig" aria-selected="false">Instagram</button><button data-sh="web" aria-selected="false">Website</button></div>
 <div data-shp="yt"><p>Put this line in the description of your videos:</p>${line(yt)}</div>
 <div data-shp="ig" hidden><p>Put this line in your bio:</p>${line(ig)}</div>
-<div data-shp="web" hidden><p>Put the badge on your website or Linktree and link it to <b>${esc(url.slice(8))}</b>:</p><div class="shbadges"><span class="badge"><img src="/favicon.svg" alt="" width="34" height="34"><span><small>Featured on</small>Ainevia</span></span><span class="badge dark"><img src="/favicon.svg" alt="" width="34" height="34"><span><small>Featured on</small>Ainevia</span></span></div><button class="shb" data-badge="light">Download light</button> <button class="shb g" data-badge="dark">Download dark</button></div></section>`;
+<div data-shp="web" hidden><p>Put the badge on your website. Copy the code of the one you like and paste it into your page: the badge links to <b>${esc(url.slice(8))}</b>.</p>${["light", "dark"].map((v) => `<div class="shbadges"><img src="/featured-on-ainevia-${v}.svg" alt="Featured on Ainevia" width="236" height="64"></div>${line(`<a href="${url}"><img src="https://ainevia.com/featured-on-ainevia-${v}.svg" alt="Featured on Ainevia" width="236" height="64"></a>`)}`).join("")}<p class="shsmall">For Linktree or a profile without code: <button class="lnk" data-badge="light">download the light badge</button> or <button class="lnk" data-badge="dark">the dark one</button> as a picture.</p></div></section>`;
 }
+// the YouTube code of a video link
+const ytOf = (l) => String(l).match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{11})/)?.[1] || "";
 // the address of a page: /kling/, and /@Name for a maker (the Worker shows dist/maker/<name>/ there)
 const href = (p) => "/" + (p.path ? p.path + (p.group === "maker" ? "" : "/") : "");
 
@@ -104,6 +106,12 @@ function headBlock(p) {
   const url = SITE + href(p);
   const graph = [{ "@type": "WebSite", "@id": SITE + "/#website", name: BRAND, alternateName: "Ainevia: AI news without borders", url: SITE + "/", description: HOME_DESC, inLanguage: "en", publisher: { "@id": SITE + "/#org" } },
     { "@type": "Organization", "@id": SITE + "/#org", name: BRAND, slogan: "AI news without borders", url: SITE + "/", logo: { "@type": "ImageObject", url: SITE + "/icon-512.png", width: 512, height: 512 } }];
+  // makers' work as videos (Google can show them in video results): the newest on a maker's page, the Community and Showcases
+  const vids = p.group === "maker" || p.path === "community" || p.path === "showcases" ? (p.items || []).filter((i) => ytOf(i.link) && okLink(i.img) && i.title && Date.parse(i.date)).slice(0, 20) : [];
+  if (vids.length) graph.push({ "@type": "ItemList", "@id": url + "#videos", itemListElement: vids.map((i, n) => ({ "@type": "ListItem", position: n + 1, item: { "@type": "VideoObject", name: i.title.slice(0, 200), description: (i.text || i.title).slice(0, 300), thumbnailUrl: i.img, uploadDate: new Date(i.date).toISOString(), embedUrl: "https://www.youtube-nocookie.com/embed/" + ytOf(i.link), url: i.link, ...(i.m ? { creator: { "@type": "Person", name: String(i.source).replace(/ · YouTube$/, ""), url: SITE + "/@" + i.m } } : {}) } })) });
+  if (p.group === "maker") graph.push({ "@type": "ProfilePage", "@id": url + "#profile", url, name: p.h + " on Ainevia", mainEntity: { "@type": "Person", name: p.h, url, sameAs: ["https://www.youtube.com/" + p.path] } });
+  // a maker's page shared on WhatsApp, Instagram or X: the picture of their newest video
+  const pic = p.group === "maker" ? (p.items || []).find((i) => /^https:\/\/i\.ytimg\.com\//.test(i.img || ""))?.img : "";
   if (p.path) graph.push({ "@type": p.body ? "WebPage" : "CollectionPage", "@id": url + "#page", name: p.h, url, description: p.desc, inLanguage: "en", isPartOf: { "@id": SITE + "/#website" } },
     { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: BRAND, item: SITE + "/" }, { "@type": "ListItem", position: 2, name: p.h, item: url }] });
   return `<title>${esc(p.title)}</title>
@@ -117,15 +125,16 @@ ${p.file ? "" : `<link rel="canonical" href="${url}">`}
 <meta property="og:title" content="${esc(p.title)}">
 <meta property="og:description" content="${esc(p.desc)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE}/og-image.png?v=4">
+${pic ? `<meta property="og:image" content="${esc(pic)}">
+<meta property="og:image:alt" content="${esc(p.h)} on Ainevia">` : `<meta property="og:image" content="${SITE}/og-image.png?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Ainevia logo: AI news without borders">
+<meta property="og:image:alt" content="Ainevia logo: AI news without borders">`}
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(p.title)}">
 <meta name="twitter:description" content="${esc(p.desc)}">
-<meta name="twitter:image" content="${SITE}/og-image.png?v=4">
+<meta name="twitter:image" content="${pic ? esc(pic) : SITE + "/og-image.png?v=4"}">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0b0c0f">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
