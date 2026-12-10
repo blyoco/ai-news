@@ -60,6 +60,12 @@ const TOOLS = [
   ["Fadr", /\bfadr\b/i], ["LANDR", /\blandr\b/i], ["iZotope", /\bizotope\b/i], ["Kits AI", /\bkits(\.ai| ai)\b/i], ["Murf", /\bmurf(\.ai| ai)?\b/i],
   ["Cartesia", /\bcartesia\b/i], ["Hume", /\bhume(\.ai| ai| evi)\b/i], ["Fish Audio", /\bfish ?audio\b/i], ["Resemble AI", /\bresemble(\.ai| ai)\b/i], ["Speechify", /\bspeechify\b/i],
   ["WellSaid", /\b(wellsaid|well said (labs|ai))\b/i], ["Voicemod", /\bvoicemod\b/i], ["Adobe Podcast", /\badobe podcast\b/i],
+  ["Ollama", /\bollama\b/i], ["LM Studio", /\blm ?studio\b/i], ["llama.cpp", /\bllama\.cpp\b/i], ["Jan", /\b(jan\.ai|jan ai app|jan app)\b/i], ["Open WebUI", /\bopen ?web ?ui\b/i],
+  ["GPT4All", /\bgpt4all\b/i], ["AnythingLLM", /\banything ?llm\b/i], ["Msty", /\bmsty\b/i], ["KoboldCpp", /\bkobold ?(cpp|ai)\b/i], ["llamafile", /\bllamafile\b/i],
+  ["vLLM", /\bvllm\b/i], ["MLX", /\bmlx(-lm)?\b/i], ["Unsloth", /\bunsloth\b/i], ["Hugging Face", /\b(hugging ?face|hf\.co)\b/i], ["Pinokio", /\bpinokio\b/i],
+  ["WanGP", /\bwan ?2?gp\b/i], ["SwarmUI", /\bswarm ?ui\b/i], ["Forge", /\b(forge (neo|ui|webui)|sd forge|webui forge|stable diffusion forge)\b/i], ["Automatic1111", /\b(automatic ?1111|a1111)\b/i], ["InvokeAI", /\binvoke ?ai\b/i],
+  ["Fooocus", /\bfooocus\b/i], ["Gemma", /\bgemma\b/i], ["gpt-oss", /\bgpt[- ]?oss\b/i], ["Phi", /\b(microsoft phi|phi[- ][345](\.\d)?)\b/i], ["Kimi", /\b(kimi|moonshot ai)\b/i],
+  ["GLM", /\b(glm[- ]?\d(\.\d)?|zhipu|z\.ai)\b/i], ["OLMo", /\bolmo\b/i], ["Nemotron", /\bnemotron\b/i],
   ["Gemini", /\bgemini\b/i], ["ChatGPT", /\b(chatgpt|openai)\b/i],
   ["Claude", /\b(anthropic|(?<!jean[- ])claude(?! (monet|debussy|shannon|lelouch|makelele|chabrol|rains|van damme)))\b/i],
   ["Copilot", /\bcopilot\b/i], ["Cursor", /\b(cursor (ai|ide|editor|agents?|composer|cli|\d(\.\d+)?)|anysphere)\b/i], ["DeepSeek", /\bdeepseek\b/i],
@@ -67,9 +73,14 @@ const TOOLS = [
   ["Perplexity", /\bperplexity\b/i], ["Qwen", /\bqwen(?![- ]?image)/i],
 ];
 // chatbots en algemene AI: zo'n tool noemen maakt een bericht nog niet creatief
-const GENERAL = new Set(["Gemini", "ChatGPT", "Claude", "Copilot", "Cursor", "DeepSeek", "Llama", "Grok", "Mistral", "Perplexity", "Qwen"]);
+const GENERAL = new Set(["Gemini", "ChatGPT", "Claude", "Copilot", "Cursor", "DeepSeek", "Llama", "Grok", "Mistral", "Perplexity", "Qwen", "Ollama", "LM Studio", "llama.cpp", "Jan", "Open WebUI", "GPT4All", "AnythingLLM", "Msty", "KoboldCpp", "llamafile", "vLLM", "MLX", "Unsloth", "Hugging Face", "Gemma", "gpt-oss", "Phi", "Kimi", "GLM", "OLMo", "Nemotron"]);
+// open models and the apps to run them yourself (the 4th field in public/tools.json): a story about one of them is also under "Open source"
+const OPEN = new Set(Object.entries(JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "public", "tools.json"), "utf8"))).filter(([, v]) => v[3]).map(([n]) => n));
+const openTopic = (i) => { if (!i.topics?.includes("Open source") && [...(i.tools || []), ...(i.mt || [])].some((t) => OPEN.has(t))) i.topics = [...(i.topics || []), "Open source"]; return i; };
 // onderwerpen voor All AI news (zoals op de vorige versie van de site)
 const TOPICS = [
+  // open source and local: open models, open weights, and running AI on your own computer (also: any story about an open tool, see OPEN)
+  ["Open source", /\b(open[- ]source|open[- ]weights?|open models?|run(ning)? (it |them |ai |llms? |models? )?locally|local (llms?|ai|models?)|self[- ]host\w*|on[- ]device|offline ai|gguf|quantiz\w*)\b/i],
   ["Code", /\b(cod(e|ing|er)s?|developers?|programm\w*|cursor|copilot|github|claude code|codex|windsurf|replit|lovable|bolt|vibe coding|ide|sdk|api|open[- ]source|python|javascript)\b/i],
   ["Models & Chatbots", /\b(gpt[- ]?\d\w*|chatgpt|claude|gemini|llama|mistral|deepseek|qwen|grok|llms?|language models?|chatbots?|reasoning model|frontier model|opus|sonnet)\b/i],
   ["Agents & Automation", /\b(agents?|agentic|automat\w*|workflows?|mcp|computer use|assistants?)\b/i],
@@ -166,6 +177,7 @@ function parse(xml, source, filter = 0, max = 60, meta = {}) {
     const cr = !(filter & GEN) && (!(filter & CR) || crafts.length > 0 || tools.some((t) => !GENERAL.has(t)) || CREATIVE_HINT.test(hay));
     const topics = meta.music ? [] : TOPICS.filter(([, re]) => re.test(hay)).map(([n]) => n);
     if (meta.asia && !topics.includes("Asia")) topics.push("Asia");   // a source from Asia (asia: true in the source list): always under Asia
+    if (!meta.music && !topics.includes("Open source") && tools.some((t) => OPEN.has(t))) topics.push("Open source");   // a story about an open model or a local app
     if (source.startsWith("YT ")) topics.push("YouTube");
     else if (source.startsWith("BS ") || source === "Product Hunt" || source === "Hacker News") topics.push("Social");
     else if (source.startsWith("NL ")) topics.push("Newsletters");
@@ -269,7 +281,7 @@ async function channels(list, chans) {
         const crafts = x.crafts.length ? x.crafts : tut ? [] : [i.craft], kind = tut || /^(Tutorials|Tips & prompts)$/.test(x.kind) ? (tut && x.kind !== "Tips & prompts" ? "Tutorials" : x.kind) : "Showcases";
         const mt = mts.get(handle.toLowerCase());
         return { ...x, feed: "Submitted", kind, crafts, cr: true, orig: true, m: makerKey(handle, String(i.author)), learn: undefined, ...(isLearn(kind, crafts) && { learn: true }), ...(mt && { mt }) };
-      }));
+      }).map(openTopic));
     } catch {}
     await wait(400);
   }
@@ -281,7 +293,7 @@ function submitted(text) {
   const list = JSON.parse(text).items, mts = makerTools(list);
   return list.filter((i) => /^[\w-]{11}$/.test(i.vid) && i.title && i.author && (i.craft === "Tutorial" || CRAFTS.some(([n]) => n === i.craft)) && i.done > 0).map((i) => ({ ...i, kind: i.craft === "Tutorial" ? "Tutorials" : "Showcases", crafts: i.craft === "Tutorial" ? CRAFTS.filter(([, re]) => re.test(i.title)).map(([n]) => n) : [i.craft] })).map((i) => ({
     title: String(i.title).slice(0, 200), link: "https://www.youtube.com/watch?v=" + i.vid, text: "", img: `https://i.ytimg.com/vi/${i.vid}/hqdefault.jpg`, source: String(i.author).slice(0, 100) + " · YouTube", feed: "Submitted",
-    date: new Date(i.done).toISOString(), kind: i.kind, crafts: i.crafts, tools: TOOLS.filter(([, re]) => re.test(i.title)).map(([n]) => n), topics: ["YouTube"], cr: true, yt: true, orig: true, m: makerKey(i.handle, String(i.author)), ...(isLearn(i.kind, i.crafts) && { learn: true }), ...(mts.get(String(i.handle || "").toLowerCase()) && { mt: mts.get(String(i.handle || "").toLowerCase()) }) }));
+    date: new Date(i.done).toISOString(), kind: i.kind, crafts: i.crafts, tools: TOOLS.filter(([, re]) => re.test(i.title)).map(([n]) => n), topics: ["YouTube"], cr: true, yt: true, orig: true, m: makerKey(i.handle, String(i.author)), ...(isLearn(i.kind, i.crafts) && { learn: true }), ...(mts.get(String(i.handle || "").toLowerCase()) && { mt: mts.get(String(i.handle || "").toLowerCase()) }) })).map(openTopic);
 }
 
 const CACHE_FILE = path.join(ROOT, "cache.json");

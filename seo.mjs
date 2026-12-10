@@ -47,6 +47,7 @@ const TOPIC_PAGES = {
   "Policy & Safety": ["AI policy and safety news", "AI laws and regulation, the EU AI Act, safety, copyright, privacy and deepfakes.", "AI policy news: laws, the EU AI Act and safety"],
   "Robotics": ["AI robotics news", "robots, humanoids and self-driving cars.", "AI robotics news: humanoids and robots"],
   "Prompts": ["AI prompts and prompting news", "prompts, prompting techniques and prompt engineering.", "AI prompts: techniques and prompt engineering"],
+  "Open source": ["Open source and local AI", "open AI models you can run on your own computer, free and private: Llama, Qwen, DeepSeek, Gemma, gpt-oss and Mistral, apps like Ollama and LM Studio, and open video, image and music models like Wan, LTX, Flux and ComfyUI.", "Open source AI: run models on your own computer"],
   "Asia": ["AI news from Asia", "AI from China, Japan, Korea, Taiwan, India and Southeast Asia: Kling, Seedance, Hailuo, Wan, Qwen, DeepSeek and the companies behind them.", "AI news from Asia: China, Japan and Korea"],
   "Dutch": ["Dutch AI news", "AI news from the Netherlands and Belgium, in Dutch (AI-nieuws in het Nederlands).", "AI-nieuws in het Nederlands: Dutch AI news"],
 };
@@ -175,6 +176,9 @@ function alsoBlock(p, made) {
 
 // "Made with" on a maker's page: the AI tools the maker ticked on /submit/ (i.mt, see makerTools in server.mjs), each a link to its page
 const madeWith = (p, made) => { const mt = [...new Set(p.items.flatMap((i) => Array.isArray(i.mt) ? i.mt : []))]; return mt.length ? `<p class="also">Made with ${mt.map((t) => { const x = made.find((m) => m.group === "tool" && m.name === t); return x ? `<a href="/${x.path}/">${esc(t)}</a>` : esc(t); }).join(" · ")}</p>` : ""; };
+// on /open-source/: the open models and the apps to run them, each a link to its page, and the tool guide
+const openBlock = (made, tools) => { const l = Object.entries(tools).filter(([, v]) => v[3]).map(([n]) => made.find((m) => m.group === "tool" && m.name === n && !m.thin)).filter(Boolean).sort((a, b) => b.items.length - a.items.length).slice(0, 24);
+  return l.length ? `<p class="also">Run it yourself: ${l.map((m) => `<a href="/${m.path}/">${esc(m.name)}</a>`).join(" · ")} · <a href="/tools/#local">All open tools →</a></p>` : ""; };
 const makerBlock = (made) => { const n = made.filter((m) => m.group === "maker").length; return n ? `<p class="also">${n} ${n === 1 ? "maker" : "makers"} · <a href="/makers/">See all makers →</a></p>` : ""; };
 
 // free official guides per tool (guides.json, checked by hand): the best place to start, above the tutorials of /learn-ai-video/
@@ -188,7 +192,7 @@ const ABOUT = `<h1>About Ainevia</h1>
 <h2>What makes it different</h2>
 <p>Most AI news sites want your email, your subscription or your attention. Ainevia is free, needs no account and does not track you. Sync works with a code, not a login, so there is nothing about you to sell. Tick off your beginner steps, follow the tools you like, hide what you have read: it all stays yours. And it is in 19 languages, because good AI tools come from everywhere, and so do the people who use them.</p>
 <h2>Who makes it</h2>
-<p>Ainevia is made by <b>Rodney Balai</b> (<a href="https://www.balai.music" target="_blank" rel="noopener">balai.music</a>, <a href="https://www.visualdj.music" target="_blank" rel="noopener">visualdj.music</a>). It is free and non-commercial: no ads, no subscriptions, no account.</p>
+<p>Ainevia is made by <b>Rodney Balai</b> (<a href="https://www.balai.music" target="_blank" rel="noopener">balai.music</a>, <a href="https://www.visualdj.music" target="_blank" rel="noopener">visualdj.music</a>, <a href="https://www.instagram.com/rodney_balai/" target="_blank" rel="noopener">Instagram @rodney_balai</a>). It is free and non-commercial: no ads, no subscriptions, no account.</p>
 <p><b>No ads. No tracking. Free for everyone.</b> Ainevia itself shows no ads and does not follow you around. Videos play in YouTube’s privacy mode.</p>
 <h2>How it works</h2>
 <ul><li>Every 15 minutes the site reads public feeds: AI makers' own blogs and release notes, trade press, newsletters, YouTube channels of AI creators and news searches.</li>
@@ -200,15 +204,15 @@ const ABOUT = `<h1>About Ainevia</h1>
 <h2>Contact</h2><p>info (at) bassfactor (dot) com</p>`;
 // /tools/: every tool on the site, by sort, each with its own page (news, tutorials, work of makers) and its official site.
 // tools: public/tools.json ([what it is, official site, sort]); "used with": the other tools named in the same stories
-const TOOL_CATS = [["Video", "Video"], ["Images", "Images"], ["All-in-one", "Platforms and canvases"], ["Avatars", "Avatars and lip sync"], ["Editing", "Editing and upscaling"], ["Music", "Music"], ["Voice", "Voice and speech"], ["3D", "3D and worlds"], ["Assistants", "Assistants and chat"]];
+const TOOL_CATS = [["Video", "Video"], ["Images", "Images"], ["All-in-one", "Platforms and canvases"], ["Avatars", "Avatars and lip sync"], ["Editing", "Editing and upscaling"], ["Music", "Music"], ["Voice", "Voice and speech"], ["3D", "3D and worlds"], ["Local", "Run it yourself: open and local AI"], ["Assistants", "Assistants and chat"]];
 const TOOLS_PAGE = (items, made, tools, general, now) => {
   const pages = new Map(made.filter((m) => m.group === "tool").map((m) => [m.name, m]));
   const users = {}; for (const i of items) if (i.m && Array.isArray(i.mt)) for (const t of i.mt) (users[t] ||= new Set()).add(i.m.toLowerCase());   // makers who ticked this tool
   const tut = (i) => i.kind === "Tutorials" || i.kind === "Tips & prompts", month = (i) => Date.parse(i.date) >= now - 30 * 864e5;
-  const info = Object.entries(tools).map(([name, [desc, site, cat]]) => {
+  const info = Object.entries(tools).map(([name, [desc, site, cat, open]]) => {
     const m = pages.get(name), its = m ? m.items : [], w = {};
     for (const i of its) for (const t of i.tools || []) if (t !== name && !general.includes(t)) w[t] = (w[t] || 0) + 1;
-    return { name, desc, site: okLink(site) ? site : "", cat: cat || "Assistants", m, n: its.length, tut: its.filter(tut).length, mk: its.filter((i) => i.m).length, users: users[name]?.size || 0, month: its.filter(month).length,
+    return { name, desc, open: !!open, site: okLink(site) ? site : "", cat: cat || "Assistants", m, n: its.length, tut: its.filter(tut).length, mk: its.filter((i) => i.m).length, users: users[name]?.size || 0, month: its.filter(month).length,
       img: (its.find((i) => i.m && okLink(i.img)) || its.find((i) => i.yt && okLink(i.img)) || its.find((i) => okLink(i.img)) || {}).img || "",
       with: Object.keys(w).filter((t) => w[t] > 1).sort((a, b) => w[b] - w[a]).slice(0, 3) };
   });
@@ -216,10 +220,10 @@ const TOOLS_PAGE = (items, made, tools, general, now) => {
   const nums = (t) => [t.users && `used by ${t.users} ${t.users === 1 ? "maker" : "makers"}`, t.tut && `${t.tut} ${t.tut === 1 ? "tutorial" : "tutorials"}`, t.mk && `${t.mk} by makers`, `${t.month} this month`].filter(Boolean).join(" · ");
   const withL = (t) => t.with.length ? `<span class="tw">Often used with ${t.with.map((w) => { const x = pages.get(w); return x ? `<a href="${href(x)}">${esc(w)}</a>` : esc(w); }).join(", ")}</span>` : "";
   const off = (t) => t.site ? `<a class="off" href="${esc(t.site)}" rel="noopener nofollow">Official site ↗</a>` : "";
-  const card = (t) => `<li><a class="tpic" href="${link(t)}" tabindex="-1" aria-hidden="true">${t.img ? `<img src="${esc(t.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : `<span class="noimg">${esc(t.name)}</span>`}</a><h3><a href="${link(t)}">${esc(t.name)}</a></h3><p>${esc(t.desc)}</p><span class="tn">${nums(t)}</span>${withL(t)}${off(t)}</li>`
+  const card = (t) => `<li><a class="tpic" href="${link(t)}" tabindex="-1" aria-hidden="true">${t.img ? `<img src="${esc(t.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : `<span class="noimg">${esc(t.name)}</span>`}</a><h3><a href="${link(t)}">${esc(t.name)}</a>${t.open ? ` <span class="opn" title="Open model or app: you can run it on your own computer">Open</span>` : ""}</h3><p>${esc(t.desc)}</p><span class="tn">${nums(t)}</span>${withL(t)}${off(t)}</li>`
   const groups = TOOL_CATS.map(([c, h]) => [c, h, info.filter((t) => t.cat === c).sort((a, b) => b.n - a.n)]).filter((g) => g[2].length);
   return `<div class="tlhead"><h1>AI tools for creators</h1>
-<p class="lead">${info.length} AI tools for video, images, music, voice, avatars and 3D. Every tool has a page of its own with the latest news, free tutorials and work by makers who use it, so you see what a tool can really do.</p>
+<p class="lead">${info.length} AI tools for video, images, music, voice, avatars and 3D. Every tool has a page of its own with the latest news, free tutorials and work by makers who use it, so you see what a tool can really do. Want to run AI yourself, free and private? See <a href="/open-source/">open source and local AI</a>.</p>
 <nav class="tljump" aria-label="Sorts of tools">${groups.map(([c, h, l]) => `<a href="#${slug(c)}">${esc(h)} <span>${l.length}</span></a>`).join("")}</nav>
 </div>
 ${groups.map(([c, h, l]) => `<section class="tlg" id="${slug(c)}"><h2>${esc(h)}</h2><ul class="tlB">${l.map(card).join("")}</ul></section>`).join("\n")}
@@ -310,7 +314,8 @@ ${theme}
   .tlB { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap:12px; } .tlB li { display:flex; flex-direction:column; gap:4px; padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:var(--card); font-size:14px; line-height:1.4; } .tlB p { margin:0; }
   .tn { color:var(--mute); font-size:13px; } .tw { color:var(--mute); font-size:13px; } .tw a { color:var(--body); } .off { margin-top:auto; padding-top:6px; font-size:13.5px; font-weight:600; text-decoration:none; } .off:hover { text-decoration:underline; }
   .tlB li { padding:0 0 14px; overflow:hidden; } .tlB li > :not(.tpic) { margin-left:14px; margin-right:14px; } .tpic img, .tpic .noimg { display:grid; place-items:center; width:100%; aspect-ratio:16/9; object-fit:cover; background:var(--line); color:var(--mute); font-weight:600; font-size:20px; margin-bottom:6px; }
-  .tlmore { margin-top:30px; }
+  .tlmore { margin-top:30px; } .opn { display:inline-block; vertical-align:2px; margin-left:4px; padding:1px 7px; border-radius:999px; background:#e3f4e8; color:#1d6b35; font-size:11.5px; font-weight:700; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .opn { background:#16301f; color:#8fd6a5; } } :root[data-theme="dark"] .opn { background:#16301f; color:#8fd6a5; }
   .subtools { margin:4px 0 6px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--bg); } .subtools summary { cursor:pointer; font-weight:600; color:var(--text); } .subtools summary span { font-weight:400; color:var(--mute); } .subtools .tip { margin:8px 0 4px; color:var(--mute); font-size:13.5px; }
   .subtools fieldset { border:0; margin:8px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:6px; } .subtools legend { font-weight:600; font-size:13.5px; color:var(--text); padding:0; margin-bottom:4px; }
   .sub .subtools label { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border:1px solid var(--line); border-radius:999px; background:var(--card); font-size:13.5px; font-weight:400; cursor:pointer; } .sub .subtools input { width:auto; margin:0; padding:0; accent-color:var(--link); } .sub .subtools label:has(input:checked) { border-color:var(--link); color:var(--text); } .sub .subtools label:has(input:disabled) { opacity:.45; cursor:default; }
@@ -361,7 +366,7 @@ export function buildSeo(html, news, tools, general, guides = []) {
   for (const p of [home, ...made]) {
     let h = between(html, "<!--SEO-->", "<!--/SEO-->", () => "\n" + headBlock(p) + "\n");
     h = between(h, "<!--INTRO-->", "<!--/INTRO-->", () => p.path
-      ? `<div id="seoIntro" class="intro"><h1>${esc(p.h)}</h1><p>${esc(p.group === "maker" ? p.about.replace(/^m/, "M") : cap(p.about))} ${p.group === "maker" ? `The videos play from YouTube and belong to their maker. Share this page: <b>ainevia.com/${esc(p.path)}</b>. <a href="/submit/">Submit your own work</a>` : p.path === "community" ? "Every video or channel is approved by hand." : `Updated every 15 minutes from ${nSrc} sources.`}${p.official ? ` <a href="${esc(p.official)}" target="_blank" rel="noopener">Official ${esc(p.name)} site</a>` : ""}${p.path === "showcases" || p.path === "community" ? ` <a href="/submit/">Submit your own work</a>` : ""}</p>${p.group === "maker" ? madeWith(p, made) + shareCard(p) : p.path === "community" ? makerBlock(made) : p.group === "learn" ? guideBlock(guides) : ""}${["maker", "community", "learn", "beginners"].includes(p.group) ? "" : alsoBlock(p, made)}</div>`
+      ? `<div id="seoIntro" class="intro"><h1>${esc(p.h)}</h1><p>${esc(p.group === "maker" ? p.about.replace(/^m/, "M") : cap(p.about))} ${p.group === "maker" ? `The videos play from YouTube and belong to their maker. Share this page: <b>ainevia.com/${esc(p.path)}</b>. <a href="/submit/">Submit your own work</a>` : p.path === "community" ? "Every video or channel is approved by hand." : `Updated every 15 minutes from ${nSrc} sources.`}${p.official ? ` <a href="${esc(p.official)}" target="_blank" rel="noopener">Official ${esc(p.name)} site</a>` : ""}${p.path === "showcases" || p.path === "community" ? ` <a href="/submit/">Submit your own work</a>` : ""}</p>${p.group === "maker" ? madeWith(p, made) + shareCard(p) : p.path === "community" ? makerBlock(made) : p.group === "learn" ? guideBlock(guides) : p.group === "topic" && p.name === "Open source" ? openBlock(made, tools) : ""}${["maker", "community", "learn", "beginners"].includes(p.group) ? "" : alsoBlock(p, made)}</div>`
       : `<h1 class="vh">Ainevia: creative AI news, new models and tutorials</h1>`);
     h = between(h, "<!--LIST-->", "<!--/LIST-->", () => listBlock(p.items));
     h = between(h, "<!--BROWSE-->", "<!--/BROWSE-->", () => browse);
