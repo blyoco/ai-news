@@ -223,9 +223,9 @@ ${sentIn(items)}<div class="cards"><section><h2>What is welcome</h2>
 <li>Public on YouTube, with playing on other sites (embedding) turned on.</li>
 <li>No work of others without permission, no real people without their consent, no hate, sexual or violent content, and no ads or scams.</li></ul></section>
 <section><h2>What happens next</h2>
-<ul><li>The site shows the title, channel name and thumbnail from YouTube, and links to your video. Nothing is copied or uploaded, and your rights stay yours.</li>
-<li>Not everything is placed. The site does not know who sent a link, so you get no message: look in the Community after a few days.</li>
-<li>Do you want your whole channel as a source? Send an e-mail.</li></ul></section>
+<ul><li>Once your channel is approved, your videos appear in the Community and on a page of your own. New videos come along by themselves, so you never have to send them.</li>
+<li>The site shows the titles, channel name and thumbnails from YouTube, and the videos play from YouTube. Nothing is copied or uploaded, and your rights stay yours.</li>
+<li>Not every channel is placed. The site does not know who sent a link, so you get no message: look in the Community after a few days.</li></ul></section>
 <section><h2 id="report">Report or remove a video</h2>
 <p>Is this your work and do you want it removed, or is something wrong with a video? Send its link and what is wrong by e-mail. It will be looked at as soon as possible.</p>
 <h2 id="contact">Contact</h2><p>Rodney Balai, maker of Ainevia: <span class="mail">info (at) bassfactor (dot) com</span></p></section></div>`;
