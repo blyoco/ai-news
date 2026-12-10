@@ -233,7 +233,7 @@ async function briefing(env, url) {
   const simple = url.searchParams.get("style") === "simple";
   const res = await briefingEn(env, scope, simple);
   // in another language: the translation, or the English one when that is not possible right now
-  if (TR_LANGS.has(lang) && res.text) { const t = await briefIn(env, lang, scope + (simple ? ":simple" : ""), res).catch(() => null); if (t) return json({ ...res, text: t, lang, simple }); }
+  if (TR_LANGS.has(lang) && lang !== "en" && res.text) { const t = await briefIn(env, lang, scope + (simple ? ":simple" : ""), res).catch(() => null); if (t) return json({ ...res, text: t, lang, simple }); }
   return json({ ...res, simple });
 }
 async function briefingEn(env, scope, simple = false) {
@@ -317,7 +317,8 @@ async function alerts(env) {
 // Every translation is made once and kept for everyone who reads in that language (Durable Object "Translations", SQLite),
 // at most TR_DAY new ones a day; after that the site simply shows English until the next day.
 // TR_MAKE: new translations per request; 6 at a time is the quickest (measured: 6 take ~3 s, 12 take ~9 s), the page asks again for the rest
-const TR_LANGS = new Set(["nl", "fr", "de", "es", "it", "pt", "pl", "tr", "uk", "ar", "hi", "id", "ja", "ko", "zh-CN", "zh-TW", "vi", "th"]);
+// "en": for news in Chinese, Japanese or Korean, so an English reader can read it too
+const TR_LANGS = new Set(["en", "nl", "fr", "de", "es", "it", "pt", "pl", "tr", "uk", "ar", "hi", "id", "ja", "ko", "zh-CN", "zh-TW", "vi", "th"]);
 // TR_IP: new translations per visitor per day (a visitor who reads everything in one language needs far fewer; translations made by others are free)
 const TR_MODEL = "@cf/meta/m2m100-1.2b", TR_DAY = 1500, TR_IP = 300, TR_ASK = 40, TR_MAKE = 6, TR_KEEP = 60 * 864e5;
 const shorten = (s, n) => (s.length > n ? s.slice(0, n).replace(/\s+\S*$/, "") + "…" : s);
@@ -513,7 +514,7 @@ async function translate(request, env) {
   const list = await r.text(), to = lang.slice(0, 2);
   const keys = await Promise.all(items.map(([t, x]) => fingerprint(t + "\n" + x)));
   // the language a story is in: English, or Dutch for the Dutch news sources; "" = not a story from this site
-  const from = keys.map((k) => (list.includes("\n" + k + "\n") ? "en" : list.includes("\n" + k + " nl\n") ? "nl" : ""));
+  const from = keys.map((k) => (list.includes("\n" + k + "\n") ? "en" : ["nl", "zh", "ja", "ko"].find((l) => list.includes("\n" + k + " " + l + "\n")) || ""));
   // stories that Search online found for a visitor count too: the server fetched those itself (English news)
   const unknown = [...new Set(keys.filter((k, n) => !from[n]))];
   if (unknown.length) { const kn = new Set(await trStore(env).known(unknown)); keys.forEach((k, n) => { if (!from[n] && kn.has(k)) from[n] = "en"; }); }

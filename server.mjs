@@ -103,6 +103,13 @@ const TOOL_CRAFT = {
 };
 // creatief zonder vak of tool: makers, de film- en muziekwereld, rechten
 const CREATIVE_HINT = /\b(artists?|musicians?|songwriters?|actors?|voice actors?|animators?|illustrators?|photographers?|filmmakers?|(content|video|youtube|tiktok|music|digital|ugc) creators?|creator economy|hollywood|record labels?|music industry|film industry|creative (industr\w*|work|professionals?|tools?|agenc\w*)|copyright)\b/i;
+// news from China, Japan and Korea in its own language (lang in the source list): AI words and crafts in those scripts (no \b there)
+const CJK_AI = /(人工智能|大模型|生成式|智能体|多模态|AIGC|具身智能|机器学习|人工知能|生成AI|機械学習|大規模言語モデル|エージェント|인공지능|생성형|에이전트|머신러닝|딥러닝|LLM)/i;
+const CJK_CRAFTS = [["Video", /(视频生成|文生视频|图生视频|AI视频|视频模型|動画生成|動画AI|映像生成|영상 생성|동영상 생성|AI 영상|비디오 생성)/i],
+  ["Image", /(图像生成|文生图|AI绘画|AI画图|生图|画像生成|画像AI|이미지 생성|AI 이미지|그림 생성)/i],
+  ["Audio & Music", /(音乐生成|AI音乐|语音合成|音楽生成|AI音楽|音声合成|음악 생성|AI 음악|음성 합성)/i],
+  ["3D & VFX", /(3D生成|3D模型|3Dモデル|3D 생성|3D 모델)/i]];
+const OLANGS = new Set(["zh", "ja", "ko"]);
 const AI_RE = /\b(ai|a\.i\.|artificial intelligence|kunstmatige intelligentie|machine learning|neural|llms?|gpt\w*|chatgpt|claude|gemini|openai|anthropic|deepmind|generative|genai|copilot|midjourney|runway|stable diffusion|diffusion model|agents?|agentic)\b/i;
 
 const ent = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", hellip: "…", mdash: "—", ndash: "–", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“" };
@@ -152,7 +159,9 @@ function parse(xml, source, filter = 0, max = 60, meta = {}) {
     const sub = source.startsWith("NL ") ? tag(b, "description") : null;   // nieuwsbrieven: de ondertitel zegt meer dan het begin van de tekst (vaak reclame)
     const raw = (strip(sub ?? "").length > 20 ? sub : null) ?? tag(b, "content:encoded") ?? tag(b, "description") ?? tag(b, "summary") ?? tag(b, "content") ?? "";
     let text = strip(raw).slice(0, 280);
-    const date = new Date(strip(tag(b, "pubDate") ?? tag(b, "published") ?? tag(b, "updated") ?? tag(b, "dc:date") ?? ""));
+    const rawDate = strip(tag(b, "pubDate") ?? tag(b, "published") ?? tag(b, "updated") ?? tag(b, "dc:date") ?? "");
+    // a date without a time zone (some Korean feeds): the source's own zone (tz in the source list, in hours)
+    const date = new Date(Number.isFinite(meta.tz) && /^\d{4}-\d\d-\d\d[ T]\d\d:\d\d(:\d\d)?$/.test(rawDate) ? rawDate.replace(" ", "T") + (meta.tz < 0 ? "-" : "+") + String(Math.abs(meta.tz)).padStart(2, "0") + ":00" : rawDate);
     // een datum in de toekomst (ingepland bericht of verkeerde tijdzone) bleef uren bovenaan staan als "1 min ago": pas tonen als het zover is
     if (date - Date.now() > 15 * 60e3) continue;
     let img = decode(attr(b, "media:content", "url") ?? attr(b, "media:thumbnail", "url") ?? (/<enclosure[^>]+image/i.test(b) ? attr(b, "enclosure", "url") : null)
@@ -182,9 +191,11 @@ function parse(xml, source, filter = 0, max = 60, meta = {}) {
     const tools = TOOLS.filter(([, re]) => re.test(hay)).map(([n]) => n);
     if (meta.tool && !tools.includes(meta.tool)) tools.unshift(meta.tool);
     // moet over AI gaan: het woord AI (of iets vergelijkbaars), of een creatieve AI-tool zoals Kling of Suno
-    if ((filter & AI) && !AI_RE.test(hay) && !tools.some((t) => !GENERAL.has(t))) continue;
+    const ol = OLANGS.has(meta.lang) ? meta.lang : "";
+    if ((filter & AI) && !AI_RE.test(hay) && !(ol && CJK_AI.test(hay)) && !tools.some((t) => !GENERAL.has(t))) continue;
     const set = new Set(CRAFTS.filter(([, re]) => re.test(hay)).map(([n]) => n));
     for (const t of tools) if (TOOL_CRAFT[t]) set.add(TOOL_CRAFT[t]);
+    if (ol) for (const [n, re] of CJK_CRAFTS) if (re.test(hay)) set.add(n);
     if (!set.size && meta.craft) set.add(meta.craft);
     if (meta.music) { set.clear(); set.add("Audio & Music"); if (CLIP.test(text)) set.add("Video"); }
     const crafts = CRAFTS.map(([n]) => n).filter((n) => set.has(n));
@@ -198,7 +209,7 @@ function parse(xml, source, filter = 0, max = 60, meta = {}) {
     else if (source.startsWith("NL ")) topics.push("Newsletters");
     if (source === "Bing NL" || source === "Tweakers" || meta.nl) topics.push("Dutch");
     const kind = source.endsWith(" releases") ? "New models" : meta.music ? "Showcases" : (KINDS.find(([n, re]) => (n !== "Showcases" || source.startsWith("YT ")) && re.test(title)) ?? [source.startsWith("YT ") && !(filter & CR) && TEACH.test(title) ? "Tutorials" : meta.kind ?? "News"])[0];
-    out.push({ title, link, text, img: img.startsWith("http") ? img : "", source: src, feed: source, date: isNaN(date) ? null : date.toISOString(), kind, crafts, tools, topics, cr, yt: source.startsWith("YT "), ...(meta.music && { orig: true, m: makerKey(meta.handle, source) }), ...(cr && (source.startsWith("YT ") || meta.kind === "Tutorials") && isLearn(kind, crafts) && { learn: true }) , ...(ch && { ch, ct: TOOLS.filter(([n, re]) => !tools.includes(n) && ch.some(([, l]) => re.test(l))).map(([n]) => n) }) });
+    out.push({ title, link, text, img: img.startsWith("http") ? img : "", source: src, feed: source, date: isNaN(date) ? null : date.toISOString(), kind, crafts, tools, topics, cr, yt: source.startsWith("YT "), ...(meta.music && { orig: true, m: makerKey(meta.handle, source) }), ...(cr && (source.startsWith("YT ") || meta.kind === "Tutorials") && isLearn(kind, crafts) && { learn: true }) , ...(ch && { ch, ct: TOOLS.filter(([n, re]) => !tools.includes(n) && ch.some(([, l]) => re.test(l))).map(([n]) => n) }) , ...(ol && { ol }) });
   }
   // een voorproefje (Short) met dezelfde titel als het hele nummer overslaan
   return meta.music ? out.filter((i) => !isShort(i) || !out.some((o) => !isShort(o) && o.title === i.title)) : out;
@@ -444,7 +455,7 @@ if (process.argv.includes("--build")) {
   fs.writeFileSync(path.join(out, "today.json"), JSON.stringify(todayFile()));
   fs.writeFileSync(path.join(out, "launches.json"), JSON.stringify(launchesFile()));
   // vingerafdruk van elke kop + intro (met " nl" voor Nederlandse bronnen): de Worker vertaalt alleen tekst die echt van de site komt
-  const fp = (i) => crypto.createHash("sha256").update(i.title + "\n" + (i.text || ""), "utf8").digest("hex").slice(0, 24) + (i.topics?.includes("Dutch") ? " nl" : "");
+  const fp = (i) => crypto.createHash("sha256").update(i.title + "\n" + (i.text || ""), "utf8").digest("hex").slice(0, 24) + (i.topics?.includes("Dutch") ? " nl" : i.ol ? " " + i.ol : "");
   // also the steps under the videos and the words explained in the player (public/glossary.json): those may be translated too
   const gloss = Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, "public", "glossary.json"), "utf8"))).map(([, e]) => e);
   const upd = JSON.parse(fs.readFileSync(path.join(ROOT, "public", "updates.json"), "utf8")).map(([, , title, text]) => ({ title, text }));
