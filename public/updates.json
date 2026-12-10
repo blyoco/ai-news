@@ -1,7 +1,17 @@
 [
  ["upd_261210d", "2026-12-10", "Steps under every tutorial", "Open a tutorial video and see what you need, the maker's own steps (tap one and the video jumps there) and the jargon explained.", "/learn-ai-video/"],
+ ["upd_261210f", "2026-12-10", "AI words explained", "Short explanations of words like LoRA, upscale and image-to-video, under videos and on Beginners per craft.", "/beginners/"],
  ["upd_261210c", "2026-12-10", "AI Asia", "AI news from China, Japan, Korea, India and more, now in its own tab.", "/asia/"],
  ["upd_261210b", "2026-12-10", "Open source & local", "Open AI models you can run on your own computer, free and private, with the apps to run them.", "/open-source/"],
  ["upd_261210a", "2026-12-10", "The AI tools guide", "All AI tools by category, each with tutorials, work by makers and the tools people use with it.", "/tools/"],
- ["upd_261209a", "2026-12-09", "Community: Maker of the week", "The best rated work of the week by a maker who joined Ainevia, and a theme every month.", "/community/"]
+ ["upd_261210g", "2026-12-10", "Made with", "See which AI tools a maker used, right on their work and their page.", "/community/"],
+ ["upd_261210h", "2026-12-10", "Maker of the week and a theme every month", "The best rated work of the week on top of the Community, and a new theme each month. December: winter and the holidays.", "/community/"],
+ ["upd_261210i", "2026-12-10", "Rate the work", "Liked a maker's video? Tap ✦ Great work. See the best of this week or of all time in the Community.", "/community/"],
+ ["upd_261210j", "2026-12-10", "All makers in one place", "Every maker in the Community in one grid, each with their own page to share.", "/makers/"],
+ ["upd_261210k", "2026-12-10", "Show your work", "Make things with AI? Submit your YouTube channel or one playlist. You see a preview of your videos while you type.", "/submit/"],
+ ["upd_261210l", "2026-12-10", "Beginners: start here", "Pick what you want to make and get five first steps, then every tutorial by tool and technique. Check off steps as you go.", "/beginners/"],
+ ["upd_261210m", "2026-12-10", "Only what's new for you", "In My feed you can hide what you already opened, or mark everything as seen.", "/"],
+ ["upd_261210n", "2026-12-10", "Hide filters", "Fold away the rows of filters to see more news. The site remembers your choice.", "/"],
+ ["upd_261210o", "2026-12-10", "18 languages", "Read the news in your own language, now also in Traditional Chinese, Vietnamese and Thai.", "/"],
+ ["upd_261208a", "2026-12-08", "Hello, Ainevia", "Creative AI News has a new name and its own address: ainevia.com. Free, no ads, no tracking.", "/about/"]
 ]
