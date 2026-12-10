@@ -354,14 +354,15 @@ const scripts = (h) => [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) 
 export function buildSeo(html, news, tools, general, guides = []) {
   const items = [...(news.items || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const nSrc = new Set(items.map((i) => i.source)).size;
-  const made = [...candidates(tools, general), ...makerPages(items)].map((c) => ({ ...c, items: items.filter(c.match) }));
+  // news in Chinese, Japanese or Korean (ol) is only on the AI Asia page
+  const made = [...candidates(tools, general), ...makerPages(items)].map((c) => ({ ...c, items: items.filter((i) => c.match(i) && (!i.ol || c.name === "Asia")) }));
   for (const p of made) {
     p.thin = p.items.length < MIN_ITEMS;
     p.title = p.t ? `${p.t} · ${BRAND}` : fit(TITLE_MAX, `${p.h}: latest releases, tutorials and tips · ${BRAND}`, `${p.h}: releases, tutorials and tips · ${BRAND}`, `${p.h}: releases and tutorials · ${BRAND}`, `${p.h} · ${BRAND}`);
     p.desc = fit(DESC_MAX, `${cap(p.about)} Updated every 15 minutes, free, no account needed.`, `${cap(p.about)} Updated every 15 minutes, free.`, `${cap(p.about)} Updated all day.`, cap(p.about));
   }
   const browse = browseBlock(made.filter((p) => !p.thin));
-  const home = { path: "", title: HOME_TITLE, desc: HOME_DESC, items: items.filter((i) => i.cr) };
+  const home = { path: "", title: HOME_TITLE, desc: HOME_DESC, items: items.filter((i) => i.cr && !i.ol) };
   const out = [];
   for (const p of [home, ...made]) {
     let h = between(html, "<!--SEO-->", "<!--/SEO-->", () => "\n" + headBlock(p) + "\n");

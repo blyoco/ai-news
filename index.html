@@ -1288,7 +1288,8 @@ const matchMine = (i) => mine.items.some((key) => {
 });
 const mineName = (key) => { if (key[0] === "z") return "🔎 " + key.slice(2); const t = key[0], s = key.slice(2), list = t === "k" ? KINDS : t === "c" ? CRAFTS : t === "p" ? TOPICS : null; const n = list ? list.find((x) => slug(x) === s) : toolName(s); return n ? (list ? N(n) : n) : s; };
 // which page: Creative = creative stories, My feed = your choices, All AI news and Favorites = everything
-const ms = (i) => (f.scope === "creative" ? isCr(i) : f.scope === MINE ? matchMine(i) : true);
+// news in Chinese, Japanese or Korean (ol) only under AI Asia (and in your favorites)
+const ms = (i) => (i.ol && f.topic !== "asia" && f.scope !== FAV ? false : f.scope === "creative" ? isCr(i) : f.scope === MINE ? matchMine(i) : true);
 
 async function load(q = "") {
   try { data = await (await fetch("/news.json" + q, { cache: "no-cache" })).json(); } catch { if (!data) $("#info").textContent = L("loadFail"); return; }
