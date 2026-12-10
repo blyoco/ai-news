@@ -10,6 +10,7 @@
 // - Online zoeken: /api/find zoekt nieuws over een eigen onderwerp van een bezoeker op bij Bing Nieuws, met limieten (zie "Search online").
 
 // - Eigen werk insturen: /api/submit, /api/approved en /api/review (zie "Submit your AI work").
+// - Waarderen ("Great work" bij werk van makers): /api/rate en /api/top (zie "Rate the work").
 
 import { DurableObject } from "cloudflare:workers";
 
@@ -40,7 +41,7 @@ async function readText(request, max) {
   return new TextDecoder().decode(all);
 }
 // writes to the shared storage (KV, free plan: 1000 a day for the whole site) are counted per visitor and per day, so nobody can use them all up
-const WRITES = { new: [5, 150], put: [200, 450], sub: [5, 100], vid: [5, 100] };   // [per visitor, whole site] per day
+const WRITES = { new: [5, 150], put: [200, 450], sub: [5, 100], vid: [5, 100], rate: [40, 20000] };   // [per visitor, whole site] per day
 async function mayWrite(env, request, kind) {
   if (!env.TR) return true;
   const [mine, all] = WRITES[kind];
@@ -337,6 +338,8 @@ export class Translations extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS once (k TEXT PRIMARY KEY, at INTEGER NOT NULL)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS vids (vid TEXT PRIMARY KEY, title TEXT NOT NULL, author TEXT NOT NULL, craft TEXT NOT NULL, at INTEGER NOT NULL, st TEXT NOT NULL, done INTEGER NOT NULL)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS sess (k TEXT PRIMARY KEY, until INTEGER NOT NULL)");
+    // ratings: per video, a scrambled code of the browser (never an address), its weight and when
+    this.sql.exec("CREATE TABLE IF NOT EXISTS rates (vid TEXT NOT NULL, who TEXT NOT NULL, w REAL NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (vid, who))");
     for (const c of ["via", "handle"]) try { this.sql.exec("ALTER TABLE vids ADD COLUMN " + c + " TEXT NOT NULL DEFAULT ''"); } catch {}   // added later; fails when it is already there
   }
   // may this visitor write once more today (kind: new code, update, alert sign-up)? Counted right away.
@@ -447,6 +450,29 @@ export class Translations extends DurableObject {
   sessOk(k) { return this.sql.exec("SELECT 1 FROM sess WHERE k = ? AND until > ?", k, Date.now()).toArray().length > 0; }
   sessEnd() { this.sql.exec("DELETE FROM sess"); }
   subLive() { return this.sql.exec("SELECT vid, title, author, craft, handle, done FROM vids WHERE st = 'ok' ORDER BY done DESC LIMIT ?", SUB_LIVE).toArray(); }
+  // "Great work": one rating per browser per video, and one per internet connection per video per day (scrambled, forgotten the next day)
+  async rate(vid, k, ip, w, on) {
+    const now = Date.now(), who = await fingerprint("rate|" + k), h = await fingerprint(this.dayStart(new Date().toISOString().slice(0, 10), now) + "|" + ip);
+    if (!on) { this.sql.exec("DELETE FROM rates WHERE vid = ? AND who = ?", vid, who); return "off"; }
+    if (this.sql.exec("SELECT 1 FROM rates WHERE vid = ? AND who = ?", vid, who).toArray().length) return "had";
+    if (!this.once("r|" + vid + "|" + h, 864e5)) return "had";
+    this.sql.exec("INSERT INTO rates (vid, who, w, at) VALUES (?, ?, ?, ?)", vid, who, w, now);
+    return "ok";
+  }
+  // the best: this week (the ratings of the last 7 days) and ever (older ratings count less and less: half after RATE_HALF)
+  rateTop() {
+    const now = Date.now(), week = {}, all = {};
+    this.sql.exec("DELETE FROM rates WHERE at < ?", now - RATE_KEEP);
+    for (const r of this.sql.exec("SELECT vid, w, at FROM rates")) {
+      all[r.vid] = (all[r.vid] || 0) + r.w * 0.5 ** ((now - r.at) / RATE_HALF);
+      if (now - r.at < 7 * 864e5) week[r.vid] = (week[r.vid] || 0) + r.w;
+    }
+    const best = (o) => Object.fromEntries(Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, RATE_TOP).map(([v, n]) => [v, Math.round(n * 100) / 100]));
+    return { week: best(week), all: best(all) };
+  }
+  // for the review page: the videos with the most ratings in the last day (a sudden pile-up shows here first)
+  rateRecent() { const day = Date.now() - 864e5; return this.sql.exec("SELECT vid, COUNT(*) AS n, SUM(CASE WHEN at > ? THEN 1 ELSE 0 END) AS d FROM rates GROUP BY vid ORDER BY d DESC, n DESC LIMIT 15", day).toArray(); }
+  rateReset(vid) { this.sql.exec("DELETE FROM rates WHERE vid = ?", vid); }
   save(lang, rows) {
     const now = Date.now();
     for (const [k, t, x] of rows.slice(0, TR_ASK)) this.sql.exec("INSERT OR REPLACE INTO tr (lang, k, t, x, at) VALUES (?, ?, ?, ?, ?)", lang, k, t, x, now);
@@ -686,6 +712,27 @@ async function submit(request, env, url) {
   return json({ result: await store.subAdd(vid, title, author, craft, via, await handleOf(o.author_url)) });
 }
 
+// Rate the work: "Great work" on a maker's video (index.html). POST gives a rating, DELETE takes it back; the page sends it only after the video was watched.
+// k: a random code of that browser (so it counts once); fan: they came in through the maker's own page, then it counts half.
+// GET /api/top: the best of this week and ever, kept for 5 minutes. The numbers themselves are not shown on the site, only the order.
+const RATE_KEY = /^[0-9a-f]{32}$/, RATE_HALF = 90 * 864e5, RATE_KEEP = 3 * 365 * 864e5, RATE_TOP = 500;
+async function rate(request, env, url) {
+  if (!env.TR) return json({ error: "not set up" }, 503);
+  if (url.pathname === "/api/top") {
+    if (request.method !== "GET") return json({ error: "method not allowed" }, 405);
+    const cache = caches.default, key = new Request(url.origin + "/api/top");
+    let r = await cache.match(key); if (r) return r;
+    r = new Response(JSON.stringify(await trStore(env).rateTop()), { headers: { "content-type": "application/json", "cache-control": "public, max-age=300", "x-content-type-options": "nosniff" } });
+    await cache.put(key, r.clone()); return r;
+  }
+  if (request.method !== "POST" && request.method !== "DELETE") return json({ error: "method not allowed" }, 405);
+  if (!sameSite(request, url) || !/^application\/json\b/i.test(request.headers.get("content-type") || "")) return json({ error: "not allowed" }, 403);
+  let j; try { j = JSON.parse(await readText(request, 300)); } catch (e) { if (e instanceof TooBig) throw e; throw new BadRequest("no json"); }
+  if (!VID.test(j?.vid || "") || !RATE_KEY.test(j?.k || "")) throw new BadRequest("bad");
+  const on = request.method === "POST"; if (on) await mayWrite(env, request, "rate");
+  return json({ result: await trStore(env).rate(j.vid, j.k, ipOf(request), j.fan === true ? 0.5 : 1, on) });
+}
+
 async function approved(request, env) {
   if (request.method !== "GET") return json({ error: "method not allowed" }, 405);
   return json({ items: await trStore(env).subLive() });
@@ -735,10 +782,11 @@ async function review(request, env, url) {
     const q = new URLSearchParams(await readText(request, 500)), id = q.get("id") || "", st = q.get("st");
     if (st === "out") await store.sessEnd();
     if (VID.test(id) && (st === "ok" || st === "no")) await store.subSet(id, st);
+    if (VID.test(id) && st === "reset") await store.rateReset(id);
     return new Response(null, { status: 303, headers: { location: "/api/review", "cache-control": "no-store" } });
   }
   if (request.method !== "GET") return new Response(null, { status: 405, headers: head });
-  const { wait, live, no, via } = await store.subList();
+  const { wait, live, no, via } = await store.subList(), rated = await store.rateRecent();
   const day = (ms) => new Date(ms).toLocaleDateString("nl-NL", { day: "numeric", month: "long", timeZone: "Europe/Amsterdam" });
   const btn = (i, st, text, cls = "") => `<form method="post" action="/api/review"><input type="hidden" name="id" value="${esc(i.vid)}"><button name="st" value="${st}" class="${cls}">${text}</button></form>`;
   const row = (i, buttons) => `<li><a href="https://www.youtube.com/watch?v=${esc(i.vid)}" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/${esc(i.vid)}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" referrerpolicy="no-referrer"></a><div><b dir="auto">${esc(i.title)}</b><p dir="auto">${esc(i.author)}${i.handle ? " · ainevia.com/@" + esc(i.handle) : ""}</p><p>${esc(i.craft)} · ingestuurd op ${day(i.at)}${SUB_VIA[i.via] ? " · vond de site via: " + SUB_VIA[i.via] : ""}</p><p><a href="https://www.youtube.com/watch?v=${esc(i.vid)}" target="_blank" rel="noopener noreferrer">Bekijk op YouTube ↗</a></p><div class="b">${buttons}</div></div></li>`;
@@ -752,6 +800,8 @@ ${via.length ? `<p>Zo vonden makers je site: ${via.filter((v) => SUB_VIA[v.via])
 ${part("Wacht op jou", wait, "Er zijn geen nieuwe inzendingen.", (i) => btn(i, "ok", "Goedkeuren", "ok") + btn(i, "no", "Afwijzen"))}
 ${part("Staat op de site", live, "Nog niets goedgekeurd.", (i) => btn(i, "no", "Haal weg"))}
 ${part("Afgewezen of weggehaald", no, "Niets. Wat hier staat, wordt na 90 dagen gewist.", (i) => btn(i, "ok", "Toch goedkeuren"))}
+<h2>Waardering (✦ Great work)</h2><p>Video's met de meeste stemmen. Komen er bij één video ineens heel veel stemmen bij in een dag, dan probeert iemand misschien vals te spelen: zet ze dan op nul.</p>
+${rated.length ? `<ul>${rated.map((r) => `<li><a href="https://www.youtube.com/watch?v=${esc(r.vid)}" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/${esc(r.vid)}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" referrerpolicy="no-referrer"></a><div><b>${r.n} ${r.n === 1 ? "stem" : "stemmen"}</b><p>waarvan ${r.d} in de afgelopen 24 uur</p><div class="b">${btn(r, "reset", "Stemmen op nul")}</div></div></li>`).join("")}</ul>` : "<p>Nog geen stemmen.</p>"}
 <h2>Klaar?</h2><form method="post" action="/api/review"><button name="st" value="out">Uitloggen op al je apparaten</button></form>
 </body></html>`, { headers: head });
 }
@@ -771,7 +821,7 @@ export default {
       : e instanceof TooMany ? json({ error: "daily limit reached, try again tomorrow" }, 429) : json({ error: "busy, try again later" }, 503));
     // schrijven (sync, meldingen) hooguit 30 keer per minuut per bezoeker, tegen volspammen (binding LIMIT in wrangler.jsonc);
     // het IP-adres wordt alleen hiervoor even geteld, niet bewaard
-    if (request.method !== "GET" && (p.startsWith("/api/sync") || p.startsWith("/api/push/") || p === "/api/submit") && env.LIMIT) {
+    if (request.method !== "GET" && (p.startsWith("/api/sync") || p.startsWith("/api/push/") || p === "/api/submit" || p === "/api/rate") && env.LIMIT) {
       try { if (!(await env.LIMIT.limit({ key: ipOf(request) })).success) return json({ error: "too many requests, try again in a minute" }, 429); } catch {}
     }
     // een synccode opvragen ook hooguit ~30 keer per minuut per bezoeker (binding READS): een rem tegen het gokken van duizenden codes,
@@ -786,6 +836,7 @@ export default {
     if (p === "/api/find") { try { return await find(request, env, url); } catch (e) { return fail(e); } }
     if (p.startsWith("/api/push/")) { try { return await push(request, env, p); } catch (e) { return fail(e); } }
     if (p === "/api/submit") { try { return await submit(request, env, url); } catch (e) { return fail(e); } }
+    if (p === "/api/rate" || p === "/api/top") { try { return await rate(request, env, url); } catch (e) { return fail(e); } }
     if (p === "/api/approved") { try { return await approved(request, env); } catch (e) { return fail(e); } }
     if (p === "/api/review" || p.startsWith("/api/review/")) { try { return await review(request, env, url); } catch (e) { return fail(e); } }
     return env.ASSETS.fetch(request);

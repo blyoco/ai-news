@@ -222,14 +222,15 @@ ${sentIn(items)}<div class="cards"><section><h2>What is welcome</h2>
 <h2 id="contact">Contact</h2><p>Rodney Balai, maker of Ainevia: <span class="mail">info (at) bassfactor (dot) com</span></p></section></div>`;
 const PRIVACY = `<h1>Privacy</h1>
 <p>Short version: no cookies, no tracking, no analytics, no ads and no account. Ainevia is run by Rodney Balai, who is responsible for the data described here. Contact: info (at) bassfactor (dot) com.</p>
-<h2>In your own browser</h2><p>Your view, light or dark choice, language, My feed, favorites and last filters are stored only in your own browser. Clear the site data in your browser to delete them.</p>
+<h2>In your own browser</h2><p>Your view, light or dark choice, language, My feed, favorites, last filters and the videos you rated are stored only in your own browser. Clear the site data in your browser to delete them.</p>
 <h2>On the server, only if you use it</h2>
 <ul><li><b>Sync:</b> your favorite stories, My feed choices, the beginner steps you checked and short codes of the stories you opened (not the links themselves), under your sync code, without name, e-mail or internet address. Anyone with the code can see and change the list. You can delete it in Favorites at any time; a list that is not used for a year is deleted automatically.</li>
 <li><b>Alerts:</b> the address your browser gives for notifications and your My feed choices, until you turn alerts off.</li>
 <li><b>Search online:</b> your search words go to this site's server, which looks them up at Bing News or Google News. They do not see who you are. The results are kept for a few days, without who asked.</li>
 <li><b>Submit your work:</b> the YouTube link, the category you chose, where you found the site (if you tell us), the date, and the title and channel name that YouTube gives. Not who sent it. Refused or removed videos are deleted after 90 days.</li>
+<li><b>Rate the work:</b> when you tap ✦ Great work, the video and a scrambled code of your browser (so it counts only once), and the date. Not who you are and not your internet address. Ratings older than three years are deleted.</li>
 <li><b>Translations and summaries:</b> made by Cloudflare's AI from public headlines only. It gets nothing about you.</li></ul>
-<h2>Against misuse</h2><p>To keep the site free and working, the server counts per day how often each internet address searches, translates, syncs, turns on alerts or submits a video. It uses a scrambled code that is deleted the next day.</p>
+<h2>Against misuse</h2><p>To keep the site free and working, the server counts per day how often each internet address searches, translates, syncs, turns on alerts, submits a video or rates one. It uses a scrambled code that is deleted the next day.</p>
 <h2>Other companies</h2>
 <ul><li><b>Cloudflare</b> hosts the site. Like every host, it handles your internet address to send you the page and to stop attacks.</li>
 <li><b>Images</b> are loaded directly from the publishers' websites and YouTube, so they see your internet address.</li>
