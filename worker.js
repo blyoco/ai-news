@@ -420,7 +420,7 @@ export class Translations extends DurableObject {
     if (h && allowed) this.sql.exec("INSERT INTO wday (day, kind, h, n) VALUES (?, 'tr', ?, ?) ON CONFLICT(day, kind, h) DO UPDATE SET n = n + excluded.n", day, h, allowed);
     return { found, allowed, full: allowed < want };
   }
-  // submitted videos. st: new (waiting), ok (on the site), no (refused or taken away, forgotten after SUB_KEEP)
+  // submitted videos. st: new (waiting), ok (on the site), no (refused, forgotten after SUB_KEEP), ban (on the site and then taken away: other than AI work; never again)
   subCheck(vid) {
     this.sql.exec("DELETE FROM vids WHERE st = 'no' AND done < ?", Date.now() - SUB_KEEP);
     if (this.sql.exec("SELECT 1 FROM vids WHERE vid = ?", vid).toArray().length) return "known";
@@ -430,6 +430,7 @@ export class Translations extends DurableObject {
     // one channel, one place: approved = the whole channel is on the site (server.mjs); waiting or turned down = not again
     if (handle) {
       const st = this.sql.exec("SELECT st FROM vids WHERE lower(handle) = lower(?)", handle).toArray().map((r) => r.st);
+      if (st.includes("ban")) return "banned";
       if (st.includes("ok")) return "listed";
       if (st.includes("new")) return "waiting";
       if (st.includes("no")) return "known";
@@ -441,7 +442,7 @@ export class Translations extends DurableObject {
   subSet(vid, st) { this.sql.exec("UPDATE vids SET st = ?, done = ? WHERE vid = ? AND st != ?", st, Date.now(), vid, st); }
   subList() {
     const get = (st, order, n) => this.sql.exec("SELECT vid, title, author, craft, via, handle, at FROM vids WHERE st = ? ORDER BY " + order + " LIMIT ?", st, n).toArray();
-    return { wait: get("new", "at", SUB_WAIT), live: get("ok", "done DESC", SUB_LIVE), no: get("no", "done DESC", 20), via: this.sql.exec("SELECT via, COUNT(*) AS n FROM vids WHERE via != '' GROUP BY via ORDER BY n DESC").toArray() };
+    return { wait: get("new", "at", SUB_WAIT), live: get("ok", "done DESC", SUB_LIVE), no: get("no", "done DESC", 20), ban: get("ban", "done DESC", 100), via: this.sql.exec("SELECT via, COUNT(*) AS n FROM vids WHERE via != '' GROUP BY via ORDER BY n DESC").toArray() };
   }
   // for the mail to Rodney: how many are waiting, and when the newest one came in
   subNews() { return this.sql.exec("SELECT COUNT(*) AS wait, COALESCE(MAX(at), 0) AS last FROM vids WHERE st = 'new'").one(); }
@@ -781,12 +782,12 @@ async function review(request, env, url) {
     if (!sameSite(request, url)) return new Response("Niet toegestaan", { status: 403, headers: head });
     const q = new URLSearchParams(await readText(request, 500)), id = q.get("id") || "", st = q.get("st");
     if (st === "out") await store.sessEnd();
-    if (VID.test(id) && (st === "ok" || st === "no")) await store.subSet(id, st);
+    if (VID.test(id) && (st === "ok" || st === "no" || st === "ban")) await store.subSet(id, st);
     if (VID.test(id) && st === "reset") await store.rateReset(id);
     return new Response(null, { status: 303, headers: { location: "/api/review", "cache-control": "no-store" } });
   }
   if (request.method !== "GET") return new Response(null, { status: 405, headers: head });
-  const { wait, live, no, via } = await store.subList(), rated = await store.rateRecent();
+  const { wait, live, no, ban, via } = await store.subList(), rated = await store.rateRecent();
   const day = (ms) => new Date(ms).toLocaleDateString("nl-NL", { day: "numeric", month: "long", timeZone: "Europe/Amsterdam" });
   const btn = (i, st, text, cls = "") => `<form method="post" action="/api/review"><input type="hidden" name="id" value="${esc(i.vid)}"><button name="st" value="${st}" class="${cls}">${text}</button></form>`;
   const row = (i, buttons) => `<li><a href="https://www.youtube.com/watch?v=${esc(i.vid)}" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/${esc(i.vid)}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" referrerpolicy="no-referrer"></a><div><b dir="auto">${esc(i.title)}</b><p dir="auto">${esc(i.author)}${i.handle ? " · ainevia.com/@" + esc(i.handle) : ""}</p><p>${esc(i.craft)} · ingestuurd op ${day(i.at)}${SUB_VIA[i.via] ? " · vond de site via: " + SUB_VIA[i.via] : ""}</p><p><a href="https://www.youtube.com/watch?v=${esc(i.vid)}" target="_blank" rel="noopener noreferrer">Bekijk op YouTube ↗</a></p><div class="b">${buttons}</div></div></li>`;
@@ -795,11 +796,12 @@ async function review(request, env, url) {
 :root { color-scheme:light dark; } body { font:16px/1.5 system-ui, sans-serif; max-width:760px; margin:0 auto; padding:16px; } h1 { font-size:24px; margin:0 0 4px; } h2 { font-size:18px; margin:28px 0 8px; } p { margin:0 0 4px; }
 ul { list-style:none; margin:0; padding:0; } li { display:flex; flex-wrap:wrap; gap:14px; padding:14px 0; border-top:1px solid #8886; } li > div { flex:1 1 260px; min-width:0; overflow-wrap:anywhere; } img { width:260px; max-width:100%; height:auto; border-radius:8px; display:block; }
 .b { display:flex; gap:10px; margin-top:8px; } form { margin:0; } button { font:inherit; font-weight:600; padding:10px 16px; border-radius:8px; border:1px solid #888; background:none; color:inherit; cursor:pointer; } .ok { background:#187a3c; border-color:#187a3c; color:#fff; }
-</style></head><body><h1>Inzendingen</h1><p>Bekijk het kanaal even. Goedkeuren = het hele kanaal komt op de site (de nieuwste video's, en nieuwe komen vanzelf), binnen ongeveer 20 minuten, bij Community. Een kanaal kan maar één keer worden ingestuurd. Weghalen: haal alle video's van dat kanaal weg, dan verdwijnt het kanaal.</p>
+</style></head><body><h1>Inzendingen</h1><p>Bekijk het kanaal even. Goedkeuren = het hele kanaal komt op de site (de nieuwste video's, en nieuwe komen vanzelf), binnen ongeveer 20 minuten, bij Community. Een kanaal kan maar één keer worden ingestuurd. Weghalen: haal alle video's van dat kanaal weg, dan verdwijnt het kanaal, en het kan zich nooit meer aanmelden.</p>
 ${via.length ? `<p>Zo vonden makers je site: ${via.filter((v) => SUB_VIA[v.via]).map((v) => `${SUB_VIA[v.via]} (${v.n})`).join(" · ")}</p>` : ""}
 ${part("Wacht op jou", wait, "Er zijn geen nieuwe inzendingen.", (i) => btn(i, "ok", "Goedkeuren", "ok") + btn(i, "no", "Afwijzen"))}
-${part("Staat op de site", live, "Nog niets goedgekeurd.", (i) => btn(i, "no", "Haal weg"))}
-${part("Afgewezen of weggehaald", no, "Niets. Wat hier staat, wordt na 90 dagen gewist.", (i) => btn(i, "ok", "Toch goedkeuren"))}
+${part("Staat op de site", live, "Nog niets goedgekeurd.", (i) => btn(i, "ban", "Haal weg (voor altijd)"))}
+${part("Afgewezen", no, "Niets. Wat hier staat, wordt na 90 dagen gewist; daarna mag het kanaal het opnieuw proberen.", (i) => btn(i, "ok", "Toch goedkeuren"))}
+${part("Voor altijd geweerd", ban, "Niemand. Hier komt een kanaal dat je van de site haalt, bijvoorbeeld omdat er ander werk dan AI op kwam. Het kan zich niet opnieuw aanmelden.", (i) => btn(i, "ok", "Toch weer toelaten"))}
 <h2>Waardering (✦ Great work)</h2><p>Video's met de meeste stemmen. Komen er bij één video ineens heel veel stemmen bij in een dag, dan probeert iemand misschien vals te spelen: zet ze dan op nul.</p>
 ${rated.length ? `<ul>${rated.map((r) => `<li><a href="https://www.youtube.com/watch?v=${esc(r.vid)}" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/${esc(r.vid)}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" referrerpolicy="no-referrer"></a><div><b>${r.n} ${r.n === 1 ? "stem" : "stemmen"}</b><p>waarvan ${r.d} in de afgelopen 24 uur</p><div class="b">${btn(r, "reset", "Stemmen op nul")}</div></div></li>`).join("")}</ul>` : "<p>Nog geen stemmen.</p>"}
 <h2>Klaar?</h2><form method="post" action="/api/review"><button name="st" value="out">Uitloggen op al je apparaten</button></form>
