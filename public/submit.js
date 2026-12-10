@@ -29,11 +29,15 @@
     if (!j.items) { box.replaceChildren(el("p", MSG[j.error] || MSG[r?.status] || MSG.fail, "warn")); return; }
     const parts = [];
     if (j.state === "ok") parts.push(el("p", MSG.listed, "warn")); else if (j.state === "new") parts.push(el("p", MSG.waiting, "warn")); else if (j.state === "ban") parts.push(el("p", MSG.banned, "warn"));
-    parts.push(el("p", j.kind === "playlist" ? `Only this playlist${j.name ? " by " + j.name : ""} will appear on Ainevia, not the rest of your channel. The videos at the top of the list:` : `Your whole channel${j.name ? ", " + j.name + "," : ""} will appear on Ainevia. Its newest videos:`));
+    if (j.kind === "playlist") {   // a playlist: ask what the maker wants, only this list or the whole channel
+      const fs = el("fieldset"), choice = (value, text, on) => { const l = el("label"), r = el("input"); r.type = "radio"; r.name = "subWhole"; r.value = value; r.checked = on; l.append(r, el("span", text)); return l; };
+      fs.append(el("legend", "What should appear on Ainevia?"), choice("list", "Only this playlist" + (j.name ? " by " + j.name : "") + ". The rest of my channel stays off Ainevia.", true), choice("all", "My whole channel. Everything on it is my own AI work.", false));
+      parts.push(fs, el("p", "The videos at the top of this playlist:"));
+    } else parts.push(el("p", `Your whole channel${j.name ? ", " + j.name + "," : ""} will appear on Ainevia. Its newest videos:`));
     const ul = el("ul");
     for (const i of j.items) { const li = el("li"), img = el("img"); img.src = `https://i.ytimg.com/vi/${i.vid}/mqdefault.jpg`; img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer"; li.append(img, el("span", i.title)); ul.append(li); }
     parts.push(ul);
-    parts.push(el("p", j.kind === "playlist" ? "Tip: in the settings of your playlist on YouTube, turn on “Add new videos to top of playlist”. Ainevia shows the 15 videos at the top of the list, so new ones then appear by themselves." : "Not everything on your channel is AI work? Send a playlist with only your AI work instead: then only that list appears.", "tip"));
+    parts.push(el("p", j.kind === "playlist" ? "Tip for a playlist: in the settings of your playlist on YouTube, turn on “Add new videos to top of playlist”. Ainevia shows the 15 videos at the top of the list, so new ones then appear by themselves." : "Not everything on your channel is AI work? Send a playlist with only your AI work instead: then only that list appears.", "tip"));
     box.replaceChildren(...parts);
   };
   $("subLink").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(preview, 900); });
@@ -43,7 +47,7 @@
     e.preventDefault();
     const go = $("subGo"); go.disabled = true; say("One moment…");
     try {
-      const r = await fetch("/api/submit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ link: $("subLink").value.trim(), craft: $("subCraft").value, via: $("subVia").value, own: $("subOwn").checked }) });
+      const r = await fetch("/api/submit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ link: $("subLink").value.trim(), craft: $("subCraft").value, via: $("subVia").value, own: $("subOwn").checked, whole: document.querySelector("input[name=subWhole]:checked")?.value === "all" }) });
       const j = await r.json().catch(() => ({}));
       say(MSG[j.result] || MSG[r.status] || MSG[j.error] || MSG.fail);
       if (["ok", "known", "listed", "waiting", "banned"].includes(j.result)) $("sub").reset();

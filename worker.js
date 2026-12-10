@@ -714,7 +714,8 @@ async function submit(request, env, url) {
     const n = await newestOf(chan, pl);
     if (!n) return json({ error: pl ? "playlist" : "channel" }, 422);
     if (!n.vid || !n.title || !n.author) return json({ error: "empty" }, 422);
-    const res = await trStore(env).subAdd(n.vid, n.title, n.author, craft, via, n.handle, pl);
+    // a playlist link, but the maker chose "my whole channel" on the form: then the channel feed is used, not the list
+    const res = await trStore(env).subAdd(n.vid, n.title, n.author, craft, via, n.handle, pl && j.whole !== true ? pl : "");
     return json({ result: res }, res === "full" ? 503 : 200);
   }
   const store = trStore(env), before = await store.subCheck(vid);
