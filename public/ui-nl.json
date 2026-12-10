@@ -321,5 +321,8 @@
  "sortWeek": "Beste van deze week",
  "sortAll": "Beste ooit",
  "sortNew": "Nieuwste",
- "moreFrom": "Alle {n} video's van {name} →"
+ "moreFrom": "Alle {n} video's van {name} →",
+ "hideFilters": "Filters verbergen",
+ "showFilters": "Filters tonen",
+ "filtersOn": "{n} aan"
 }

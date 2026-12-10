@@ -314,5 +314,8 @@
  "sortWeek": "Terbaik minggu ini",
  "sortAll": "Terbaik sepanjang masa",
  "sortNew": "Terbaru",
- "moreFrom": "Semua {n} video dari {name} →"
+ "moreFrom": "Semua {n} video dari {name} →",
+ "hideFilters": "Sembunyikan filter",
+ "showFilters": "Tampilkan filter",
+ "filtersOn": "{n} aktif"
 }

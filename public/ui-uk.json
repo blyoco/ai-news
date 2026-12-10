@@ -335,5 +335,8 @@
  "sortWeek": "Найкраще цього тижня",
  "sortAll": "Найкраще за весь час",
  "sortNew": "Найновіше",
- "moreFrom": "Усі відео {name} ({n}) →"
+ "moreFrom": "Усі відео {name} ({n}) →",
+ "hideFilters": "Сховати фільтри",
+ "showFilters": "Показати фільтри",
+ "filtersOn": "увімкнено: {n}"
 }

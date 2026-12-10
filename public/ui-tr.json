@@ -321,5 +321,8 @@
  "sortWeek": "Bu haftanın en iyileri",
  "sortAll": "Tüm zamanların en iyileri",
  "sortNew": "En yeni",
- "moreFrom": "{name} kanalının {n} videosunun tümü →"
+ "moreFrom": "{name} kanalının {n} videosunun tümü →",
+ "hideFilters": "Filtreleri gizle",
+ "showFilters": "Filtreleri göster",
+ "filtersOn": "{n} açık"
 }

@@ -314,5 +314,8 @@
  "sortWeek": "今週のベスト",
  "sortAll": "歴代ベスト",
  "sortNew": "新着",
- "moreFrom": "{name} の動画すべて（{n}本）→"
+ "moreFrom": "{name} の動画すべて（{n}本）→",
+ "hideFilters": "フィルターを隠す",
+ "showFilters": "フィルターを表示",
+ "filtersOn": "{n}件オン"
 }

@@ -349,5 +349,8 @@
  "sortWeek": "الأفضل هذا الأسبوع",
  "sortAll": "الأفضل على الإطلاق",
  "sortNew": "الأحدث",
- "moreFrom": "كل فيديوهات {name} ({n}) ←"
+ "moreFrom": "كل فيديوهات {name} ({n}) ←",
+ "hideFilters": "إخفاء الفلاتر",
+ "showFilters": "إظهار الفلاتر",
+ "filtersOn": "{n} مفعّل"
 }

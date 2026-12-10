@@ -314,5 +314,8 @@
  "sortWeek": "本週最佳",
  "sortAll": "歷來最佳",
  "sortNew": "最新",
- "moreFrom": "{name} 的全部 {n} 部影片 →"
+ "moreFrom": "{name} 的全部 {n} 部影片 →",
+ "hideFilters": "隱藏篩選",
+ "showFilters": "顯示篩選",
+ "filtersOn": "已開啟 {n} 個"
 }

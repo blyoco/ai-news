@@ -314,5 +314,8 @@
  "sortWeek": "本周最佳",
  "sortAll": "历史最佳",
  "sortNew": "最新",
- "moreFrom": "{name} 的全部 {n} 个视频 →"
+ "moreFrom": "{name} 的全部 {n} 个视频 →",
+ "hideFilters": "隐藏筛选",
+ "showFilters": "显示筛选",
+ "filtersOn": "已开启 {n} 个"
 }

@@ -314,5 +314,8 @@
  "sortWeek": "이번 주 베스트",
  "sortAll": "역대 베스트",
  "sortNew": "최신순",
- "moreFrom": "{name}의 영상 {n}개 모두 보기 →"
+ "moreFrom": "{name}의 영상 {n}개 모두 보기 →",
+ "hideFilters": "필터 숨기기",
+ "showFilters": "필터 보기",
+ "filtersOn": "{n}개 켜짐"
 }

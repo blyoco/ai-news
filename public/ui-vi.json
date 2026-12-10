@@ -314,5 +314,8 @@
  "sortWeek": "Hay nhất tuần này",
  "sortAll": "Hay nhất mọi thời đại",
  "sortNew": "Mới nhất",
- "moreFrom": "Tất cả {n} video của {name} →"
+ "moreFrom": "Tất cả {n} video của {name} →",
+ "hideFilters": "Ẩn bộ lọc",
+ "showFilters": "Hiện bộ lọc",
+ "filtersOn": "{n} đang bật"
 }

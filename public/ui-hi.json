@@ -321,5 +321,8 @@
  "sortWeek": "इस हफ़्ते के सबसे अच्छे",
  "sortAll": "अब तक के सबसे अच्छे",
  "sortNew": "सबसे नए",
- "moreFrom": "{name} के सभी {n} वीडियो →"
+ "moreFrom": "{name} के सभी {n} वीडियो →",
+ "hideFilters": "फ़िल्टर छिपाएँ",
+ "showFilters": "फ़िल्टर दिखाएँ",
+ "filtersOn": "{n} चालू"
 }

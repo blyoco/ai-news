@@ -328,5 +328,8 @@
  "sortWeek": "Migliori della settimana",
  "sortAll": "Migliori di sempre",
  "sortNew": "Più recenti",
- "moreFrom": "Tutti i {n} video di {name} →"
+ "moreFrom": "Tutti i {n} video di {name} →",
+ "hideFilters": "Nascondi filtri",
+ "showFilters": "Mostra filtri",
+ "filtersOn": "{n} attivi"
 }

@@ -335,5 +335,8 @@
  "sortWeek": "Najlepsze w tym tygodniu",
  "sortAll": "Najlepsze w historii",
  "sortNew": "Najnowsze",
- "moreFrom": "Wszystkie filmy ({n}) od {name} →"
+ "moreFrom": "Wszystkie filmy ({n}) od {name} →",
+ "hideFilters": "Ukryj filtry",
+ "showFilters": "Pokaż filtry",
+ "filtersOn": "włączone: {n}"
 }

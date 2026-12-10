@@ -321,5 +321,8 @@
  "sortWeek": "Beste dieser Woche",
  "sortAll": "Beste aller Zeiten",
  "sortNew": "Neueste",
- "moreFrom": "Alle {n} Videos von {name} →"
+ "moreFrom": "Alle {n} Videos von {name} →",
+ "hideFilters": "Filter ausblenden",
+ "showFilters": "Filter anzeigen",
+ "filtersOn": "{n} aktiv"
 }
