@@ -109,7 +109,8 @@
   .chip { border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:999px; padding:5px 12px; font-size:13px; font-weight:500; }
   .chip.on { background:var(--text); color:var(--on); border-color:var(--text); } .chip.on span { color:var(--on); opacity:.7; }
   .chip.more { color:var(--link); border-style:dashed; }
-  .ftog { border:0; background:none; color:var(--mute); font-size:13px; font-weight:600; padding:4px 2px; } .ftog:hover { color:var(--text); } .ftog.on { color:var(--link); }
+  .ftogw { display:flex; align-items:center; gap:12px; margin:14px 0 2px; } .ftogw::before, .ftogw::after { content:""; flex:1; height:1px; background:var(--line); }
+  #filtTog { border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:999px; padding:5px 14px; font-size:13px; font-weight:600; box-shadow:var(--shadow); } #filtTog:hover { border-color:var(--field); } #filtTog.on { color:var(--link); border-color:var(--link); }
   #info { color:var(--mute); font-size:13px; padding:10px 0 2px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   #mineBtn { padding:4px 10px; font-size:13px; border-radius:999px; }
   #mineBtn.on, [data-addmine].on, #findFollow.on { background:#f5b301; border-color:#f5b301; color:#111; }
@@ -406,6 +407,7 @@
     <div id="tools" class="chips" aria-label="Tool" data-ia="tool"></div>
     <div id="techs" class="chips" aria-label="Technique" data-ia="technique" hidden></div>
   </div>
+  <div class="ftogw"><button id="filtTog" aria-expanded="true">Hide filters ▴</button></div>
   <div id="info">Loading…</div>
   <section id="findBox" class="sync find" aria-label="Search online" data-ia="findLabel" hidden></section>
   <section id="toolBox" class="sync tool" aria-label="Tool" data-ia="tool" hidden></section>
@@ -1288,6 +1290,8 @@ function render() {
   }
   lastList = all; lastMineAll = mineAll;
   $(".filters").hidden = hideFilt;
+  { const on = [f.craft, f.topic, f.tool, f.tech].filter(Boolean).length, t = $("#filtTog"); t.classList.toggle("on", hideFilt && !!on); t.setAttribute("aria-expanded", !hideFilt);
+    t.textContent = hideFilt ? L("showFilters") + (on ? " · " + L("filtersOn", { n: on }) : "") + " ▾" : L("hideFilters") + " ▴"; }
   // out this week: the newest launches (only on the "All" tab)
   const rel = !fav && f.kind === "all" && !q && !onlyNew ? onePerStory(data.items.filter((i) => ms(i) && kindOf(i) === "New models" && i.date && Date.now() - new Date(i.date) < 7 * 864e5 && mc(i) && mp(i) && mt(i))).slice(0, 14) : [];
   $("#rel").hidden = !rel.length;
@@ -1329,7 +1333,6 @@ function render() {
       + (mf && mine.items.length && mineAll.length ? `<button id="hideMine" class="${hideMine ? "on" : ""}" aria-pressed="${hideMine}">${hideMine ? "✓ " : ""}${esc(L("hideSeen"))}</button>`
         + (mineAll.some((i) => !isSeen(i)) ? `<button id="allSeen" title="${esc(L("allSeenTitle"))}">${esc(L("allSeen"))}</button>` : "") : "")
       + (f.maker && f.maker !== "*" ? `<button id="makerOff" title="${esc(L("clear"))}">✕ ${esc((data.items.find((i) => i.m?.toLowerCase() === f.maker)?.source || f.maker).replace(/ · YouTube$/, ""))}</button>` : "")
-      + (() => { const on = [f.craft, f.topic, f.tool, f.tech].filter(Boolean).length; return `<button id="filtTog" class="ftog${hideFilt && on ? " on" : ""}" aria-expanded="${!hideFilt}">${hideFilt ? "▾ " + esc(L("showFilters")) + (on ? " · " + esc(L("filtersOn", { n: on })) : "") : "▴ " + esc(L("hideFilters"))}</button>`; })()
       + (ytN ? `<button id="watchBtn" title="${esc(L("watchTitle"))}">${esc(L("watch", { n: ytN }))}</button>` : "")
       + (pick ? `<button id="mineBtn" data-addmine="${esc(pick)}" class="${inMine(pick) ? "on" : ""}" title="${esc(L("mineTitle"))}">${esc(L(inMine(pick) ? "inMineX" : "addMineX", { name: mineName(pick) }))}</button>` : "");
   if (lang) queueTr();
