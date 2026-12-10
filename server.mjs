@@ -68,6 +68,8 @@ const TOPICS = [
   ["Policy & Safety", /\b(regulat\w*|laws?|ai act|safety|copyright|lawsuit|sued|court|policy|ethic\w*|privacy|deepfakes?|government|ban)\b/i],
   ["Robotics", /\b(robot\w*|humanoid|self-driving|autonomous vehicles?|waymo|tesla)\b/i],
   ["Prompts", /\b(prompts?|prompting|prompt engineering)\b/i],
+  // AI from Asia and around it: the countries, and the makers of tools like Kling, Seedance, Hailuo, Wan, Qwen and DeepSeek
+  ["Asia", /\b(asia\w*|china|chinese|beijing|shanghai|shenzhen|hangzhou|hong kong|taiwan\w*|taipei|tsmc|japan\w*|tokyo|korea\w*|seoul|singapore\w*|india|indian|bengaluru|bangalore|indonesia\w*|vietnam\w*|thailand|thai|malaysia\w*|philippines|filipino|kling|kuaishou|seedance|seedream|dreamina|bytedance|hailuo|minimax|alibaba|qwen|tencent|hunyuan|baidu|ernie|deepseek|moonshot ai|kimi|zhipu|vidu|shengshu|pixverse|sensetime|iflytek|huawei|xiaomi|samsung|naver|kakao|sakana|softbank|rakuten|sarvam)\b/i],
 ];
 const TOOL_CRAFT = {
   Kling: "Video", Seedance: "Video", Veo: "Video", Sora: "Video", Runway: "Video", MAGI: "Video", Luma: "Video", Hailuo: "Video", Wan: "Video",

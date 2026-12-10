@@ -47,6 +47,7 @@ const TOPIC_PAGES = {
   "Policy & Safety": ["AI policy and safety news", "AI laws and regulation, the EU AI Act, safety, copyright, privacy and deepfakes.", "AI policy news: laws, the EU AI Act and safety"],
   "Robotics": ["AI robotics news", "robots, humanoids and self-driving cars.", "AI robotics news: humanoids and robots"],
   "Prompts": ["AI prompts and prompting news", "prompts, prompting techniques and prompt engineering.", "AI prompts: techniques and prompt engineering"],
+  "Asia": ["AI news from Asia", "AI from China, Japan, Korea, Taiwan, India and Southeast Asia: Kling, Seedance, Hailuo, Wan, Qwen, DeepSeek and the companies behind them.", "AI news from Asia: China, Japan and Korea"],
   "Dutch": ["Dutch AI news", "AI news from the Netherlands and Belgium, in Dutch (AI-nieuws in het Nederlands).", "AI-nieuws in het Nederlands: Dutch AI news"],
 };
 
@@ -160,6 +161,10 @@ const guideBlock = (guides) => !guides.length ? "" : `<details class="guides"><s
 // plain text pages (About, Privacy, the 404 page): no news and no page script, only the small script for light/dark that the CSP already knows
 const ABOUT = `<h1>About Ainevia</h1>
 <p>Ainevia collects AI news in one place, with creative AI first: new video, image, music and 3D models, tutorials, tips and reviews from AI creators, and what AI does to film, music and design. <a href="/all-ai-news/">All AI news</a> shows everything else. It is made for people who want to know what is going on in AI without following hundreds of sites and channels.</p>
+<h2>Why Ainevia</h2>
+<p>AI should be fun. It should make what you can make bigger, not replace you. A filmmaker without a crew, a musician without a studio, someone with an idea and no budget: AI gives them a way in. Ainevia is here to help with that, from your <a href="/beginners/">first steps</a> to the newest models.</p>
+<h2>What makes it different</h2>
+<p>Most AI news sites want your email, your subscription or your attention. Ainevia is free, needs no account and does not track you. Sync works with a code, not a login, so there is nothing about you to sell. Tick off your beginner steps, follow the tools you like, hide what you have read: it all stays yours. And it is in 19 languages, because good AI tools come from everywhere, and so do the people who use them.</p>
 <h2>Who makes it</h2>
 <p>Ainevia is made by <b>Rodney Balai</b> (<a href="https://www.balai.music" target="_blank" rel="noopener">balai.music</a>, <a href="https://www.visualdj.music" target="_blank" rel="noopener">visualdj.music</a>). It is free and non-commercial: no ads, no subscriptions, no account.</p>
 <h2>How it works</h2>
