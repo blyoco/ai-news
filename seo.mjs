@@ -182,15 +182,15 @@ function sentIn(items) {
   return list.length < 4 ? "" : `<section class="sent"><h2>From the <a href="/community/">Community</a></h2><ul>${list.map((i) => `<li><a href="/@${esc(i.m)}"><img src="${esc(i.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><b dir="auto">${esc(i.title)}</b><span dir="auto">${esc(String(i.source).replace(/ · YouTube$/, ""))}</span></a></li>`).join("")}</ul></section>\n`;
 }
 const SUBMIT = (items) => `<div class="subtop"><div><h1>Submit your AI work</h1>
-<p class="lead">Did you make a music video, song, short film or animation with AI, or a tutorial about AI? Paste the YouTube link.</p>
-<ul class="ticks"><li>It is free and you need no account.</li><li>Every video is checked by hand before it appears in the <a href="/community/">Community</a>.</li><li>You get a page of your own to share, with the same name as on YouTube. For example: <a href="/@MaiSequenceMusic">ainevia.com/@MaiSequenceMusic</a></li></ul></div>
+<p class="lead">Did you make a music video, song, short film or animation with AI, or a tutorial about AI? Paste the link of one of your YouTube videos. Once it is approved, your whole channel is added, and your new videos appear by themselves.</p>
+<ul class="ticks"><li>It is free and you need no account.</li><li>Every channel is checked by hand before it appears in the <a href="/community/">Community</a>.</li><li>One video per channel is enough: you only send it once.</li><li>You get a page of your own to share, with the same name as on YouTube. For example: <a href="/@MaiSequenceMusic">ainevia.com/@MaiSequenceMusic</a></li></ul></div>
 <form id="sub" class="sub"><label for="subLink">YouTube link of one video</label><input id="subLink" type="url" inputmode="url" maxlength="300" autocomplete="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=..." required>
 <div class="two"><div><label for="subCraft">What is it?</label><select id="subCraft" required><option value="">Choose</option><option value="Audio &amp; Music">Song or music</option><option value="Video">Music video or short film</option><option value="Animation">Animation</option><option value="3D &amp; VFX">3D or visual effects</option><option value="Design">Design</option><option value="Image">Images</option><option value="Tutorial">Tutorial about AI</option></select>
 </div><div><label for="subVia">Where did you find us? (optional)</label><select id="subVia"><option value="">Choose</option><option value="search">Google or another search engine</option><option value="youtube">YouTube</option><option value="social">Social media</option><option value="ai">ChatGPT, Claude or another AI</option><option value="site">Another website</option><option value="friend">A friend or another maker</option><option value="other">Somewhere else</option></select></div></div>
 <label class="own"><input id="subOwn" type="checkbox" required> I made this myself, or the maker allows me to submit it</label>
 <button id="subGo">Submit</button><p id="subMsg" role="status"></p><noscript><p>This form needs JavaScript. You can also send the link by e-mail, see below.</p></noscript></form></div>
 ${sentIn(items)}<div class="cards"><section><h2>What is welcome</h2>
-<ul><li>Your own work, made completely or partly with AI, or your own tutorial about AI.</li>
+<ul><li>A channel with your own work, made completely or partly with AI, or your own tutorials about AI.</li>
 <li>Public on YouTube, with playing on other sites (embedding) turned on.</li>
 <li>No work of others without permission, no real people without their consent, no hate, sexual or violent content, and no ads or scams.</li></ul></section>
 <section><h2>What happens next</h2>

@@ -425,6 +425,13 @@ export class Translations extends DurableObject {
   }
   subAdd(vid, title, author, craft, via, handle) {
     const before = this.subCheck(vid); if (before) return before;
+    // one channel, one place: approved = the whole channel is on the site (server.mjs); waiting or turned down = not again
+    if (handle) {
+      const st = this.sql.exec("SELECT st FROM vids WHERE handle = ?", handle).toArray().map((r) => r.st);
+      if (st.includes("ok")) return "listed";
+      if (st.includes("new")) return "waiting";
+      if (st.includes("no")) return "known";
+    }
     this.sql.exec("INSERT INTO vids (vid, title, author, craft, via, handle, at, st, done) VALUES (?, ?, ?, ?, ?, ?, ?, 'new', 0)", vid, title, author, craft, via, handle, Date.now());
     return "ok";
   }
@@ -704,7 +711,7 @@ async function review(request, env, url) {
 :root { color-scheme:light dark; } body { font:16px/1.5 system-ui, sans-serif; max-width:760px; margin:0 auto; padding:16px; } h1 { font-size:24px; margin:0 0 4px; } h2 { font-size:18px; margin:28px 0 8px; } p { margin:0 0 4px; }
 ul { list-style:none; margin:0; padding:0; } li { display:flex; flex-wrap:wrap; gap:14px; padding:14px 0; border-top:1px solid #8886; } li > div { flex:1 1 260px; min-width:0; overflow-wrap:anywhere; } img { width:260px; max-width:100%; height:auto; border-radius:8px; display:block; }
 .b { display:flex; gap:10px; margin-top:8px; } form { margin:0; } button { font:inherit; font-weight:600; padding:10px 16px; border-radius:8px; border:1px solid #888; background:none; color:inherit; cursor:pointer; } .ok { background:#187a3c; border-color:#187a3c; color:#fff; }
-</style></head><body><h1>Inzendingen</h1><p>Bekijk een video eerst helemaal. Na goedkeuren staat hij binnen ongeveer 20 minuten op de site, bij Community. Weghalen duurt even lang.</p>
+</style></head><body><h1>Inzendingen</h1><p>Bekijk het kanaal even. Goedkeuren = het hele kanaal komt op de site (de nieuwste video's, en nieuwe komen vanzelf), binnen ongeveer 20 minuten, bij Community. Een kanaal kan maar één keer worden ingestuurd. Weghalen: haal alle video's van dat kanaal weg, dan verdwijnt het kanaal.</p>
 ${via.length ? `<p>Zo vonden makers je site: ${via.filter((v) => SUB_VIA[v.via]).map((v) => `${SUB_VIA[v.via]} (${v.n})`).join(" · ")}</p>` : ""}
 ${part("Wacht op jou", wait, "Er zijn geen nieuwe inzendingen.", (i) => btn(i, "ok", "Goedkeuren", "ok") + btn(i, "no", "Afwijzen"))}
 ${part("Staat op de site", live, "Nog niets goedgekeurd.", (i) => btn(i, "no", "Haal weg"))}

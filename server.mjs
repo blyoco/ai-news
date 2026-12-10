@@ -226,6 +226,34 @@ async function get(url) {
   return r.text();
 }
 
+// een goedgekeurde maker: zijn hele kanaal komt erbij (de nieuwste video's uit de feed van YouTube), niet alleen de ingestuurde video.
+// De kanaalcode (UC...) staat op de kanaalpagina van zijn @naam; die wordt onthouden in cache.json, zodat hij maar één keer wordt opgezocht.
+const CHAN_MAX = 200, CHAN_ID = /^UC[\w-]{22}$/;
+async function channelOf(handle, chans) {
+  if (CHAN_ID.test(chans[handle] || "")) return chans[handle];
+  const r = await fetch("https://www.youtube.com/@" + encodeURIComponent(handle), { headers: { "User-Agent": UA, "Accept-Language": "en" }, signal: AbortSignal.timeout(12000) });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const id = (await r.text()).match(/"externalId":"(UC[\w-]{22})"/)?.[1] || "";
+  if (!CHAN_ID.test(id)) throw new Error("no channel id");
+  return (chans[handle] = id);
+}
+async function channels(list, chans) {
+  const by = new Map();
+  for (const i of list) if (/^\w[\w.-]{2,59}$/.test(i.handle || "") && !by.has(i.handle)) by.set(i.handle, i);
+  const out = [];
+  for (const [handle, i] of [...by].slice(0, CHAN_MAX)) {
+    try {
+      const xml = await get("https://www.youtube.com/feeds/videos.xml?channel_id=" + (await channelOf(handle, chans)));
+      const tut = i.craft === "Tutorial", src = "YT " + String(i.author).slice(0, 100);
+      out.push(...parse(xml, src, 0, 15, {}).map((x) => {
+        const crafts = x.crafts.length ? x.crafts : tut ? [] : [i.craft], kind = tut || /^(Tutorials|Tips & prompts)$/.test(x.kind) ? (tut && x.kind !== "Tips & prompts" ? "Tutorials" : x.kind) : "Showcases";
+        return { ...x, feed: "Submitted", kind, crafts, cr: true, orig: true, m: makerKey(handle, String(i.author)), learn: undefined, ...(isLearn(kind, crafts) && { learn: true }) };
+      }));
+    } catch {}
+    await wait(400);
+  }
+  return out;
+}
 // werk dat makers zelf insturen (/submit/) en dat Rodney heeft goedgekeurd (worker.js, "Submit your AI work"): Showcases of Tutorials, en altijd Community; nooit vertaald
 const SUBMITTED = process.env.SUBMITTED || "https://ainevia.com/api/approved";
 function submitted(text) {
@@ -235,7 +263,7 @@ function submitted(text) {
 }
 
 const CACHE_FILE = path.join(ROOT, "cache.json");
-let cache = null, cacheAt = 0, busy = null;
+let cache = null, cacheAt = 0, busy = null, chanIds = null;
 try { cache = JSON.parse(fs.readFileSync(CACHE_FILE, "utf8")); cacheAt = Date.parse(cache.updated); } catch {}
 async function load() {
   const t0 = Date.now(), status = [];
@@ -255,7 +283,13 @@ async function load() {
   })));
   // lukt het ophalen niet, dan blijft de vorige lijst staan; een video die al via zijn kanaal binnenkomt, komt er niet nog een keer bij
   const news = res.flat(), vid = (i) => i.link.slice(-11), have = new Set(news.filter((i) => i.yt).map(vid));   // een gewone video en een Short eindigen allebei op de videocode
-  try { const own = submitted(await get(SUBMITTED)); status.push({ name: "Submitted by makers", ok: true, n: own.length }); news.push(...own.filter((i) => !have.has(vid(i)))); }
+  try {
+    const text = await get(SUBMITTED), own = submitted(text), chans = { ...(cache?.chans || {}) };
+    const fromCh = (await channels(JSON.parse(text).items, chans)).filter((i) => !have.has(vid(i)));
+    for (const i of fromCh) have.add(vid(i));
+    news.push(...fromCh, ...own.filter((i) => !have.has(vid(i))));
+    status.push({ name: "Submitted by makers", ok: true, n: own.length + fromCh.length }); chanIds = chans;
+  }
   catch (e) { status.push({ name: "Submitted by makers", ok: false, error: String(e.message || e) }); news.push(...(cache?.items || []).filter((i) => i.feed === "Submitted" && !have.has(vid(i)))); }
   const seen = new Map();
   for (const it of news) {
@@ -275,7 +309,7 @@ async function load() {
   items.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
   cluster(items);
   if (items.length < 50 && cache) return cache;   // mislukte ronde: oude houden
-  cache = { updated: new Date().toISOString(), ms: Date.now() - t0, count: items.length, items, status }; cacheAt = Date.now();
+  cache = { updated: new Date().toISOString(), ms: Date.now() - t0, count: items.length, items, status, chans: chanIds || cache?.chans || {} }; cacheAt = Date.now();
   console.log(`${items.length} berichten uit ${status.filter((s) => s.ok).length}/${FEEDS.length} bronnen (${cache.ms} ms)`);
   fs.writeFileSync(CACHE_FILE, JSON.stringify(cache));
   return cache;
