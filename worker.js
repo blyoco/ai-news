@@ -83,6 +83,12 @@ function cleanMine(m) {
   return { items: [...new Set(m.items.filter((s) => typeof s === "string" && (MINE_KEY.test(s) || OWN_KEY.test(s))))].slice(0, 200), start: m.start === true, at: str(m.at, 40) };
 }
 const newerMine = (a, b) => (!b ? a : !a ? b : (b.at || "") > (a.at || "") ? b : a);
+// Beginners: the steps you checked ("video:0" = craft and step number); the newest version wins, like My feed
+const STEP_KEY = /^[a-z0-9-]{1,20}:[0-9]$/;
+function cleanDone(d) {
+  if (!d || typeof d !== "object" || !Array.isArray(d.steps)) return null;
+  return { steps: [...new Set(d.steps.filter((s) => typeof s === "string" && STEP_KEY.test(s)))].slice(0, 100), at: str(d.at, 40) };
+}
 
 class BadRequest extends Error {}
 class TooBig extends Error {}
@@ -90,10 +96,10 @@ class TooMany extends Error {}
 async function readBody(request) {
   const t = await readText(request, MAX_BODY);
   let j; try { j = JSON.parse(t); } catch { throw new BadRequest("no json"); }
-  return { items: (Array.isArray(j?.items) ? j.items : []).map(clean).filter(Boolean), mine: cleanMine(j?.mine) };
+  return { items: (Array.isArray(j?.items) ? j.items : []).map(clean).filter(Boolean), mine: cleanMine(j?.mine), done: cleanDone(j?.done) };
 }
-function store(env, code, items, mine) {
-  const value = JSON.stringify({ items, mine, updated: Date.now() });
+function store(env, code, items, mine, done = null) {
+  const value = JSON.stringify({ items, mine, done, updated: Date.now() });
   if (new TextEncoder().encode(value).length > MAX_STORED) throw new TooBig("list too big");
   return env.FAVS.put("fav:" + code, value, { expirationTtl: KEEP_SECONDS });
 }
@@ -108,8 +114,8 @@ async function sync(request, env, path) {
     for (let n = 0; n < 5; n++) {
       const code = Array.from(crypto.getRandomValues(new Uint32Array(10)), (v) => ABC[v % ABC.length]).join("");
       if ((await env.FAVS.get("fav:" + code)) !== null) continue;
-      await store(env, code, items, body.mine);
-      return json({ code, items, mine: body.mine }, 201);
+      await store(env, code, items, body.mine, body.done);
+      return json({ code, items, mine: body.mine, done: body.done }, 201);
     }
     return json({ error: "try again" }, 503);
   }
@@ -119,13 +125,13 @@ async function sync(request, env, path) {
   if (!cur) return json({ error: "unknown code" }, 404);
   if (request.method === "GET") {
     // af en toe opnieuw wegschrijven, zodat een lijst die alleen gelezen wordt niet na een jaar verdwijnt
-    if (Date.now() - (cur.updated || 0) > 30 * 864e5) await store(env, code, cur.items, cur.mine);
-    return json({ items: cur.items, mine: cur.mine ?? null });
+    if (Date.now() - (cur.updated || 0) > 30 * 864e5) await store(env, code, cur.items, cur.mine, cur.done ?? null);
+    return json({ items: cur.items, mine: cur.mine ?? null, done: cur.done ?? null });
   }
   if (request.method === "PUT") {
-    const body = await readBody(request), items = merge(cur.items, body.items), mine = newerMine(cur.mine ?? null, body.mine);
-    if (sig(items) !== sig(cur.items) || mine !== (cur.mine ?? null)) { await mayWrite(env, request, "put"); await store(env, code, items, mine); }
-    return json({ items, mine });
+    const body = await readBody(request), items = merge(cur.items, body.items), mine = newerMine(cur.mine ?? null, body.mine), done = newerMine(cur.done ?? null, body.done);
+    if (sig(items) !== sig(cur.items) || mine !== (cur.mine ?? null) || done !== (cur.done ?? null)) { await mayWrite(env, request, "put"); await store(env, code, items, mine, done); }
+    return json({ items, mine, done });
   }
   if (request.method === "DELETE") { await env.FAVS.delete("fav:" + code); return new Response(null, { status: 204 }); }
   return json({ error: "method not allowed" }, 405);

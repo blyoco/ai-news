@@ -199,7 +199,7 @@ const PRIVACY = `<h1>Privacy</h1>
 <p>Short version: no cookies, no tracking, no analytics, no ads and no account. Ainevia is run by Rodney Balai, who is responsible for the data described here. Contact: info (at) bassfactor (dot) com.</p>
 <h2>In your own browser</h2><p>Your view, light or dark choice, language, My feed, favorites and last filters are stored only in your own browser. Clear the site data in your browser to delete them.</p>
 <h2>On the server, only if you use it</h2>
-<ul><li><b>Sync:</b> your favorite stories and My feed choices, under your sync code, without name, e-mail or internet address. Anyone with the code can see and change the list. You can delete it in Favorites at any time; a list that is not used for a year is deleted automatically.</li>
+<ul><li><b>Sync:</b> your favorite stories, My feed choices and the beginner steps you checked, under your sync code, without name, e-mail or internet address. Anyone with the code can see and change the list. You can delete it in Favorites at any time; a list that is not used for a year is deleted automatically.</li>
 <li><b>Alerts:</b> the address your browser gives for notifications and your My feed choices, until you turn alerts off.</li>
 <li><b>Search online:</b> your search words go to this site's server, which looks them up at Bing News or Google News. They do not see who you are. The results are kept for a few days, without who asked.</li>
 <li><b>Submit your work:</b> the YouTube link, the category you chose, where you found the site (if you tell us), the date, and the title and channel name that YouTube gives. Not who sent it. Refused or removed videos are deleted after 90 days.</li>
