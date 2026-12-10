@@ -1237,7 +1237,7 @@ function render() {
   // Learn AI video (this month) and Community (everything) are tabs with a page of their own: choosing another tab leaves them
   const ownTab = (on, page, name, n) => (n && f.scope !== FAV && f.scope !== MINE ? `<a class="tab ${on ? "on" : ""}" href="/${page}/">${esc(L(name))}${data.partial ? "" : `<span>${n}</span>`}</a>` : "");
   // Community first: on a phone it is in sight right away (makers' own work, and the way to send in yours)
-  const ownTabs = ownTab(com, "community", "community", data.items.filter((i) => i.m).length) + ownTab(f.kind === BEG && !com, BEG, "beginners", data.items.filter(isBeg).length) + ownTab(f.kind === LEARN && !com, LEARN, "learnVideo", data.items.filter((i) => i.learn && Date.now() - new Date(i.date) < 30 * 864e5).length) + `<a class="tab" href="/tools/">${esc(L("aiTools"))}<span>${Object.keys(TOOL_INFO).length}</span></a>`;
+  const ownTabs = ownTab(com, "community", "community", data.items.filter((i) => i.m).length) + ownTab(f.kind === BEG && !com, BEG, "beginners", data.items.filter(isBeg).length) + ownTab(f.kind === LEARN && !com, LEARN, "learnVideo", data.items.filter((i) => i.learn && Date.now() - new Date(i.date) < 30 * 864e5).length) + `<a class="tab" href="/tools/">${esc(L("aiTools"))}</a>`;
   requestAnimationFrame(tabArrows);
   $("#kinds").innerHTML = KINDS.map((k, n) => { const s = slug(k); return `<button class="tab ${f.kind === s && !com ? "on" : ""}" data-kind="${s}">${esc(N(k))}<span>${kc[s] || 0}</span></button>` + (n ? "" : ownTabs); }).join("");
   // Beginners: what you want to make (tiles), its first five steps, and the techniques
