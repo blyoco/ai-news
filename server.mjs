@@ -248,7 +248,14 @@ async function channelOf(handle, chans) {
   if (!CHAN_ID.test(id)) throw new Error("no channel id");
   return (chans[handle] = id);
 }
+// "Made with": the AI tools a maker ticked on /submit/ (worker.js), per maker (handle); only names the site knows
+function makerTools(list) {
+  const m = new Map();
+  for (const i of list) { const k = String(i.handle || "").toLowerCase(), t = String(i.tools || "").split(",").filter((n) => TOOLS.some(([x]) => x === n)); if (k && t.length) m.set(k, [...new Set([...(m.get(k) || []), ...t])].slice(0, 8)); }
+  return m;
+}
 async function channels(list, chans) {
+  const mts = makerTools(list);
   const by = new Map();
   for (const i of list) if (/^\w[\w.-]{2,59}$/.test(i.handle || "") && (!by.has(i.handle) || (PL_ID.test(i.pl || "") && !by.get(i.handle).pl))) by.set(i.handle, i);
   const out = [];
@@ -259,7 +266,8 @@ async function channels(list, chans) {
       const tut = i.craft === "Tutorial", src = "YT " + String(i.author).slice(0, 100);
       out.push(...parse(xml, src, 0, 15, {}).map((x) => {
         const crafts = x.crafts.length ? x.crafts : tut ? [] : [i.craft], kind = tut || /^(Tutorials|Tips & prompts)$/.test(x.kind) ? (tut && x.kind !== "Tips & prompts" ? "Tutorials" : x.kind) : "Showcases";
-        return { ...x, feed: "Submitted", kind, crafts, cr: true, orig: true, m: makerKey(handle, String(i.author)), learn: undefined, ...(isLearn(kind, crafts) && { learn: true }) };
+        const mt = mts.get(handle.toLowerCase());
+        return { ...x, feed: "Submitted", kind, crafts, cr: true, orig: true, m: makerKey(handle, String(i.author)), learn: undefined, ...(isLearn(kind, crafts) && { learn: true }), ...(mt && { mt }) };
       }));
     } catch {}
     await wait(400);
@@ -269,9 +277,10 @@ async function channels(list, chans) {
 // werk dat makers zelf insturen (/submit/) en dat Rodney heeft goedgekeurd (worker.js, "Submit your AI work"): Showcases of Tutorials, en altijd Community; nooit vertaald
 const SUBMITTED = process.env.SUBMITTED || "https://ainevia.com/api/approved";
 function submitted(text) {
-  return JSON.parse(text).items.filter((i) => /^[\w-]{11}$/.test(i.vid) && i.title && i.author && (i.craft === "Tutorial" || CRAFTS.some(([n]) => n === i.craft)) && i.done > 0).map((i) => ({ ...i, kind: i.craft === "Tutorial" ? "Tutorials" : "Showcases", crafts: i.craft === "Tutorial" ? CRAFTS.filter(([, re]) => re.test(i.title)).map(([n]) => n) : [i.craft] })).map((i) => ({
+  const list = JSON.parse(text).items, mts = makerTools(list);
+  return list.filter((i) => /^[\w-]{11}$/.test(i.vid) && i.title && i.author && (i.craft === "Tutorial" || CRAFTS.some(([n]) => n === i.craft)) && i.done > 0).map((i) => ({ ...i, kind: i.craft === "Tutorial" ? "Tutorials" : "Showcases", crafts: i.craft === "Tutorial" ? CRAFTS.filter(([, re]) => re.test(i.title)).map(([n]) => n) : [i.craft] })).map((i) => ({
     title: String(i.title).slice(0, 200), link: "https://www.youtube.com/watch?v=" + i.vid, text: "", img: `https://i.ytimg.com/vi/${i.vid}/hqdefault.jpg`, source: String(i.author).slice(0, 100) + " · YouTube", feed: "Submitted",
-    date: new Date(i.done).toISOString(), kind: i.kind, crafts: i.crafts, tools: TOOLS.filter(([, re]) => re.test(i.title)).map(([n]) => n), topics: ["YouTube"], cr: true, yt: true, orig: true, m: makerKey(i.handle, String(i.author)), ...(isLearn(i.kind, i.crafts) && { learn: true }) }));
+    date: new Date(i.done).toISOString(), kind: i.kind, crafts: i.crafts, tools: TOOLS.filter(([, re]) => re.test(i.title)).map(([n]) => n), topics: ["YouTube"], cr: true, yt: true, orig: true, m: makerKey(i.handle, String(i.author)), ...(isLearn(i.kind, i.crafts) && { learn: true }), ...(mts.get(String(i.handle || "").toLowerCase()) && { mt: mts.get(String(i.handle || "").toLowerCase()) }) }));
 }
 
 const CACHE_FILE = path.join(ROOT, "cache.json");

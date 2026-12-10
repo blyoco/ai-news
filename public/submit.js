@@ -42,12 +42,15 @@
   };
   $("subLink").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(preview, 900); });
   $("subLink").addEventListener("change", () => { clearTimeout(timer); preview(); });
-  $("sub").addEventListener("reset", () => { asked = ""; box.hidden = true; });
+  // at most 8 tools: when 8 are ticked, the others wait
+  const tick = () => { const all = [...document.querySelectorAll("input[name=subTool]")], n = all.filter((x) => x.checked).length; for (const x of all) x.disabled = !x.checked && n >= 8; };
+  $("sub").addEventListener("change", (e) => { if (e.target.name === "subTool") tick(); });
+  $("sub").addEventListener("reset", () => { asked = ""; box.hidden = true; setTimeout(tick); });
   $("sub").addEventListener("submit", async (e) => {
     e.preventDefault();
     const go = $("subGo"); go.disabled = true; say("One moment…");
     try {
-      const r = await fetch("/api/submit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ link: $("subLink").value.trim(), craft: $("subCraft").value, via: $("subVia").value, own: $("subOwn").checked, whole: document.querySelector("input[name=subWhole]:checked")?.value === "all" }) });
+      const r = await fetch("/api/submit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ link: $("subLink").value.trim(), craft: $("subCraft").value, via: $("subVia").value, own: $("subOwn").checked, tools: [...document.querySelectorAll("input[name=subTool]:checked")].map((x) => x.value).slice(0, 8), whole: document.querySelector("input[name=subWhole]:checked")?.value === "all" }) });
       const j = await r.json().catch(() => ({}));
       say(MSG[j.result] || MSG[r.status] || MSG[j.error] || MSG.fail);
       if (["ok", "known", "listed", "waiting", "banned"].includes(j.result)) $("sub").reset();
