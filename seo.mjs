@@ -275,7 +275,7 @@ const PRIVACY = `<h1>Privacy</h1>
 <li><b>Alerts:</b> the address your browser gives for notifications and your My feed choices, until you turn alerts off.</li>
 <li><b>Search online:</b> your search words go to this site's server, which looks them up at Bing News or Google News. They do not see who you are. The results are kept for a few days, without who asked.</li>
 <li><b>Submit your work:</b> the YouTube link, the category you chose, the AI tools you ticked (if any), where you found the site (if you tell us), the date, and the title and channel name that YouTube gives. Not who sent it. The preview while you type sends the link to the server only to look it up at YouTube; nothing of it is kept. Refused videos are deleted after 90 days. Channels removed for breaking the rules are kept, so they cannot be sent in again.</li>
-<li><b>Rate the work:</b> when you tap ✦ Great work, the video and a scrambled code of your browser (so it counts only once), and the date. Not who you are and not your internet address. Ratings older than three years are deleted.</li>
+<li><b>Rate the work:</b> when you tap ✦ Great work (or 👍 Useful under an update), the video (or update) and a scrambled code of your browser (so it counts only once), and the date. Not who you are and not your internet address. Ratings older than three years are deleted.</li>
 <li><b>Translations and summaries:</b> made by Cloudflare's AI from public headlines only. It gets nothing about you.</li></ul>
 <h2>Against misuse</h2><p>To keep the site free and working, the server counts per day how often each internet address searches, translates, syncs, turns on alerts, submits a video or rates one. It uses a scrambled code that is deleted the next day.</p>
 <h2>Other companies</h2>

@@ -838,7 +838,7 @@ async function review(request, env, url) {
     return new Response(null, { status: 303, headers: { location: "/api/review" + back, "cache-control": "no-store" } });
   }
   if (request.method !== "GET") return new Response(null, { status: 405, headers: head });
-  const { wait, live, no, ban, via } = await store.subList(), rated = await store.rateRecent();
+  const { wait, live, no, ban, via } = await store.subList(), rates = await store.rateRecent(), rated = rates.filter((r) => !r.vid.startsWith("upd_")), useful = rates.filter((r) => r.vid.startsWith("upd_"));
   // two tabs: Inzendingen (what waits for you) and Historie (on the site, refused, kept out, ratings). ask: the check before taking a maker away
   const tab = url.searchParams.get("tab") === "historie" ? "historie" : "", ask = live.find((i) => i.vid === url.searchParams.get("ask"));
   const day = (ms) => new Date(ms).toLocaleDateString("nl-NL", { day: "numeric", month: "long", timeZone: "Europe/Amsterdam" });
@@ -853,6 +853,7 @@ ${via.length ? `<h2>Zo vonden makers je site</h2><p>${via.filter((v) => SUB_VIA[
 ${part("Staat op de site", live, "Nog niets goedgekeurd.", (i) => `<a class="btn" href="/api/review?tab=historie&amp;ask=${esc(i.vid)}#ask">Maker van de site halen…</a>`, "Iedere regel is één maker. Alleen nodig als er iets mis is, bijvoorbeeld als er ander werk dan AI op hun kanaal komt; opruimen hoeft niet.")}
 ${part("Afgewezen", no, "Niets. Wat hier staat, wordt na 90 dagen gewist; daarna mag het kanaal het opnieuw proberen.", (i) => btn(i, "ok", "Toch goedkeuren"))}
 ${part("Voor altijd geweerd", ban, "Niemand.", (i) => btn(i, "ok", "Toch weer toelaten"), "Makers die je van de site hebt gehaald. Ze kunnen zich niet opnieuw aanmelden.")}
+${useful.length ? `<h2>Updates (👍 Useful)</h2><ul>${useful.map((r) => `<li>${esc(r.vid)}: ${r.n} keer handig${r.d ? ` (${r.d} vandaag)` : ""}</li>`).join("")}</ul>` : ""}
 <h2>Waardering (✦ Great work)</h2><p class="m">Video's met de meeste stemmen. Komen er bij één video ineens heel veel stemmen bij in een dag, dan probeert iemand misschien vals te spelen: zet ze dan op nul.</p>
 ${rated.length ? `<ul>${rated.map((r) => `<li><a href="https://www.youtube.com/watch?v=${esc(r.vid)}" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/${esc(r.vid)}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" referrerpolicy="no-referrer"></a><div><b>${r.n} ${r.n === 1 ? "stem" : "stemmen"}</b><p>waarvan ${r.d} in de afgelopen 24 uur</p><div class="b">${btn(r, "reset", "Stemmen op nul")}</div></div></li>`).join("")}</ul>` : "<p>Nog geen stemmen.</p>"}`;
   return new Response(`<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${tab ? "Historie" : "Inzendingen"} · Ainevia</title><style>

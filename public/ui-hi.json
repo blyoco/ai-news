@@ -421,5 +421,12 @@
  "openTag": "ओपन",
  "openTitle": "ओपन मॉडल या ऐप: इसे अपने कंप्यूटर पर चला सकते हैं",
  "begWords": "शब्द जो आप सुनेंगे ({n})",
- "asiaTab": "AI Asia"
+ "asiaTab": "AI Asia",
+ "wnBtn": "नया क्या है",
+ "wnH": "Ainevia पर नया",
+ "wnNewOn": "Ainevia पर नया:",
+ "wnGo": "देखें",
+ "wnAll": "सभी अपडेट",
+ "wnUseful": "उपयोगी",
+ "wnFoot": "कोई सुझाव या राय? Instagram पर संदेश भेजें"
 }

@@ -428,5 +428,12 @@
  "openTag": "Abierto",
  "openTitle": "Modelo o app abiertos: puedes ejecutarlo en tu ordenador",
  "begWords": "Palabras que oirás ({n})",
- "asiaTab": "AI Asia"
+ "asiaTab": "AI Asia",
+ "wnBtn": "Novedades",
+ "wnH": "Novedades en Ainevia",
+ "wnNewOn": "Nuevo en Ainevia:",
+ "wnGo": "Echar un vistazo",
+ "wnAll": "Todas las novedades",
+ "wnUseful": "Útil",
+ "wnFoot": "¿Ideas o comentarios? Escribe en Instagram"
 }

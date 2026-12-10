@@ -391,7 +391,7 @@ const news = (force) => { if (force || Date.now() - cacheAt > CACHE_MIN * 60e3) 
 // dan ziet de pagina het verschil en laadt zichzelf één keer opnieuw.
 // (de vertalingen van de menu's, public/ui-*.json, en de tool-uitleg, public/tools.json, tellen mee: verandert er een woord, dan haalt de browser het nieuwe op)
 const pageVersion = () => { const h = crypto.createHash("sha1").update(fs.readFileSync(path.join(ROOT, "index.html")));
-  for (const f of fs.readdirSync(path.join(ROOT, "public")).filter((f) => /^(ui-[\w-]+|tools)\.json$/.test(f)).sort()) h.update(fs.readFileSync(path.join(ROOT, "public", f)));
+  for (const f of fs.readdirSync(path.join(ROOT, "public")).filter((f) => /^(ui-[\w-]+|tools|updates)\.json$/.test(f)).sort()) h.update(fs.readFileSync(path.join(ROOT, "public", f)));
   return h.digest("hex").slice(0, 10); };
 // de eerste 16 creatieve berichten en de eerste 16 van alles zitten al in de pagina, zodat die meteen iets laat zien;
 // de tool-uitleg (public/tools.json) gaat er ook in, die gebruikt de server ook voor de eenvoudige samenvatting
@@ -402,7 +402,9 @@ const page = () => {
   const tools = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, "public", "tools.json"), "utf8"))).replace(/</g, "\\u003c");
   // always replace with a function: with a plain string, JavaScript would treat $` $' $& in a headline as "paste a piece of the page here"
   const src = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), v = JSON.stringify(pageVersion());
-  const html = src.replace("/*TOOLS*/{}", () => tools).replace("/*FIRST*/null", () => first).replace('/*V*/""', () => v);
+  // what changed on the site (public/updates.json): the newest first, in the page for the strip and the What's new panel
+  const updates = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, "public", "updates.json"), "utf8"))).replace(/</g, "\\u003c");
+  const html = src.replace("/*TOOLS*/{}", () => tools).replace("/*UPDATES*/[]", () => updates).replace("/*FIRST*/null", () => first).replace('/*V*/""', () => v);
   // safety net: the news may never add or split a script block (then its fingerprint would be allowed too); stop the build instead
   const blocks = (h) => (h.match(/<script\b/gi) || []).length + ":" + (h.match(/<\/script/gi) || []).length;
   if (blocks(html) !== blocks(src)) throw new Error("page check failed: the script blocks changed while filling in the news");
@@ -445,7 +447,8 @@ if (process.argv.includes("--build")) {
   const fp = (i) => crypto.createHash("sha256").update(i.title + "\n" + (i.text || ""), "utf8").digest("hex").slice(0, 24) + (i.topics?.includes("Dutch") ? " nl" : "");
   // also the steps under the videos and the words explained in the player (public/glossary.json): those may be translated too
   const gloss = Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, "public", "glossary.json"), "utf8"))).map(([, e]) => e);
-  fs.writeFileSync(path.join(out, "tk.txt"), "\n" + [...cache.items.filter((i) => !i.orig), ...[...stepText, ...gloss].map((title) => ({ title }))].map(fp).join("\n") + "\n");
+  const upd = JSON.parse(fs.readFileSync(path.join(ROOT, "public", "updates.json"), "utf8")).map(([, , title, text]) => ({ title, text }));
+  fs.writeFileSync(path.join(out, "tk.txt"), "\n" + [...cache.items.filter((i) => !i.orig), ...[...stepText, ...gloss].map((title) => ({ title })), ...upd].map(fp).join("\n") + "\n");
   const html = page();
   fs.writeFileSync(path.join(out, "index.html"), html);
   // vaste bestanden: de service worker (meldingen), het app-manifest en de pictogrammen
