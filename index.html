@@ -561,7 +561,7 @@ const UPDATES = /*UPDATES*/[];
 // ---------- What's new: what changed on the site (public/updates.json, newest first) ----------
 // A strip with the newest update until you close it or open the list, and a What's new button with an orange dot while there is something you
 // have not seen. Your browser remembers the newest one you saw (wnSeen); nothing about you goes anywhere. 👍 Useful counts like ✦ Great work.
-const wnItems = UPDATES.filter((u) => Array.isArray(u) && /^upd_\w{7}$/.test(u[0]) && /^\//.test(u[4] || "")).map(([id, date, title, text, href]) => ({ link: "upd:" + id, id, date, title, text, href, source: "" }));
+const wnItems = UPDATES.filter((u) => Array.isArray(u) && /^upd_\w{7}$/.test(u[0]) && /^\//.test(u[4] || "")).map(([id, date, title, text, href, act]) => ({ link: "upd:" + id, id, date, title, text, href, act: act === "steps" ? act : "", source: "" }));
 let wnSeen = ""; try { wnSeen = localStorage.getItem("wnSeen") || ""; } catch {}
 let useful = new Set(); try { useful = new Set(JSON.parse(localStorage.getItem("useful") || "[]")); } catch {}
 const wnNew = () => !!wnItems[0] && wnSeen !== wnItems[0].id;
@@ -574,9 +574,9 @@ function wnRender() {
   b.innerHTML = `<span class="wnt">${esc(L("wnBtn"))}</span><span class="wni" aria-hidden="true">✨</span>${wnNew() ? '<span class="wndot"></span>' : ""}`;
   const u = wnItems[0], strip = $("#wnStrip");
   strip.hidden = !wnNew() || !$("#wnPanel").hidden;
-  if (!strip.hidden) strip.innerHTML = `<span>✨ <b>${esc(L("wnNewOn"))}</b> <span data-tt="${esc(tk(u))}">${esc(T(u))}</span>. <a href="${esc(u.href)}" data-wngo="1">${esc(L("wnGo"))} →</a></span><button class="lnk" id="wnAll">${esc(L("wnAll"))}</button><button class="wnx" id="wnClose" aria-label="${esc(L("close"))}">✕</button>`;
+  if (!strip.hidden) strip.innerHTML = `<span>✨ <b>${esc(L("wnNewOn"))}</b> <span data-tt="${esc(tk(u))}">${esc(T(u))}</span>. <a href="${esc(u.href)}" data-wngo="${u.act || 1}">${esc(L("wnGo"))} →</a></span><button class="lnk" id="wnAll">${esc(L("wnAll"))}</button><button class="wnx" id="wnClose" aria-label="${esc(L("close"))}">✕</button>`;
   if (!$("#wnPanel").hidden) $("#wnList").innerHTML = wnItems.map((u) => `<li><small>${esc(wnDate(u.date))}</small><b data-tt="${esc(tk(u))}">${esc(T(u))}</b><p data-tx="${esc(tk(u))}">${esc(X(u))}</p>
-    <div class="wnrow"><a href="${esc(u.href)}" data-wngo="1">${esc(L("wnGo"))} →</a>${wnUseful(u)}</div></li>`).join("");
+    <div class="wnrow"><a href="${esc(u.href)}" data-wngo="${u.act || 1}">${esc(L("wnGo"))} →</a>${wnUseful(u)}</div></li>`).join("");
   queueTr();
 }
 function wnOpen() { $("#wnPanel").hidden = false; wnMarkSeen(); pushLayer(); $("#wnPanelClose").focus(); }
@@ -597,6 +597,11 @@ document.addEventListener("click", (e) => {
   if (b.id === "wnPanelClose") return wnHide();
   if (b.dataset.useful) return wnToggleUseful(b.dataset.useful);
   if (b.dataset.wngo) wnMarkSeen();   // following the link counts as seen too
+  // "steps": show it at once, in the player on tutorials that have steps (the newest first)
+  if (b.dataset.wngo === "steps" && data && !(e.ctrlKey || e.metaKey || e.shiftKey)) {
+    const list = data.items.filter((i) => i.st && vidOf(i.link) && (i.learn || kindOf(i) === "Tutorials")); if (!list.length) return;
+    e.preventDefault(); wnHide(); guideOpen = true; openPlayer(list, list[0].link);
+  }
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#wnPanel").hidden) wnHide(); });
 // words explained (public/glossary.json, fetched only when needed: under a video and on Beginners) and the steps of the video being watched
@@ -1337,7 +1342,7 @@ function card(i, n) {
     <a class="pic ${i.img ? "" : "none"}" href="${esc(linkOf(i))}" target="_blank" rel="noopener" ${yt ? `data-play="${esc(i.link)}" title="${esc(L("playHere"))}"` : ""}>${i.img ? `<img src="${esc(i.img)}" loading="${n < 6 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer" alt="">` : ""}<span class="ph">${esc(i.source.replace(/ · YouTube$/, ""))}</span><span class="badge ${bc}">${badge}</span>${yt ? '<span class="play" aria-hidden="true"></span>' : ""}</a>
     <div class="txt">
       <div class="meta">${f.scope !== FAV && isNew(i) ? `<span class="nd" title="${esc(L("newSince"))}"></span>` : ""}${i.m ? `<a class="mk" href="/@${encodeURIComponent(i.m)}"><b>${esc(i.source)}</b></a>` : `<b>${esc(i.source)}</b>`}${OLN[i.ol] ? ` · <span class="olang" lang="${i.ol}" title="${esc(L("olTitle"))}">${OLN[i.ol]}</span>` : ""} · ${ago(i.date)}${i.n > 1 ? " · " + heat(i) : ""}${i.feed === "Submitted" ? ` · <a href="/submit/#report">${esc(L("report"))}</a>` : ""}</div>
-      <h2 class="title"><a href="${esc(linkOf(i))}" target="_blank" rel="noopener" data-tt="${esc(tk(i))}">${esc(T(i))}</a></h2>
+      <h2 class="title"><a href="${esc(linkOf(i))}" target="_blank" rel="noopener" data-tt="${esc(tk(i))}"${yt ? ` data-play="${esc(i.link)}"` : ""}>${esc(T(i))}</a></h2>
       ${i.text ? `<p class="text" data-tx="${esc(tk(i))}">${esc(X(i))}</p>` : ""}
       ${tools.length || crafts.length || topics.length ? `<div class="tags">${tools.map((t) => `<button class="tg" data-tool="${slug(t)}">${esc(t)}</button>`).join("")}${crafts.map((c) => `<button class="tg cr" data-craft="${slug(c)}">${esc(N(c))}</button>`).join("")}${topics.map((t) => `<button class="tg cr" data-topic="${slug(t)}">${esc(N(t))}</button>`).join("")}</div>` : ""}
       ${i.m && Array.isArray(i.mt) && i.mt.length ? `<p class="madew">${esc(L("madeWith"))} ${i.mt.map((t) => `<button class="tg" data-tool="${slug(t)}">${esc(t)}</button>`).join("")}</p>` : ""}${i.m && ytId(i.link) ? rateBtn(i) : ""}${f.maker === "*" && i.m && comMore[i.m.toLowerCase()] > 1 ? `<a class="mkall" href="/@${encodeURIComponent(i.m)}">${esc(L("moreFrom", { n: comMore[i.m.toLowerCase()], name: i.source.replace(/ · YouTube$/, "") }))}</a>` : ""}
