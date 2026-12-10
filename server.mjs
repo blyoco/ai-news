@@ -165,6 +165,7 @@ function parse(xml, source, filter = 0, max = 60, meta = {}) {
     // creatief? creatieve bronnen altijd; bij algemene bronnen moet het bericht zelf over creatie gaan (een vak, een creatieve tool, makers)
     const cr = !(filter & GEN) && (!(filter & CR) || crafts.length > 0 || tools.some((t) => !GENERAL.has(t)) || CREATIVE_HINT.test(hay));
     const topics = meta.music ? [] : TOPICS.filter(([, re]) => re.test(hay)).map(([n]) => n);
+    if (meta.asia && !topics.includes("Asia")) topics.push("Asia");   // a source from Asia (asia: true in the source list): always under Asia
     if (source.startsWith("YT ")) topics.push("YouTube");
     else if (source.startsWith("BS ") || source === "Product Hunt" || source === "Hacker News") topics.push("Social");
     else if (source.startsWith("NL ")) topics.push("Newsletters");

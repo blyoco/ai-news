@@ -20,6 +20,8 @@ Live: https://ainevia.com (oud adres, werkt nog: https://ainews.rodneybalai.work
 - Sleutels en tokens plakt Rodney zelf. Claude typt ze nooit in.
 - De bronnenlijst is van Rodney en blijft geheim: hij staat versleuteld in `feeds.enc`. Aanpassen: `node feeds.mjs open`, dan `feeds.open.mjs` bewerken, dan `node feeds.mjs close` en `feeds.enc` committen. Nooit een lijst met bronnen in een ander bestand, een commitbericht of een logregel zetten. De sleutel staat op GitHub als secret `FEEDS_KEY` en op de computer in `.ainevia/feeds.key` in de persoonlijke map. Ontbreekt dat bestand (bijvoorbeeld op de Mac), dan zet Rodney het er zelf neer.
 - In december 2026 is de geschiedenis op GitHub opnieuw begonnen met één commit. Lukt `git pull --ff-only` daardoor niet op een oudere kopie van de map, push of merge die kopie dan nooit: haal hem opnieuw binnen met `git fetch` en `git reset --hard origin/main` (eerst kijken of er nog werk in staat).
+- Op de Mac (geen Node): de sleutel staat sinds 10 december 2026 in `~/.ainevia/feeds.key`. Openen en sluiten kan met een klein Swift-programma (CryptoKit, AES-256-GCM: iv 12 bytes, tag 16, dan de gzip van `{src, feeds}`), en `feeds` uitrekenen met `jsc -m` en een kopie van `bn`/`bnl`/`yt`/`AI...` uit `feeds.mjs`. Controleer daarna dat de oude bronnen precies gelijk blijven en dat de lijst weer opengaat. Ruim de geopende bestanden direct op.
+- Een bron met `{ asia: true }` staat altijd onder Asia.
 - De oude privé-repo `blyoco/ainews` nooit openbaar maken of dearchiveren.
 
 ## Veilig bouwen
