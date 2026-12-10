@@ -74,7 +74,7 @@ function candidates(tools, general) {
 
 // a page for every maker who asked for a place (i.m, see makerKey in server.mjs), so they can find and share their own work.
 // At most MAKERS pages (the newest): every page is uploaded again with each build
-const MAKERS = 100;
+const MAKERS = 1000;
 function makerPages(items) {
   const names = new Map();
   for (const i of items) if (i.m && !names.has(i.m.toLowerCase()) && names.size < MAKERS) names.set(i.m.toLowerCase(), [i.m, String(i.source).replace(/ · YouTube$/, "")]);
@@ -152,7 +152,7 @@ function browseBlock(pages) {
     return `<div><h2 data-i="${g}">${title}</h2><ul>${ps.map((p) => `<li><a href="/${p.path}/">${esc(label(p))}</a></li>`).join("")}</ul></div>`;
   }).join("");
   const all = pages.find((p) => p.group === "all");
-  return `<nav class="browse" aria-label="Browse by topic">${cols}${all ? `<div><h2>Ainevia</h2><ul><li><a href="/">Creative AI news</a></li><li><a href="/${all.path}/">All AI news</a></li><li><a href="/beginners/">Beginners</a></li><li><a href="/learn-ai-video/">Learn AI video</a></li><li><a href="/community/">Community</a></li><li><a href="/submit/">Submit your work</a></li><li><a href="/about/">About</a></li><li><a href="/submit/#contact">Contact</a></li><li><a href="/privacy/">Privacy</a></li></ul></div>` : ""}</nav>`;
+  return `<nav class="browse" aria-label="Browse by topic">${cols}${all ? `<div><h2>Ainevia</h2><ul><li><a href="/">Creative AI news</a></li><li><a href="/${all.path}/">All AI news</a></li><li><a href="/beginners/">Beginners</a></li><li><a href="/makers/">Makers</a></li><li><a href="/learn-ai-video/">Learn AI video</a></li><li><a href="/community/">Community</a></li><li><a href="/submit/">Submit your work</a></li><li><a href="/about/">About</a></li><li><a href="/submit/#contact">Contact</a></li><li><a href="/privacy/">Privacy</a></li></ul></div>` : ""}</nav>`;
 }
 
 // links to the tools that are in the news together with this page's subject
@@ -163,7 +163,7 @@ function alsoBlock(p, made) {
   return ps.length ? `<p class="also">See also: ${ps.map((m) => `<a href="/${m.path}/">${esc(m.name)}</a>`).join(" · ")}</p>` : "";
 }
 
-const makerBlock = (made) => { const ps = made.filter((m) => m.group === "maker").slice(0, 12); return ps.length ? `<p class="also">Makers: ${ps.map((m) => `<a href="${href(m)}">${esc(m.name)}</a>`).join(" · ")}</p>` : ""; };
+const makerBlock = (made) => { const n = made.filter((m) => m.group === "maker").length; return n ? `<p class="also">${n} ${n === 1 ? "maker" : "makers"} · <a href="/makers/">See all makers →</a></p>` : ""; };
 
 // free official guides per tool (guides.json, checked by hand): the best place to start, above the tutorials of /learn-ai-video/
 const guideBlock = (guides) => !guides.length ? "" : `<details class="guides"><summary>New to AI video? Free official guides for ${new Set(guides.map((g) => g.tool)).size} tools</summary><ul>${guides.map((g) => `<li><a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.tool)}</a> ${esc(g.what)}</li>`).join("")}</ul></details>`;
@@ -185,6 +185,16 @@ const ABOUT = `<h1>About Ainevia</h1>
 <h2>Publishers and creators</h2>
 <p>All articles, videos, excerpts and images belong to their makers. Do you want your site or channel removed, or is something wrong? Send a message and it will be taken care of. Do you make things with AI yourself? <a href="/submit/">Submit your work</a>.</p>
 <h2>Contact</h2><p>info (at) bassfactor (dot) com</p>`;
+// /makers/: every maker in the Community, newest work first, each with a picture of their newest video and a link to their own page
+const MAKERS_PAGE = (items, made) => {
+  const ps = made.filter((m) => m.group === "maker" && m.items.length).sort((a, b) => String(b.items[0].date).localeCompare(String(a.items[0].date)));
+  const what = (m) => { const c = {}; for (const i of m.items) for (const x of i.crafts || []) c[x] = (c[x] || 0) + 1; return Object.keys(c).sort((a, b) => c[b] - c[a]).slice(0, 2).join(" · ") || "Video"; };
+  const pic = (m) => m.items.find((i) => okLink(i.img))?.img || "";
+  return `<div class="mkhead"><h1>Makers on Ainevia</h1>
+<p class="lead">The people behind the <a href="/community/">Community</a>: ${ps.length} ${ps.length === 1 ? "maker" : "makers"} who make music, films, animations and tutorials with AI. Every maker has a page of their own with all their work, and new videos appear by themselves.</p>
+<p><a class="join" href="/submit/">Make things with AI? Join them</a></p></div>
+<ul class="mk">${ps.map((m) => `<li><a href="${href(m)}">${pic(m) ? `<img src="${esc(pic(m))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : `<span class="noimg"></span>`}<b dir="auto">${esc(m.name)}</b><span>${esc(what(m))} · ${m.items.length} ${m.items.length === 1 ? "video" : "videos"}</span></a></li>`).join("")}</ul>`;
+};
 // a row of work from the Community on /submit/: first one of every maker, then the newest
 function sentIn(items) {
   const all = items.filter((i) => i.m && okLink(i.img) && i.title), one = all.filter((i, n) => all.findIndex((x) => x.m === i.m) === n);
@@ -251,6 +261,11 @@ ${theme}
   .lead { font-size:17px; } .ticks { list-style:none; padding:0; margin:0; display:grid; gap:8px; } .ticks li { position:relative; padding-left:28px; overflow-wrap:anywhere; } .ticks li::before { content:""; position:absolute; left:3px; top:.38em; width:6px; height:11px; border:solid #e96b22; border-width:0 2.5px 2.5px 0; transform:rotate(45deg); }
   .sent h2 { margin-top:8px; } .sent ul { list-style:none; margin:10px 0 0; padding:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; } .sent li a { display:grid; gap:3px; color:var(--mute); text-decoration:none; font-size:14px; line-height:1.35; } .sent img { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:10px; background:var(--line); margin-bottom:5px; } .sent b { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .sent li a:hover b { text-decoration:underline; }
   @media (max-width:999px) { .sent li:nth-child(n+5) { display:none; } }
+  .mkhead { max-width:760px; } .join { display:inline-block; font-weight:600; padding:9px 16px; border-radius:999px; background:var(--text); color:var(--bg); text-decoration:none; }
+  .mk { list-style:none; margin:22px 0 0; padding:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:18px 14px; }
+  .mk a { display:grid; gap:2px; text-decoration:none; color:var(--mute); font-size:13.5px; line-height:1.35; } .mk b { color:var(--text); font-size:15.5px; margin-top:6px; overflow-wrap:anywhere; }
+  .mk img, .mk .noimg { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:12px; background:var(--line); display:block; } .mk a:hover b { text-decoration:underline; }
+  @media (min-width:700px) { .mk { grid-template-columns:repeat(3, minmax(0, 1fr)); } } @media (min-width:1000px) { .mk { grid-template-columns:repeat(5, minmax(0, 1fr)); gap:26px 18px; } .mkhead h1 { font-size:40px; } }
   @media (min-width:1000px) { .subtop { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:clamp(40px, 5vw, 96px); align-items:center; } .subp h1 { font-size:clamp(40px, 3.6vw, 64px); line-height:1.05; letter-spacing:-.02em; margin:0 0 18px; } .lead { font-size:20px; line-height:1.5; max-width:34em; margin-bottom:22px; } .ticks { font-size:17px; gap:12px; max-width:38em; }
     .subp .sub { margin:0; padding:30px 32px 32px; border-radius:16px; gap:8px; } .sent { margin-top:44px; } .sent ul { grid-template-columns:repeat(6, minmax(0, 1fr)); gap:18px; } .cards { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:18px; margin-top:40px; } .cards section { padding:22px 26px; border:1px solid var(--line); border-radius:14px; background:var(--card); } .cards h2:first-child { margin-top:0; } .cards ul { margin:8px 0 0; } .cards li + li { margin-top:6px; } }
   .sub { display:grid; gap:6px; margin:20px 0; padding:16px; border:1px solid var(--line); border-radius:12px; background:var(--card); } .two { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap:6px 16px; } .two > div { display:grid; gap:6px; align-content:start; } .sub label { color:var(--text); font-weight:600; margin-top:6px; } .sub .own { font-weight:400; display:flex; gap:10px; align-items:flex-start; } .own input { margin-top:5px; }
@@ -259,7 +274,7 @@ ${theme}
   .browse ul { list-style:none; margin:0 0 10px; padding:0; display:flex; flex-wrap:wrap; gap:0 16px; } .browse a { display:inline-block; padding:4px 0; color:var(--mute); text-decoration:none; } .browse a:hover { text-decoration:underline; }
 </style>
 </head>
-<body><header><div class="wrap">${logo}<nav aria-label="Ainevia"><a href="/">Creative AI news</a><a href="/all-ai-news/">All AI news</a><a href="/beginners/">Beginners</a><a href="/learn-ai-video/">Learn AI video</a><a href="/community/">Community</a></nav></div></header><div class="wrap"><main class="${p.cls || "txt"}">${body}</main><footer>${browse}</footer></div>${p.js ? `<script src="${p.js}" defer></script>` : ""}</body>
+<body><header><div class="wrap">${logo}<nav aria-label="Ainevia"><a href="/">Creative AI news</a><a href="/all-ai-news/">All AI news</a><a href="/beginners/">Beginners</a><a href="/learn-ai-video/">Learn AI video</a><a href="/community/">Community</a><a href="/makers/">Makers</a></nav></div></header><div class="wrap"><main class="${p.cls || "txt"}">${body}</main><footer>${browse}</footer></div>${p.js ? `<script src="${p.js}" defer></script>` : ""}</body>
 </html>
 `;
 }
@@ -310,6 +325,7 @@ export function buildSeo(html, news, tools, general, guides = []) {
   // the text pages; file: the 404 page is one file (Cloudflare shows it for every unknown address, see wrangler.jsonc)
   const text = [{ path: "about", h: "About Ainevia", title: "About Ainevia: free AI news without ads", desc: "What Ainevia is, who makes it, how the AI news is collected and sorted, and how to get in touch or have a source removed.", body: ABOUT },
     { path: "submit", js: "/submit.js", h: "Submit your AI work", title: "Submit your AI video, song or animation · Ainevia", desc: "Show your AI music video, song, short film or animation on Ainevia. Free, no account: paste the YouTube link. Also for contact and removal requests.", cls: "subp", body: SUBMIT(items) },
+    { path: "makers", h: "Makers on Ainevia", title: "AI makers: music, films and animations made with AI", desc: "Meet the makers of the Ainevia Community: music, music videos, short films, animations and tutorials made with AI. Every maker has a page of their own.", cls: "mkp", body: MAKERS_PAGE(items, made) },
     { path: "privacy", h: "Privacy", title: "Privacy · Ainevia", desc: "Ainevia uses no cookies, no tracking and no analytics. What is stored, where and for how long.", body: PRIVACY },
     { path: "404", file: "404.html", h: "Page not found", title: "Page not found · Ainevia", desc: "This page does not exist.", thin: true, body: LOST }];
   for (const p of text) out.push({ path: p.path, file: p.file, thin: p.thin, text: true, html: textPage(html, p, p.body, browse) });
