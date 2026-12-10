@@ -81,6 +81,16 @@ function makerPages(items) {
   return [...names].map(([key, [m, name]]) => ({ group: "maker", name, path: "@" + m, dir: "maker/" + key, h: name, about: `music, videos and other work that ${name} made with AI.`,
     t: fit(50, `${name}: music and videos made with AI`, `${name}: made with AI`, name.slice(0, 50)), match: (i) => i.m?.toLowerCase() === key }));
 }
+// on a maker's page: "You're on Ainevia!" with a line to copy for YouTube or Instagram and a badge for a website (index.html makes the copy and the download work)
+function shareCard(p) {
+  const url = "https://ainevia.com/" + p.path, yt = `🎬 More of my AI work on Ainevia: ${url}`, ig = `✨ My AI work on Ainevia: ainevia.com/${p.path}`;
+  const line = (t) => `<div class="shc">${esc(t)}</div><button class="shb" data-copy="${esc(t)}">Copy</button>`;
+  return `<section class="share"><h2>🎉 You're on Ainevia!</h2><p>Let your viewers know. Pick where you want to share it:</p>
+<div class="shtabs" role="tablist"><button class="on" data-sh="yt" aria-selected="true">YouTube</button><button data-sh="ig" aria-selected="false">Instagram</button><button data-sh="web" aria-selected="false">Website</button></div>
+<div data-shp="yt"><p>Put this line in the description of your videos:</p>${line(yt)}</div>
+<div data-shp="ig" hidden><p>Put this line in your bio:</p>${line(ig)}</div>
+<div data-shp="web" hidden><p>Put the badge on your website or Linktree and link it to <b>${esc(url.slice(8))}</b>:</p><div class="shbadges"><span class="badge"><img src="/favicon.svg" alt="" width="34" height="34"><span><small>Featured on</small>Ainevia</span></span><span class="badge dark"><img src="/favicon.svg" alt="" width="34" height="34"><span><small>Featured on</small>Ainevia</span></span></div><button class="shb" data-badge="light">Download light</button> <button class="shb g" data-badge="dark">Download dark</button></div></section>`;
+}
 // the address of a page: /kling/, and /@Name for a maker (the Worker shows dist/maker/<name>/ there)
 const href = (p) => "/" + (p.path ? p.path + (p.group === "maker" ? "" : "/") : "");
 
@@ -278,7 +288,7 @@ export function buildSeo(html, news, tools, general, guides = []) {
   for (const p of [home, ...made]) {
     let h = between(html, "<!--SEO-->", "<!--/SEO-->", () => "\n" + headBlock(p) + "\n");
     h = between(h, "<!--INTRO-->", "<!--/INTRO-->", () => p.path
-      ? `<div id="seoIntro" class="intro"><h1>${esc(p.h)}</h1><p>${esc(p.group === "maker" ? p.about.replace(/^m/, "M") : cap(p.about))} ${p.group === "maker" ? `The videos play from YouTube and belong to their maker. Share this page: <b>ainevia.com/${esc(p.path)}</b>. <a href="/submit/">Submit your own work</a>` : p.path === "community" ? "Every video or channel is approved by hand." : `Updated every 15 minutes from ${nSrc} sources.`}${p.official ? ` <a href="${esc(p.official)}" target="_blank" rel="noopener">Official ${esc(p.name)} site</a>` : ""}${p.path === "showcases" || p.path === "community" ? ` <a href="/submit/">Submit your own work</a>` : ""}</p>${p.path === "community" ? makerBlock(made) : p.group === "learn" ? guideBlock(guides) : ""}${["maker", "community", "learn", "beginners"].includes(p.group) ? "" : alsoBlock(p, made)}</div>`
+      ? `<div id="seoIntro" class="intro"><h1>${esc(p.h)}</h1><p>${esc(p.group === "maker" ? p.about.replace(/^m/, "M") : cap(p.about))} ${p.group === "maker" ? `The videos play from YouTube and belong to their maker. Share this page: <b>ainevia.com/${esc(p.path)}</b>. <a href="/submit/">Submit your own work</a>` : p.path === "community" ? "Every video or channel is approved by hand." : `Updated every 15 minutes from ${nSrc} sources.`}${p.official ? ` <a href="${esc(p.official)}" target="_blank" rel="noopener">Official ${esc(p.name)} site</a>` : ""}${p.path === "showcases" || p.path === "community" ? ` <a href="/submit/">Submit your own work</a>` : ""}</p>${p.group === "maker" ? shareCard(p) : p.path === "community" ? makerBlock(made) : p.group === "learn" ? guideBlock(guides) : ""}${["maker", "community", "learn", "beginners"].includes(p.group) ? "" : alsoBlock(p, made)}</div>`
       : `<h1 class="vh">Ainevia: creative AI news, new models and tutorials</h1>`);
     h = between(h, "<!--LIST-->", "<!--/LIST-->", () => listBlock(p.items));
     h = between(h, "<!--BROWSE-->", "<!--/BROWSE-->", () => browse);

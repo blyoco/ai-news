@@ -284,6 +284,14 @@
   .browse ul { list-style:none; margin:0 0 10px; padding:0; display:flex; flex-wrap:wrap; gap:0 16px; }
   .browse a { display:inline-block; padding:4px 0; color:var(--mute); text-decoration:none; }   /* tall enough to tap (24px+) */ .browse a:hover { color:var(--link); text-decoration:underline; }
   /* a page per topic: its heading and intro, and the headlines as plain links until the cards are drawn */
+  .share { margin:14px 0 6px; padding:16px; border-radius:14px; border:1px solid #4a2a14; background:linear-gradient(135deg, #e96b2229, var(--card) 60%); max-width:560px; }
+  .share h2 { font-size:19px; margin:0 0 4px; } .share p { color:var(--mute); font-size:14.5px; margin:0 0 8px; }
+  .shtabs { display:flex; gap:6px; margin:6px 0 10px; } .shtabs button { font:inherit; font-size:13px; padding:5px 12px; border-radius:999px; border:1px solid var(--line); background:none; color:var(--mute); }
+  .shtabs button.on { background:var(--text); color:var(--bg); border-color:var(--text); }
+  .shc { background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:14.5px; overflow-wrap:anywhere; }
+  .shb { font:inherit; font-weight:600; font-size:14px; padding:7px 14px; border-radius:999px; border:1px solid var(--text); background:var(--text); color:var(--bg); margin-top:10px; } .shb.g { background:none; color:var(--text); border-color:var(--line); }
+  .shbadges { display:flex; flex-wrap:wrap; gap:10px; } .badge { display:inline-flex; align-items:center; gap:10px; padding:8px 16px 8px 8px; border-radius:999px; background:#fff; color:#111; font-weight:700; font-size:15px; border:1px solid #d9dbe0; }
+  .badge img { border-radius:9px; } .badge small { display:block; font-weight:500; font-size:11.5px; color:#5b6170; line-height:1.1; } .badge.dark { background:#0b0c0f; color:#fff; border-color:#3a3d45; } .badge.dark small { color:#a9adb6; }
   .intro { padding:14px 0 2px; } .intro h1 { font-size:22px; line-height:1.2; margin:0 0 4px; letter-spacing:-.01em; }
   .guides { margin-top:8px; } .guides summary { cursor:pointer; font-weight:600; padding:6px 0; } .guides ul { margin:4px 0 8px; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:2px 20px; } .guides li { padding:5px 0; color:var(--mute); font-size:14px; } .guides li a { font-weight:600; }
   /* Beginners: tiles per craft, the first five steps, a way in under tutorials */
@@ -1310,6 +1318,31 @@ document.addEventListener("click", (e) => {
 });
 // opening a story (picture or title, also with the middle button): remember it, so it looks lighter next time
 const seenClick = (e) => { const a = e.target.closest(".item .pic, .item .title a"), it = a?.closest(".item"), l = it?.querySelector("[data-fav]")?.dataset.fav; if (l) { markSeen(l); it.classList.add("seen"); } };
+// a maker's page: the "You're on Ainevia!" card (seo.mjs): tabs, copy a line, download the badge as a picture (drawn here, so it is always sharp)
+async function badgePng(dark) {
+  await Promise.all(["500 14px", "700 23px"].map((f) => document.fonts.load(f + ' "Familjen Grotesk"').catch(() => {})));
+  const img = new Image(); img.src = "/favicon.svg"; await img.decode();
+  const k = 3, W = 236, H = 64, c = document.createElement("canvas"); c.width = W * k; c.height = H * k; const x = c.getContext("2d"); x.scale(k, k);
+  x.fillStyle = dark ? "#0b0c0f" : "#ffffff"; x.strokeStyle = dark ? "#3a3d45" : "#d9dbe0"; x.beginPath(); x.roundRect(0.5, 0.5, W - 1, H - 1, 32); x.fill(); x.stroke();
+  x.save(); x.beginPath(); x.roundRect(10, 10, 44, 44, 11); x.clip(); x.drawImage(img, 10, 10, 44, 44); x.restore();
+  const font = '"Familjen Grotesk", sans-serif';
+  x.fillStyle = dark ? "#a9adb6" : "#5b6170"; x.font = "500 14px " + font; x.fillText("Featured on", 68, 28);
+  x.fillStyle = dark ? "#ffffff" : "#101216"; x.font = "700 23px " + font; x.fillText("Ainevia", 68, 51);
+  return new Promise((r) => c.toBlob(r, "image/png"));
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest(".share [data-sh], .share [data-copy], .share [data-badge]"); if (!b) return;
+  if (b.dataset.sh) {
+    b.parentElement.querySelectorAll("[data-sh]").forEach((t) => { t.classList.toggle("on", t === b); t.setAttribute("aria-selected", t === b); });
+    b.closest(".share").querySelectorAll("[data-shp]").forEach((d) => { d.hidden = d.dataset.shp !== b.dataset.sh; });
+  } else if (b.dataset.copy) {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied ✓"; } catch { b.textContent = "Select the text and copy it"; }
+    setTimeout(() => { b.textContent = "Copy"; }, 2500);
+  } else {
+    const blob = await badgePng(b.dataset.badge === "dark").catch(() => null); if (!blob) return;
+    const a = document.createElement("a"), u = URL.createObjectURL(blob); a.href = u; a.download = "featured-on-ainevia-" + b.dataset.badge + ".png"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+  }
+});
 document.addEventListener("click", seenClick); document.addEventListener("auxclick", seenClick);
 // sync buttons in Favorites and the message at the bottom
 document.addEventListener("click", async (e) => {
