@@ -317,5 +317,6 @@
  "moreFrom": "{name} 的全部 {n} 个视频 →",
  "hideFilters": "隐藏筛选",
  "showFilters": "显示筛选",
- "filtersOn": "已开启 {n} 个"
+ "filtersOn": "已开启 {n} 个",
+ "noAds": "无广告。无追踪。人人免费。"
 }

@@ -317,5 +317,6 @@
  "moreFrom": "{name} の動画すべて（{n}本）→",
  "hideFilters": "フィルターを隠す",
  "showFilters": "フィルターを表示",
- "filtersOn": "{n}件オン"
+ "filtersOn": "{n}件オン",
+ "noAds": "広告なし。トラッキングなし。誰でも無料。"
 }

@@ -324,5 +324,6 @@
  "moreFrom": "Alle {n} video's van {name} →",
  "hideFilters": "Filters verbergen",
  "showFilters": "Filters tonen",
- "filtersOn": "{n} aan"
+ "filtersOn": "{n} aan",
+ "noAds": "Geen reclame. Geen tracking. Gratis voor iedereen."
 }

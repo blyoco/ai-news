@@ -317,5 +317,6 @@
  "moreFrom": "Semua {n} video dari {name} →",
  "hideFilters": "Sembunyikan filter",
  "showFilters": "Tampilkan filter",
- "filtersOn": "{n} aktif"
+ "filtersOn": "{n} aktif",
+ "noAds": "Tanpa iklan. Tanpa pelacakan. Gratis untuk semua."
 }

@@ -317,5 +317,6 @@
  "moreFrom": "{name} 的全部 {n} 部影片 →",
  "hideFilters": "隱藏篩選",
  "showFilters": "顯示篩選",
- "filtersOn": "已開啟 {n} 個"
+ "filtersOn": "已開啟 {n} 個",
+ "noAds": "無廣告。無追蹤。人人免費。"
 }

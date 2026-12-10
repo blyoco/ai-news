@@ -324,5 +324,6 @@
  "moreFrom": "{name} kanalının {n} videosunun tümü →",
  "hideFilters": "Filtreleri gizle",
  "showFilters": "Filtreleri göster",
- "filtersOn": "{n} açık"
+ "filtersOn": "{n} açık",
+ "noAds": "Reklam yok. Takip yok. Herkes için ücretsiz."
 }

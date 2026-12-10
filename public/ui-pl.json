@@ -338,5 +338,6 @@
  "moreFrom": "Wszystkie filmy ({n}) od {name} →",
  "hideFilters": "Ukryj filtry",
  "showFilters": "Pokaż filtry",
- "filtersOn": "włączone: {n}"
+ "filtersOn": "włączone: {n}",
+ "noAds": "Bez reklam. Bez śledzenia. Za darmo dla wszystkich."
 }

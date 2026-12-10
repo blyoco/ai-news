@@ -331,5 +331,6 @@
  "moreFrom": "Todos os {n} vídeos de {name} →",
  "hideFilters": "Ocultar filtros",
  "showFilters": "Mostrar filtros",
- "filtersOn": "{n} ativos"
+ "filtersOn": "{n} ativos",
+ "noAds": "Sem anúncios. Sem rastreamento. Grátis para todos."
 }
