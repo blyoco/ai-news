@@ -1,0 +1,162 @@
+{
+ "Prompt": [
+  "\\bprompt(s|ing)?\\b",
+  "The text you type to tell an AI what to make."
+ ],
+ "Negative prompt": [
+  "\\bnegative prompts?\\b",
+  "Words for what you do NOT want in the result."
+ ],
+ "Text-to-video": [
+  "\\b(text[- ]to[- ]video|t2v)\\b",
+  "Make a video from a written description only."
+ ],
+ "Image-to-video": [
+  "\\b(image[- ]to[- ]video|img2vid|i2v)\\b",
+  "Bring a still picture to life as a video."
+ ],
+ "Text-to-image": [
+  "\\b(text[- ]to[- ]image|t2i)\\b",
+  "Make a picture from a written description."
+ ],
+ "Image-to-image": [
+  "\\b(image[- ]to[- ]image|img2img|i2i)\\b",
+  "Change an existing picture with AI, keeping its layout."
+ ],
+ "Reference image": [
+  "\\b(reference (images?|photos?|pics?)|image refs?)\\b",
+  "A picture you give the AI so it copies a face, style or object."
+ ],
+ "Start and end frame": [
+  "\\b(start (and|&) end frames?|first (and|&) last frames?|start frames?|end frames?|keyframes?)\\b",
+  "You give the first and last picture; the AI makes the video in between."
+ ],
+ "Character consistency": [
+  "\\b(consistent characters?|character consistency|same character)\\b",
+  "Keeping a person looking the same in every shot."
+ ],
+ "Character sheet": [
+  "\\b(character sheets?|reference sheets?|turnaround)\\b",
+  "One picture of a character from several sides, used as a reference."
+ ],
+ "Lip sync": [
+  "\\b(lip[- ]?sync\\w*)\\b",
+  "Making a face's mouth move along with speech or singing."
+ ],
+ "Motion control": [
+  "\\b(motion control|motion transfer|motion brush)\\b",
+  "Copying movement from a video onto your own character."
+ ],
+ "Camera control": [
+  "\\b(camera (control|moves?|movements?|motion)|dolly|crane shot|tracking shot)\\b",
+  "Telling the AI how the camera should move: zoom, pan, follow."
+ ],
+ "Extend": [
+  "\\b(extend(ing)? (a |the |your )?(video|clip|shot)s?|video extension)\\b",
+  "Making an AI video longer by continuing it."
+ ],
+ "Aspect ratio": [
+  "\\b(aspect ratios?|16:9|9:16)\\b",
+  "The shape of the picture: wide (16:9) or tall for phones (9:16)."
+ ],
+ "Upscale": [
+  "\\b(upscal\\w*|4k upscale)\\b",
+  "Making an image or video sharper and bigger."
+ ],
+ "Inpainting": [
+  "\\b(in-?painting|inpaint)\\b",
+  "Redrawing only one part of a picture, like a face or a hand."
+ ],
+ "Outpainting": [
+  "\\b(out-?painting|outpaint|expand (the )?(image|canvas))\\b",
+  "Letting AI draw more around the edges of a picture."
+ ],
+ "Style transfer": [
+  "\\b(style transfer|restyle|restyling)\\b",
+  "Giving a picture or video the look of another style."
+ ],
+ "LoRA": [
+  "\\bloras?\\b",
+  "A small add-on that teaches a model one face, style or object."
+ ],
+ "Fine-tuning": [
+  "\\b(fine[- ]?tun\\w*|train(ing)? (your own|a) (model|lora))\\b",
+  "Training an existing model further on your own examples."
+ ],
+ "Checkpoint": [
+  "\\b(checkpoints?|base models?)\\b",
+  "The main model file that a tool uses to make pictures."
+ ],
+ "Diffusion model": [
+  "\\b(diffusion models?|diffusion transformers?)\\b",
+  "The kind of AI behind most image and video tools: it turns noise into a picture step by step."
+ ],
+ "Seed": [
+  "\\b(seeds?|fixed seed)\\b",
+  "A number that decides the randomness; the same seed gives the same result."
+ ],
+ "CFG": [
+  "\\b(cfg( scale)?|guidance scale)\\b",
+  "How strictly the AI follows your prompt."
+ ],
+ "Sampler": [
+  "\\b(samplers?|sampling steps|steps count)\\b",
+  "The method and number of steps the AI uses to build a picture."
+ ],
+ "Denoise": [
+  "\\b(denois\\w*)\\b",
+  "How much of the original picture the AI may change."
+ ],
+ "ControlNet": [
+  "\\bcontrol ?nets?\\b",
+  "Lets you steer an image with a pose, sketch or depth map."
+ ],
+ "Workflow": [
+  "\\b(workflows?)\\b",
+  "A saved chain of steps, often in ComfyUI, that you can reuse."
+ ],
+ "Nodes": [
+  "\\b(nodes?|node[- ]based)\\b",
+  "The blocks in ComfyUI that you connect to build a workflow."
+ ],
+ "Open weights": [
+  "\\b(open[- ]weights?|open[- ]source models?)\\b",
+  "A model you can download and run yourself, for free."
+ ],
+ "VRAM": [
+  "\\b(vram|gpu memory)\\b",
+  "The memory of your graphics card; more VRAM runs bigger models."
+ ],
+ "GGUF": [
+  "\\bgguf\\b",
+  "A file format for running models on ordinary computers."
+ ],
+ "Quantized": [
+  "\\b(quantiz\\w*|fp8|q4|q8)\\b",
+  "A smaller, lighter version of a model, so it fits on your computer."
+ ],
+ "Voice cloning": [
+  "\\b(voice clon\\w*|clone (your|a) voice)\\b",
+  "Making an AI voice that sounds like a real person, from a short recording."
+ ],
+ "Text-to-speech": [
+  "\\b(text[- ]to[- ]speech|tts|voice ?over)\\b",
+  "Turning written text into spoken audio."
+ ],
+ "Stems": [
+  "\\b(stems?|stem separation)\\b",
+  "The separate parts of a song: vocals, drums, bass and the rest."
+ ],
+ "Gaussian splatting": [
+  "\\b(gaussian splat\\w*|3dgs|splats?)\\b",
+  "A way to turn photos or video into a 3D scene you can walk through."
+ ],
+ "MCP": [
+  "\\bmcp\\b",
+  "Lets an AI assistant use other programs, like Blender or Photoshop."
+ ],
+ "Credits": [
+  "\\bcredits?\\b",
+  "The units many AI tools charge per image or video."
+ ]
+}

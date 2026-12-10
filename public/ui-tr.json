@@ -409,5 +409,15 @@
  "motw": "Haftanın üreticisi",
  "themeH": "Aralık teması: kış ve bayramlar.",
  "themeP": "Kar, kış veya bayramlar hakkında yapay zekâ ile bir şey mi yaptın? Başlığında bu kelimelerden biri olacak şekilde (İngilizce) YouTube’a yükle, burada görünsün.",
- "noAds": "Reklam yok. Takip yok. Herkes için ücretsiz."
+ "noAds": "Reklam yok. Takip yok. Herkes için ücretsiz.",
+ "gTitle": "Bu videoda",
+ "gNeed": "Neye ihtiyacın var",
+ "gSteps": "Adımlar",
+ "gStepsHint": "oraya gitmek için bir adıma dokun",
+ "gWords": "Açıklanan kelimeler",
+ "gFrom": "Adımlar, yaratıcının YouTube’daki kendi bölümleridir.",
+ "gMaker": "Bu yaratıcıdan daha fazlası",
+ "gLearn": "Daha fazla yapay zekâ video eğitimi",
+ "openTag": "Açık",
+ "openTitle": "Açık model veya uygulama: kendi bilgisayarında çalıştırabilirsin"
 }

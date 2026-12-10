@@ -409,5 +409,15 @@
  "motw": "Maker van de week",
  "themeH": "Thema van december: winter en de feestdagen.",
  "themeP": "Iets met AI gemaakt over sneeuw, winter of de feestdagen? Zet het op YouTube met een van die woorden in de titel (in het Engels), dan verschijnt het hier.",
- "noAds": "Geen reclame. Geen tracking. Gratis voor iedereen."
+ "noAds": "Geen reclame. Geen tracking. Gratis voor iedereen.",
+ "gTitle": "In deze video",
+ "gNeed": "Wat je nodig hebt",
+ "gSteps": "Stappen",
+ "gStepsHint": "tik op een stap om daarheen te springen",
+ "gWords": "Woorden uitgelegd",
+ "gFrom": "De stappen zijn de eigen hoofdstukken van de maker op YouTube.",
+ "gMaker": "Meer van deze maker",
+ "gLearn": "Meer tutorials over AI-video",
+ "openTag": "Open",
+ "openTitle": "Open model of app: je kunt het op je eigen computer draaien"
 }

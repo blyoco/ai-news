@@ -402,5 +402,15 @@
  "motw": "Kreator minggu ini",
  "themeH": "Tema Desember: musim dingin dan liburan.",
  "themeP": "Membuat sesuatu dengan AI tentang salju, musim dingin, atau liburan? Unggah ke YouTube dengan salah satu kata itu di judul (dalam bahasa Inggris), lalu karyamu muncul di sini.",
- "noAds": "Tanpa iklan. Tanpa pelacakan. Gratis untuk semua."
+ "noAds": "Tanpa iklan. Tanpa pelacakan. Gratis untuk semua.",
+ "gTitle": "Di video ini",
+ "gNeed": "Yang kamu perlukan",
+ "gSteps": "Langkah",
+ "gStepsHint": "ketuk langkah untuk melompat ke sana",
+ "gWords": "Istilah dijelaskan",
+ "gFrom": "Langkah-langkahnya adalah bab dari pembuat sendiri di YouTube.",
+ "gMaker": "Lainnya dari pembuat ini",
+ "gLearn": "Tutorial video AI lainnya",
+ "openTag": "Terbuka",
+ "openTitle": "Model atau aplikasi terbuka: bisa dijalankan di komputermu"
 }

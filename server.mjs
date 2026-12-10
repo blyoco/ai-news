@@ -127,6 +127,21 @@ const isLearn = (kind, crafts) => /^(Tutorials|Tips & prompts)$/.test(kind) && c
 // videokanalen van makers: titels die iets leren zonder het woord tutorial
 const TEACH = /\b(getting started|get started|master(ing)?|the new way to|new method|stop (wasting|waiting|using|doing)|why your|cheat code|behind the scenes|bts|breakdown|only needs?|if you don'?t understand|try [\w ]+ in (luma|runway|kling|higgsfield|krea|pika))\b/i
 
+// Chapters that a maker put in the description of a video ("0:00 Intro", "2:15 Upscaling"): the steps under a tutorial in the player.
+// Only real chapters (YouTube's own rule: the first at 0:00, at least 3, in order); a step is plain text, never a link. Kept in a small
+// file per video (dist/steps/<video>.json), which the page only fetches when someone watches that video.
+const CHAPTER = /^\s*[([]?((?:\d{1,2}:)?\d{1,2}:\d{2})[)\]]?\s*[-–—:|.)]?\s*(.+)$/;
+function chaptersOf(desc) {
+  const out = [];
+  for (const line of desc.split(/\r?\n/)) {
+    const m = line.match(CHAPTER); if (!m) continue;
+    const sec = m[1].split(":").reduce((a, x) => a * 60 + +x, 0), label = strip(m[2].replace(/https?:\/\/\S+/g, "")).replace(/^[-–—:|•·\s]+/, "").slice(0, 100);
+    if (!/\p{L}/u.test(label) || (out.length && sec <= out.at(-1)[0])) continue;
+    out.push([sec, label]); if (out.length === 40) break;
+  }
+  return out.length >= 3 && out[0][0] === 0 ? out : null;
+}
+
 function parse(xml, source, filter = 0, max = 60, meta = {}) {
   const blocks = xml.match(/<item\b[\s\S]*?<\/item>|<entry\b[\s\S]*?<\/entry>/gi) ?? [];
   const out = [];
@@ -142,13 +157,13 @@ function parse(xml, source, filter = 0, max = 60, meta = {}) {
     if (date - Date.now() > 15 * 60e3) continue;
     let img = decode(attr(b, "media:content", "url") ?? attr(b, "media:thumbnail", "url") ?? (/<enclosure[^>]+image/i.test(b) ? attr(b, "enclosure", "url") : null)
       ?? decode(raw).match(/<img[^>]+src=["']([^"']+)["']/i)?.[1] ?? "");
-    let src = source;
+    let src = source, ch = null;
     if (source.startsWith("Bing")) {
       src = strip(tag(b, "News:Source")) || src;
       try { link = new URL(link).searchParams.get("url") || link; } catch {}
       const bi = decode(tag(b, "News:Image") ?? ""); if (bi) img = bi.replace(/^http:/, "https:") + "&w=640&h=360&c=14";
     }
-    if (source.startsWith("YT ")) { src = source.slice(3) + " · YouTube"; const vid = tag(b, "yt:videoId"); img = vid ? `https://i.ytimg.com/vi/${vid.trim()}/hqdefault.jpg` : img; text = strip(tag(b, "media:description") ?? "").slice(0, 280); }
+    if (source.startsWith("YT ")) { src = source.slice(3) + " · YouTube"; const vid = tag(b, "yt:videoId"); img = vid ? `https://i.ytimg.com/vi/${vid.trim()}/hqdefault.jpg` : img; text = strip(tag(b, "media:description") ?? "").slice(0, 280); ch = chaptersOf(decode(decode(tag(b, "media:description") ?? ""))); }
     if (source.startsWith("BS ")) { src = source.slice(3) + " · Bluesky"; if (!title) { title = shorten(text, 110); text = text.length > 110 ? text : ""; } }
     if (source.startsWith("NL ")) src = source.slice(3);
     if (source.startsWith("DEV ")) src = "DEV Community";
@@ -183,7 +198,7 @@ function parse(xml, source, filter = 0, max = 60, meta = {}) {
     else if (source.startsWith("NL ")) topics.push("Newsletters");
     if (source === "Bing NL" || source === "Tweakers" || meta.nl) topics.push("Dutch");
     const kind = source.endsWith(" releases") ? "New models" : meta.music ? "Showcases" : (KINDS.find(([n, re]) => (n !== "Showcases" || source.startsWith("YT ")) && re.test(title)) ?? [source.startsWith("YT ") && !(filter & CR) && TEACH.test(title) ? "Tutorials" : meta.kind ?? "News"])[0];
-    out.push({ title, link, text, img: img.startsWith("http") ? img : "", source: src, feed: source, date: isNaN(date) ? null : date.toISOString(), kind, crafts, tools, topics, cr, yt: source.startsWith("YT "), ...(meta.music && { orig: true, m: makerKey(meta.handle, source) }), ...(cr && (source.startsWith("YT ") || meta.kind === "Tutorials") && isLearn(kind, crafts) && { learn: true }) });
+    out.push({ title, link, text, img: img.startsWith("http") ? img : "", source: src, feed: source, date: isNaN(date) ? null : date.toISOString(), kind, crafts, tools, topics, cr, yt: source.startsWith("YT "), ...(meta.music && { orig: true, m: makerKey(meta.handle, source) }), ...(cr && (source.startsWith("YT ") || meta.kind === "Tutorials") && isLearn(kind, crafts) && { learn: true }) , ...(ch && { ch, ct: TOOLS.filter(([n, re]) => !tools.includes(n) && ch.some(([, l]) => re.test(l))).map(([n]) => n) }) });
   }
   // een voorproefje (Short) met dezelfde titel als het hele nummer overslaan
   return meta.music ? out.filter((i) => !isShort(i) || !out.some((o) => !isShort(o) && o.title === i.title)) : out;
@@ -331,7 +346,7 @@ async function load() {
     const k = it.feed === "Submitted" ? it.link : it.title.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 70) || it.link, old = seen.get(k);
     if (!old) seen.set(k, it);
     else {
-      if (!old.img && it.img) old.img = it.img; if (!old.text && it.text) old.text = it.text;
+      if (!old.img && it.img) old.img = it.img; if (!old.text && it.text) old.text = it.text; if (!old.ch && it.ch) { old.ch = it.ch; old.ct = it.ct; }
       for (const t of it.tools) if (!old.tools.includes(t)) old.tools.push(t);
       for (const c of it.crafts) if (!old.crafts.includes(c)) old.crafts.push(c);
       for (const t of it.topics) if (!old.topics.includes(t)) old.topics.push(t);
@@ -412,14 +427,25 @@ if (process.argv.includes("--build")) {
   await refresh();
   // de bronnenlijst blijft van ons: bij elk bericht staan de naam en de link van de maker, maar de lijst met feeds gaat niet mee naar de site
   cache.items = cache.items.map(({ feed, ...i }) => (feed === "Submitted" ? { ...i, feed } : i));
+  const out = path.join(ROOT, "dist"); fs.mkdirSync(path.join(out, "steps"), { recursive: true });
+  // the steps of a video go in their own small file; news.json only says that there is one (st)
+  const stepText = [];
+  cache.items = cache.items.map(({ ch, ct, ...i }) => {
+    const v = i.yt && ch ? i.link.slice(-11) : "";
+    if (!/^[\w-]{11}$/.test(v)) return i;
+    fs.writeFileSync(path.join(out, "steps", v + ".json"), JSON.stringify({ ch, ...(ct?.length && { ct }) }));
+    if (!i.orig) stepText.push(...ch.map(([, l]) => l));
+    return { ...i, st: 1 };
+  });
   const { status, ...pub } = cache;
-  const out = path.join(ROOT, "dist"); fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, "news.json"), JSON.stringify({ ...pub, v: pageVersion() }));
   fs.writeFileSync(path.join(out, "today.json"), JSON.stringify(todayFile()));
   fs.writeFileSync(path.join(out, "launches.json"), JSON.stringify(launchesFile()));
   // vingerafdruk van elke kop + intro (met " nl" voor Nederlandse bronnen): de Worker vertaalt alleen tekst die echt van de site komt
   const fp = (i) => crypto.createHash("sha256").update(i.title + "\n" + (i.text || ""), "utf8").digest("hex").slice(0, 24) + (i.topics?.includes("Dutch") ? " nl" : "");
-  fs.writeFileSync(path.join(out, "tk.txt"), "\n" + cache.items.filter((i) => !i.orig).map(fp).join("\n") + "\n");
+  // also the steps under the videos and the words explained in the player (public/glossary.json): those may be translated too
+  const gloss = Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, "public", "glossary.json"), "utf8"))).map(([, e]) => e);
+  fs.writeFileSync(path.join(out, "tk.txt"), "\n" + [...cache.items.filter((i) => !i.orig), ...[...stepText, ...gloss].map((title) => ({ title }))].map(fp).join("\n") + "\n");
   const html = page();
   fs.writeFileSync(path.join(out, "index.html"), html);
   // vaste bestanden: de service worker (meldingen), het app-manifest en de pictogrammen
@@ -438,7 +464,7 @@ if (process.argv.includes("--build")) {
     console.log("seo:", seo.pages.filter((p) => p.path && !p.thin && !p.text).length, "pagina's per onderwerp in de sitemap,", seo.pages.filter((p) => p.thin && !p.text).length, "met te weinig nieuws (noindex)");
   } catch (e) { console.error("seo overgeslagen:", e); }
   // de pagina zelf altijd even nagaan bij de server (dan zie je na een update meteen de nieuwe versie); het nieuws mag 5 minuten bewaard worden, de letters een week
-  fs.writeFileSync(path.join(out, "_headers"), securityHeaders(html) + "/news.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/today.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/launches.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/tk.txt\n  X-Robots-Tag: noindex\n/\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/font-*\n  Cache-Control: public, max-age=604800\n");
+  fs.writeFileSync(path.join(out, "_headers"), securityHeaders(html) + "/news.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/steps/*\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/glossary.json\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/today.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/launches.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/tk.txt\n  X-Robots-Tag: noindex\n/\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/font-*\n  Cache-Control: public, max-age=604800\n");
   console.log("dist/ klaar:", cache.count, "berichten"); process.exit(0);
 }
 

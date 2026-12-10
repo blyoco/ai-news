@@ -416,5 +416,15 @@
  "motw": "Creador de la semana",
  "themeH": "Tema de diciembre: el invierno y las fiestas.",
  "themeP": "¿Has hecho algo con IA sobre la nieve, el invierno o las fiestas? Súbelo a YouTube con una de esas palabras en el título (en inglés) y aparecerá aquí.",
- "noAds": "Sin anuncios. Sin rastreo. Gratis para todos."
+ "noAds": "Sin anuncios. Sin rastreo. Gratis para todos.",
+ "gTitle": "En este vídeo",
+ "gNeed": "Lo que necesitas",
+ "gSteps": "Pasos",
+ "gStepsHint": "toca un paso para saltar ahí",
+ "gWords": "Palabras explicadas",
+ "gFrom": "Los pasos son los capítulos del propio creador en YouTube.",
+ "gMaker": "Más de este creador",
+ "gLearn": "Más tutoriales de vídeo con IA",
+ "openTag": "Abierto",
+ "openTitle": "Modelo o app abiertos: puedes ejecutarlo en tu ordenador"
 }

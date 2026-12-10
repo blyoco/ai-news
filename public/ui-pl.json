@@ -423,5 +423,15 @@
  "motw": "Twórca tygodnia",
  "themeH": "Temat grudnia: zima i święta.",
  "themeP": "Zrobiłeś coś z AI o śniegu, zimie albo świętach? Wrzuć to na YouTube z jednym z tych słów w tytule (po angielsku), a pojawi się tutaj.",
- "noAds": "Bez reklam. Bez śledzenia. Za darmo dla wszystkich."
+ "noAds": "Bez reklam. Bez śledzenia. Za darmo dla wszystkich.",
+ "gTitle": "W tym filmie",
+ "gNeed": "Czego potrzebujesz",
+ "gSteps": "Kroki",
+ "gStepsHint": "dotknij kroku, aby tam przejść",
+ "gWords": "Wyjaśnione słowa",
+ "gFrom": "Kroki to rozdziały twórcy na YouTube.",
+ "gMaker": "Więcej od tego twórcy",
+ "gLearn": "Więcej poradników o wideo AI",
+ "openTag": "Otwarte",
+ "openTitle": "Otwarty model lub aplikacja: uruchomisz na własnym komputerze"
 }

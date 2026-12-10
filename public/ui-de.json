@@ -409,5 +409,15 @@
  "motw": "Maker der Woche",
  "themeH": "Thema im Dezember: Winter und Feiertage.",
  "themeP": "Etwas mit KI über Schnee, Winter oder die Feiertage gemacht? Stell es auf YouTube, mit einem dieser Wörter im Titel (auf Englisch), dann erscheint es hier.",
- "noAds": "Keine Werbung. Kein Tracking. Kostenlos für alle."
+ "noAds": "Keine Werbung. Kein Tracking. Kostenlos für alle.",
+ "gTitle": "In diesem Video",
+ "gNeed": "Was du brauchst",
+ "gSteps": "Schritte",
+ "gStepsHint": "tippe auf einen Schritt, um dorthin zu springen",
+ "gWords": "Begriffe erklärt",
+ "gFrom": "Die Schritte sind die eigenen Kapitel des Machers auf YouTube.",
+ "gMaker": "Mehr von diesem Macher",
+ "gLearn": "Mehr Tutorials zu KI-Video",
+ "openTag": "Offen",
+ "openTitle": "Offenes Modell oder App: läuft auf deinem eigenen Computer"
 }

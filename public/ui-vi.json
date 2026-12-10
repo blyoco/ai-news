@@ -402,5 +402,15 @@
  "motw": "Nhà sáng tạo của tuần",
  "themeH": "Chủ đề tháng 12: mùa đông và ngày lễ.",
  "themeP": "Bạn đã làm gì đó bằng AI về tuyết, mùa đông hay ngày lễ? Đăng lên YouTube với một trong những từ đó trong tiêu đề (bằng tiếng Anh), và nó sẽ xuất hiện ở đây.",
- "noAds": "Không quảng cáo. Không theo dõi. Miễn phí cho mọi người."
+ "noAds": "Không quảng cáo. Không theo dõi. Miễn phí cho mọi người.",
+ "gTitle": "Trong video này",
+ "gNeed": "Bạn cần gì",
+ "gSteps": "Các bước",
+ "gStepsHint": "chạm vào một bước để chuyển tới đó",
+ "gWords": "Giải thích thuật ngữ",
+ "gFrom": "Các bước là chương do chính nhà sáng tạo đặt trên YouTube.",
+ "gMaker": "Thêm từ nhà sáng tạo này",
+ "gLearn": "Thêm hướng dẫn video AI",
+ "openTag": "Mở",
+ "openTitle": "Mô hình hoặc ứng dụng mở: chạy được trên máy tính của bạn"
 }
