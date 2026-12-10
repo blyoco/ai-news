@@ -1454,6 +1454,8 @@ function render() {
     for (const i of all) { const k = who(i), b = pick.get(k); comMore[k] = (comMore[k] || 0) + 1; if (!b || score(i) > score(b)) pick.set(k, i); }
     all = all.filter((i) => pick.get(who(i)) === i);
     if (sc) all = all.map((i, n) => [i, n, score(i)]).sort((a, b) => b[2] - a[2] || a[1] - b[1]).map((x) => x[0]);
+    // Newest: by the newest work or by when the maker joined, whichever is later (a new maker is on top even with older videos)
+    else { const nw = (i) => Math.max(Date.parse(i.date) || 0, Date.parse(i.mj || "") || 0); all = all.map((i, n) => [i, n, nw(i)]).sort((a, b) => b[2] - a[2] || a[1] - b[1]).map((x) => x[0]); }
     const h = `<p><b><span class="st">✦</span> ${esc(L("rateH"))}</b> ${esc(L("rateP"))}</p><div class="rseg">${[["week", "sortWeek"], ["all", "sortAll"], ["new", "sortNew"]].map(([k, t]) => `<button data-csort="${k}" class="${comSort === k ? "on" : ""}" aria-pressed="${comSort === k}">${esc(L(t))}</button>`).join("")}</div>${extra}`;
     if (rb.dataset.h !== h) { rb.innerHTML = h; rb.dataset.h = h; }
   }

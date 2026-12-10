@@ -348,6 +348,10 @@ async function load() {
     const fromCh = (await channels(JSON.parse(text).items, chans)).filter((i) => !have.has(vid(i)));
     for (const i of fromCh) have.add(vid(i));
     news.push(...fromCh, ...own.filter((i) => !have.has(vid(i))));
+    // wanneer een maker is goedgekeurd (mj): Community "Newest" zet nieuwe makers bovenaan, ook als hun video's ouder zijn
+    const joined = new Map();
+    for (const i of JSON.parse(text).items) if (i.done > 0 && i.author) { const k = makerKey(i.handle, String(i.author)); joined.set(k, Math.max(joined.get(k) || 0, i.done)); }
+    for (const i of news) if (i.m && joined.has(i.m)) i.mj = new Date(joined.get(i.m)).toISOString();
     status.push({ name: "Submitted by makers", ok: true, n: own.length + fromCh.length }); chanIds = chans;
   }
   catch (e) { status.push({ name: "Submitted by makers", ok: false, error: String(e.message || e) }); news.push(...(cache?.items || []).filter((i) => i.feed === "Submitted" && !have.has(vid(i)))); }
