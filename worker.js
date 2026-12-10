@@ -514,7 +514,7 @@ async function translate(request, env) {
   const list = await r.text(), to = lang.slice(0, 2);
   const keys = await Promise.all(items.map(([t, x]) => fingerprint(t + "\n" + x)));
   // the language a story is in: English, or Dutch for the Dutch news sources; "" = not a story from this site
-  const from = keys.map((k) => (list.includes("\n" + k + "\n") ? "en" : ["nl", "zh", "ja", "ko"].find((l) => list.includes("\n" + k + " " + l + "\n")) || ""));
+  const from = keys.map((k) => (list.includes("\n" + k + "\n") ? "en" : ["nl", "zh", "ja", "ko", "th", "id", "vi", "hi"].find((l) => list.includes("\n" + k + " " + l + "\n")) || ""));
   // stories that Search online found for a visitor count too: the server fetched those itself (English news)
   const unknown = [...new Set(keys.filter((k, n) => !from[n]))];
   if (unknown.length) { const kn = new Set(await trStore(env).known(unknown)); keys.forEach((k, n) => { if (!from[n] && kn.has(k)) from[n] = "en"; }); }

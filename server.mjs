@@ -104,12 +104,23 @@ const TOOL_CRAFT = {
 // creatief zonder vak of tool: makers, de film- en muziekwereld, rechten
 const CREATIVE_HINT = /\b(artists?|musicians?|songwriters?|actors?|voice actors?|animators?|illustrators?|photographers?|filmmakers?|(content|video|youtube|tiktok|music|digital|ugc) creators?|creator economy|hollywood|record labels?|music industry|film industry|creative (industr\w*|work|professionals?|tools?|agenc\w*)|copyright)\b/i;
 // news from China, Japan and Korea in its own language (lang in the source list): AI words and crafts in those scripts (no \b there)
-const CJK_AI = /(人工智能|大模型|生成式|智能体|多模态|AIGC|具身智能|机器学习|人工知能|生成AI|機械学習|大規模言語モデル|エージェント|인공지능|생성형|에이전트|머신러닝|딥러닝|LLM)/i;
-const CJK_CRAFTS = [["Video", /(视频生成|文生视频|图生视频|AI视频|视频模型|動画生成|動画AI|映像生成|영상 생성|동영상 생성|AI 영상|비디오 생성)/i],
-  ["Image", /(图像生成|文生图|AI绘画|AI画图|生图|画像生成|画像AI|이미지 생성|AI 이미지|그림 생성)/i],
+const CJK_AI = /(人工智能|大模型|生成式|智能体|多模态|AIGC|具身智能|机器学习|人工知能|生成AI|機械学習|大規模言語モデル|エージェント|인공지능|생성형|에이전트|머신러닝|딥러닝|LLM|ปัญญาประดิษฐ์|เอไอ|แชตบอต|kecerdasan buatan|trí tuệ nhân tạo|mô hình ngôn ngữ|एआई|कृत्रिम बुद्धिमत्ता|人工智慧|生成式AI)/i;
+const CJK_CRAFTS = [["Video", /(视频生成|文生视频|图生视频|AI视频|视频模型|動画生成|動画AI|映像生成|영상 생성|동영상 생성|AI 영상|비디오 생성|影片生成|สร้างวิดีโอ|video AI|tạo video)/i],
+  ["Image", /(图像生成|文生图|AI绘画|AI画图|生图|画像生成|画像AI|이미지 생성|AI 이미지|그림 생성|圖像生成|生圖|สร้างภาพ|gambar AI|tạo ảnh)/i],
   ["Audio & Music", /(音乐生成|AI音乐|语音合成|音楽生成|AI音楽|音声合成|음악 생성|AI 음악|음성 합성)/i],
   ["3D & VFX", /(3D生成|3D模型|3Dモデル|3D 생성|3D 모델)/i]];
-const OLANGS = new Set(["zh", "ja", "ko"]);
+// a date without a time zone ("2026-12-10 11:12:17" or "12/10/2026 10:53:00 PM"): read in the source's own zone (tz in hours)
+function zonelessAt(raw, tz) {
+  const s = raw.replace(/\s+/g, " ").trim();
+  let m = s.match(/^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)(?::(\d\d))?$/), p;
+  if (m) p = [+m[1], +m[2], +m[3], +m[4], +m[5], +(m[6] || 0)];
+  else if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):(\d\d)(?::(\d\d))? ?(AM|PM)?$/i))) {
+    const h = m[7] ? (+m[4] % 12) + (m[7].toUpperCase() === "PM" ? 12 : 0) : +m[4];
+    p = [+m[3], +m[1], +m[2], h, +m[5], +(m[6] || 0)];
+  }
+  return p ? new Date(Date.UTC(p[0], p[1] - 1, p[2], p[3], p[4], p[5]) - tz * 3600e3) : null;
+}
+const OLANGS = new Set(["zh", "ja", "ko", "th", "id", "vi", "hi"]);
 const AI_RE = /\b(ai|a\.i\.|artificial intelligence|kunstmatige intelligentie|machine learning|neural|llms?|gpt\w*|chatgpt|claude|gemini|openai|anthropic|deepmind|generative|genai|copilot|midjourney|runway|stable diffusion|diffusion model|agents?|agentic)\b/i;
 
 const ent = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", hellip: "…", mdash: "—", ndash: "–", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“" };
@@ -161,7 +172,7 @@ function parse(xml, source, filter = 0, max = 60, meta = {}) {
     let text = strip(raw).slice(0, 280);
     const rawDate = strip(tag(b, "pubDate") ?? tag(b, "published") ?? tag(b, "updated") ?? tag(b, "dc:date") ?? "");
     // a date without a time zone (some Korean feeds): the source's own zone (tz in the source list, in hours)
-    const date = new Date(Number.isFinite(meta.tz) && /^\d{4}-\d\d-\d\d[ T]\d\d:\d\d(:\d\d)?$/.test(rawDate) ? rawDate.replace(" ", "T") + (meta.tz < 0 ? "-" : "+") + String(Math.abs(meta.tz)).padStart(2, "0") + ":00" : rawDate);
+    const date = (Number.isFinite(meta.tz) && zonelessAt(rawDate, meta.tz)) || new Date(rawDate);
     // een datum in de toekomst (ingepland bericht of verkeerde tijdzone) bleef uren bovenaan staan als "1 min ago": pas tonen als het zover is
     if (date - Date.now() > 15 * 60e3) continue;
     let img = decode(attr(b, "media:content", "url") ?? attr(b, "media:thumbnail", "url") ?? (/<enclosure[^>]+image/i.test(b) ? attr(b, "enclosure", "url") : null)

@@ -878,7 +878,7 @@ async function setLang(v, announce) {
 // and kept in this browser too. Shown as plain text, like everything else. Dutch news stays as it is for Dutch readers.
 let tr = new Map(), trFail = new Set(), trBusy = false, trPause = 0, trT = 0;
 // news in Chinese, Japanese or Korean (ol) is translated for everybody: into English when you read the site as it is
-const trLang = () => lang || "en", OLN = { zh: "中文", ja: "日本語", ko: "한국어" };
+const trLang = () => lang || "en", OLN = { zh: "中文", ja: "日本語", ko: "한국어", th: "ไทย", id: "Indonesia", vi: "Tiếng Việt", hi: "हिन्दी" };
 const trKey = () => "tr2:" + trLang();
 function loadTr() {
   tr = new Map(); trFail = new Set(); trPause = 0;
