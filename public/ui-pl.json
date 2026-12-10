@@ -320,5 +320,9 @@
  "stepTuts": "Poradniki do tego kroku",
  "nextStep": "Dalej:",
  "allDone": "Wszystkie kroki zrobione! 🎉",
- "hideSeen": "Ukryj to, co już otwarto"
+ "hideSeen": "Ukryj to, co już otwarto",
+ "allSeen": "Wszystko widziane",
+ "allSeenTitle": "Uznaj wszystko tutaj za otwarte, by wyróżniały się tylko nowości",
+ "caughtUp": "Jesteś na bieżąco. Nowe wiadomości pojawią się tutaj.",
+ "showOpened": "Pokaż otwarte"
 }

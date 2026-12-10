@@ -306,5 +306,9 @@
  "stepTuts": "Tutorials zu diesem Schritt",
  "nextStep": "Als Nächstes:",
  "allDone": "Alle Schritte erledigt! 🎉",
- "hideSeen": "Geöffnetes ausblenden"
+ "hideSeen": "Geöffnetes ausblenden",
+ "allSeen": "Alles gesehen",
+ "allSeenTitle": "Alles hier als geöffnet zählen, damit nur neue Beiträge auffallen",
+ "caughtUp": "Du bist auf dem neuesten Stand. Neue Beiträge erscheinen hier.",
+ "showOpened": "Geöffnetes zeigen"
 }

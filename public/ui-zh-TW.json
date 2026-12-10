@@ -299,5 +299,9 @@
  "stepTuts": "本步驟的教學",
  "nextStep": "下一步：",
  "allDone": "所有步驟都完成了！🎉",
- "hideSeen": "隱藏已開啟的內容"
+ "hideSeen": "隱藏已開啟的內容",
+ "allSeen": "全部已看",
+ "allSeenTitle": "把這裡顯示的內容都算作已開啟，只突顯新內容",
+ "caughtUp": "你已經全部看完了。新內容會出現在這裡。",
+ "showOpened": "顯示已開啟的內容"
 }

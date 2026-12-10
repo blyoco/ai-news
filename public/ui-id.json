@@ -299,5 +299,9 @@
  "stepTuts": "Tutorial untuk langkah ini",
  "nextStep": "Berikutnya:",
  "allDone": "Semua langkah selesai! 🎉",
- "hideSeen": "Sembunyikan yang sudah dibuka"
+ "hideSeen": "Sembunyikan yang sudah dibuka",
+ "allSeen": "Sudah dilihat semua",
+ "allSeenTitle": "Anggap semua yang tampil di sini sudah dibuka, agar hanya berita baru yang menonjol",
+ "caughtUp": "Kamu sudah mengikuti semuanya. Berita baru akan muncul di sini.",
+ "showOpened": "Tampilkan yang sudah dibuka"
 }

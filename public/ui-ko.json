@@ -299,5 +299,9 @@
  "stepTuts": "이 단계의 튜토리얼",
  "nextStep": "다음:",
  "allDone": "모든 단계 완료! 🎉",
- "hideSeen": "열어 본 항목 숨기기"
+ "hideSeen": "열어 본 항목 숨기기",
+ "allSeen": "모두 봤어요",
+ "allSeenTitle": "여기 보이는 항목을 모두 열어 본 것으로 표시해 새 소식만 눈에 띄게 해요",
+ "caughtUp": "모두 확인했어요. 새 소식이 여기에 나타나요.",
+ "showOpened": "열어 본 항목 보기"
 }

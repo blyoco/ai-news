@@ -299,5 +299,9 @@
  "stepTuts": "Hướng dẫn cho bước này",
  "nextStep": "Tiếp theo:",
  "allDone": "Đã xong mọi bước! 🎉",
- "hideSeen": "Ẩn những gì bạn đã mở"
+ "hideSeen": "Ẩn những gì bạn đã mở",
+ "allSeen": "Đã xem hết",
+ "allSeenTitle": "Đánh dấu mọi thứ ở đây là đã mở, để chỉ tin mới nổi bật",
+ "caughtUp": "Bạn đã xem hết. Tin mới sẽ xuất hiện ở đây.",
+ "showOpened": "Hiện những gì bạn đã mở"
 }

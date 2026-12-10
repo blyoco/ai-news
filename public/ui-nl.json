@@ -306,5 +306,9 @@
  "stepTuts": "Tutorials voor deze stap",
  "nextStep": "Volgende:",
  "allDone": "Alle stappen gedaan! 🎉",
- "hideSeen": "Verberg wat je al opende"
+ "hideSeen": "Verberg wat je al opende",
+ "allSeen": "Alles gezien",
+ "allSeenTitle": "Tel alles wat hier staat als geopend, zodat alleen nieuwe berichten opvallen",
+ "caughtUp": "Je bent helemaal bij. Nieuwe berichten verschijnen hier.",
+ "showOpened": "Toon wat je opende"
 }

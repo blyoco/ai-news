@@ -313,5 +313,9 @@
  "stepTuts": "Tutoriels pour cette étape",
  "nextStep": "Ensuite :",
  "allDone": "Toutes les étapes sont faites ! 🎉",
- "hideSeen": "Masquer ce que vous avez ouvert"
+ "hideSeen": "Masquer ce que vous avez ouvert",
+ "allSeen": "Tout vu",
+ "allSeenTitle": "Compter tout ce qui est affiché comme ouvert, pour que seules les nouveautés ressortent",
+ "caughtUp": "Vous êtes à jour. Les nouveaux articles apparaîtront ici.",
+ "showOpened": "Afficher ce que vous avez ouvert"
 }

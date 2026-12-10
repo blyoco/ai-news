@@ -306,5 +306,9 @@
  "stepTuts": "Bu adım için eğitimler",
  "nextStep": "Sıradaki:",
  "allDone": "Tüm adımlar tamam! 🎉",
- "hideSeen": "Açtıklarını gizle"
+ "hideSeen": "Açtıklarını gizle",
+ "allSeen": "Hepsini gördüm",
+ "allSeenTitle": "Burada görünen her şeyi açılmış say, böylece sadece yeniler öne çıksın",
+ "caughtUp": "Her şeye yetiştin. Yeni haberler burada görünecek.",
+ "showOpened": "Açtıklarını göster"
 }

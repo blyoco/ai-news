@@ -313,5 +313,9 @@
  "stepTuts": "Tutorial per questo passo",
  "nextStep": "Prossimo:",
  "allDone": "Tutti i passi fatti! 🎉",
- "hideSeen": "Nascondi ciò che hai aperto"
+ "hideSeen": "Nascondi ciò che hai aperto",
+ "allSeen": "Tutto visto",
+ "allSeenTitle": "Considera aperto tutto ciò che vedi qui, così risaltano solo le novità",
+ "caughtUp": "Sei in pari. Le nuove notizie appariranno qui.",
+ "showOpened": "Mostra ciò che hai aperto"
 }
