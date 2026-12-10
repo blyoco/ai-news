@@ -116,6 +116,8 @@ function parse(xml, source, filter = 0, max = 60, meta = {}) {
     const raw = (strip(sub ?? "").length > 20 ? sub : null) ?? tag(b, "content:encoded") ?? tag(b, "description") ?? tag(b, "summary") ?? tag(b, "content") ?? "";
     let text = strip(raw).slice(0, 280);
     const date = new Date(strip(tag(b, "pubDate") ?? tag(b, "published") ?? tag(b, "updated") ?? tag(b, "dc:date") ?? ""));
+    // een datum in de toekomst (ingepland bericht of verkeerde tijdzone) bleef uren bovenaan staan als "1 min ago": pas tonen als het zover is
+    if (date - Date.now() > 15 * 60e3) continue;
     let img = decode(attr(b, "media:content", "url") ?? attr(b, "media:thumbnail", "url") ?? (/<enclosure[^>]+image/i.test(b) ? attr(b, "enclosure", "url") : null)
       ?? decode(raw).match(/<img[^>]+src=["']([^"']+)["']/i)?.[1] ?? "");
     let src = source;
