@@ -424,14 +424,14 @@ export class Translations extends DurableObject {
     return this.sql.exec("SELECT COUNT(*) AS n FROM vids WHERE st = 'new'").one().n >= SUB_WAIT ? "full" : "";
   }
   subAdd(vid, title, author, craft, via, handle) {
-    const before = this.subCheck(vid); if (before) return before;
     // one channel, one place: approved = the whole channel is on the site (server.mjs); waiting or turned down = not again
     if (handle) {
-      const st = this.sql.exec("SELECT st FROM vids WHERE handle = ?", handle).toArray().map((r) => r.st);
+      const st = this.sql.exec("SELECT st FROM vids WHERE lower(handle) = lower(?)", handle).toArray().map((r) => r.st);
       if (st.includes("ok")) return "listed";
       if (st.includes("new")) return "waiting";
       if (st.includes("no")) return "known";
     }
+    const before = this.subCheck(vid); if (before) return before;
     this.sql.exec("INSERT INTO vids (vid, title, author, craft, via, handle, at, st, done) VALUES (?, ?, ?, ?, ?, ?, ?, 'new', 0)", vid, title, author, craft, via, handle, Date.now());
     return "ok";
   }
@@ -590,10 +590,33 @@ const SUB_CRAFTS = ["Audio & Music", "Video", "Animation", "3D & VFX", "Design",
 const SUB_VIA = { search: "Google of andere zoekmachine", youtube: "YouTube", social: "Social media", ai: "ChatGPT, Claude of andere AI", site: "Andere website", friend: "Vriend of andere maker", other: "Ergens anders" };   // where the maker found the site (optional, only from this list)
 const VID = /^[\w-]{11}$/;
 function vidOf(link) {
-  let u; try { u = new URL(link); } catch { return ""; }
+  let u; try { u = new URL(/^https?:\/\//i.test(link) ? link : "https://" + link); } catch { return ""; }
   if (!/^https?:$/.test(u.protocol) || !/^((www|m|music)\.)?(youtube\.com|youtu\.be)$/i.test(u.hostname)) return "";
   const id = /youtu\.be$/i.test(u.hostname) ? u.pathname.slice(1).split("/")[0] : u.searchParams.get("v") || u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]+)\/?$/)?.[1] || "";
   return VID.test(id) ? id : "";
+}
+// a link to a channel (youtube.com/@Name, /channel/UC..., /c/..., /user/..., also with /videos after it) or just "@Name": the address of that channel page
+function chanOf(link) {
+  const t = link.trim(); if (/^@?[\w.-]{3,60}$/.test(t) && !/^https?$/i.test(t)) return "https://www.youtube.com/@" + t.replace(/^@/, "");
+  let u; try { u = new URL(/^https?:\/\//i.test(t) ? t : "https://" + t); } catch { return ""; }
+  if (!/^https?:$/.test(u.protocol) || !/^((www|m)\.)?youtube\.com$/i.test(u.hostname)) return "";
+  const m = u.pathname.match(/^\/(@[\w.-]{3,60}|channel\/UC[\w-]{22}|c\/[\w.-]{1,100}|user\/[\w.-]{1,100})(\/|$)/);
+  return m ? "https://www.youtube.com/" + m[1] : "";
+}
+const unxml = (s) => s.replace(/&(amp|lt|gt|quot|apos|#39);/g, (x, k) => ({ amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", "#39": "'" })[k]);
+// from a channel page: its @name and its newest video (that one is shown on the review page), from YouTube itself
+async function newestOf(chan) {
+  const yt = { headers: { "user-agent": "Mozilla/5.0 (ai-news-reader/1.0)", "accept-language": "en" }, signal: AbortSignal.timeout(8000) };
+  const r = await fetch(chan, yt);
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error("channel " + r.status);
+  const page = (await r.text()).slice(0, 3e6), id = page.match(/"externalId":"(UC[\w-]{22})"/)?.[1], h = page.match(/"canonicalBaseUrl":"\/@([\w.-]{3,60})"/)?.[1] || "";
+  if (!id) return null;
+  const f = await fetch("https://www.youtube.com/feeds/videos.xml?channel_id=" + id, yt);
+  if (!f.ok) return f.status === 404 ? null : Promise.reject(new Error("feed " + f.status));
+  const xml = (await f.text()).slice(0, 5e5), e = xml.match(/<entry>[\s\S]*?<\/entry>/)?.[0] || "";
+  const vid = e.match(/<yt:videoId>([\w-]{11})<\/yt:videoId>/)?.[1] || "", title = unxml(e.match(/<title>([^<]*)<\/title>/)?.[1] || ""), author = unxml(xml.match(/<author>\s*<name>([^<]*)<\/name>/)?.[1] || "");
+  return { vid, title: tidy(title, 200), author: tidy(author, 100), handle: HANDLE.test(h) ? h : "m-" + (await fingerprint("/channel/" + id)).slice(0, 8) };
 }
 // text from YouTube: one line, without invisible signs that can turn text around or hide it
 const tidy = (v, n) => str(typeof v === "string" ? v.replace(/[\p{Cc}\p{Cf}]/gu, (c) => ([0x200c, 0x200d].includes(c.codePointAt(0)) ? c : " ")).replace(/\s+/g, " ").trim() : "", n);   // (two joiners stay: emoji and some scripts need them)
@@ -635,10 +658,17 @@ async function submit(request, env, url) {
   if (!env.TR) return json({ error: "not set up" }, 503);
   if (!sameSite(request, url) || !/^application\/json\b/i.test(request.headers.get("content-type") || "")) return json({ error: "not allowed" }, 403);
   let j; try { j = JSON.parse(await readText(request, 2000)); } catch (e) { if (e instanceof TooBig) throw e; throw new BadRequest("no json"); }
-  const vid = vidOf(str(j?.link, 500).trim()), craft = SUB_CRAFTS.find((c) => c === j?.craft), via = Object.keys(SUB_VIA).find((v) => v === j?.via) || "";
-  if (!vid) return json({ error: "link" }, 400);
+  const link = str(j?.link, 500).trim(), vid = vidOf(link), chan = vid ? "" : chanOf(link), craft = SUB_CRAFTS.find((c) => c === j?.craft), via = Object.keys(SUB_VIA).find((v) => v === j?.via) || "";
+  if (!vid && !chan) return json({ error: "link" }, 400);
   if (!craft || j.own !== true) throw new BadRequest("incomplete");
   await mayWrite(env, request, "vid");
+  if (chan) {   // a channel: its newest video stands for it on the review page
+    const n = await newestOf(chan);
+    if (!n) return json({ error: "channel" }, 422);
+    if (!n.vid || !n.title || !n.author) return json({ error: "empty" }, 422);
+    const res = await trStore(env).subAdd(n.vid, n.title, n.author, craft, via, n.handle);
+    return json({ result: res }, res === "full" ? 503 : 200);
+  }
   const store = trStore(env), before = await store.subCheck(vid);
   if (before) return json({ result: before }, before === "full" ? 503 : 200);
   // does the video exist, and may it play on other sites? YouTube says so without a key

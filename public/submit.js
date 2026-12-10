@@ -4,11 +4,13 @@
   // the contact address is put together here, so it is not written out in the page for spam bots to collect
   for (const el of document.querySelectorAll(".mail")) { const a = document.createElement("a"), m = ["info", "bassfactor.com"].join("@"); a.href = "mailto:" + m; a.textContent = m; el.replaceChildren(a); }
   const MSG = {
-    ok: "Thank you! Your video is in. It will be checked by hand first.", known: "This video or channel was already submitted. Thank you!",
+    ok: "Thank you! Your channel is in. It will be checked by hand first.", known: "This video or channel was already submitted. Thank you!",
     listed: "Your channel is already on Ainevia. Your new videos appear by themselves, so there is no need to send them.",
-    waiting: "Your channel is already waiting to be checked. One video per channel is enough: once it is approved, your other videos come along.",
+    waiting: "Your channel is already waiting to be checked. Once it is approved, all your videos come along.",
     full: "There are too many submissions waiting right now. Please try again in a few days.",
-    link: "This is not a link to one YouTube video. Example: https://www.youtube.com/watch?v=...",
+    link: "This is not a link to a YouTube channel or video. Example: https://www.youtube.com/@YourName",
+    channel: "YouTube cannot find this channel. Check the link, for example https://www.youtube.com/@YourName",
+    empty: "This channel has no public videos yet.",
     video: "YouTube cannot find this video, or it is private or may not play on other sites.",
     429: "That was your maximum for now. Please try again tomorrow.", fail: "That did not work. Please try again later.",
   };
