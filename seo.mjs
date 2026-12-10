@@ -161,7 +161,7 @@ function browseBlock(pages) {
     return `<div><h2 data-i="${g}">${title}</h2><ul>${ps.map((p) => `<li><a href="/${p.path}/">${esc(label(p))}</a></li>`).join("")}</ul></div>`;
   }).join("");
   const all = pages.find((p) => p.group === "all");
-  return `<nav class="browse" aria-label="Browse by topic">${cols}${all ? `<div><h2>Ainevia</h2><ul><li><a href="/">Creative AI news</a></li><li><a href="/${all.path}/">All AI news</a></li><li><a href="/beginners/">Beginners</a></li><li><a href="/makers/">Makers</a></li><li><a href="/learn-ai-video/">Learn AI video</a></li><li><a href="/community/">Community</a></li><li><a href="/submit/">Submit your work</a></li><li><a href="/about/">About</a></li><li><a href="/submit/#contact">Contact</a></li><li><a href="/privacy/">Privacy</a></li></ul></div>` : ""}</nav>`;
+  return `<nav class="browse" aria-label="Browse by topic">${cols}${all ? `<div><h2>Ainevia</h2><ul><li><a href="/">Creative AI news</a></li><li><a href="/${all.path}/">All AI news</a></li><li><a href="/beginners/">Beginners</a></li><li><a href="/makers/">Makers</a></li><li><a href="/tools/">AI tools</a></li><li><a href="/learn-ai-video/">Learn AI video</a></li><li><a href="/community/">Community</a></li><li><a href="/submit/">Submit your work</a></li><li><a href="/about/">About</a></li><li><a href="/submit/#contact">Contact</a></li><li><a href="/privacy/">Privacy</a></li></ul></div>` : ""}</nav>`;
 }
 
 // links to the tools that are in the news together with this page's subject
@@ -169,7 +169,8 @@ function alsoBlock(p, made) {
   const n = new Map();
   for (const i of p.items.slice(0, 400)) for (const t of i.tools || []) if (t !== p.name) n.set(t, (n.get(t) || 0) + 1);
   const ps = [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t]) => made.find((m) => m.group === "tool" && m.name === t && !m.thin)).filter(Boolean).slice(0, 6);
-  return ps.length ? `<p class="also">See also: ${ps.map((m) => `<a href="/${m.path}/">${esc(m.name)}</a>`).join(" · ")}</p>` : "";
+  const all = p.group === "tool" ? `<a href="/tools/">All AI tools →</a>` : "";
+  return ps.length ? `<p class="also">See also: ${ps.map((m) => `<a href="/${m.path}/">${esc(m.name)}</a>`).join(" · ")}${all ? " · " + all : ""}</p>` : all ? `<p class="also">${all}</p>` : "";
 }
 
 const makerBlock = (made) => { const n = made.filter((m) => m.group === "maker").length; return n ? `<p class="also">${n} ${n === 1 ? "maker" : "makers"} · <a href="/makers/">See all makers →</a></p>` : ""; };
@@ -195,6 +196,32 @@ const ABOUT = `<h1>About Ainevia</h1>
 <h2>Publishers and creators</h2>
 <p>All articles, videos, excerpts and images belong to their makers. Do you want your site or channel removed, or is something wrong? Send a message and it will be taken care of. Do you make things with AI yourself? <a href="/submit/">Submit your work</a>.</p>
 <h2>Contact</h2><p>info (at) bassfactor (dot) com</p>`;
+// /tools/: every tool on the site, by sort, each with its own page (news, tutorials, work of makers) and its official site.
+// tools: public/tools.json ([what it is, official site, sort]); "used with": the other tools named in the same stories
+const TOOL_CATS = [["Video", "Video"], ["Images", "Images"], ["All-in-one", "Platforms and canvases"], ["Avatars", "Avatars and lip sync"], ["Editing", "Editing and upscaling"], ["Music", "Music"], ["Voice", "Voice and speech"], ["3D", "3D and worlds"], ["Assistants", "Assistants and chat"]];
+const TOOLS_PAGE = (items, made, tools, general, now) => {
+  const pages = new Map(made.filter((m) => m.group === "tool").map((m) => [m.name, m]));
+  const tut = (i) => i.kind === "Tutorials" || i.kind === "Tips & prompts", month = (i) => Date.parse(i.date) >= now - 30 * 864e5;
+  const info = Object.entries(tools).map(([name, [desc, site, cat]]) => {
+    const m = pages.get(name), its = m ? m.items : [], w = {};
+    for (const i of its) for (const t of i.tools || []) if (t !== name && !general.includes(t)) w[t] = (w[t] || 0) + 1;
+    return { name, desc, site: okLink(site) ? site : "", cat: cat || "Assistants", m, n: its.length, tut: its.filter(tut).length, mk: its.filter((i) => i.m).length, month: its.filter(month).length,
+      img: (its.find((i) => i.m && okLink(i.img)) || its.find((i) => i.yt && okLink(i.img)) || its.find((i) => okLink(i.img)) || {}).img || "",
+      with: Object.keys(w).filter((t) => w[t] > 1).sort((a, b) => w[b] - w[a]).slice(0, 3) };
+  });
+  const link = (t) => t.m ? href(t.m) : "/";
+  const nums = (t) => [t.tut && `${t.tut} ${t.tut === 1 ? "tutorial" : "tutorials"}`, t.mk && `${t.mk} by makers`, `${t.month} this month`].filter(Boolean).join(" · ");
+  const withL = (t) => t.with.length ? `<span class="tw">Often used with ${t.with.map((w) => { const x = pages.get(w); return x ? `<a href="${href(x)}">${esc(w)}</a>` : esc(w); }).join(", ")}</span>` : "";
+  const off = (t) => t.site ? `<a class="off" href="${esc(t.site)}" rel="noopener nofollow">Official site ↗</a>` : "";
+  const card = (t) => `<li><a class="tpic" href="${link(t)}" tabindex="-1" aria-hidden="true">${t.img ? `<img src="${esc(t.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : `<span class="noimg">${esc(t.name)}</span>`}</a><h3><a href="${link(t)}">${esc(t.name)}</a></h3><p>${esc(t.desc)}</p><span class="tn">${nums(t)}</span>${withL(t)}${off(t)}</li>`
+  const groups = TOOL_CATS.map(([c, h]) => [c, h, info.filter((t) => t.cat === c).sort((a, b) => b.n - a.n)]).filter((g) => g[2].length);
+  return `<div class="tlhead"><h1>AI tools for creators</h1>
+<p class="lead">${info.length} AI tools for video, images, music, voice, avatars and 3D. Every tool has a page of its own with the latest news, free tutorials and work by makers who use it, so you see what a tool can really do.</p>
+<nav class="tljump" aria-label="Sorts of tools">${groups.map(([c, h, l]) => `<a href="#${slug(c)}">${esc(h)} <span>${l.length}</span></a>`).join("")}</nav>
+</div>
+${groups.map(([c, h, l]) => `<section class="tlg" id="${slug(c)}"><h2>${esc(h)}</h2><ul class="tlB">${l.map(card).join("")}</ul></section>`).join("\n")}
+<p class="tlmore">Missing a tool? <a href="/submit/#contact">Let us know</a>. Make things with AI yourself? <a href="/submit/">Show your work</a>.</p>`;
+};
 // /makers/: every maker in the Community, newest work first, each with a picture of their newest video and a link to their own page
 const MAKERS_PAGE = (items, made) => {
   const ps = made.filter((m) => m.group === "maker" && m.items.length).sort((a, b) => String(b.items[0].date).localeCompare(String(a.items[0].date)));
@@ -272,6 +299,13 @@ ${theme}
   .lead { font-size:17px; } .ticks { list-style:none; padding:0; margin:0; display:grid; gap:8px; } .ticks li { position:relative; padding-left:28px; overflow-wrap:anywhere; } .ticks li::before { content:""; position:absolute; left:3px; top:.38em; width:6px; height:11px; border:solid #e96b22; border-width:0 2.5px 2.5px 0; transform:rotate(45deg); }
   .sent h2 { margin-top:8px; } .sent ul { list-style:none; margin:10px 0 0; padding:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; } .sent li a { display:grid; gap:3px; color:var(--mute); text-decoration:none; font-size:14px; line-height:1.35; } .sent img { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:10px; background:var(--line); margin-bottom:5px; } .sent b { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .sent li a:hover b { text-decoration:underline; }
   @media (max-width:999px) { .sent li:nth-child(n+5) { display:none; } }
+  .tlhead { max-width:820px; } .tljump { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 6px; } .tljump a { padding:6px 12px; border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--text); text-decoration:none; font-size:14px; font-weight:600; } .tljump a span { color:var(--mute); font-weight:400; } .tljump a:hover { border-color:var(--mute); }
+  .tlg { margin-top:30px; scroll-margin-top:12px; } .tlg h2 { font-size:22px; margin:0 0 12px; } .tlg h3 { font-size:17px; margin:0; } .tlg h3 a { color:var(--text); text-decoration:none; } .tlg h3 a:hover { text-decoration:underline; }
+  .tlB { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap:12px; } .tlB li { display:flex; flex-direction:column; gap:4px; padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:var(--card); font-size:14px; line-height:1.4; } .tlB p { margin:0; }
+  .tn { color:var(--mute); font-size:13px; } .tw { color:var(--mute); font-size:13px; } .tw a { color:var(--body); } .off { margin-top:auto; padding-top:6px; font-size:13.5px; font-weight:600; text-decoration:none; } .off:hover { text-decoration:underline; }
+  .tlB li { padding:0 0 14px; overflow:hidden; } .tlB li > :not(.tpic) { margin-left:14px; margin-right:14px; } .tpic img, .tpic .noimg { display:grid; place-items:center; width:100%; aspect-ratio:16/9; object-fit:cover; background:var(--line); color:var(--mute); font-weight:600; font-size:20px; margin-bottom:6px; }
+  .tlmore { margin-top:30px; }
+  @media (max-width:600px) { .tlB { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; } .tlB li { font-size:13px; padding-bottom:12px; } .tlB li > :not(.tpic) { margin-left:10px; margin-right:10px; } .tlg h3 { font-size:15.5px; } .tpic .noimg { font-size:15px; } }
   .mkhead { max-width:760px; } .join { display:inline-block; font-weight:600; padding:9px 16px; border-radius:999px; background:var(--text); color:var(--bg); text-decoration:none; }
   .mk { list-style:none; margin:22px 0 0; padding:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:18px 14px; }
   .mk a { display:grid; gap:2px; text-decoration:none; color:var(--mute); font-size:13.5px; line-height:1.35; } .mk b { color:var(--text); font-size:15.5px; margin-top:6px; overflow-wrap:anywhere; }
@@ -289,7 +323,7 @@ ${theme}
   .browse ul { list-style:none; margin:0 0 10px; padding:0; display:flex; flex-wrap:wrap; gap:0 16px; } .browse a { display:inline-block; padding:4px 0; color:var(--mute); text-decoration:none; } .browse a:hover { text-decoration:underline; }
 </style>
 </head>
-<body><header><div class="wrap">${logo}<nav aria-label="Ainevia"><a href="/">Creative AI news</a><a href="/all-ai-news/">All AI news</a><a href="/beginners/">Beginners</a><a href="/learn-ai-video/">Learn AI video</a><a href="/community/">Community</a><a href="/makers/">Makers</a></nav></div></header><div class="wrap"><main class="${p.cls || "txt"}">${body}</main><footer>${browse}<p class="noads">No ads. No tracking. Free for everyone.</p></footer></div>${p.js ? `<script src="${p.js}" defer></script>` : ""}</body>
+<body><header><div class="wrap">${logo}<nav aria-label="Ainevia"><a href="/">Creative AI news</a><a href="/all-ai-news/">All AI news</a><a href="/beginners/">Beginners</a><a href="/learn-ai-video/">Learn AI video</a><a href="/community/">Community</a><a href="/makers/">Makers</a><a href="/tools/">AI tools</a></nav></div></header><div class="wrap"><main class="${p.cls || "txt"}">${body}</main><footer>${browse}<p class="noads">No ads. No tracking. Free for everyone.</p></footer></div>${p.js ? `<script src="${p.js}" defer></script>` : ""}</body>
 </html>
 `;
 }
@@ -341,6 +375,7 @@ export function buildSeo(html, news, tools, general, guides = []) {
   const text = [{ path: "about", h: "About Ainevia", title: "About Ainevia: free AI news without ads", desc: "What Ainevia is, who makes it, how the AI news is collected and sorted, and how to get in touch or have a source removed.", body: ABOUT },
     { path: "submit", js: "/submit.js", h: "Submit your AI work", title: "Submit your AI video, song or animation · Ainevia", desc: "Show your AI music video, song, short film or animation on Ainevia. Free, no account: paste the YouTube link. Also for contact and removal requests.", cls: "subp", body: SUBMIT(items) },
     { path: "makers", h: "Makers on Ainevia", title: "AI makers: music, films and animations made with AI", desc: "Meet the makers of the Ainevia Community: music, music videos, short films, animations and tutorials made with AI. Every maker has a page of their own.", cls: "mkp", body: MAKERS_PAGE(items, made) },
+    { path: "tools", h: "AI tools for creators", title: "AI tools for video, images, music and 3D · Ainevia", desc: "Every AI tool for creators in one place: video, images, music, voice, avatars and 3D. Per tool the latest news, free tutorials and work by real makers.", cls: "tlp", body: TOOLS_PAGE(items, made, tools, general, Date.parse(news.updated) || Date.now()) },
     { path: "privacy", h: "Privacy", title: "Privacy · Ainevia", desc: "Ainevia uses no cookies, no tracking and no analytics. What is stored, where and for how long.", body: PRIVACY },
     { path: "404", file: "404.html", h: "Page not found", title: "Page not found · Ainevia", desc: "This page does not exist.", thin: true, body: LOST }];
   for (const p of text) out.push({ path: p.path, file: p.file, thin: p.thin, text: true, html: textPage(html, p, p.body, browse) });
