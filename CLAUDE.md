@@ -74,6 +74,7 @@ Live: https://ainevia.com (oud adres, werkt nog: https://ainews.rodneybalai.work
 - In de DNS staan alleen nog de e-mailbeveiligingsrecords (SPF en DMARC "p=reject"): er wordt geen mail verstuurd of ontvangen op @ainevia.com.
 
 ## Nog open
+- Idee voor later (10 december 2026, Rodney wil eerst zien hoe het loopt): AI als voorkeuring van inzendingen (label groen/geel/rood op de goedkeurpagina op basis van titels en plaatjes van het kanaal) en een dagelijkse wachter die meldt als een goedgekeurde maker ander werk dan AI plaatst. AI doet alleen voorwerk; goedkeuren en weghalen blijft altijd een klik van Rodney.
 - Favorieten en meldingen bewaart de browser per adres. Wie ze op het oude workers.dev-adres heeft zonder synccode, ziet ze niet vanzelf op ainevia.com. Het oude adres stuurt daarom (nog) niet door.
 - Cloudflare Web Analytics: wacht op de script-regel van Rodney. Daarna de privacytekst aanpassen (nu staat er "no analytics") en de CSP uitbreiden: `static.cloudflareinsights.com` in script-src, `cloudflareinsights.com` in connect-src.
 - Het GitHub-secret `CLOUDFLARE_API_TOKEN` verloopt in november 2027. Op tijd vernieuwen, anders wordt de site niet meer bijgewerkt.
