@@ -462,5 +462,8 @@
  "sty_anime": "애니메이션",
  "sty_3d-animation": "3D 애니메이션",
  "sty_music-video": "뮤직비디오",
- "sty_product-video": "제품 영상"
+ "sty_product-video": "제품 영상",
+ "comH": "크리에이터가 AI로 만든 작품",
+ "comP": "AI로 창작하는 사람들이 이곳에 공유한 음악, 영상, 애니메이션. 모든 채널은 직접 승인합니다.",
+ "comAll": "크리에이터 {n}명 모두 보기"
 }

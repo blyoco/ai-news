@@ -483,5 +483,8 @@
  "sty_anime": "Anime",
  "sty_3d-animation": "Animacja 3D",
  "sty_music-video": "Teledysk",
- "sty_product-video": "Film produktowy"
+ "sty_product-video": "Film produktowy",
+ "comH": "Stworzone przez twórców, z AI",
+ "comP": "Muzyka, filmy i animacje ludzi, którzy tworzą z AI i dzielą się tu swoją pracą. Każdy kanał jest zatwierdzany ręcznie.",
+ "comAll": "Zobacz wszystkich twórców ({n})"
 }

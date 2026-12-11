@@ -462,5 +462,8 @@
  "sty_anime": "Anime",
  "sty_3d-animation": "Hoạt hình 3D",
  "sty_music-video": "Video ca nhạc",
- "sty_product-video": "Video sản phẩm"
+ "sty_product-video": "Video sản phẩm",
+ "comH": "Do nhà sáng tạo làm, với AI",
+ "comP": "Âm nhạc, phim và hoạt hình của những người sáng tạo với AI và chia sẻ tác phẩm tại đây. Mỗi kênh đều được duyệt thủ công.",
+ "comAll": "Xem tất cả {n} nhà sáng tạo"
 }

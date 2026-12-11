@@ -462,5 +462,8 @@
  "sty_anime": "Anime",
  "sty_3d-animation": "Animasi 3D",
  "sty_music-video": "Video musik",
- "sty_product-video": "Video produk"
+ "sty_product-video": "Video produk",
+ "comH": "Dibuat oleh kreator, dengan AI",
+ "comP": "Musik, film, dan animasi dari orang-orang yang berkarya dengan AI dan membagikannya di sini. Setiap kanal disetujui secara manual.",
+ "comAll": "Lihat semua {n} kreator"
 }

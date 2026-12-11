@@ -476,5 +476,8 @@
  "sty_anime": "Anime",
  "sty_3d-animation": "Animação 3D",
  "sty_music-video": "Videoclipe",
- "sty_product-video": "Vídeo de produto"
+ "sty_product-video": "Vídeo de produto",
+ "comH": "Feito por criadores, com IA",
+ "comP": "Músicas, filmes e animações de pessoas que criam com IA e compartilham seu trabalho aqui. Cada canal é aprovado à mão.",
+ "comAll": "Ver os {n} criadores"
 }

@@ -469,5 +469,8 @@
  "sty_anime": "Anime",
  "sty_3d-animation": "3D-animatie",
  "sty_music-video": "Videoclip",
- "sty_product-video": "Productvideo"
+ "sty_product-video": "Productvideo",
+ "comH": "Gemaakt door makers, met AI",
+ "comP": "Muziek, films en animaties van mensen die met AI maken en hun werk hier delen. Elk kanaal wordt met de hand goedgekeurd.",
+ "comAll": "Bekijk alle {n} makers"
 }

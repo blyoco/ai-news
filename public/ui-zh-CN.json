@@ -462,5 +462,8 @@
  "sty_anime": "动漫",
  "sty_3d-animation": "3D 动画",
  "sty_music-video": "音乐视频",
- "sty_product-video": "产品视频"
+ "sty_product-video": "产品视频",
+ "comH": "创作者用 AI 做的作品",
+ "comP": "用 AI 创作的人在这里分享的音乐、影片和动画。每个频道都经过人工审核。",
+ "comAll": "查看全部 {n} 位创作者"
 }
