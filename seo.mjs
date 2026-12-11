@@ -141,7 +141,7 @@ ${(p.alt || []).map(([l, u]) => `<link rel="alternate" hreflang="${l}" href="${u
 <meta property="og:description" content="${esc(p.desc)}">
 <meta property="og:url" content="${url}">
 ${pic ? `<meta property="og:image" content="${esc(pic)}">
-<meta property="og:image:alt" content="${esc(p.h)} on Ainevia">` : `<meta property="og:image" content="${SITE}/og-image.png?v=5">
+<meta property="og:image:alt" content="${esc(p.h)} on Ainevia">` : `<meta property="og:image" content="${SITE}/og-image.png?v=6">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Ainevia logo: the creative side of AI">`}
@@ -149,7 +149,7 @@ ${pic ? `<meta property="og:image" content="${esc(pic)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(p.title)}">
 <meta name="twitter:description" content="${esc(p.desc)}">
-<meta name="twitter:image" content="${pic ? esc(pic) : SITE + "/og-image.png?v=5"}">
+<meta name="twitter:image" content="${pic ? esc(pic) : SITE + "/og-image.png?v=6"}">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0b0c0f">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
