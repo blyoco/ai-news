@@ -497,7 +497,8 @@
   #crafts .chip, #topics .chip { flex:none; background:none; border:0; border-radius:0; padding:6px 0; color:var(--mute); font-size:15px; box-shadow:none; }
   #crafts .chip:hover, #topics .chip:hover { color:var(--text); }
   #crafts .chip.on, #topics .chip.on { background:none; color:var(--text); font-weight:600; box-shadow:inset 0 -2px 0 #e96b22; }
-  #crafts .chip span, #topics .chip span, #crafts .lbl, #topics .lbl { display:none; }
+  #crafts .chip span, #topics .chip span:not(.ci), #crafts .lbl, #topics .lbl { display:none; }
+  #topics .chip .ci { display:inline; font-size:inherit; font-weight:inherit; color:#e96b22; margin:0; padding:0; background:none; opacity:1; }
   .fpanel { display:grid; gap:10px; padding:14px 16px; margin-top:6px; border:1px solid var(--line); border-radius:14px; background:var(--card); } .fpanel[hidden] { display:none; }
   .fpanel .controls { display:flex; flex-wrap:wrap; gap:8px; }
   #info:empty { display:none; }
@@ -1672,7 +1673,7 @@ function render() {
   $("#crafts").innerHTML = `<button class="chip ${f.craft ? "" : "on"}" data-craft="">${esc(L("allW"))}</button>` + CRAFTS.map((c) => `<button class="chip ${f.craft === slug(c) ? "on" : ""}" data-craft="${slug(c)}">${esc(N(c))}<span>${cc[c] || 0}</span></button>`).join("");
   if (!begOn) $("#crafts").hidden = f.scope === ALL && !f.craft;   // AI News has its own words (the topics); a craft you chose stays in view
   $("#topics").hidden = f.scope !== ALL && !f.topic || (!Object.keys(pc).length && !f.topic);
-  $("#topics").innerHTML = `<button class="chip ${f.topic ? "" : "on"}" data-topic="">${esc(L("allW"))}</button>` + TOPICS.filter((t) => pc[t] || f.topic === slug(t)).map((t) => `<button class="chip ${f.topic === slug(t) ? "on" : ""}" data-topic="${slug(t)}">${esc(N(t))}<span>${pc[t] || 0}</span></button>`).join("");
+  $("#topics").innerHTML = `<button class="chip ${f.topic ? "" : "on"}" data-topic="">${esc(L("allW"))}</button>` + [...TOPICS].sort((a, b) => (b === "Asia") - (a === "Asia")).filter((t) => pc[t] || f.topic === slug(t)).map((t) => `<button class="chip ${f.topic === slug(t) ? "on" : ""}" data-topic="${slug(t)}">${t === "Asia" ? `<span class="ci">AI</span> ` : ""}${esc(N(t))}<span>${pc[t] || 0}</span></button>`).join("");
   // tools: under All AI news Claude, ChatGPT and Claude / ChatGPT first; then the ones in My feed (★), then the most talked about
   const fol = mineTools();
   let tools = Object.keys(tc).filter((t) => t !== BOTH).sort((a, b) => tc[b] - tc[a] || GENERAL.includes(a) - GENERAL.includes(b));
