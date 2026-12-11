@@ -238,6 +238,11 @@
 
   /* Today: AI summary, top stories, rising tools */
   .today .brief { font-size:15px; line-height:1.55; color:var(--text); }
+  .tpic { position:relative; display:block; border-radius:14px; overflow:hidden; color:#fff; text-decoration:none; margin-bottom:6px; background:var(--raise); }
+  .tpic img { display:block; width:100%; aspect-ratio:2/1; object-fit:cover; transition:transform .3s; } .tpic:hover img { transform:scale(1.03); }
+  .tpic::after { content:""; position:absolute; inset:35% 0 0; background:linear-gradient(transparent, rgba(0,0,0,.8)); pointer-events:none; }
+  .tpic span { position:absolute; z-index:1; left:16px; right:16px; bottom:12px; display:grid; gap:3px; } .tpic b { font-size:clamp(16px, 1.3vw, 20px); line-height:1.25; text-shadow:0 1px 8px rgba(0,0,0,.5); }
+  .tpic small { font-size:12.5px; opacity:.92; }
   .today .ainote { display:block; margin-top:-4px; font-size:12.5px; color:var(--mute); }
   /* the summary as usual, or simply explained (for people who do not follow AI) */
   .seg { display:inline-flex; flex:none; gap:2px; padding:2px; border-radius:8px; background:var(--raise); }
@@ -1224,7 +1229,11 @@ function todayHTML(pool) {
     : b?.text ? `<div class="tsum"><p class="brief" title="${esc(L(simple ? "aiSimple" : "aiSummary"))}">${esc(b.text)}</p><span class="ainote">${esc(L(simple ? "aiSimple" : "aiSummary"))}${b.lang ? " · " + esc(L("translated")) : ""} · ${esc(L("checkOriginals"))}</span></div>` : "";
   const seg = sc ? `<span class="seg" role="group"><button data-simple="0" class="${simple ? "" : "on"}" aria-pressed="${!simple}">${esc(L("briefNormal"))}</button><button data-simple="1" class="${simple ? "on" : ""}" aria-pressed="${simple}">${esc(L("briefSimple"))}</button></span>` : "";
   const rise = rising(pool), firstN = wide.matches ? 5 : 3;   // a phone shows 3, so the news itself starts soon
-  return `<div class="st"><b>☀️ ${title}</b><span class="small">${esc(new Date().toLocaleDateString(lang || "en-GB", { weekday: "long", day: "numeric", month: "long" }))}</span>${seg}<button class="lnk close" id="todayClose">${esc(L("hideToday"))}</button></div><div class="tcols">${text}<div class="ttop">
+  // the picture of the biggest story of the day (Rodney's wish: "om het een beetje mooier te maken"); the next one with a picture if number 1 has none
+  const pi = top.slice(0, 3).find((i) => /^https:\/\//.test(i.img || ""));
+  const pic = pi ? `<a class="tpic" href="${esc(linkOf(pi))}" target="_blank" rel="noopener"><img src="${esc(pi.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span><small>${pi.n > 1 ? esc(L("nSources", { n: pi.n })) + " · " : ""}${esc(String(pi.source || ""))}</small><b data-tt="${esc(tk(pi))}">${esc(T(pi))}</b></span></a>` : "";
+  const textP = !pic ? text : text ? text.replace('<div class="tsum">', () => '<div class="tsum">' + pic) : `<div class="tsum">${pic}</div>`;
+  return `<div class="st"><b>☀️ ${title}</b><span class="small">${esc(new Date().toLocaleDateString(lang || "en-GB", { weekday: "long", day: "numeric", month: "long" }))}</span>${seg}<button class="lnk close" id="todayClose">${esc(L("hideToday"))}</button></div><div class="tcols">${textP}<div class="ttop">
     <ol class="tlist">${top.slice(0, todayMore ? 10 : firstN).map((i) => `<li><a href="${esc(linkOf(i))}" target="_blank" rel="noopener" data-tt="${esc(tk(i))}">${esc(T(i))}</a><span>${heat(i)}${i.n > 1 ? " · " : ""}${esc(i.source)} · ${ago(i.date)}</span></li>`).join("")}</ol>
     ${top.length > firstN ? `<button class="lnk" id="todayMore">${esc(todayMore ? L("showFewer") : L("showAll", { n: top.length }))}</button>` : ""}</div></div>
     ${rise.length ? `<div class="rise"><span class="lbl">${esc(L("rising"))}</span>${rise.map(([t, s]) => `<button class="chip" data-tool="${slug(t)}">${esc(t)} <span class="up">${esc(growthLabel(s))}</span></button>`).join("")}</div>` : ""}`;
