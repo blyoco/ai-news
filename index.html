@@ -525,6 +525,7 @@
   .bsteps.path b { grid-column:3; font-size:17px; margin-top:6px; } .bsteps.path li > span:not(.bpic) { grid-column:3; }
   @media (max-width:860px) {
     .mkh { grid-template-columns:1fr; gap:16px; }
+    .mkh h1 { font-size:clamp(20px, 6.6vw, 34px); letter-spacing:-.03em; text-wrap:balance; }
     .mkst { grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; } .mks { border-radius:12px; } .mks span { font-size:13px; left:8px; bottom:6px; }
     .bsteps.path li { grid-template-columns:34px 1fr; } .bsteps.path li::before { grid-row:1 / span 4; align-self:start; width:30px; height:30px; font-size:14px; }
     .bsteps.path .bpic { grid-row:auto; grid-column:2; margin-bottom:6px; } .bsteps.path b, .bsteps.path li > span:not(.bpic) { grid-column:2; }
