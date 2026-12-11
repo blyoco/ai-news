@@ -1,8 +1,8 @@
 {
-  "name": "Ainevia: AI news without borders",
+  "name": "Ainevia: the creative side of AI",
   "short_name": "Ainevia",
   "id": "/",
-  "description": "AI news without borders. New AI video, image, music and 3D models, tutorials and tips, plus all other AI news.",
+  "description": "The creative side of AI. New AI video, image, music and 3D models, tutorials and work by AI makers, plus all other AI news.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

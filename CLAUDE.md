@@ -79,6 +79,7 @@ Live: https://ainevia.com (oud adres, werkt nog: https://ainews.rodneybalai.work
 - `/about/`, `/privacy/` en de 404-pagina staan als tekst in `seo.mjs` (contactadres niet voluit). Wijzig je wat de site bewaart, pas dan de privacytekst aan in `/privacy/`, in `EN` en in alle `ui-*.json`.
 - IndexNow (`worker.js`): de cron geeft één keer per dag de sitemap door aan Bing en andere zoekmachines. De sleutel is openbaar (`public/ainevia-indexnow-k7m2x9.txt`).
 - Regeleindes staan vast op LF (`.gitattributes`): met CRLF kloppen de script-vingerafdrukken van de CSP niet.
+- Slogan: "The creative side of AI" (Rodneys keuze 11 december 2026, was "AI news without borders"): in de beschrijving, JSON-LD (`slogan`), het app-manifest en het deelplaatje `public/og-image.png` (de regel onder het logo; nieuw maken met een klein Swift-programma, daarna `?v=` ophogen). De titel voor Google houdt de zoekwoorden ("Creative AI news ...").
 - Wijzig je de titel, pas hem dan ook aan in `document.title` (render) en in og:title/twitter:title.
 - Controle: https://pagespeed.web.dev (SEO moet 100 blijven).
 

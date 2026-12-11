@@ -8,7 +8,7 @@
 export const SITE = "https://ainevia.com";
 const BRAND = "Ainevia";
 const HOME_TITLE = "Ainevia · Creative AI news, new models and tutorials";
-const HOME_DESC = "AI news without borders: new AI video, image, music and 3D models, tutorials and tips from AI creators, plus all other AI news. Free, in 19 languages.";
+const HOME_DESC = "The creative side of AI: new AI video, image, music and 3D models, tutorials and work by AI makers, plus all other AI news. Free, in 19 languages.";
 const MIN_ITEMS = 5;     // fewer matching stories than this: the page stays (no broken address when a tool is quiet for a while), but with noindex, not in the sitemap and not in the footer
 const LIST_N = 30;       // headlines in the HTML of each page
 const PD_DAYS = 14, PD_MAX = 300;   // stories given to the page script as data (enough for its first view and the tool box)
@@ -118,8 +118,8 @@ const fmtDate = (d, loc = "en-GB") => { const t = new Date(d); return isNaN(t) ?
 
 function headBlock(p) {
   const url = SITE + href(p);
-  const graph = [{ "@type": "WebSite", "@id": SITE + "/#website", name: BRAND, alternateName: "Ainevia: AI news without borders", url: SITE + "/", description: HOME_DESC, inLanguage: "en", publisher: { "@id": SITE + "/#org" } },
-    { "@type": "Organization", "@id": SITE + "/#org", name: BRAND, slogan: "AI news without borders", url: SITE + "/", logo: { "@type": "ImageObject", url: SITE + "/icon-512.png", width: 512, height: 512 } }];
+  const graph = [{ "@type": "WebSite", "@id": SITE + "/#website", name: BRAND, alternateName: "Ainevia: the creative side of AI", url: SITE + "/", description: HOME_DESC, inLanguage: "en", publisher: { "@id": SITE + "/#org" } },
+    { "@type": "Organization", "@id": SITE + "/#org", name: BRAND, slogan: "The creative side of AI", url: SITE + "/", logo: { "@type": "ImageObject", url: SITE + "/icon-512.png", width: 512, height: 512 } }];
   // makers' work as videos (Google can show them in video results): the newest on a maker's page, the Community and Showcases
   const vids = p.group === "maker" || p.path === "community" || p.path === "showcases" ? (p.items || []).filter((i) => ytOf(i.link) && okLink(i.img) && i.title && Date.parse(i.date)).slice(0, 20) : [];
   if (vids.length) graph.push({ "@type": "ItemList", "@id": url + "#videos", itemListElement: vids.map((i, n) => ({ "@type": "ListItem", position: n + 1, item: { "@type": "VideoObject", name: i.title.slice(0, 200), description: (i.text || i.title).slice(0, 300), thumbnailUrl: i.img, uploadDate: new Date(i.date).toISOString(), embedUrl: "https://www.youtube-nocookie.com/embed/" + ytOf(i.link), url: i.link, ...(i.m ? { creator: { "@type": "Person", name: String(i.source).replace(/ · YouTube$/, ""), url: SITE + "/@" + i.m } } : {}) } })) });
@@ -141,15 +141,15 @@ ${(p.alt || []).map(([l, u]) => `<link rel="alternate" hreflang="${l}" href="${u
 <meta property="og:description" content="${esc(p.desc)}">
 <meta property="og:url" content="${url}">
 ${pic ? `<meta property="og:image" content="${esc(pic)}">
-<meta property="og:image:alt" content="${esc(p.h)} on Ainevia">` : `<meta property="og:image" content="${SITE}/og-image.png?v=4">
+<meta property="og:image:alt" content="${esc(p.h)} on Ainevia">` : `<meta property="og:image" content="${SITE}/og-image.png?v=5">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Ainevia logo: AI news without borders">`}
+<meta property="og:image:alt" content="Ainevia logo: the creative side of AI">`}
 <meta property="og:locale" content="${p.hl?.og || "en_US"}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(p.title)}">
 <meta name="twitter:description" content="${esc(p.desc)}">
-<meta name="twitter:image" content="${pic ? esc(pic) : SITE + "/og-image.png?v=4"}">
+<meta name="twitter:image" content="${pic ? esc(pic) : SITE + "/og-image.png?v=5"}">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0b0c0f">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
