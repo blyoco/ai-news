@@ -482,5 +482,6 @@
  "comAll": "Ver los {n} creadores",
  "pickBy": "La elección de Rodney",
  "pickRead": "Leer",
- "pickWatch": "Ver"
+ "pickWatch": "Ver",
+ "searchH": "Resultados de «{q}»"
 }

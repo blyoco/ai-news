@@ -489,5 +489,6 @@
  "comAll": "Zobacz wszystkich twórców ({n})",
  "pickBy": "Wybór Rodneya",
  "pickRead": "Czytaj",
- "pickWatch": "Obejrzyj"
+ "pickWatch": "Obejrzyj",
+ "searchH": "Wyniki dla „{q}”"
 }

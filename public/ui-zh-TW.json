@@ -468,5 +468,6 @@
  "comAll": "查看全部 {n} 位創作者",
  "pickBy": "Rodney 推薦",
  "pickRead": "閱讀",
- "pickWatch": "觀看"
+ "pickWatch": "觀看",
+ "searchH": "「{q}」的結果"
 }

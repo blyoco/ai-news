@@ -475,5 +475,6 @@
  "comAll": "Bekijk alle {n} makers",
  "pickBy": "Rodneys keuze",
  "pickRead": "Lees het",
- "pickWatch": "Bekijk het"
+ "pickWatch": "Bekijk het",
+ "searchH": "Resultaten voor “{q}”"
 }

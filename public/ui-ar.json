@@ -503,5 +503,6 @@
  "comAll": "عرض كل الصنّاع ({n})",
  "pickBy": "اختيار رودني",
  "pickRead": "اقرأ",
- "pickWatch": "شاهد"
+ "pickWatch": "شاهد",
+ "searchH": "نتائج «{q}»"
 }
