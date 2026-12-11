@@ -16,6 +16,19 @@ const VIEW_MIN = 12;     // a page per topic opens on this week, or on this mont
 const TITLE_MAX = 60, DESC_MAX = 158;   // longer is cut off in the search results
 
 const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// the home page in Japanese, Korean and Chinese (/ja/, /ko/, /zh/): the headlines translated by the site's own translation (hl, server.mjs),
+// with words written by hand here (titles and descriptions are not translated on the fly). HL_MIN: fewer translated headlines than this = noindex, no hreflang
+const HL = {
+  ja: { l: "ja", hreflang: "ja", og: "ja_JP", title: "Ainevia · クリエイティブAIニュース、新モデルとチュートリアル", h: "Ainevia：クリエイティブAIの最新ニュース",
+    desc: "AI動画・画像・音楽・3Dの新しいモデル、クリエイターのチュートリアルやヒントを毎日まとめてお届けします。無料・登録不要、15分ごとに更新。" },
+  ko: { l: "ko", hreflang: "ko", og: "ko_KR", title: "Ainevia · 크리에이티브 AI 뉴스, 새 모델과 튜토리얼", h: "Ainevia: 크리에이티브 AI 최신 뉴스",
+    desc: "AI 영상, 이미지, 음악, 3D의 새 모델과 크리에이터의 튜토리얼과 팁을 한곳에서 확인하세요. 무료, 가입 불필요, 15분마다 업데이트." },
+  zh: { l: "zh-CN", hreflang: "zh-Hans", og: "zh_CN", title: "Ainevia · 创意AI资讯：新模型与教程", h: "Ainevia：创意AI最新资讯",
+    desc: "AI视频、图像、音乐和3D的新模型，以及创作者的教程与技巧，每天汇总在一起。免费，无需注册，每15分钟更新。" },
+};
+const HL_MIN = 10;
+export const hlKey = (i) => i.link + "#" + i.title.length + "#" + (i.text || "").length;   // as tk() in index.html
+
 export const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const okLink = (u) => /^https?:\/\//i.test(u || "");
 const ld = (o) => JSON.stringify(o).replace(/</g, "\\u003c");
@@ -101,7 +114,7 @@ const href = (p) => "/" + (p.path ? p.path + (p.group === "maker" ? "" : "/") : 
 const fit = (max, ...list) => list.find((s) => s.length <= max) || list[list.length - 1];
 const cap = (s) => s.replace(/^\w/, (c) => c.toUpperCase());
 
-const fmtDate = (d) => { const t = new Date(d); return isNaN(t) ? "" : t.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }); };
+const fmtDate = (d, loc = "en-GB") => { const t = new Date(d); return isNaN(t) ? "" : t.toLocaleDateString(loc, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }); };
 
 function headBlock(p) {
   const url = SITE + href(p);
@@ -113,11 +126,12 @@ function headBlock(p) {
   if (p.group === "maker") graph.push({ "@type": "ProfilePage", "@id": url + "#profile", url, name: p.h + " on Ainevia", mainEntity: { "@type": "Person", name: p.h, url, sameAs: ["https://www.youtube.com/" + p.path] } });
   // a maker's page shared on WhatsApp, Instagram or X: the picture of their newest video
   const pic = p.group === "maker" ? (p.items || []).find((i) => /^https:\/\/i\.ytimg\.com\//.test(i.img || ""))?.img : "";
-  if (p.path) graph.push({ "@type": p.body ? "WebPage" : "CollectionPage", "@id": url + "#page", name: p.h, url, description: p.desc, inLanguage: "en", isPartOf: { "@id": SITE + "/#website" } },
+  if (p.path) graph.push({ "@type": p.body ? "WebPage" : "CollectionPage", "@id": url + "#page", name: p.h, url, description: p.desc, inLanguage: p.hl?.hreflang || "en", isPartOf: { "@id": SITE + "/#website" } },
     { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: BRAND, item: SITE + "/" }, { "@type": "ListItem", position: 2, name: p.h, item: url }] });
   return `<title>${esc(p.title)}</title>
 <meta name="description" content="${esc(p.desc)}">
 ${p.file ? "" : `<link rel="canonical" href="${url}">`}
+${(p.alt || []).map(([l, u]) => `<link rel="alternate" hreflang="${l}" href="${u}">`).join("\n")}
 <meta name="robots" content="${p.thin ? "noindex, follow" : "index, follow, max-image-preview:large"}">
 <meta name="application-name" content="Ainevia">
 <meta name="apple-mobile-web-app-title" content="Ainevia">
@@ -131,7 +145,7 @@ ${pic ? `<meta property="og:image" content="${esc(pic)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Ainevia logo: AI news without borders">`}
-<meta property="og:locale" content="en_US">
+<meta property="og:locale" content="${p.hl?.og || "en_US"}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(p.title)}">
 <meta name="twitter:description" content="${esc(p.desc)}">
@@ -146,10 +160,10 @@ ${pic ? `<meta property="og:image" content="${esc(pic)}">
 }
 
 // the latest headlines as plain links (the page script replaces them with the normal cards right away)
-function listBlock(items) {
+function listBlock(items, loc) {
   const li = items.filter((i) => okLink(i.link) && i.title).slice(0, LIST_N).map((i) => {
     const d = new Date(i.date), iso = isNaN(d) ? "" : d.toISOString();
-    return `<li><a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title)}</a> <span>${esc(i.source || "")}${iso ? ` · <time datetime="${iso}">${esc(fmtDate(i.date))}</time>` : ""}</span></li>`;
+    return `<li><a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title)}</a> <span>${esc(i.source || "")}${iso ? ` · <time datetime="${iso}">${esc(fmtDate(i.date, loc))}</time>` : ""}</span></li>`;
   }).join("");
   return `<ol class="seo">${li}</ol>`;
 }
@@ -351,7 +365,8 @@ const scripts = (h) => [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) 
 
 // html: the finished home page (page() in server.mjs); news: { items, ... }; tools: public/tools.json; general: chatbot names
 // returns { pages: [{ path, html }], sitemap } with path "" for the home page
-export function buildSeo(html, news, tools, general, guides = []) {
+// hl: { "ja": { [hlKey]: [title, intro] }, "ko": ..., "zh-CN": ... } (server.mjs, hlTrans)
+export function buildSeo(html, news, tools, general, guides = [], hl = {}) {
   const items = [...(news.items || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const nSrc = new Set(items.map((i) => i.source)).size;
   // news in Chinese, Japanese or Korean (ol) is only on the AI Asia page
@@ -363,17 +378,29 @@ export function buildSeo(html, news, tools, general, guides = []) {
   }
   const browse = browseBlock(made.filter((p) => !p.thin));
   const home = { path: "", title: HOME_TITLE, desc: HOME_DESC, items: items.filter((i) => i.cr && !i.ol) };
+  // the home page in Japanese, Korean and Chinese: only the headlines that are translated (newest first)
+  const langs = Object.entries(HL).map(([path, c]) => {
+    const tr = hl[c.l] || {}, mine = home.items.filter((i) => Array.isArray(tr[hlKey(i)]));
+    return { path, hl: c, title: c.title, desc: c.desc, h: c.h, tr, items: mine.map((i) => ({ ...i, title: tr[hlKey(i)][0] })), thin: mine.length < HL_MIN };
+  });
+  // hreflang: the same list on the English home page and on each page in another language (only the ones with enough translated news)
+  const live = langs.filter((p) => !p.thin);
+  const alt = live.length ? [["en", SITE + "/"], ...live.map((p) => [p.hl.hreflang, SITE + "/" + p.path + "/"]), ["x-default", SITE + "/"]] : [];
+  home.alt = alt; for (const p of live) p.alt = alt;
   const out = [];
-  for (const p of [home, ...made]) {
+  for (const p of [home, ...langs, ...made]) {
     let h = between(html, "<!--SEO-->", "<!--/SEO-->", () => "\n" + headBlock(p) + "\n");
-    h = between(h, "<!--INTRO-->", "<!--/INTRO-->", () => p.path
+    if (p.hl) h = h.replace('<html lang="en">', () => `<html lang="${p.hl.hreflang}">`);
+    h = between(h, "<!--INTRO-->", "<!--/INTRO-->", () => p.hl ? `<h1 class="vh">${esc(p.h)}</h1>` : p.path
       ? `<div id="seoIntro" class="intro"><h1>${esc(p.h)}</h1><p>${esc(p.group === "maker" ? p.about.replace(/^m/, "M") : cap(p.about))} ${p.group === "maker" ? `The videos play from YouTube and belong to their maker. Share this page: <b>ainevia.com/${esc(p.path)}</b>. <a href="/submit/">Submit your own work</a>` : p.path === "community" ? "Every video or channel is approved by hand." : `Updated every 15 minutes from ${nSrc} sources.`}${p.official ? ` <a href="${esc(p.official)}" target="_blank" rel="noopener">Official ${esc(p.name)} site</a>` : ""}${p.path === "showcases" || p.path === "community" ? ` <a href="/submit/">Submit your own work</a>` : ""}</p>${p.group === "maker" ? madeWith(p, made) + shareCard(p) : p.path === "community" ? makerBlock(made) : p.group === "learn" ? guideBlock(guides) : p.group === "topic" && p.name === "Open source" ? openBlock(made, tools) : ""}${["maker", "community", "learn", "beginners"].includes(p.group) ? "" : alsoBlock(p, made)}</div>`
       : `<h1 class="vh">Ainevia: creative AI news, new models and tutorials</h1>`);
-    h = between(h, "<!--LIST-->", "<!--/LIST-->", () => listBlock(p.items));
+    h = between(h, "<!--LIST-->", "<!--/LIST-->", () => listBlock(p.items, p.hl?.l));
     h = between(h, "<!--BROWSE-->", "<!--/BROWSE-->", () => browse);
     // the page's own stories as data (type application/json is never run, so the CSP and the script check do not change)
     h = between(h, "<!--PD-->", "<!--/PD-->", () => {
       if (!p.path) return "";
+      // a page in another language: its translations as data, so the cards are in that language at once (index.html, loadTr)
+      if (p.hl) return `<script type="application/json" id="hl" data-l="${p.hl.l}">${JSON.stringify(Object.entries(p.tr)).replace(/</g, "\\u003c")}</script>`;
       const now = Date.parse(news.updated) || Date.now(), last = (days) => p.items.filter((i) => !days || Date.parse(i.date) >= now - days * 864e5);
       const view = p.group === "maker" || p.group === "community" || p.group === "beginners" ? 0 : p.group === "learn" ? 30 : [7, 30].find((d) => last(d).length >= VIEW_MIN) || 0;   // the time filter this page opens with (0 = any time; work of makers never disappears by age)
       const pd = last(view === 7 ? PD_DAYS : view).slice(0, PD_MAX);

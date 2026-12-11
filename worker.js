@@ -501,7 +501,7 @@ async function translateText(env, text, from, to) {
   } catch { return null; }
 }
 
-// POST {lang, items: [[title, intro], ...]} -> {tr: [[title, intro] | null (not yet, ask again) | 0 (never: not from the site, or already that language)]}
+// POST {lang, items: [[title, intro], ...], only?: true = make nothing new} -> {tr: [[title, intro] | null (not yet, ask again) | 0 (never: not from the site, or already that language)]}
 async function translate(request, env) {
   if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
   if (!env.TR) return json({ error: "translation is not set up" }, 503);
@@ -523,7 +523,7 @@ async function translate(request, env) {
   const done = new Map();
   let wait = false;
   if (ask.length) {
-    const store = trStore(env), { found, allowed, full } = await store.begin(lang, ask, TR_MAKE, ipOf(request));
+    const store = trStore(env), { found, allowed, full } = await store.begin(lang, ask, j?.only === true ? 0 : TR_MAKE, ipOf(request));   // only: what is already translated (the build of the pages in other languages)
     for (const [k, t, x] of found) done.set(k, [t, x]);
     wait = full;
     const todo = ask.filter((k) => !done.has(k)).slice(0, allowed);

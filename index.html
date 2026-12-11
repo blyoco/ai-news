@@ -510,7 +510,9 @@
 <script>
 const $ = (s) => document.querySelector(s);
 // a page per topic has a real path (/kling/, /video/): that is its filter, unless the # says otherwise; its title is the one in <title>
-const CANON = location.pathname.length > 1 ? new URL(document.querySelector("link[rel=canonical]")?.href || "/", location.href).pathname : "/", PAGE = CANON.split("/")[1].toLowerCase().replace(/[^a-z0-9@._-]/g, ""), PAGE_TITLE = document.title;
+const CANON = location.pathname.length > 1 ? new URL(document.querySelector("link[rel=canonical]")?.href || "/", location.href).pathname : "/";
+// the home page in another language (/ja/, /ko/, /zh/, seo.mjs): no filter of its own, but that language
+const HL_PAGE = { ja: "ja", ko: "ko", zh: "zh-CN" }[CANON.split("/")[1]] || "", PAGE = HL_PAGE ? "" : CANON.split("/")[1].toLowerCase().replace(/[^a-z0-9@._-]/g, ""), PAGE_TITLE = document.title;
 // the time filter a page per topic opens with: this week, or longer when there is little news (seo.mjs); ownPage: its own filter is on
 const PAGE_W = { 30: "30", 0: "0" }[document.querySelector("#pd")?.dataset.w] || "7"; let ownPage = false;
 const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -813,6 +815,8 @@ const LANGS = [["", "🌐 Original language"], ["nl", "Nederlands"], ["fr", "Fra
   ["tr", "Türkçe"], ["uk", "Українська"], ["ar", "العربية"], ["hi", "हिन्दी"], ["id", "Bahasa Indonesia"], ["ja", "日本語"], ["ko", "한국어"], ["zh-CN", "简体中文"], ["zh-TW", "繁體中文"], ["vi", "Tiếng Việt"], ["th", "ไทย"]];
 let lang = ""; try { lang = localStorage.getItem("lang") || ""; } catch {}
 if (!LANGS.some(([c]) => c === lang)) lang = "";
+// on a page in another language (/ja/): that language, unless you ever chose one yourself (also "Original language")
+try { if (HL_PAGE && localStorage.getItem("lang") === null) { lang = HL_PAGE; localStorage.setItem("lang", lang); } } catch { if (HL_PAGE && !lang) lang = HL_PAGE; }
 const isYT = (i) => !!(i.yt || / · YouTube$/.test(i.source || "") || /^https?:\/\/([\w-]+\.)*(youtube\.com|youtu\.be)\//i.test(i.link || ""));
 const WEB = /^https?:\/\//i;   // only real web links can be clicked (a "javascript:" link would be code)
 const linkOf = (i) => (!WEB.test(i.link || "") ? "#" : lang && !isYT(i) ? `https://translate.google.com/translate?sl=auto&tl=${lang}&hl=${lang}&u=${encodeURIComponent(i.link)}` : i.link);
@@ -883,6 +887,8 @@ const trKey = () => "tr2:" + trLang();
 function loadTr() {
   tr = new Map(); trFail = new Set(); trPause = 0;
   try { tr = new Map(JSON.parse(localStorage.getItem(trKey()) || "[]")); } catch {}
+  // a page in another language brings its translated headlines along (seo.mjs), so its cards are in that language at once
+  try { const e = $("#hl"); if (e && e.dataset.l === trLang()) for (const [k, v] of JSON.parse(e.textContent || "[]")) if (typeof k === "string" && Array.isArray(v) && !tr.has(k)) tr.set(k, [String(v[0]), String(v[1] || "")]); } catch {}
 }
 function saveTr() { try { localStorage.setItem(trKey(), JSON.stringify([...tr].slice(-600))); } catch {} }
 // a story is known by its link plus the length of its title and intro (two stories can share a link)
@@ -1517,7 +1523,7 @@ function render() {
   queueTr();   // also without a language: news in Chinese, Japanese or Korean is put into English
   // on a page per topic: its own title and intro while its own filter is on
   $("#seoIntro")?.toggleAttribute("hidden", !ownPage);
-  document.title = ownPage ? PAGE_TITLE : f.kind === BEG ? L("beginners") + " · Ainevia" : f.scope === ALL ? L("sAll") + " · Ainevia" : fav ? L("sFav") + " · Ainevia" : mf ? L("sMine") + " · Ainevia" : "Ainevia · Creative AI news, new models and tutorials";
+  document.title = ownPage ? PAGE_TITLE : f.kind === BEG ? L("beginners") + " · Ainevia" : f.scope === ALL ? L("sAll") + " · Ainevia" : fav ? L("sFav") + " · Ainevia" : mf ? L("sMine") + " · Ainevia" : HL_PAGE ? PAGE_TITLE : "Ainevia · Creative AI news, new models and tutorials";
 }
 
 const reset = () => { shown = 48; render(); window.scrollTo(0, 0); };

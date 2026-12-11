@@ -450,6 +450,33 @@ const securityHeaders = (html) => {
     + "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()\n  Cross-Origin-Opener-Policy: same-origin-allow-popups\n  Content-Security-Policy: " + csp + "\n";
 };
 
+// De pagina's in het Japans, Koreaans en Chinees (/ja/, /ko/, /zh/, seo.mjs): de koppen worden vertaald door de eigen vertaling
+// van de site (/api/translate, live), die elke vertaling 60 dagen bewaart. Eerst wat er al is (only: kost niets), dan per taal
+// hooguit HL_NEW nieuwe (de nieuwste eerst), zodat bezoekers genoeg overhouden van het dagelijkse maximum.
+// Een kop die de live site nog niet kent (nieuw in deze build) komt bij de volgende build.
+const HL_LANGS = ["ja", "ko", "zh-CN"], HL_NEW = 1, HL_POOL = 120;
+const hlKey = (i) => i.link + "#" + i.title.length + "#" + (i.text || "").length;   // as tk() in index.html
+async function hlAsk(lang, list, only) {
+  try {
+    const r = await fetch(SITE_URL + "/api/translate", { method: "POST", headers: { "User-Agent": UA, "content-type": "application/json" }, body: JSON.stringify({ lang, only, items: list.map((i) => [i.title, i.text || ""]) }), signal: AbortSignal.timeout(20000) });
+    const d = r.ok ? await r.json() : {};
+    return list.map((i, n) => { const x = d.tr?.[n]; return Array.isArray(x) && typeof x[0] === "string" && x[0] ? [x[0].slice(0, 600), String(x[1] || "").slice(0, 900)] : null; });
+  } catch { return list.map(() => null); }
+}
+async function hlTrans(items) {
+  const pool = items.filter((i) => i.cr && !i.ol && i.title && i.link).slice(0, HL_POOL), out = {};
+  for (const l of HL_LANGS) {
+    const now = {};
+    for (let n = 0; n < pool.length; n += 40) { const part = pool.slice(n, n + 40); (await hlAsk(l, part, true)).forEach((x, k) => { if (x) now[hlKey(part[k])] = x; }); }
+    const ask = pool.filter((i) => !now[hlKey(i)]).slice(0, HL_NEW);
+    if (ask.length) (await hlAsk(l, ask, false)).forEach((x, k) => { if (x) now[hlKey(ask[k])] = x; });
+    out[l] = now;
+  }
+  console.log("vertaalde koppen:", HL_LANGS.map((l) => l + " " + Object.keys(out[l]).length).join(", "));
+  return out;
+}
+const SITE_URL = "https://ainevia.com";
+
 // node server.mjs --build  ->  statische site in dist/ (voor Cloudflare)
 if (process.argv.includes("--build")) {
   await refresh();
@@ -484,7 +511,7 @@ if (process.argv.includes("--build")) {
   try {
     const tools = JSON.parse(fs.readFileSync(path.join(ROOT, "public", "tools.json"), "utf8"));
     const guides = JSON.parse(fs.readFileSync(path.join(ROOT, "guides.json"), "utf8"));   // gratis officiële uitleg per tool, voor /learn-ai-video/
-    const seo = buildSeo(html, cache, tools, [...GENERAL], guides);
+    const seo = buildSeo(html, cache, tools, [...GENERAL], guides, await hlTrans(cache.items));
     for (const p of seo.pages) {
       if (!p.path || p.file) { fs.writeFileSync(path.join(out, p.file || "index.html"), p.html); continue; }
       const dir = path.join(out, p.dir || p.path); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, "index.html"), p.html);
