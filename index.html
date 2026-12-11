@@ -464,9 +464,16 @@
   .ic:hover, #themeBtn:hover { border-color:var(--mute); } #themeBtn .lbl { display:none; }
   #favBtn.on svg { fill:#ff4d6d; stroke:#ff4d6d; }
   #wnBtn { display:none !important; }   /* what's new: the strip and the link at the bottom (one place, no button that pushes the menu around) */
-  #q { display:none; flex:1; min-width:0; max-width:560px; border-radius:999px; padding:9px 16px; }
-  .qopen #q, #q:not(:placeholder-shown) { display:block; }
-  .qopen .nav, header .row:has(#q:not(:placeholder-shown)) .nav { display:none; }
+  /* search (December 2026, Rodney's wish): on a computer the field slides out to the left of the magnifier and the menu stays; the magnifier searches, the cross closes it */
+  #q { display:none; flex:0 1 300px; min-width:0; max-width:300px; border-radius:999px; padding:9px 42px 9px 16px; margin-right:0; }
+  #q::-webkit-search-cancel-button { -webkit-appearance:none; display:none; }
+  .qopen #q, #q:not(:placeholder-shown) { display:block; animation:qin .25s ease-out; }
+  @keyframes qin { from { max-width:0; opacity:0; } to { max-width:300px; opacity:1; } }
+  #qX { display:none; flex:none; width:30px; height:30px; margin-left:-50px; margin-right:6px; padding:0; border:0; border-radius:999px; background:var(--raise); color:var(--mute); place-items:center; cursor:pointer; position:relative; z-index:1; }
+  .qopen .icons, header .row:has(#q:not(:placeholder-shown)) .icons { margin-left:0; }
+  #qX:hover { color:var(--text); } .qopen #qX, header .row:has(#q:not(:placeholder-shown)) #qX { display:grid; }
+  @media (min-width:861px) and (max-width:1150px) { #q { flex-basis:210px; } .nav { gap:16px; } }
+  @media (prefers-reduced-motion: reduce) { .qopen #q { animation:none; } }
   @media (max-width:860px) {
     header .row { flex-wrap:wrap; gap:8px 10px; padding:10px 0 0; }
     .nav { order:9; flex:0 0 100%; margin:0 0 10px; gap:2px; justify-content:space-between; background:var(--raise); border-radius:999px; padding:4px; }
@@ -474,7 +481,7 @@
     .nav a.on { background:var(--card); box-shadow:0 1px 3px rgba(0,0,0,.1); }
     .qopen .nav, header .row:has(#q:not(:placeholder-shown)) .nav { display:flex; }
     .qopen .brand, header .row:has(#q:not(:placeholder-shown)) .brand { display:none; }
-    #q { max-width:none; font-size:16px; }
+    #q { max-width:none; flex:1 1 0; font-size:16px; } @keyframes qin { from { opacity:0; } to { opacity:1; } }
     .ic, #themeBtn { width:38px; height:38px; }
   }
   @media (max-width:400px) { .nav { gap:0; } .nav a { padding:7px 6px; font-size:13px; letter-spacing:-.01em; } }
@@ -557,7 +564,7 @@
   <div class="row">
     <div class="brand"><a class="logo" href="/"><span class="vh">Ainevia</span><svg viewBox="61 226 1869 236" fill="currentColor" aria-hidden="true" focusable="false"><defs><filter id="slim" x="-2%" y="-5%" width="104%" height="110%"><feMorphology operator="erode" radius="9"/></filter></defs><path class="dv" d="M741 226H746V462H741Z"/><g filter="url(#slim)"><path d="M220 227H285L345 327 310 386 249 283 136 461H61ZM319 227H401L360 296ZM436 227H496L356 461H291ZM525 227H587L719 461H651L554.5 287.4 452 461H383Z"/><path fill="#e96b22" d="M250 352 281 396 235 461H171Z"/><path class="nm" transform="translate(0 36.5)" d="M777 381 870 234H895L988 381H945L882.5 287 824 381ZM1067 234H1084L1206 325.5V234H1244V381H1223L1105 293V381H1067ZM1272 235H1418V265H1272ZM1272 292H1416V321H1272ZM1272 349H1418V380H1272ZM1432 235H1477L1541 337 1606 235H1650L1558 381H1524ZM1665 235H1702V380H1665ZM1719 381 1812 234H1837L1930 381H1887L1824.5 287 1766 381Z"/><path class="nm" transform="translate(0 36.5)" fill="#e96b22" d="M1003 234H1040V381H1003Z"/></g></svg></a></div>
     <nav id="nav" class="nav" aria-label="Ainevia"><a href="/" data-nav="creative" id="navCr" aria-label="Creative">Crea<span class="ci" aria-hidden="true">i</span>tive</a><a href="/beginners/" data-i="navMake">Make</a><a href="/community/" data-i="community">Community</a><a href="/all-ai-news/" data-nav="all-ai-news" data-i="navNews">AI News</a><a href="/#my-feed" data-nav="my-feed" class="nmine">★ <span data-i="sMine">My feed</span></a></nav>
-    <input id="q" type="search" enterkeyhint="search" placeholder="Search a tool, model or technique" aria-label="Search" data-ip="search" data-ia="searchLabel">
+    <input id="q" type="search" enterkeyhint="search" placeholder="Search a tool, model or technique" aria-label="Search" data-ip="search" data-ia="searchLabel"><button id="qX" type="button" aria-label="Close" data-ia="close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <span class="icons"><button id="qBtn" class="ic" type="button" aria-label="Search" data-ia="searchLabel" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button id="favBtn" class="ic" type="button" data-scope="favorites" aria-label="Favorites" data-ia="sFav"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20.5s-7.3-4.4-9.3-8.9C1.2 8.2 3.3 4.5 7 4.5c2.1 0 3.9 1.1 5 2.8 1.1-1.7 2.9-2.8 5-2.8 3.7 0 5.8 3.7 4.3 7.1-2 4.5-9.3 8.9-9.3 8.9z"/></svg></button><button id="themeBtn" class="ic" type="button"></button></span>
     <button id="wnBtn" type="button" aria-haspopup="dialog" hidden></button>
   </div>
@@ -1945,10 +1952,12 @@ $("#when").onchange = () => { writeHash(); reset(); };
 let preQ = null;
 $("#q").oninput = () => {
   const v = $("#q").value.trim();
-  if (v && !preQ && f.scope !== FAV) { preQ = { f: { ...f }, when: $("#when").value }; f = blank(ALL); $("#when").value = "0"; writeHash(); }
-  else if (!v && preQ) { f = preQ.f; $("#when").value = preQ.when; preQ = null; writeHash(); }
+  if (v && !preQ && f.scope !== FAV) { preQ = { f: { ...f }, when: $("#when").value, y: scrollY }; f = blank(ALL); $("#when").value = "0"; writeHash(); }
+  else if (!v && preQ) { const y = preQ.y; f = preQ.f; $("#when").value = preQ.when; preQ = null; writeHash(); save(); shown = 48; render(); scrollTo(0, y); return; }   // back where you were, at the same place on the page
   save(); reset();
 };
+// the cross: empty the field and close it; the page stays where it was
+$("#qX").onclick = () => { const q = $("#q"); if (q.value) { q.value = ""; q.dispatchEvent(new Event("input")); } $("#qBtn").classList.remove("go"); qOpen(false); q.blur(); };
 // phone: the search key closes the keyboard, so you see what was found
 $("#q").onkeydown = (e) => { if (e.key === "Enter" && matchMedia("(pointer:coarse)").matches) e.target.blur(); };
 document.querySelector(".view").onclick = (e) => { const b = e.target.closest("button"); if (b) { view = b.dataset.v; try { localStorage.setItem("view2", view); } catch {} render(); } };
