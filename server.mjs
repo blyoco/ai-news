@@ -8,6 +8,7 @@ import crypto from "node:crypto";
 import path from "node:path";
 import { buildSeo, slug } from "./seo.mjs";
 import { AI, CR, GEN, T, loadFeeds } from "./feeds.mjs";
+import { ARCH_CHECK, mergeArchive, toCheck, applyChecks, tooSmall, slim } from "./archive.mjs";
 
 const PORT = 3333, ROOT = import.meta.dirname, CACHE_MIN = 15;
 // de bronnen: versleuteld in feeds.enc, uitleg in feeds.mjs
@@ -336,6 +337,9 @@ function submitted(text) {
 const CACHE_FILE = path.join(ROOT, "cache.json");
 let cache = null, cacheAt = 0, busy = null, chanIds = null;
 try { cache = JSON.parse(fs.readFileSync(CACHE_FILE, "utf8")); cacheAt = Date.parse(cache.updated); } catch {}
+// the video archive of the previous build (archive.mjs) rides along in cache.json; it never goes into news.json
+const OLD_ARCH = Array.isArray(cache?.arch) ? { at: cache.archAt || "", items: cache.arch } : null;
+if (cache) { delete cache.arch; delete cache.archAt; }
 async function load() {
   const t0 = Date.now(), status = [];
   // per site na elkaar (anders krijg je "te veel verzoeken"), verschillende sites tegelijk
@@ -477,9 +481,54 @@ async function hlTrans(items) {
 }
 const SITE_URL = "https://ainevia.com";
 
+// ---- Het archief van video's (archive.mjs): elke video blijft een jaar op de site, ook als YouTube hem niet meer meestuurt ----
+// Het vorige archief: het nieuwste van de live site (archive.json) en de kopie in cache.json (GitHub bewaart die tussen de bouwrondes).
+// Lukt geen van beide, dan is dat "onbekend", niet "leeg": alleen de allereerste keer (de live news.json kent nog geen archief) mag het leeg beginnen.
+async function prevArchive() {
+  let live = null;
+  try {
+    const r = await fetch(SITE_URL + "/archive.json", { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(60000) });
+    if (r.ok) { const d = await r.json(); if (Array.isArray(d.items)) live = { at: String(d.at || ""), items: d.items }; }
+  } catch (e) { console.error("archief: live niet opgehaald:", e.message); }
+  const best = [live, OLD_ARCH].filter(Boolean).sort((a, b) => b.at.localeCompare(a.at))[0];
+  if (best) return best;
+  try {
+    const r = await fetch(SITE_URL + "/news.json", { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(30000) });
+    if (r.ok && !(await r.json()).ar) return { at: "", items: [], first: true };
+  } catch {}
+  return null;
+}
+// what YouTube says about one video: its public oEmbed answer (404 = deleted, 401/403 = private or not playable elsewhere)
+async function ytState(id) {
+  try {
+    const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id), { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(8000) });
+    return r.ok ? "ok" : [401, 403, 404].includes(r.status) ? "gone" : "?";
+  } catch { return "?"; }
+}
+async function buildArchive(items) {
+  const prev = await prevArchive();
+  if (!prev) throw new Error("archief: het vorige archief is niet te lezen; deze ronde gaat niet live, zodat er niets verloren gaat");
+  // which channels are still on the site: a YouTube line in the source list, or a maker Rodney approved (if that list can't be read, all makers stay)
+  const ytSrc = new Set(FEEDS.filter((f) => f[0].startsWith("YT ")).map((f) => f[0].slice(3) + " · YouTube"));
+  let makers = null;
+  try { makers = new Set(JSON.parse(await get(SUBMITTED)).items.map((i) => makerKey(i.handle, String(i.author)))); } catch { console.error("archief: makerslijst niet gelezen, makers blijven staan"); }
+  const keep = (r) => ytSrc.has(r.source) || (!!r.m && (!makers || makers.has(r.m)));
+  const now = Date.now(), merged = mergeArchive(prev.items, items, keep, now);
+  const cur = new Set(items.filter((i) => i.yt).map((i) => slim(i)?.id).filter(Boolean)), res = {}, ask = toCheck(merged, cur, ARCH_CHECK, now);
+  for (let n = 0; n < ask.length; n += 6) await Promise.all(ask.slice(n, n + 6).map(async (r) => { res[r.id] = await ytState(r.id); }));
+  const checked = applyChecks(merged, res, now);
+  if (tooSmall(prev.items.length, checked.items.length)) {
+    console.error(`archief: van ${prev.items.length} naar ${checked.items.length} video's is te veel ineens; het vorige archief blijft staan`);
+    return { at: prev.at, items: prev.items };
+  }
+  console.log(`archief: ${checked.items.length} video's (was ${prev.items.length}${prev.first ? ", eerste keer" : ""}); ${ask.length} nagekeken bij YouTube, ${checked.gone} weg of privé${checked.skipped ? " (genegeerd: te veel ineens)" : ""}`);
+  return { at: new Date(now).toISOString(), items: checked.items };
+}
+
 // node server.mjs --build  ->  statische site in dist/ (voor Cloudflare)
 if (process.argv.includes("--build")) {
   await refresh();
+  const arch = await buildArchive(cache.items);
   // de bronnenlijst blijft van ons: bij elk bericht staan de naam en de link van de maker, maar de lijst met feeds gaat niet mee naar de site
   cache.items = cache.items.map(({ feed, ...i }) => (feed === "Submitted" ? { ...i, feed } : i));
   const out = path.join(ROOT, "dist"); fs.mkdirSync(path.join(out, "steps"), { recursive: true });
@@ -493,7 +542,9 @@ if (process.argv.includes("--build")) {
     return { ...i, st: 1 };
   });
   const { status, ...pub } = cache;
-  fs.writeFileSync(path.join(out, "news.json"), JSON.stringify({ ...pub, v: pageVersion() }));
+  fs.writeFileSync(path.join(out, "news.json"), JSON.stringify({ ...pub, ar: arch.items.length, v: pageVersion() }));
+  fs.writeFileSync(path.join(out, "archive.json"), JSON.stringify({ at: arch.at, items: arch.items }));
+  fs.writeFileSync(CACHE_FILE, JSON.stringify({ ...cache, arch: arch.items, archAt: arch.at }));
   fs.writeFileSync(path.join(out, "today.json"), JSON.stringify(todayFile()));
   fs.writeFileSync(path.join(out, "launches.json"), JSON.stringify(launchesFile()));
   // vingerafdruk van elke kop + intro (met " nl" voor Nederlandse bronnen): de Worker vertaalt alleen tekst die echt van de site komt
@@ -501,7 +552,7 @@ if (process.argv.includes("--build")) {
   // also the steps under the videos and the words explained in the player (public/glossary.json): those may be translated too
   const gloss = Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, "public", "glossary.json"), "utf8"))).map(([, e]) => e);
   const upd = JSON.parse(fs.readFileSync(path.join(ROOT, "public", "updates.json"), "utf8")).map(([, , title, text]) => ({ title, text }));
-  fs.writeFileSync(path.join(out, "tk.txt"), "\n" + [...cache.items.filter((i) => !i.orig), ...[...stepText, ...gloss].map((title) => ({ title })), ...upd].map(fp).join("\n") + "\n");
+  fs.writeFileSync(path.join(out, "tk.txt"), "\n" + [...cache.items.filter((i) => !i.orig), ...arch.items.filter((i) => !i.orig), ...[...stepText, ...gloss].map((title) => ({ title })), ...upd].map(fp).join("\n") + "\n");
   const html = page();
   fs.writeFileSync(path.join(out, "index.html"), html);
   // vaste bestanden: de service worker (meldingen), het app-manifest en de pictogrammen
@@ -520,7 +571,7 @@ if (process.argv.includes("--build")) {
     console.log("seo:", seo.pages.filter((p) => p.path && !p.thin && !p.text).length, "pagina's per onderwerp in de sitemap,", seo.pages.filter((p) => p.thin && !p.text).length, "met te weinig nieuws (noindex)");
   } catch (e) { console.error("seo overgeslagen:", e); }
   // de pagina zelf altijd even nagaan bij de server (dan zie je na een update meteen de nieuwe versie); het nieuws mag 5 minuten bewaard worden, de letters een week
-  fs.writeFileSync(path.join(out, "_headers"), securityHeaders(html) + "/news.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/steps/*\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/glossary.json\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/today.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/launches.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/tk.txt\n  X-Robots-Tag: noindex\n/\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/font-*\n  Cache-Control: public, max-age=604800\n");
+  fs.writeFileSync(path.join(out, "_headers"), securityHeaders(html) + "/news.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/steps/*\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/glossary.json\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/today.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/archive.json\n  Cache-Control: public, max-age=600\n  X-Robots-Tag: noindex\n/launches.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/tk.txt\n  X-Robots-Tag: noindex\n/\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/font-*\n  Cache-Control: public, max-age=604800\n");
   console.log("dist/ klaar:", cache.count, "berichten"); process.exit(0);
 }
 

@@ -1336,6 +1336,26 @@ const mineName = (key) => { if (key[0] === "z") return "🔎 " + key.slice(2); c
 // news in Chinese, Japanese or Korean (ol) only under AI Asia (and in your favorites)
 const ms = (i) => (i.ol && f.topic !== "asia" && f.scope !== FAV ? false : f.scope === "creative" ? isCr(i) : f.scope === MINE ? matchMine(i) : true);
 
+// the video archive (archive.json; archive.mjs on the server): videos the YouTube feeds no longer list (they give only the newest 15), kept for a year.
+// Loaded only when it can matter: further back than this week, a search, a maker, Community, Beginners or Learn AI video. Once loaded, it is
+// added to the news again after every load(); a failed fetch is not tried again in this visit.
+let arch = null, archLoading = false;
+const archItem = (a) => ({ ...a, link: "https://www.youtube.com/" + (a.s ? "shorts/" : "watch?v=") + a.id, img: `https://i.ytimg.com/vi/${a.id}/hqdefault.jpg`, yt: true, text: typeof a.text === "string" ? a.text : "",
+  crafts: Array.isArray(a.crafts) ? a.crafts : [], tools: Array.isArray(a.tools) ? a.tools : [], topics: Array.isArray(a.topics) ? a.topics : [] });
+function mergeArch() {
+  if (!arch?.length || !data || data.partial || data.arched) return;
+  const have = new Set(data.items.map((i) => i.link)), add = arch.filter((i) => !have.has(i.link));
+  data.items = data.items.concat(add).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  data.arched = true; data.begN = null;
+}
+async function needArch() {
+  if (arch || archLoading) return;
+  archLoading = true;
+  try { const d = await (await fetch("/archive.json")).json(); arch = (Array.isArray(d.items) ? d.items : []).filter((a) => a && /^[\w-]{11}$/.test(a.id) && typeof a.title === "string" && typeof a.date === "string").map(archItem); }
+  catch { arch = []; }
+  archLoading = false;
+  if (arch.length) { mergeArch(); render(); }
+}
 async function load(q = "") {
   try { data = await (await fetch("/news.json" + q, { cache: "no-cache" })).json(); } catch { if (!data) $("#info").textContent = L("loadFail"); return; }
   // a newer version of the site is out and this browser showed an old copy of the page: load the new one (once)
@@ -1343,6 +1363,7 @@ async function load(q = "") {
     let done = ""; try { done = sessionStorage.getItem("reloadedFor") || ""; } catch {}
     if (done !== data.v) { try { sessionStorage.setItem("reloadedFor", data.v); } catch {} location.reload(); return; }
   }
+  mergeArch();
   render();
   if (ownTerms().length) refreshOwn();
   if (data.busy) load("?wait");          // local server is fetching new stories: update when done
@@ -1441,6 +1462,7 @@ function render() {
   $("#hello")?.toggleAttribute("hidden", !plain); paintSpot(plain);
   const q = $("#q").value.trim().toLowerCase(), days = +$("#when").value, fav = f.scope === FAV;
   const okTime = (i) => !days || (i.date && Date.now() - new Date(i.date) < days * 864e5);
+  if (!arch && (!days || days > 7 || q || f.maker || f.kind === BEG || f.kind === LEARN)) needArch();   // older videos only when they can show up
   const words = q.split(/\s+/), hasAll = (t) => words.every((w) => t.includes(w));   // every word you type, in any order
   const okSrcQ = (i) => (!q || hasAll((i.title + " " + i.text + " " + (lang && trOf(i) ? T(i) + " " + X(i) + " " : "") + i.source + " " + toolsOf(i).join(" ") + " " + topicsOf(i).join(" ")).toLowerCase()));
   // favorites: everything you saved, however old (the time filter does not apply)
