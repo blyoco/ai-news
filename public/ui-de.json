@@ -472,5 +472,8 @@
  "sty_product-video": "Produktvideo",
  "comH": "Von Kreativen gemacht, mit KI",
  "comP": "Musik, Filme und Animationen von Menschen, die mit KI gestalten und ihre Arbeit hier teilen. Jeder Kanal wird von Hand freigegeben.",
- "comAll": "Alle {n} Kreativen ansehen"
+ "comAll": "Alle {n} Kreativen ansehen",
+ "pickBy": "Rodneys Tipp",
+ "pickRead": "Lesen",
+ "pickWatch": "Ansehen"
 }

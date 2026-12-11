@@ -479,5 +479,8 @@
  "sty_product-video": "Vídeo de producto",
  "comH": "Hecho por creadores, con IA",
  "comP": "Música, películas y animaciones de personas que crean con IA y comparten su trabajo aquí. Cada canal se aprueba a mano.",
- "comAll": "Ver los {n} creadores"
+ "comAll": "Ver los {n} creadores",
+ "pickBy": "La elección de Rodney",
+ "pickRead": "Leer",
+ "pickWatch": "Ver"
 }

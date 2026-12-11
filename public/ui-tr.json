@@ -472,5 +472,8 @@
  "sty_product-video": "Ürün videosu",
  "comH": "Üreticilerin elinden, yapay zekâyla",
  "comP": "Yapay zekâyla üreten ve işlerini burada paylaşan kişilerden müzik, film ve animasyonlar. Her kanal elle onaylanır.",
- "comAll": "{n} üreticinin hepsini gör"
+ "comAll": "{n} üreticinin hepsini gör",
+ "pickBy": "Rodney'nin seçimi",
+ "pickRead": "Oku",
+ "pickWatch": "İzle"
 }

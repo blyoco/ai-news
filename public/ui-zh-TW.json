@@ -465,5 +465,8 @@
  "sty_product-video": "產品影片",
  "comH": "創作者用 AI 做的作品",
  "comP": "用 AI 創作的人在這裡分享的音樂、影片和動畫。每個頻道都經過人工審核。",
- "comAll": "查看全部 {n} 位創作者"
+ "comAll": "查看全部 {n} 位創作者",
+ "pickBy": "Rodney 推薦",
+ "pickRead": "閱讀",
+ "pickWatch": "觀看"
 }

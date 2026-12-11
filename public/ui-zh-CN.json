@@ -465,5 +465,8 @@
  "sty_product-video": "产品视频",
  "comH": "创作者用 AI 做的作品",
  "comP": "用 AI 创作的人在这里分享的音乐、影片和动画。每个频道都经过人工审核。",
- "comAll": "查看全部 {n} 位创作者"
+ "comAll": "查看全部 {n} 位创作者",
+ "pickBy": "Rodney 推荐",
+ "pickRead": "阅读",
+ "pickWatch": "观看"
 }

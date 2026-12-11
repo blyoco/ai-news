@@ -472,5 +472,8 @@
  "sty_product-video": "Productvideo",
  "comH": "Gemaakt door makers, met AI",
  "comP": "Muziek, films en animaties van mensen die met AI maken en hun werk hier delen. Elk kanaal wordt met de hand goedgekeurd.",
- "comAll": "Bekijk alle {n} makers"
+ "comAll": "Bekijk alle {n} makers",
+ "pickBy": "Rodneys keuze",
+ "pickRead": "Lees het",
+ "pickWatch": "Bekijk het"
 }
