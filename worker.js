@@ -595,6 +595,8 @@ async function lookUp(q) {
     if (!r.ok) throw new Error("HTTP " + r.status);
     return (await r.text()).slice(0, 800000);
   };
+  // the site is about AI: a search for "consistent" looks up "consistent AI", so no news about blood tests comes back
+  if (!/\b(ai|a\.i\.|artificial intelligence|gpt|llm)\b/i.test(q)) q += " AI";
   let items = null;
   try { items = readFeed(await get(`https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss&setmkt=en-US&setlang=en&qft=sortbydate%3d%221%22`), false); } catch {}
   if (!items?.length) try { items = readFeed(await get(`https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=en-US&gl=US&ceid=US:en`), true); } catch {}
