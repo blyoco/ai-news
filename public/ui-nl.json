@@ -436,5 +436,9 @@
  "inShow": "Laat het zien",
  "inNewP": "De nieuwste creatieve AI-tools, updates, tutorials en tips.",
  "inMakeP": "Hulp stap voor stap en tutorials voor video, muziek, beeld en 3D.",
- "inShowP": "Bekijk wat makers met AI maken, en deel je eigen werk."
+ "inShowP": "Bekijk wat makers met AI maken, en deel je eigen werk.",
+ "spotH": "Uit de community",
+ "spotAll": "Alle makers",
+ "spotLab": "Uitgelicht",
+ "spotBy": "door {name}"
 }

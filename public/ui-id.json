@@ -429,5 +429,9 @@
  "inShow": "Tunjukkan",
  "inNewP": "Alat, pembaruan, tutorial, dan tips AI kreatif terbaru.",
  "inMakeP": "Bantuan langkah demi langkah dan tutorial untuk video, musik, gambar, dan 3D.",
- "inShowP": "Lihat karya para kreator dengan AI, dan bagikan karyamu sendiri."
+ "inShowP": "Lihat karya para kreator dengan AI, dan bagikan karyamu sendiri.",
+ "spotH": "Sorotan komunitas",
+ "spotAll": "Semua kreator",
+ "spotLab": "Sorotan",
+ "spotBy": "oleh {name}"
 }

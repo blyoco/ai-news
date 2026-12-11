@@ -443,5 +443,9 @@
  "inShow": "Mostralo",
  "inNewP": "Gli strumenti, gli aggiornamenti, i tutorial e i consigli più recenti di IA creativa.",
  "inMakeP": "Aiuto passo dopo passo e tutorial per video, musica, immagini e 3D.",
- "inShowP": "Guarda cosa creano gli autori con l'IA e condividi il tuo lavoro."
+ "inShowP": "Guarda cosa creano gli autori con l'IA e condividi il tuo lavoro.",
+ "spotH": "In evidenza dalla community",
+ "spotAll": "Tutti gli autori",
+ "spotLab": "In evidenza",
+ "spotBy": "di {name}"
 }

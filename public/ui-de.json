@@ -436,5 +436,9 @@
  "inShow": "Zeig es",
  "inNewP": "Die neuesten kreativen KI-Tools, Updates, Tutorials und Tipps.",
  "inMakeP": "Hilfe Schritt für Schritt und Tutorials für Video, Musik, Bilder und 3D.",
- "inShowP": "Sieh, was Kreative mit KI machen, und teile deine eigenen Werke."
+ "inShowP": "Sieh, was Kreative mit KI machen, und teile deine eigenen Werke.",
+ "spotH": "Aus der Community",
+ "spotAll": "Alle Kreativen",
+ "spotLab": "Im Rampenlicht",
+ "spotBy": "von {name}"
 }

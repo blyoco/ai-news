@@ -436,5 +436,9 @@
  "inShow": "Göster",
  "inNewP": "En yeni yaratıcı yapay zekâ araçları, güncellemeler, eğitimler ve ipuçları.",
  "inMakeP": "Video, müzik, görsel ve 3D için adım adım yardım ve eğitimler.",
- "inShowP": "Yapımcıların yapay zekâyla neler yaptığını gör, kendi işini paylaş."
+ "inShowP": "Yapımcıların yapay zekâyla neler yaptığını gör, kendi işini paylaş.",
+ "spotH": "Topluluktan öne çıkanlar",
+ "spotAll": "Tüm yapımcılar",
+ "spotLab": "Öne çıkan",
+ "spotBy": "{name}"
 }

@@ -450,5 +450,9 @@
  "inShow": "Pokaż to",
  "inNewP": "Najnowsze kreatywne narzędzia AI, aktualizacje, poradniki i wskazówki.",
  "inMakeP": "Pomoc krok po kroku i poradniki do wideo, muzyki, obrazów i 3D.",
- "inShowP": "Zobacz, co twórcy robią z AI, i podziel się własną pracą."
+ "inShowP": "Zobacz, co twórcy robią z AI, i podziel się własną pracą.",
+ "spotH": "Wyróżnione ze społeczności",
+ "spotAll": "Wszyscy twórcy",
+ "spotLab": "Wyróżnione",
+ "spotBy": "autor: {name}"
 }
