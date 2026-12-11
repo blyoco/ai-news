@@ -457,7 +457,7 @@
   .nav { display:flex; gap:22px; margin:0 auto; min-width:0; overflow-x:auto; scrollbar-width:none; } .nav::-webkit-scrollbar { display:none; }
   .nav a { flex:none; color:var(--mute); text-decoration:none; font-size:15.5px; font-weight:500; padding:6px 0; white-space:nowrap; }
   .nav a:hover { color:var(--text); } .nav a.on { color:var(--text); font-weight:650; box-shadow:inset 0 -2px 0 #e96b22; }
-  .nav .nmine { color:#e96b22; } .nav .nmine.on { color:#e96b22; }
+  .nav .nmine, .ci { color:#e96b22; } .nav .nmine.on { color:#e96b22; }
   .icons { display:flex; gap:8px; flex:none; margin-left:auto; }
   .ic, #themeBtn { width:40px; height:40px; padding:0; border-radius:999px; display:inline-grid; place-items:center; flex:none; border:1px solid var(--line); background:var(--card); color:var(--text); }
   .ic:hover, #themeBtn:hover { border-color:var(--mute); } #themeBtn .lbl { display:none; }
@@ -504,7 +504,7 @@
 <header><div class="wrap">
   <div class="row">
     <div class="brand"><a class="logo" href="/"><span class="vh">Ainevia</span><svg viewBox="61 226 1869 236" fill="currentColor" aria-hidden="true" focusable="false"><defs><filter id="slim" x="-2%" y="-5%" width="104%" height="110%"><feMorphology operator="erode" radius="9"/></filter></defs><path class="dv" d="M741 226H746V462H741Z"/><g filter="url(#slim)"><path d="M220 227H285L345 327 310 386 249 283 136 461H61ZM319 227H401L360 296ZM436 227H496L356 461H291ZM525 227H587L719 461H651L554.5 287.4 452 461H383Z"/><path fill="#e96b22" d="M250 352 281 396 235 461H171Z"/><path class="nm" transform="translate(0 36.5)" d="M777 381 870 234H895L988 381H945L882.5 287 824 381ZM1067 234H1084L1206 325.5V234H1244V381H1223L1105 293V381H1067ZM1272 235H1418V265H1272ZM1272 292H1416V321H1272ZM1272 349H1418V380H1272ZM1432 235H1477L1541 337 1606 235H1650L1558 381H1524ZM1665 235H1702V380H1665ZM1719 381 1812 234H1837L1930 381H1887L1824.5 287 1766 381Z"/><path class="nm" transform="translate(0 36.5)" fill="#e96b22" d="M1003 234H1040V381H1003Z"/></g></svg></a></div>
-    <nav id="nav" class="nav" aria-label="Ainevia"><a href="/" data-nav="creative" data-i="sCreative">Creative</a><a href="/beginners/" data-i="navMake">Make</a><a href="/community/" data-i="community">Community</a><a href="/all-ai-news/" data-nav="all-ai-news" data-i="navNews">AI News</a><a href="/#my-feed" data-nav="my-feed" class="nmine">★ <span data-i="sMine">My feed</span></a></nav>
+    <nav id="nav" class="nav" aria-label="Ainevia"><a href="/" data-nav="creative" id="navCr" aria-label="Creative">Crea<span class="ci" aria-hidden="true">i</span>tive</a><a href="/beginners/" data-i="navMake">Make</a><a href="/community/" data-i="community">Community</a><a href="/all-ai-news/" data-nav="all-ai-news" data-i="navNews">AI News</a><a href="/#my-feed" data-nav="my-feed" class="nmine">★ <span data-i="sMine">My feed</span></a></nav>
     <input id="q" type="search" enterkeyhint="search" placeholder="Search a tool, model or technique" aria-label="Search" data-ip="search" data-ia="searchLabel">
     <span class="icons"><button id="qBtn" class="ic" type="button" aria-label="Search" data-ia="searchLabel" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button id="favBtn" class="ic" type="button" data-scope="favorites" aria-label="Favorites" data-ia="sFav"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20.5s-7.3-4.4-9.3-8.9C1.2 8.2 3.3 4.5 7 4.5c2.1 0 3.9 1.1 5 2.8 1.1-1.7 2.9-2.8 5-2.8 3.7 0 5.8 3.7 4.3 7.1-2 4.5-9.3 8.9-9.3 8.9z"/></svg></button><button id="themeBtn" class="ic" type="button"></button></span>
     <button id="wnBtn" type="button" aria-haspopup="dialog" hidden></button>
@@ -1535,6 +1535,8 @@ function render() {
   // the menu at the top: Creative · Make · Community · AI News · My feed (Favorites is the heart); the heading above the stories says where you are
   const part = com ? "community" : f.kind === BEG || f.kind === LEARN ? "make" : fav ? "" : f.scope === MINE ? MINE : f.scope === ALL ? ALL : "creative";
   document.querySelectorAll("#nav a").forEach((a) => { const on = a.dataset.nav ? a.dataset.nav === part : a.getAttribute("href") === "/community/" ? part === "community" : part === "make"; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
+  // "Creaitive": in English an extra orange i next to the a, so you read AI in it (like the orange I in the logo; Rodney's idea). Screen readers and other languages get the plain word
+  { const c = L("sCreative"), a = $("#navCr"); a.setAttribute("aria-label", c); if (a.dataset.c !== c) { a.dataset.c = c; a.innerHTML = c === "Creative" ? 'Crea<span class="ci" aria-hidden="true">i</span>tive' : esc(c); } }
   $("#favBtn").classList.toggle("on", fav); $("#favBtn").setAttribute("aria-pressed", fav);
   const fhT = part === ALL ? L("navNews") : part === MINE ? L("sMine") : fav ? L("sFav") : part === "creative" ? L("fhCreative") : "";
   $("#fhT").textContent = ownPage && $("#seoIntro") ? "" : fhT;

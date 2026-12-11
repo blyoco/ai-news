@@ -316,7 +316,7 @@ ${theme}
   body { margin:0; background:var(--bg); color:var(--body); font:16px/1.6 "Familjen Grotesk", system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
   .wrap { max-width:1760px; margin:0 auto; padding:0 20px; } header { border-bottom:1px solid var(--line); padding:14px 0; } main { padding:18px 0 30px; }   /* as wide as the site itself */
   header .wrap { display:flex; flex-wrap:wrap; align-items:center; gap:8px 28px; } header nav { display:flex; gap:20px; } header nav a { color:var(--body); text-decoration:none; font-weight:600; font-size:15px; padding:4px 0; } header nav a:hover { color:var(--text); text-decoration:underline; }
-  header nav .mf { color:#e96b22; }
+  header nav .mf, header nav .ci { color:#e96b22; }
   @media (max-width:700px) { header nav { flex:0 0 100%; gap:18px; overflow-x:auto; scrollbar-width:none; } header nav a { flex:none; font-size:14.5px; } }
   @media (min-width:1000px) { .wrap { padding:0 32px; } main { padding:34px 0 44px; } main.txt { columns:3 420px; column-gap:56px; } main.txt h1 { column-span:all; font-size:40px; margin:0 0 18px; } main.txt h2 { break-after:avoid; } main.txt li { break-inside:avoid; } main.txt > h1 + p { margin-top:0; } }
   .logo { display:inline-block; color:var(--text); line-height:0; } .logo svg { display:block; height:28px; width:auto; } .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
@@ -352,7 +352,7 @@ ${theme}
   .browse ul { list-style:none; margin:0 0 10px; padding:0; display:flex; flex-wrap:wrap; gap:0 16px; } .browse a { display:inline-block; padding:4px 0; color:var(--mute); text-decoration:none; } .browse a:hover { text-decoration:underline; }
 </style>
 </head>
-<body><header><div class="wrap">${logo}<nav aria-label="Ainevia"><a href="/">Creative</a><a href="/beginners/">Make</a><a href="/community/">Community</a><a href="/all-ai-news/">AI News</a><a href="/#my-feed" class="mf">★ My feed</a></nav></div></header><div class="wrap"><main class="${p.cls || "txt"}">${body}</main><footer>${browse}<p class="noads">No ads. No tracking. Free for everyone.</p></footer></div>${p.js ? `<script src="${p.js}" defer></script>` : ""}</body>
+<body><header><div class="wrap">${logo}<nav aria-label="Ainevia"><a href="/" aria-label="Creative">Crea<span class="ci" aria-hidden="true">i</span>tive</a><a href="/beginners/">Make</a><a href="/community/">Community</a><a href="/all-ai-news/">AI News</a><a href="/#my-feed" class="mf">★ My feed</a></nav></div></header><div class="wrap"><main class="${p.cls || "txt"}">${body}</main><footer>${browse}<p class="noads">No ads. No tracking. Free for everyone.</p></footer></div>${p.js ? `<script src="${p.js}" defer></script>` : ""}</body>
 </html>
 `;
 }
