@@ -448,5 +448,19 @@
  "mqC": "Apa yang kamu buat?",
  "mqT": "Tool apa yang kamu pakai?",
  "mqK": "Apa yang ingin kamu lihat?",
- "mqP": "Topik lainnya"
+ "mqP": "Topik lainnya",
+ "mkH": "Buat video pertamamu dengan AI",
+ "mkH2": "Buat sesuatu dengan AI",
+ "mkP": "Pilih gaya, ikuti lima langkah mudah, dan belajar dari kreator yang menunjukkan caranya.",
+ "mkGo": "Lihat langkahnya",
+ "mkWhat": "Apa yang ingin kamu buat?",
+ "mkElse": "Yang lain:",
+ "mkSteps": "{name} dalam 5 langkah",
+ "mkLearn": "Belajar dari kreator: {name}",
+ "sty_realistic": "Realistis",
+ "sty_cartoon": "Kartun",
+ "sty_anime": "Anime",
+ "sty_3d-animation": "Animasi 3D",
+ "sty_music-video": "Video musik",
+ "sty_product-video": "Video produk"
 }

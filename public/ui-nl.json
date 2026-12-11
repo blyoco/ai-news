@@ -455,5 +455,19 @@
  "mqC": "Wat maak je?",
  "mqT": "Welke tools gebruik je?",
  "mqK": "Wat wil je zien?",
- "mqP": "Meer onderwerpen"
+ "mqP": "Meer onderwerpen",
+ "mkH": "Maak je eerste video met AI",
+ "mkH2": "Maak iets met AI",
+ "mkP": "Kies een stijl, volg vijf simpele stappen en leer van makers die laten zien hoe het moet.",
+ "mkGo": "Bekijk de stappen",
+ "mkWhat": "Wat wil je maken?",
+ "mkElse": "Iets anders:",
+ "mkSteps": "{name} in 5 stappen",
+ "mkLearn": "Leer van makers: {name}",
+ "sty_realistic": "Realistisch",
+ "sty_cartoon": "Cartoon",
+ "sty_anime": "Anime",
+ "sty_3d-animation": "3D-animatie",
+ "sty_music-video": "Videoclip",
+ "sty_product-video": "Productvideo"
 }

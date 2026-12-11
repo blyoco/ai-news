@@ -455,5 +455,19 @@
  "mqC": "Was machst du?",
  "mqT": "Welche Tools nutzt du?",
  "mqK": "Was möchtest du sehen?",
- "mqP": "Weitere Themen"
+ "mqP": "Weitere Themen",
+ "mkH": "Mach dein erstes Video mit KI",
+ "mkH2": "Mach etwas mit KI",
+ "mkP": "Wähle einen Stil, folge fünf einfachen Schritten und lerne von Kreativen, die dir zeigen, wie es geht.",
+ "mkGo": "Zu den Schritten",
+ "mkWhat": "Was möchtest du machen?",
+ "mkElse": "Etwas anderes:",
+ "mkSteps": "{name} in 5 Schritten",
+ "mkLearn": "Von Kreativen lernen: {name}",
+ "sty_realistic": "Realistisch",
+ "sty_cartoon": "Cartoon",
+ "sty_anime": "Anime",
+ "sty_3d-animation": "3D-Animation",
+ "sty_music-video": "Musikvideo",
+ "sty_product-video": "Produktvideo"
 }

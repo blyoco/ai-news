@@ -448,5 +448,19 @@
  "mqC": "무엇을 만드나요?",
  "mqT": "어떤 도구를 쓰나요?",
  "mqK": "무엇을 보고 싶나요?",
- "mqP": "더 많은 주제"
+ "mqP": "더 많은 주제",
+ "mkH": "AI로 첫 영상을 만들어 보세요",
+ "mkH2": "AI로 무언가를 만들어 보세요",
+ "mkP": "스타일을 고르고, 쉬운 다섯 단계를 따라 하며, 방법을 보여 주는 크리에이터에게 배워 보세요.",
+ "mkGo": "단계 보기",
+ "mkWhat": "무엇을 만들고 싶나요?",
+ "mkElse": "다른 것:",
+ "mkSteps": "5단계로 {name}",
+ "mkLearn": "크리에이터에게 배우기: {name}",
+ "sty_realistic": "실사풍",
+ "sty_cartoon": "카툰",
+ "sty_anime": "애니메이션",
+ "sty_3d-animation": "3D 애니메이션",
+ "sty_music-video": "뮤직비디오",
+ "sty_product-video": "제품 영상"
 }

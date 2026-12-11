@@ -469,5 +469,19 @@
  "mqC": "Co tworzysz?",
  "mqT": "Jakich narzędzi używasz?",
  "mqK": "Co chcesz zobaczyć?",
- "mqP": "Więcej tematów"
+ "mqP": "Więcej tematów",
+ "mkH": "Zrób swój pierwszy film z AI",
+ "mkH2": "Stwórz coś z AI",
+ "mkP": "Wybierz styl, przejdź pięć prostych kroków i ucz się od twórców, którzy pokazują, jak to zrobić.",
+ "mkGo": "Zobacz kroki",
+ "mkWhat": "Co chcesz stworzyć?",
+ "mkElse": "Coś innego:",
+ "mkSteps": "{name} w 5 krokach",
+ "mkLearn": "Ucz się od twórców: {name}",
+ "sty_realistic": "Realistyczny",
+ "sty_cartoon": "Kreskówka",
+ "sty_anime": "Anime",
+ "sty_3d-animation": "Animacja 3D",
+ "sty_music-video": "Teledysk",
+ "sty_product-video": "Film produktowy"
 }

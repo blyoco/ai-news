@@ -455,5 +455,19 @@
  "mqC": "Ne üretiyorsun?",
  "mqT": "Hangi araçları kullanıyorsun?",
  "mqK": "Ne görmek istiyorsun?",
- "mqP": "Daha fazla konu"
+ "mqP": "Daha fazla konu",
+ "mkH": "Yapay zekâyla ilk videonu yap",
+ "mkH2": "Yapay zekâyla bir şey üret",
+ "mkP": "Bir stil seç, beş basit adımı izle ve nasıl yapıldığını gösteren üreticilerden öğren.",
+ "mkGo": "Adımları gör",
+ "mkWhat": "Ne yapmak istiyorsun?",
+ "mkElse": "Başka bir şey:",
+ "mkSteps": "5 adımda {name}",
+ "mkLearn": "Üreticilerden öğren: {name}",
+ "sty_realistic": "Gerçekçi",
+ "sty_cartoon": "Çizgi film",
+ "sty_anime": "Anime",
+ "sty_3d-animation": "3D animasyon",
+ "sty_music-video": "Müzik videosu",
+ "sty_product-video": "Ürün videosu"
 }

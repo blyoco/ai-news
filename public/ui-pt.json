@@ -462,5 +462,19 @@
  "mqC": "O que você cria?",
  "mqT": "Quais ferramentas você usa?",
  "mqK": "O que você quer ver?",
- "mqP": "Mais temas"
+ "mqP": "Mais temas",
+ "mkH": "Faça seu primeiro vídeo com IA",
+ "mkH2": "Crie algo com IA",
+ "mkP": "Escolha um estilo, siga cinco passos simples e aprenda com criadores que mostram como fazer.",
+ "mkGo": "Ver os passos",
+ "mkWhat": "O que você quer criar?",
+ "mkElse": "Outra coisa:",
+ "mkSteps": "{name} em 5 passos",
+ "mkLearn": "Aprenda com criadores: {name}",
+ "sty_realistic": "Realista",
+ "sty_cartoon": "Desenho animado",
+ "sty_anime": "Anime",
+ "sty_3d-animation": "Animação 3D",
+ "sty_music-video": "Videoclipe",
+ "sty_product-video": "Vídeo de produto"
 }

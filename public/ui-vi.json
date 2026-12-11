@@ -448,5 +448,19 @@
  "mqC": "Bạn làm gì?",
  "mqT": "Bạn dùng công cụ nào?",
  "mqK": "Bạn muốn xem gì?",
- "mqP": "Thêm chủ đề"
+ "mqP": "Thêm chủ đề",
+ "mkH": "Làm video đầu tiên với AI",
+ "mkH2": "Tạo gì đó với AI",
+ "mkP": "Chọn một phong cách, làm theo năm bước đơn giản và học từ những nhà sáng tạo chỉ bạn cách làm.",
+ "mkGo": "Xem các bước",
+ "mkWhat": "Bạn muốn làm gì?",
+ "mkElse": "Thứ khác:",
+ "mkSteps": "{name} trong 5 bước",
+ "mkLearn": "Học từ nhà sáng tạo: {name}",
+ "sty_realistic": "Chân thực",
+ "sty_cartoon": "Hoạt hình",
+ "sty_anime": "Anime",
+ "sty_3d-animation": "Hoạt hình 3D",
+ "sty_music-video": "Video ca nhạc",
+ "sty_product-video": "Video sản phẩm"
 }

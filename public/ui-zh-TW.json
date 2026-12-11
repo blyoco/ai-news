@@ -448,5 +448,19 @@
  "mqC": "你創作什麼？",
  "mqT": "你用哪些工具？",
  "mqK": "你想看什麼？",
- "mqP": "更多主題"
+ "mqP": "更多主題",
+ "mkH": "用 AI 做你的第一支影片",
+ "mkH2": "用 AI 創作點什麼",
+ "mkP": "選一種風格，跟著五個簡單步驟做，再向示範做法的創作者學習。",
+ "mkGo": "查看步驟",
+ "mkWhat": "你想做什麼？",
+ "mkElse": "其他：",
+ "mkSteps": "5 步做{name}",
+ "mkLearn": "向創作者學習：{name}",
+ "sty_realistic": "寫實",
+ "sty_cartoon": "卡通",
+ "sty_anime": "動漫",
+ "sty_3d-animation": "3D 動畫",
+ "sty_music-video": "音樂影片",
+ "sty_product-video": "產品影片"
 }
