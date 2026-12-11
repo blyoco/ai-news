@@ -445,5 +445,11 @@
  "spWel": "Ob du gerade anfängst oder schon mit KI erschaffst: Hier ist Platz für dich.",
  "spShare": "Teile deine Arbeit",
  "spStart": "Neu bei KI? Fang hier an",
-  "searchAll": "Alle News nach „{q}“ durchsuchen"
+  "searchAll": "Alle News nach „{q}“ durchsuchen",
+ "navMake": "Erstellen",
+ "navNews": "KI-News",
+ "fhCreative": "Neu in kreativer KI",
+ "fhNews": "Alles andere aus der KI-Welt: neue Modelle, Business, Forschung, Coding und KI aus Asien.",
+ "allW": "Alle",
+ "mkStart": "Hier starten"
 }

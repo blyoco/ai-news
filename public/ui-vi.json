@@ -438,5 +438,11 @@
  "spWel": "Dù bạn mới bắt đầu hay đã sáng tạo với AI, ở đây luôn có chỗ cho bạn.",
  "spShare": "Chia sẻ tác phẩm",
  "spStart": "Mới làm quen với AI? Bắt đầu tại đây",
-  "searchAll": "Tìm “{q}” trong tất cả tin tức"
+  "searchAll": "Tìm “{q}” trong tất cả tin tức",
+ "navMake": "Sáng tạo",
+ "navNews": "Tin AI",
+ "fhCreative": "Mới nhất về AI sáng tạo",
+ "fhNews": "Mọi tin AI khác: mô hình mới, kinh doanh, nghiên cứu, lập trình và AI từ châu Á.",
+ "allW": "Tất cả",
+ "mkStart": "Bắt đầu tại đây"
 }

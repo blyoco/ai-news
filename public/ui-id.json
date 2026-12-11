@@ -438,5 +438,11 @@
  "spWel": "Baik kamu baru mulai atau sudah berkarya dengan AI, ada tempat untukmu di sini.",
  "spShare": "Bagikan karyamu",
  "spStart": "Baru mengenal AI? Mulai di sini",
-  "searchAll": "Cari “{q}” di semua berita"
+  "searchAll": "Cari “{q}” di semua berita",
+ "navMake": "Buat",
+ "navNews": "Berita AI",
+ "fhCreative": "Terbaru di AI kreatif",
+ "fhNews": "Semua hal lain soal AI: model baru, bisnis, riset, coding, dan AI dari Asia.",
+ "allW": "Semua",
+ "mkStart": "Mulai di sini"
 }

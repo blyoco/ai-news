@@ -445,5 +445,11 @@
  "spWel": "Of je nu net begint of al met AI maakt: hier is plek voor jou.",
  "spShare": "Deel je werk",
  "spStart": "Nieuw met AI? Begin hier",
-  "searchAll": "Zoek “{q}” in al het nieuws"
+  "searchAll": "Zoek “{q}” in al het nieuws",
+ "navMake": "Maken",
+ "navNews": "AI-nieuws",
+ "fhCreative": "Nieuwste in creatieve AI",
+ "fhNews": "Al het andere AI-nieuws: nieuwe modellen, bedrijven, onderzoek, programmeren en AI uit Azië.",
+ "allW": "Alles",
+ "mkStart": "Begin hier"
 }

@@ -438,5 +438,11 @@
  "spWel": "无论你刚刚起步，还是已经在用 AI 创作，这里都有你的位置。",
  "spShare": "分享你的作品",
  "spStart": "刚接触 AI？从这里开始",
-  "searchAll": "在所有新闻中搜索“{q}”"
+  "searchAll": "在所有新闻中搜索“{q}”",
+ "navMake": "创作",
+ "navNews": "AI 新闻",
+ "fhCreative": "创意 AI 最新动态",
+ "fhNews": "AI 领域的其他一切：新模型、商业、研究、编程，以及来自亚洲的 AI。",
+ "allW": "全部",
+ "mkStart": "从这里开始"
 }

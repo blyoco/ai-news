@@ -452,5 +452,11 @@
  "spWel": "Tanto si empiezas como si ya creas con IA, aquí hay un sitio para ti.",
  "spShare": "Comparte tu trabajo",
  "spStart": "¿Nuevo en la IA? Empieza aquí",
-  "searchAll": "Buscar «{q}» en todas las noticias"
+  "searchAll": "Buscar «{q}» en todas las noticias",
+ "navMake": "Crear",
+ "navNews": "Noticias IA",
+ "fhCreative": "Lo último en IA creativa",
+ "fhNews": "Todo lo demás en IA: nuevos modelos, empresas, investigación, programación e IA de Asia.",
+ "allW": "Todo",
+ "mkStart": "Empieza aquí"
 }

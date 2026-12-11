@@ -1,4 +1,5 @@
 [
+ ["upd_261211e", "2026-12-11", "A calmer site with five parts", "The menu at the top now has five parts: Creative, Make, Community, AI News and My feed. Search, favorites and the other filters are behind the icons and the Filters button.", "/"],
  ["upd_261211d", "2026-12-11", "Videos now stay on the site", "YouTube only shares the newest 15 videos of each channel, so older tutorials used to disappear from Ainevia. Now every video stays for a year: search for it, or choose Any time.", "/beginners/"],
   ["upd_261211c", "2026-12-11", "Community spotlight on the home page", "Every visit now shows work by four different makers from the community, picked at random so every maker gets a turn. Tap one to watch it right here.", "/community/"],
   ["upd_261211b", "2026-12-11", "The creative side of AI", "Ainevia now opens with what it is about: discover what's new, learn how to make it, and show what you made. Three ways in, from news to your own work.", "/"],

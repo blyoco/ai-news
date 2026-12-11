@@ -459,5 +459,11 @@
  "spWel": "Niezależnie od tego, czy dopiero zaczynasz, czy już tworzysz z AI, jest tu miejsce dla ciebie.",
  "spShare": "Pokaż swoją pracę",
  "spStart": "Nowy w AI? Zacznij tutaj",
-  "searchAll": "Szukaj „{q}” we wszystkich newsach"
+  "searchAll": "Szukaj „{q}” we wszystkich newsach",
+ "navMake": "Twórz",
+ "navNews": "Newsy AI",
+ "fhCreative": "Najnowsze w kreatywnej AI",
+ "fhNews": "Wszystko inne o AI: nowe modele, biznes, badania, programowanie i AI z Azji.",
+ "allW": "Wszystko",
+ "mkStart": "Zacznij tutaj"
 }
