@@ -221,6 +221,7 @@ function parse(xml, source, filter = 0, max = 60, meta = {}) {
     else if (source.startsWith("NL ")) topics.push("Newsletters");
     if (source === "Bing NL" || source === "Tweakers" || meta.nl) topics.push("Dutch");
     const kind = source.endsWith(" releases") ? "New models" : meta.music ? "Showcases" : (KINDS.find(([n, re]) => (n !== "Showcases" || source.startsWith("YT ")) && re.test(title)) ?? [source.startsWith("YT ") && !(filter & CR) && TEACH.test(title) ? "Tutorials" : meta.kind ?? "News"])[0];
+    if (meta.teach && kind !== "Tutorials") continue;   // the own blog of a tool (teach: true): only its how-to articles; its lists and comparisons are advertising
     out.push({ title, link, text, img: img.startsWith("http") ? img : "", source: src, feed: source, date: isNaN(date) ? null : date.toISOString(), kind, crafts, tools, topics, cr, yt: source.startsWith("YT "), ...(meta.music && { orig: true, m: makerKey(meta.handle, source) }), ...(cr && (source.startsWith("YT ") || meta.kind === "Tutorials") && isLearn(kind, crafts) && { learn: true }) , ...(ch && { ch, ct: TOOLS.filter(([n, re]) => !tools.includes(n) && ch.some(([, l]) => re.test(l))).map(([n]) => n) }) , ...(ol && { ol }) });
   }
   // een voorproefje (Short) met dezelfde titel als het hele nummer overslaan
