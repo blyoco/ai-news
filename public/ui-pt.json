@@ -120,13 +120,13 @@
  "copyThis": "Copie este link e abra-o no seu outro dispositivo:",
  "openOnMine": "Abrir o site no Meu feed",
  "edit": "Editar",
- "mineNote": "Todas as notícias sobre qualquer item desta lista, de todas as fontes.",
+ "mineNote": "Notícias sobre qualquer um destes, de todas as fontes. Os tipos escolhidos (como Tutoriais) restringem a lista.",
  "syncOther": "Sincronizar com os seus outros dispositivos",
  "alertsOff": "🔕 Desativar alertas",
  "alertsMine": "🔔 Receber uma notificação quando houver um lançamento no Meu feed",
  "editMine": "Editar o Meu feed",
  "makeMine": "Criar o seu próprio feed",
- "mineIntro": "Escolha o que quer acompanhar, por exemplo Novos modelos, Animação e Claude. O Meu feed mostra então todas as notícias sobre qualquer um deles, de todas as fontes, num só lugar.",
+ "mineIntro": "Responda a três perguntas curtas. Meu feed mostra então as notícias sobre o que você cria e as ferramentas que usa, de todas as fontes. Escolha também tipos (como Tutoriais) e verá só esses.",
  "done": "Pronto",
  "langOn": "Os títulos e as introduções agora aparecem em {lang}, traduzidos por IA (as notícias novas levam alguns segundos). Os artigos abrem através do Google Translate. Mude o idioma com 🌐 no topo (no telefone, em Filtros).",
  "suggest": "Ler as notícias em português?",
@@ -458,5 +458,9 @@
  "fhCreative": "Novidades em IA criativa",
  "fhNews": "Todo o resto da IA: novos modelos, negócios, pesquisa, programação e IA da Ásia.",
  "allW": "Tudo",
- "mkStart": "Comece aqui"
+ "mkStart": "Comece aqui",
+ "mqC": "O que você cria?",
+ "mqT": "Quais ferramentas você usa?",
+ "mqK": "O que você quer ver?",
+ "mqP": "Mais temas"
 }

@@ -120,13 +120,13 @@
  "copyThis": "Sao chép liên kết này và mở trên thiết bị khác:",
  "openOnMine": "Mở trang ở Feed của tôi",
  "edit": "Sửa",
- "mineNote": "Mọi tin về bất kỳ mục nào trong số này, từ tất cả các nguồn.",
+ "mineNote": "Tin về bất kỳ mục nào trong số này, từ mọi nguồn. Các loại bạn chọn (như Hướng dẫn) sẽ thu hẹp danh sách.",
  "syncOther": "Đồng bộ với các thiết bị khác",
  "alertsOff": "🔕 Tắt thông báo",
  "alertsMine": "🔔 Nhận thông báo khi có ra mắt mới cho Feed của tôi",
  "editMine": "Sửa Feed của tôi",
  "makeMine": "Tạo feed của riêng bạn",
- "mineIntro": "Chọn những gì bạn muốn theo dõi, ví dụ Model mới, Hoạt hình và Claude. Feed của tôi sẽ hiển thị mọi tin về bất kỳ mục nào trong số đó, từ tất cả các nguồn, trong một trang tổng quan.",
+ "mineIntro": "Trả lời ba câu hỏi ngắn. Bảng tin của tôi sẽ hiện tin về những gì bạn làm và công cụ bạn dùng, từ mọi nguồn. Chọn thêm loại (như Hướng dẫn) thì bạn chỉ nhận loại đó.",
  "done": "Xong",
  "langOn": "Tiêu đề và phần mở đầu giờ được hiển thị bằng {lang}, dịch bằng AI (tin mới cần vài giây). Bài viết được mở qua Google Dịch. Đổi ngôn ngữ bằng nút 🌐 ở phía trên (trong Bộ lọc trên điện thoại).",
  "suggest": "Đọc tin bằng {lang}?",
@@ -444,5 +444,9 @@
  "fhCreative": "Mới nhất về AI sáng tạo",
  "fhNews": "Mọi tin AI khác: mô hình mới, kinh doanh, nghiên cứu, lập trình và AI từ châu Á.",
  "allW": "Tất cả",
- "mkStart": "Bắt đầu tại đây"
+ "mkStart": "Bắt đầu tại đây",
+ "mqC": "Bạn làm gì?",
+ "mqT": "Bạn dùng công cụ nào?",
+ "mqK": "Bạn muốn xem gì?",
+ "mqP": "Thêm chủ đề"
 }

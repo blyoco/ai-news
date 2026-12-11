@@ -120,13 +120,13 @@
  "copyThis": "Salin tautan ini dan buka di perangkat Anda yang lain:",
  "openOnMine": "Buka situs langsung di Feed Saya",
  "edit": "Ubah",
- "mineNote": "Semua berita tentang salah satu pilihan ini, dari semua sumber.",
+ "mineNote": "Berita tentang salah satu pilihan ini, dari semua sumber. Jenis yang dipilih (seperti Tutorial) mempersempitnya.",
  "syncOther": "Sinkronkan dengan perangkat Anda yang lain",
  "alertsOff": "🔕 Matikan notifikasi",
  "alertsMine": "🔔 Dapatkan notifikasi saat ada rilis baru untuk Feed Saya",
  "editMine": "Ubah Feed Saya",
  "makeMine": "Buat feed Anda sendiri",
- "mineIntro": "Pilih apa yang ingin Anda ikuti, misalnya Model baru, Animasi, dan Claude. Feed Saya kemudian menampilkan semua berita tentang salah satunya, dari semua sumber, dalam satu tampilan.",
+ "mineIntro": "Jawab tiga pertanyaan singkat. Feed-ku lalu menampilkan berita tentang yang kamu buat dan tool yang kamu pakai, dari semua sumber. Pilih juga jenisnya (seperti Tutorial), maka kamu hanya mendapat itu.",
  "done": "Selesai",
  "langOn": "Judul dan intro kini ditampilkan dalam {lang}, diterjemahkan oleh AI (berita baru butuh beberapa detik). Artikel dibuka melalui Google Translate. Ganti bahasa dengan 🌐 di bagian atas (di bawah Filter pada ponsel).",
  "suggest": "Baca berita dalam bahasa Indonesia?",
@@ -444,5 +444,9 @@
  "fhCreative": "Terbaru di AI kreatif",
  "fhNews": "Semua hal lain soal AI: model baru, bisnis, riset, coding, dan AI dari Asia.",
  "allW": "Semua",
- "mkStart": "Mulai di sini"
+ "mkStart": "Mulai di sini",
+ "mqC": "Apa yang kamu buat?",
+ "mqT": "Tool apa yang kamu pakai?",
+ "mqK": "Apa yang ingin kamu lihat?",
+ "mqP": "Topik lainnya"
 }

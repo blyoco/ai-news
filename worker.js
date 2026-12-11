@@ -167,15 +167,18 @@ const slug = (n) => String(n).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(
 function fits(i, mine) {
   const items = mine?.items || [];
   if (!items.length) return i.cr !== false;
-  return items.some((key) => {
-    const t = key[0], s = key.slice(2);
-    if (t === "k") return slug(i.kind || "") === s;
-    if (t === "c") return (i.crafts || []).some((c) => slug(c) === s);
-    if (t === "p") return (i.topics || []).some((c) => slug(c) === s);
-    if (t === "z") return ((i.title || "") + " " + (i.text || "")).toLowerCase().includes(s);   // an own topic: the words in the story
-    if (s === "claude-chatgpt") return (i.tools || []).some((x) => x === "Claude" || x === "ChatGPT");
-    return (i.tools || []).some((x) => slug(x) === s);
-  });
+  // soorten (zoals Tutorials) maken de rest smaller: een bericht moet bij een gekozen soort horen én bij een van de andere keuzes (alleen soorten: elke van die soorten)
+  const ks = items.filter((k) => k[0] === "k"), rest = items.filter((k) => k[0] !== "k");
+  return (!ks.length || ks.some((k) => hit(i, k))) && (!rest.length || rest.some((k) => hit(i, k)));
+}
+function hit(i, key) {
+  const t = key[0], s = key.slice(2);
+  if (t === "k") return slug(i.kind || "") === s;
+  if (t === "c") return (i.crafts || []).some((c) => slug(c) === s);
+  if (t === "p") return (i.topics || []).some((c) => slug(c) === s);
+  if (t === "z") return ((i.title || "") + " " + (i.text || "")).toLowerCase().includes(s);   // an own topic: the words in the story
+  if (s === "claude-chatgpt") return (i.tools || []).some((x) => x === "Claude" || x === "ChatGPT");
+  return (i.tools || []).some((x) => slug(x) === s);
 }
 
 // ---- Today: een korte samenvatting van de grootste verhalen, geschreven door de AI van Cloudflare (gratis dagtegoed) ----

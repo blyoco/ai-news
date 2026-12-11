@@ -120,13 +120,13 @@
  "copyThis": "Skopiuj ten link i otwórz go na innym urządzeniu:",
  "openOnMine": "Otwórz stronę w Moim feedzie",
  "edit": "Edytuj",
- "mineNote": "Każda wiadomość o czymkolwiek z tej listy, ze wszystkich źródeł.",
+ "mineNote": "Wiadomości o dowolnym z nich, ze wszystkich źródeł. Wybrane rodzaje (np. Poradniki) zawężają listę.",
  "syncOther": "Synchronizuj z innymi urządzeniami",
  "alertsOff": "🔕 Wyłącz alerty",
  "alertsMine": "🔔 Powiadamiaj mnie o premierach z Mojego feedu",
  "editMine": "Edytuj Mój feed",
  "makeMine": "Stwórz własny feed",
- "mineIntro": "Wybierz, co chcesz śledzić, np. Nowe modele, Animacja i Claude. Mój feed pokaże wtedy każdą wiadomość o czymkolwiek z twojego wyboru, ze wszystkich źródeł, w jednym miejscu.",
+ "mineIntro": "Odpowiedz na trzy krótkie pytania. Mój feed pokaże wtedy wiadomości o tym, co tworzysz, i o narzędziach, których używasz, ze wszystkich źródeł. Wybierz też rodzaje (np. Poradniki), a dostaniesz tylko je.",
  "done": "Gotowe",
  "langOn": "Wybrano język: {lang}. Nagłówki i wstępy są teraz tłumaczone przez AI (nowe wiadomości po kilku sekundach). Artykuły otwierają się przez Google Translate. Język zmienisz przyciskiem 🌐 u góry (na telefonie w Filtrach).",
  "suggest": "Czytać wiadomości po polsku?",
@@ -465,5 +465,9 @@
  "fhCreative": "Najnowsze w kreatywnej AI",
  "fhNews": "Wszystko inne o AI: nowe modele, biznes, badania, programowanie i AI z Azji.",
  "allW": "Wszystko",
- "mkStart": "Zacznij tutaj"
+ "mkStart": "Zacznij tutaj",
+ "mqC": "Co tworzysz?",
+ "mqT": "Jakich narzędzi używasz?",
+ "mqK": "Co chcesz zobaczyć?",
+ "mqP": "Więcej tematów"
 }

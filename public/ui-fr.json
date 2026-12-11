@@ -120,13 +120,13 @@
  "copyThis": "Copiez ce lien et ouvrez-le sur votre autre appareil :",
  "openOnMine": "Ouvrir le site sur Mon fil",
  "edit": "Modifier",
- "mineNote": "Tous les articles sur l'un de ces choix, toutes sources confondues.",
+ "mineNote": "Les articles sur l'un de ces choix, de toutes les sources. Les types choisis (comme Tutoriels) affinent la liste.",
  "syncOther": "Synchroniser avec vos autres appareils",
  "alertsOff": "🔕 Désactiver les alertes",
  "alertsMine": "🔔 Recevoir une notification quand une nouveauté sort pour Mon fil",
  "editMine": "Modifier Mon fil",
  "makeMine": "Créer votre propre fil",
- "mineIntro": "Choisissez ce que vous voulez suivre, par exemple Nouveaux modèles, Animation et Claude. Mon fil affiche alors tous les articles sur l'un de ces choix, toutes sources confondues, dans une seule vue d'ensemble.",
+ "mineIntro": "Réponds à trois petites questions. Mon fil montre alors les articles sur ce que tu crées et les outils que tu utilises, de toutes les sources. Choisis aussi des types (comme Tutoriels) et tu ne reçois que ceux-là.",
  "done": "Terminé",
  "langOn": "Les titres et les introductions s'affichent maintenant dans la langue choisie ({lang}), traduits par l'IA (les nouveaux articles prennent quelques secondes). Les articles s'ouvrent via Google Translate. Changez de langue avec 🌐 en haut de la page (sous Filtres sur un téléphone).",
  "suggest": "Lire l'actualité en français ?",
@@ -458,5 +458,9 @@
  "fhCreative": "Les dernières nouveautés de l'IA créative",
  "fhNews": "Tout le reste de l'actu IA : nouveaux modèles, entreprises, recherche, code et l'IA en Asie.",
  "allW": "Tout",
- "mkStart": "Commencer ici"
+ "mkStart": "Commencer ici",
+ "mqC": "Que crées-tu ?",
+ "mqT": "Quels outils utilises-tu ?",
+ "mqK": "Que veux-tu voir ?",
+ "mqP": "Plus de sujets"
 }

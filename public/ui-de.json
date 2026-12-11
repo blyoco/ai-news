@@ -120,13 +120,13 @@
  "copyThis": "Kopiere diesen Link und öffne ihn auf deinem anderen Gerät:",
  "openOnMine": "Seite mit Mein Feed öffnen",
  "edit": "Bearbeiten",
- "mineNote": "Alle Beiträge zu einem davon, aus allen Quellen.",
+ "mineNote": "Beiträge zu einem davon, aus allen Quellen. Gewählte Arten (wie Tutorials) grenzen es ein.",
  "syncOther": "Mit deinen anderen Geräten synchronisieren",
  "alertsOff": "🔕 Benachrichtigungen ausschalten",
  "alertsMine": "🔔 Benachrichtigung erhalten, wenn etwas Neues für Mein Feed erscheint",
  "editMine": "Mein Feed bearbeiten",
  "makeMine": "Eigenen Feed erstellen",
- "mineIntro": "Wähle aus, was du verfolgen willst, zum Beispiel Neue Modelle, Animation und Claude. Mein Feed zeigt dann alle Beiträge zu einem davon, aus allen Quellen, in einer Übersicht.",
+ "mineIntro": "Beantworte drei kurze Fragen. Mein Feed zeigt dann Beiträge zu dem, was du machst, und zu deinen Tools, aus allen Quellen. Wählst du auch Arten (wie Tutorials), bekommst du nur diese.",
  "done": "Fertig",
  "langOn": "Schlagzeilen und Teaser werden jetzt in der gewählten Sprache ({lang}) angezeigt, von KI übersetzt (neue Beiträge brauchen ein paar Sekunden). Artikel öffnen sich über Google Translate. Die Sprache änderst du oben mit 🌐 (auf dem Handy unter Filter).",
  "suggest": "Die News auf Deutsch lesen?",
@@ -451,5 +451,9 @@
  "fhCreative": "Neu in kreativer KI",
  "fhNews": "Alles andere aus der KI-Welt: neue Modelle, Business, Forschung, Coding und KI aus Asien.",
  "allW": "Alle",
- "mkStart": "Hier starten"
+ "mkStart": "Hier starten",
+ "mqC": "Was machst du?",
+ "mqT": "Welche Tools nutzt du?",
+ "mqK": "Was möchtest du sehen?",
+ "mqP": "Weitere Themen"
 }

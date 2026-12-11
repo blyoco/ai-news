@@ -120,13 +120,13 @@
  "copyThis": "Kopieer deze link en open hem op je andere apparaat:",
  "openOnMine": "Open de site op Mijn feed",
  "edit": "Aanpassen",
- "mineNote": "Elk bericht over een van deze onderwerpen, uit alle bronnen.",
+ "mineNote": "Berichten over een van deze, uit alle bronnen. Gekozen soorten (zoals Tutorials) maken het kleiner.",
  "syncOther": "Synchroniseer met je andere apparaten",
  "alertsOff": "🔕 Meldingen uitzetten",
  "alertsMine": "🔔 Krijg een melding als er iets uitkomt voor Mijn feed",
  "editMine": "Mijn feed aanpassen",
  "makeMine": "Maak je eigen feed",
- "mineIntro": "Kies wat je wilt volgen, bijvoorbeeld Nieuwe modellen, Animatie en Claude. Mijn feed laat dan elk bericht daarover zien, uit alle bronnen, in één overzicht.",
+ "mineIntro": "Beantwoord drie korte vragen. My feed toont dan de berichten over wat je maakt en de tools die je gebruikt, uit alle bronnen. Kies je ook soorten (zoals Tutorials), dan krijg je alleen die.",
  "done": "Klaar",
  "langOn": "Koppen en intro's staan nu in het {lang}, vertaald door AI (nieuwe berichten duren een paar seconden). Artikelen openen via Google Translate. Je kiest een andere taal met 🌐 bovenaan (op een telefoon onder Filters).",
  "suggest": "Het nieuws in het Nederlands lezen?",
@@ -451,5 +451,9 @@
  "fhCreative": "Nieuwste in creatieve AI",
  "fhNews": "Al het andere AI-nieuws: nieuwe modellen, bedrijven, onderzoek, programmeren en AI uit Azië.",
  "allW": "Alles",
- "mkStart": "Begin hier"
+ "mkStart": "Begin hier",
+ "mqC": "Wat maak je?",
+ "mqT": "Welke tools gebruik je?",
+ "mqK": "Wat wil je zien?",
+ "mqP": "Meer onderwerpen"
 }

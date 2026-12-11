@@ -120,13 +120,13 @@
  "copyThis": "Bu bağlantıyı kopyala ve diğer cihazında aç:",
  "openOnMine": "Siteyi Akışım'da aç",
  "edit": "Düzenle",
- "mineNote": "Tüm kaynaklardan, bunlardan herhangi biriyle ilgili her haber.",
+ "mineNote": "Bunlardan herhangi biriyle ilgili haberler, tüm kaynaklardan. Seçtiğin türler (örneğin Eğitimler) listeyi daraltır.",
  "syncOther": "Diğer cihazlarınla senkronize et",
  "alertsOff": "🔕 Bildirimleri kapat",
  "alertsMine": "🔔 Akışım için yeni bir şey çıktığında bildirim al",
  "editMine": "Akışım'ı düzenle",
  "makeMine": "Kendi akışını oluştur",
- "mineIntro": "Takip etmek istediklerini seç; örneğin Yeni modeller, Animasyon ve Claude. Akışım, tüm kaynaklardan bunlardan herhangi biriyle ilgili her haberi tek bir görünümde gösterir.",
+ "mineIntro": "Üç kısa soruyu yanıtla. Akışım, ürettiklerin ve kullandığın araçlarla ilgili haberleri tüm kaynaklardan gösterir. Türler de seçersen (örneğin Eğitimler) yalnızca onları görürsün.",
  "done": "Tamam",
  "langOn": "Başlıklar ve girişler artık yapay zeka çevirisiyle {lang} olarak gösteriliyor (yeni haberlerin çevirisi birkaç saniye sürer). Makaleler Google Translate üzerinden açılır. Dili üstteki 🌐 ile değiştirebilirsin (telefonda Filtreler'in altında).",
  "suggest": "Haberleri Türkçe okumak ister misin?",
@@ -451,5 +451,9 @@
  "fhCreative": "Yaratıcı yapay zekâda en yeniler",
  "fhNews": "Yapay zekâdaki diğer her şey: yeni modeller, iş dünyası, araştırma, kodlama ve Asya'dan yapay zekâ.",
  "allW": "Tümü",
- "mkStart": "Buradan başla"
+ "mkStart": "Buradan başla",
+ "mqC": "Ne üretiyorsun?",
+ "mqT": "Hangi araçları kullanıyorsun?",
+ "mqK": "Ne görmek istiyorsun?",
+ "mqP": "Daha fazla konu"
 }
