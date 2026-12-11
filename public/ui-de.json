@@ -429,5 +429,12 @@
  "wnAll": "Alle Updates",
  "wnUseful": "Hilfreich",
  "olTitle": "In dieser Sprache geschrieben, von KI für dich übersetzt",
- "gStepsN": "{n} Schritte"
+ "gStepsN": "{n} Schritte",
+ "introP": "Entdecke, was neu ist, lerne, wie du es machst, und zeig, was du gemacht hast.",
+ "inNew": "Was ist neu",
+ "inMake": "Mach es",
+ "inShow": "Zeig es",
+ "inNewP": "Die neuesten kreativen KI-Tools, Modelle und Updates.",
+ "inMakeP": "Hilfe Schritt für Schritt und Tutorials für Video, Musik, Bilder und 3D.",
+ "inShowP": "Sieh, was Kreative mit KI machen, und teile deine eigenen Werke."
 }

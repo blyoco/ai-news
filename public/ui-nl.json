@@ -429,5 +429,12 @@
  "wnAll": "Alle updates",
  "wnUseful": "Handig",
  "olTitle": "Geschreven in deze taal, voor jou vertaald door AI",
- "gStepsN": "{n} stappen"
+ "gStepsN": "{n} stappen",
+ "introP": "Ontdek wat er nieuw is, leer hoe je het maakt en laat zien wat je hebt gemaakt.",
+ "inNew": "Wat is er nieuw",
+ "inMake": "Maak het",
+ "inShow": "Laat het zien",
+ "inNewP": "De nieuwste creatieve AI-tools, modellen en updates.",
+ "inMakeP": "Hulp stap voor stap en tutorials voor video, muziek, beeld en 3D.",
+ "inShowP": "Bekijk wat makers met AI maken, en deel je eigen werk."
 }

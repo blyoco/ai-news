@@ -422,5 +422,12 @@
  "wnAll": "Semua pembaruan",
  "wnUseful": "Berguna",
  "olTitle": "Ditulis dalam bahasa ini, diterjemahkan AI untukmu",
- "gStepsN": "{n} langkah"
+ "gStepsN": "{n} langkah",
+ "introP": "Temukan yang baru, pelajari cara membuatnya, dan tunjukkan karyamu.",
+ "inNew": "Yang baru",
+ "inMake": "Buat",
+ "inShow": "Tunjukkan",
+ "inNewP": "Alat, model, dan pembaruan AI kreatif terbaru.",
+ "inMakeP": "Bantuan langkah demi langkah dan tutorial untuk video, musik, gambar, dan 3D.",
+ "inShowP": "Lihat karya para kreator dengan AI, dan bagikan karyamu sendiri."
 }

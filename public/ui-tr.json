@@ -429,5 +429,12 @@
  "wnAll": "Tüm yenilikler",
  "wnUseful": "Faydalı",
  "olTitle": "Bu dilde yazıldı, senin için yapay zekâ çevirdi",
- "gStepsN": "{n} adım"
+ "gStepsN": "{n} adım",
+ "introP": "Yenilikleri keşfet, nasıl yapılacağını öğren ve yaptığını göster.",
+ "inNew": "Yenilikler",
+ "inMake": "Yap",
+ "inShow": "Göster",
+ "inNewP": "En yeni yaratıcı yapay zekâ araçları, modelleri ve güncellemeleri.",
+ "inMakeP": "Video, müzik, görsel ve 3D için adım adım yardım ve eğitimler.",
+ "inShowP": "Yapımcıların yapay zekâyla neler yaptığını gör, kendi işini paylaş."
 }

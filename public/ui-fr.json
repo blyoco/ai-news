@@ -436,5 +436,12 @@
  "wnAll": "Toutes les mises à jour",
  "wnUseful": "Utile",
  "olTitle": "Écrit dans cette langue, traduit pour vous par l’IA",
- "gStepsN": "{n} étapes"
+ "gStepsN": "{n} étapes",
+ "introP": "Découvrez les nouveautés, apprenez à créer et montrez ce que vous avez fait.",
+ "inNew": "Nouveautés",
+ "inMake": "Créez",
+ "inShow": "Montrez",
+ "inNewP": "Les nouveaux outils, modèles et mises à jour d'IA créative.",
+ "inMakeP": "Aide pas à pas et tutoriels pour la vidéo, la musique, l'image et la 3D.",
+ "inShowP": "Découvrez ce que les créateurs font avec l'IA, et partagez votre travail."
 }
