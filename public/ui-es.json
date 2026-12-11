@@ -451,4 +451,6 @@
  "spWelH": "Todo el mundo es bienvenido.",
  "spWel": "Tanto si empiezas como si ya creas con IA, aquí hay un sitio para ti.",
  "spShare": "Comparte tu trabajo",
- "spStart": "¿Nuevo en la IA? Empieza aquí","searchAll":"Buscar «{q}» en todas las noticias"}
+ "spStart": "¿Nuevo en la IA? Empieza aquí",
+  "searchAll": "Buscar «{q}» en todas las noticias"
+}
