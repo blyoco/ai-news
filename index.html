@@ -526,7 +526,7 @@
   .mkalso { display:flex; flex-wrap:wrap; gap:6px 18px; align-items:center; margin:14px 0 0; font-size:14.5px; color:var(--mute); }
   .mkalso .lnk { font-size:14.5px; padding:4px 0; color:var(--body); } .mkalso .lnk.on { color:var(--text); font-weight:600; box-shadow:inset 0 -2px 0 #e96b22; }
   .begbox .mksh { font-size:24px; margin:34px 0 8px; }
-  .bsteps.path { grid-template-columns:1fr; gap:14px; max-width:1320px; }
+  .bsteps.path { grid-template-columns:minmax(0, 1fr); gap:14px; max-width:1320px; } .bsteps.path li { min-width:0; } .brow { min-width:0; }
   .bsteps.path li { display:grid; grid-template-columns:auto minmax(0, 1fr); column-gap:16px; row-gap:4px; align-items:start; padding:16px; font-size:15px; }
   .bsteps.path li::before { grid-row:1 / span 3; width:40px; height:40px; font-size:16px; margin:0; background:#e96b22; color:#fff; }
   .bsteps.path b { font-size:18px; margin-top:7px; } .bsteps.path li > * { grid-column:2; } .bsteps.path .bbtn { margin-top:2px; }
@@ -1647,9 +1647,13 @@ function render() {
     // the pictures: a tutorial for every step (that style, and the step's technique when there is one), never the same one twice
     const pool = data.items.filter((i) => isBeg(i) && i.img && isYT(i) && (sty ? styOf(sty)[3].test(i.title) : craftsOf(i).some((x) => slug(x) === c))), used = new Set();
     // per step up to 8 tutorials: first the ones about that step's technique, then others of the style; a tutorial is shown at one step only (as long as there are enough)
-    const rows = steps.map((_, n) => { const re = TECHS.find((t) => t[0] === BEG_TECH[key]?.[n])?.[2], r = pool.filter((i) => !used.has(i.link) && re?.test(i.title)).slice(0, 8);
-      for (const i of pool) { if (r.length >= 4) break; if (!used.has(i.link) && !r.includes(i)) r.push(i); }
-      r.forEach((i) => used.add(i.link)); return r; });
+    // a fair share per step, so the first step cannot take them all; when there are few, a step may show one that another step shows too (never empty)
+    const cap = Math.min(8, Math.max(3, Math.floor(pool.length / steps.length)));
+    const rows = steps.map((_, n) => { const re = TECHS.find((t) => t[0] === BEG_TECH[key]?.[n])?.[2], r = pool.filter((i) => !used.has(i.link) && re?.test(i.title)).slice(0, cap);
+      for (const i of pool) { if (r.length >= Math.min(cap, 4)) break; if (!used.has(i.link) && !r.includes(i)) r.push(i); }
+      r.forEach((i) => used.add(i.link));
+      for (const i of [...pool.filter((i) => re?.test(i.title)), ...pool]) { if (r.length >= 3) break; if (!r.includes(i)) r.push(i); }
+      return r; });
     stepPics = rows.flat();
     const yt = (id, q) => `https://i.ytimg.com/vi/${id}/${q}.jpg`, big = sty ? yt(styOf(sty)[2], "maxresdefault") : pool[0]?.img || "";
     const ai = (t) => esc(t).replace(/AI$/, 'A<span class="ci">I</span>');
@@ -1673,7 +1677,7 @@ function render() {
   $("#crafts").innerHTML = `<button class="chip ${f.craft ? "" : "on"}" data-craft="">${esc(L("allW"))}</button>` + CRAFTS.map((c) => `<button class="chip ${f.craft === slug(c) ? "on" : ""}" data-craft="${slug(c)}">${esc(N(c))}<span>${cc[c] || 0}</span></button>`).join("");
   if (!begOn) $("#crafts").hidden = f.scope === ALL && !f.craft;   // AI News has its own words (the topics); a craft you chose stays in view
   $("#topics").hidden = f.scope !== ALL && !f.topic || (!Object.keys(pc).length && !f.topic);
-  $("#topics").innerHTML = `<button class="chip ${f.topic ? "" : "on"}" data-topic="">${esc(L("allW"))}</button>` + [...TOPICS].sort((a, b) => (b === "Asia") - (a === "Asia")).filter((t) => pc[t] || f.topic === slug(t)).map((t) => `<button class="chip ${f.topic === slug(t) ? "on" : ""}" data-topic="${slug(t)}">${t === "Asia" ? `<span class="ci">AI</span> ` : ""}${esc(N(t))}<span>${pc[t] || 0}</span></button>`).join("");
+  $("#topics").innerHTML = `<button class="chip ${f.topic ? "" : "on"}" data-topic="">${esc(L("allW"))}</button>` + [...TOPICS].sort((a, b) => (b === "Asia") - (a === "Asia")).filter((t) => pc[t] || f.topic === slug(t)).map((t) => `<button class="chip ${f.topic === slug(t) ? "on" : ""}" data-topic="${slug(t)}">${t === "Asia" ? `A<span class="ci">I</span> ` : ""}${esc(N(t))}<span>${pc[t] || 0}</span></button>`).join("");
   // tools: under All AI news Claude, ChatGPT and Claude / ChatGPT first; then the ones in My feed (★), then the most talked about
   const fol = mineTools();
   let tools = Object.keys(tc).filter((t) => t !== BOTH).sort((a, b) => tc[b] - tc[a] || GENERAL.includes(a) - GENERAL.includes(b));
