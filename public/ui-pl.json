@@ -454,5 +454,9 @@
  "spotH": "Wyróżnione ze społeczności",
  "spotAll": "Wszyscy twórcy",
  "spotLab": "Wyróżnione",
- "spotBy": "autor: {name}"
+ "spotBy": "autor: {name}",
+ "spWelH": "Każdy jest tu mile widziany.",
+ "spWel": "Niezależnie od tego, czy dopiero zaczynasz, czy już tworzysz z AI, jest tu miejsce dla ciebie.",
+ "spShare": "Pokaż swoją pracę",
+ "spStart": "Nowy w AI? Zacznij tutaj"
 }

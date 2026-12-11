@@ -440,5 +440,9 @@
  "spotH": "Aus der Community",
  "spotAll": "Alle Kreativen",
  "spotLab": "Im Rampenlicht",
- "spotBy": "von {name}"
+ "spotBy": "von {name}",
+ "spWelH": "Alle sind willkommen.",
+ "spWel": "Ob du gerade anfängst oder schon mit KI erschaffst: Hier ist Platz für dich.",
+ "spShare": "Teile deine Arbeit",
+ "spStart": "Neu bei KI? Fang hier an"
 }

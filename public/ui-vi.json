@@ -433,5 +433,9 @@
  "spotH": "Nổi bật từ cộng đồng",
  "spotAll": "Tất cả nhà sáng tạo",
  "spotLab": "Nổi bật",
- "spotBy": "của {name}"
+ "spotBy": "của {name}",
+ "spWelH": "Ai cũng được chào đón.",
+ "spWel": "Dù bạn mới bắt đầu hay đã sáng tạo với AI, ở đây luôn có chỗ cho bạn.",
+ "spShare": "Chia sẻ tác phẩm",
+ "spStart": "Mới làm quen với AI? Bắt đầu tại đây"
 }

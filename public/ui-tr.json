@@ -440,5 +440,9 @@
  "spotH": "Topluluktan öne çıkanlar",
  "spotAll": "Tüm yapımcılar",
  "spotLab": "Öne çıkan",
- "spotBy": "{name}"
+ "spotBy": "{name}",
+ "spWelH": "Herkese kapımız açık.",
+ "spWel": "İster yeni başlıyor ol ister yapay zekâyla üretiyor ol, burada sana da yer var.",
+ "spShare": "Çalışmanı paylaş",
+ "spStart": "Yapay zekâda yeni misin? Buradan başla"
 }

@@ -447,5 +447,9 @@
  "spotH": "Destaque da comunidade",
  "spotAll": "Ver todos os criadores",
  "spotLab": "Destaque",
- "spotBy": "por {name}"
+ "spotBy": "por {name}",
+ "spWelH": "Todos são bem-vindos.",
+ "spWel": "Esteja você começando ou já criando com IA, aqui tem um lugar para você.",
+ "spShare": "Compartilhe seu trabalho",
+ "spStart": "Novo em IA? Comece aqui"
 }

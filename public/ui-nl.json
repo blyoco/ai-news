@@ -440,5 +440,9 @@
  "spotH": "Uit de community",
  "spotAll": "Alle makers",
  "spotLab": "Uitgelicht",
- "spotBy": "door {name}"
+ "spotBy": "door {name}",
+ "spWelH": "Iedereen is welkom.",
+ "spWel": "Of je nu net begint of al met AI maakt: hier is plek voor jou.",
+ "spShare": "Deel je werk",
+ "spStart": "Nieuw met AI? Begin hier"
 }

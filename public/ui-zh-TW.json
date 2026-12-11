@@ -433,5 +433,9 @@
  "spotH": "社群精選",
  "spotAll": "查看所有創作者",
  "spotLab": "精選",
- "spotBy": "作者：{name}"
+ "spotBy": "作者：{name}",
+ "spWelH": "歡迎每一個人。",
+ "spWel": "無論你剛起步，還是已經在用 AI 創作，這裡都有你的位置。",
+ "spShare": "分享你的作品",
+ "spStart": "剛接觸 AI？從這裡開始"
 }
