@@ -143,17 +143,25 @@ async function sync(request, env, path) {
   return json({ error: "method not allowed" }, 405);
 }
 
-// ---- IndexNow: één keer per dag de adressen uit de sitemap doorgeven aan Bing en andere zoekmachines (Google doet niet mee, die leest de sitemap zelf) ----
+// ---- IndexNow: adressen uit de sitemap doorgeven aan Bing en andere zoekmachines (Google doet niet mee, die leest de sitemap zelf) ----
+// Elke cron (15 minuten): nieuwe adressen (een nieuwe makerpagina /@Naam, een nieuwe toolpagina) meteen; één keer per dag alles.
+// De bekende adressen staan in KV ("ix:known"); er wordt alleen geschreven als er iets nieuws is.
 // De sleutel is niet geheim: hij staat ook op de site (public/<sleutel>.txt) en bewijst alleen dat de melding van deze site komt.
 const INDEXNOW = "ainevia-indexnow-k7m2x9";
 async function indexNow(env) {
-  if (!/^https:/.test(env.SITE || "") || !(await trStore(env).once("indexnow", 23 * 36e5))) return;
+  if (!/^https:/.test(env.SITE || "")) return;
   const xml = await (await env.ASSETS.fetch(new Request("https://assets.local/sitemap.xml"))).text();
-  const urlList = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).filter((u) => u.startsWith(env.SITE + "/"));
+  const all = [...new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).filter((u) => u.startsWith(env.SITE + "/")))];
+  if (!all.length) return;
+  let known = null; try { known = JSON.parse(await env.FAVS.get("ix:known") || "null"); } catch {}
+  const fresh = Array.isArray(known) ? all.filter((u) => !known.includes(u)) : [];
+  if (!Array.isArray(known) || fresh.length) await env.FAVS.put("ix:known", JSON.stringify(all));
+  const daily = await trStore(env).once("indexnow", 23 * 36e5);
+  const urlList = daily ? all : fresh.slice(0, 1000);
   if (!urlList.length) return;
   const r = await fetch("https://api.indexnow.org/indexnow", { method: "POST", headers: { "content-type": "application/json; charset=utf-8", "user-agent": "Mozilla/5.0 (ai-news-reader/1.0)" },
     body: JSON.stringify({ host: new URL(env.SITE).host, key: INDEXNOW, keyLocation: `${env.SITE}/${INDEXNOW}.txt`, urlList }) });
-  console.log("indexnow:", r.status, urlList.length);
+  console.log("indexnow:", r.status, daily ? "all" : "new", urlList.length);
 }
 
 // ---- kleine bestanden uit de site (today.json, launches.json); het grote nieuwsbestand is te zwaar voor het gratis plan ----
