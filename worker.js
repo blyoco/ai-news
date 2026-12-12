@@ -653,6 +653,27 @@ function plOf(link) {
   const l = u.searchParams.get("list") || ""; return PL.test(l) ? l : "";
 }
 // from a channel page (or a playlist): its @name and its newest video (that one is shown on the review page), from YouTube itself
+// YouTube sometimes refuses its video feeds to Cloudflare (403), while its normal pages still open: then the video codes come from the
+// channel's or the playlist's own page (newest or top first), with titles and name from oEmbed, written out the way the feed does
+const xmlEsc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+async function feedOf(q, yt) {
+  const f = await fetch("https://www.youtube.com/feeds/videos.xml?" + q, yt);
+  if (f.ok || f.status === 404) return f;
+  const [k, id] = q.split("="), page = k === "playlist_id" ? "https://www.youtube.com/playlist?list=" + id : "https://www.youtube.com/channel/" + id + "/videos";
+  const r = await fetch(page, yt);
+  if (r.status === 404) return r;
+  if (!r.ok) throw new Error("feed " + f.status + " page " + r.status);
+  const vids = [...new Set([...(await r.text()).slice(0, 3e6).matchAll(/"videoId":"([\w-]{11})"/g)].map((m) => m[1]))].slice(0, 6);
+  let author = "", out = "";
+  for (const v of vids) {
+    const o = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + v), yt);
+    if (!o.ok) continue;
+    const j = JSON.parse((await o.text()).slice(0, 20000));
+    author ||= tidy(j?.author_name, 100);
+    out += `<entry><yt:videoId>${v}</yt:videoId><title>${xmlEsc(tidy(j?.title, 200))}</title></entry>`;
+  }
+  return new Response(`<feed><author><name>${xmlEsc(author)}</name></author>${out}</feed>`);
+}
 async function newestOf(chan, pl = "") {
   const yt = { headers: { "user-agent": "Mozilla/5.0 (ai-news-reader/1.0)", "accept-language": "en" }, signal: AbortSignal.timeout(8000) };
   let id = chan.match(/\/channel\/(UC[\w-]{22})$/)?.[1];
@@ -663,7 +684,7 @@ async function newestOf(chan, pl = "") {
     id = (await r.text()).slice(0, 3e6).match(/"externalId":"(UC[\w-]{22})"/)?.[1];
     if (!id) return null;
   }
-  const f = await fetch("https://www.youtube.com/feeds/videos.xml?" + (pl ? "playlist_id=" + pl : "channel_id=" + id), yt);
+  const f = await feedOf(pl ? "playlist_id=" + pl : "channel_id=" + id, yt);
   if (!f.ok) return f.status === 404 ? null : Promise.reject(new Error("feed " + f.status));
   const xml = (await f.text()).slice(0, 5e5), vid = xml.match(/<entry>[\s\S]*?<yt:videoId>([\w-]{11})<\/yt:videoId>/)?.[1] || "";
   if (!vid) return { vid: "" };
@@ -781,7 +802,7 @@ async function preview(request, env, url) {
     if (!id) return json({ error: "channel" }, 422);
     feed = "channel_id=" + id;
   }
-  const f = await fetch("https://www.youtube.com/feeds/videos.xml?" + feed, yt);
+  const f = await feedOf(feed, yt);
   if (!f.ok) { if (f.status === 404) return json({ error: pl ? "playlist" : "channel" }, 422); throw new Error("feed " + f.status); }
   const xml = (await f.text()).slice(0, 5e5), entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map((m) => m[1]);
   const items = entries.slice(0, 6).map((e) => ({ vid: e.match(/<yt:videoId>([\w-]{11})<\/yt:videoId>/)?.[1] || "", title: tidy(unxml(e.match(/<title>([^<]*)<\/title>/)?.[1] || ""), 200) })).filter((i) => i.vid && i.title);

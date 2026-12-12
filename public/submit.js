@@ -15,6 +15,7 @@
     empty: "This channel has no public videos yet.",
     video: "YouTube cannot find this video, or it is private or may not play on other sites.",
     429: "That was your maximum for now. Please try again tomorrow.", fail: "That did not work. Please try again later.",
+    noPrev: "We can't show a preview of your videos right now, but that's no problem: fill in the rest and send it. We check your link after you submit.",
   };
   // a preview while you type: which videos will appear on Ainevia (worker.js /api/preview). Titles come from YouTube, so only as plain text.
   const box = $("subPrev"), el = (tag, text, cls) => { const x = document.createElement(tag); if (text) x.textContent = text; if (cls) x.className = cls; return x; };
@@ -26,7 +27,8 @@
     box.hidden = false; box.replaceChildren(el("p", "Looking it up on YouTube…"));
     let r, j; try { r = await fetch("/api/preview", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ link }) }); j = await r.json().catch(() => ({})); } catch { j = {}; }
     if (link !== $("subLink").value.trim()) return;   // typed on in the meantime
-    if (!j.items) { box.replaceChildren(el("p", MSG[j.error] || MSG[r?.status] || MSG.fail, "warn")); return; }
+    // only a real problem with the link is shown as a warning; when YouTube does not answer, the preview just stays away (sending still works)
+    if (!j.items) { const bad = ["link", "playlist", "channel", "empty", "video"].includes(j.error); box.replaceChildren(bad ? el("p", MSG[j.error], "warn") : el("p", MSG.noPrev)); return; }
     const parts = [];
     if (j.state === "ok") parts.push(el("p", MSG.listed, "warn")); else if (j.state === "new") parts.push(el("p", MSG.waiting, "warn")); else if (j.state === "ban") parts.push(el("p", MSG.banned, "warn"));
     if (j.kind === "playlist") {   // a playlist: ask what the maker wants, only this list or the whole channel
