@@ -758,6 +758,60 @@ async function mailNew(env) {
     throw new Error("mail niet verstuurd: " + (e?.code || e?.name || "fout"));   // de melding van Cloudflare zelf kan het adres noemen
   }
 }
+// Daily health check (Rodney's wish, 12 December 2026): once a day, with the cron, the site checks its own parts.
+// Something broken: one e-mail to MAIL_TO (the same address as for submissions), at most one a day. All fine: no mail.
+// GET /api/health shows only the outcome of the last check (which parts, ok or not), nothing private.
+const HEALTH_CHAN = "UCBR8-60-B28hp2BmDPdntcQ";   // YouTube's own channel: always there
+async function health(env) {
+  if (!env.FAVS) return;
+  const day = new Date().toISOString().slice(0, 10), was = await env.FAVS.get("health:last", { type: "json" });
+  if (was?.day === day) return;
+  const bad = [], ok = [], check = async (name, fn) => {
+    try { const why = await fn(); (why ? bad : ok).push(why ? name + ": " + why : name); } catch (e) { bad.push(name + ": " + String(e?.message || e).slice(0, 80)); }
+  };
+  const news = await env.ASSETS.fetch(new Request("https://assets.local/news.json")).then((r) => r.json()).catch(() => null);
+  await check("Nieuws komt binnen", async () => {
+    if (!news?.updated) return "news.json is niet te lezen";
+    const h = (Date.now() - Date.parse(news.updated)) / 36e5;
+    return h > 2 ? `de site is al ${Math.round(h)} uur niet bijgewerkt (GitHub Action of feeds)` : "";
+  });
+  await check("YouTube-makers komen binnen", async () => {
+    const yt = (news?.items || []).find((i) => i.yt && i.cr);
+    if (!yt) return "er staat geen enkel creatief YouTube-filmpje in news.json";
+    const h = (Date.now() - Date.parse(yt.date)) / 36e5;
+    return h > 12 ? `het nieuwste creatieve filmpje is al ${Math.round(h)} uur oud` : "";
+  });
+  await check("Archief", async () => {
+    const n = Number(news?.ar) || 0, before = Number(was?.ar) || 0;
+    if (n < 500) return `het archief heeft maar ${n} video's`;
+    return before && n < before * 0.85 ? `het archief kromp van ${before} naar ${n} video's` : "";
+  });
+  await check("Aanmelden (YouTube opzoeken)", async () => {
+    const yt = { headers: { "user-agent": "Mozilla/5.0 (ai-news-reader/1.0)", "accept-language": "en" }, signal: AbortSignal.timeout(8000) };
+    const f = await feedOf("channel_id=" + HEALTH_CHAN, yt);
+    if (!f.ok || !/<yt:videoId>/.test(await f.text())) return "YouTube gaf geen video's terug, makers kunnen zich niet aanmelden";
+    if (!YT_KEY) return "de YouTube-sleutel (YT_KEY) ontbreekt, de reserveweg werd gebruikt";
+    return VIA !== "api" ? `de YouTube-sleutel werkt niet, de reserveweg (${VIA}) werd gebruikt` : "";
+  });
+  await check("Vertalen", async () => (env.AI ? ((await translateText(env, "Hello world", "en", "nl")) ? "" : "de vertaal-AI gaf geen antwoord") : "geen AI-koppeling"));
+  await check("Community en stemmen", async () => {
+    if (!env.TR) return "geen opslag (TR)";
+    const live = await trStore(env).subLive(); await trStore(env).rateTop();
+    return Array.isArray(live) && live.length ? "" : "de lijst met goedgekeurde makers is leeg";
+  });
+  await env.FAVS.put("health:last", JSON.stringify({ day, at: new Date().toISOString(), ok, bad, ar: Number(news?.ar) || was?.ar || 0 }));
+  if (!bad.length || !env.EMAIL || !env.MAIL_TO) return;
+  await env.EMAIL.send({
+    to: env.MAIL_TO, from: { email: "melding@ainevia.com", name: "Ainevia" },
+    subject: bad.length === 1 ? "Ainevia: 1 ding werkt niet" : `Ainevia: ${bad.length} dingen werken niet`,
+    text: `De dagelijkse controle van Ainevia vond een probleem:\n\n${bad.map((b) => "- " + b).join("\n")}\n\nWel in orde: ${ok.join(", ") || "niets"}.\n\nVraag Claude om het na te kijken.\n`,
+  }).catch((e) => { throw new Error("mail niet verstuurd: " + (e?.code || e?.name || "fout")); });
+}
+async function healthGet(request, env) {
+  if (request.method !== "GET") return json({ error: "method not allowed" }, 405);
+  const h = env.FAVS ? await env.FAVS.get("health:last", { type: "json" }) : null;
+  return json(h ? { day: h.day, at: h.at, ok: h.ok, bad: h.bad } : { day: null });
+}
 // only from a page of this site itself: not from another website in someone's browser
 const sameSite = (request, url) => request.headers.get("origin") === url.origin;
 
@@ -961,16 +1015,19 @@ export default {
     if (p === "/api/submit") { try { return await submit(request, env, url); } catch (e) { return fail(e); } }
     if (p === "/api/preview") { try { return await preview(request, env, url); } catch (e) { const r = fail(e); if (r.status !== 503) return r; return json({ error: "busy, try again later", why: String(e?.message || "").replace(/[^\w .:-]/g, "").slice(0, 40) }, 503); } }
     if (p === "/api/rate" || p === "/api/top") { try { return await rate(request, env, url); } catch (e) { return fail(e); } }
+    if (p === "/api/health") { try { return await healthGet(request, env); } catch (e) { return fail(e); } }
     if (p === "/api/approved") { try { return await approved(request, env); } catch (e) { return fail(e); } }
     if (p === "/api/review" || p.startsWith("/api/review/")) { try { return await review(request, env, url); } catch (e) { return fail(e); } }
     return env.ASSETS.fetch(request);
   },
 
   async scheduled(event, env, ctx) {
+    YT_KEY = typeof env.YT_KEY === "string" ? env.YT_KEY : "";
     // meldingen versturen mag nooit het startsein voor het verversen in de weg zitten
     ctx.waitUntil(alerts(env).catch((e) => console.error("alerts:", e)));
     ctx.waitUntil(indexNow(env).catch((e) => console.error("indexnow:", e)));
     ctx.waitUntil(mailNew(env).catch((e) => console.error("mail:", e)));
+    ctx.waitUntil(health(env).catch((e) => console.error("health:", e)));
     if (!env.GITHUB_TOKEN) throw new Error("GITHUB_TOKEN ontbreekt (Worker-secret)");
     const r = await fetch(`https://api.github.com/repos/${env.GH_REPO}/actions/workflows/update.yml/dispatches`, {
       method: "POST",
