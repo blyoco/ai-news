@@ -758,14 +758,16 @@ async function mailNew(env) {
     throw new Error("mail niet verstuurd: " + (e?.code || e?.name || "fout"));   // de melding van Cloudflare zelf kan het adres noemen
   }
 }
-// Daily health check (Rodney's wish, 12 December 2026): once a day, with the cron, the site checks its own parts.
+// Daily health check (Rodney's wish, 12 December 2026): once a day at 9:00 Dutch time, with the cron, the site checks its own parts.
 // Something broken: one e-mail to MAIL_TO (the same address as for submissions), at most one a day. All fine: no mail.
 // GET /api/health shows only the outcome of the last check (which parts, ok or not), nothing private.
 const HEALTH_CHAN = "UCBR8-60-B28hp2BmDPdntcQ";   // YouTube's own channel: always there
 async function health(env) {
   if (!env.FAVS) return;
-  const day = new Date().toISOString().slice(0, 10), was = await env.FAVS.get("health:last", { type: "json" });
-  if (was?.day === day) return;
+  // at 9:00 Dutch time (Rodney's wish: then he is awake to fix it), summer time included
+  const nl = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map((p) => [p.type, p.value]));
+  const day = `${nl.year}-${nl.month}-${nl.day}`, was = await env.FAVS.get("health:last", { type: "json" });
+  if (was?.day === day || Number(nl.hour) < 9) return;
   const bad = [], ok = [], check = async (name, fn) => {
     try { const why = await fn(); (why ? bad : ok).push(why ? name + ": " + why : name); } catch (e) { bad.push(name + ": " + String(e?.message || e).slice(0, 80)); }
   };
