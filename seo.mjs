@@ -269,7 +269,7 @@ const SUBMIT = (items, tools) => `<div class="subtop"><div><h1>Submit your AI wo
 </div><div><label for="subVia">Where did you find us? (optional)</label><select id="subVia"><option value="">Choose</option><option value="search">Google or another search engine</option><option value="youtube">YouTube</option><option value="social">Social media</option><option value="ai">ChatGPT, Claude or another AI</option><option value="site">Another website</option><option value="friend">A friend or another maker</option><option value="other">Somewhere else</option></select></div></div>
 ${subTools(tools)}
 <label class="own"><input id="subOwn" type="checkbox" required> I made this myself, or the maker allows me to submit it</label>
-<button id="subGo">Submit</button><p id="subMsg" role="status"></p><noscript><p>This form needs JavaScript. You can also send the link by e-mail, see below.</p></noscript></form></div>
+<button id="subGo">Submit</button><p id="subMsg" role="status"></p><p class="subHelp">Something not working? Let us know: <span class="mail">info (at) bassfactor (dot) com</span></p><noscript><p>This form needs JavaScript. You can also send the link by e-mail, see below.</p></noscript></form></div>
 ${sentIn(items)}<div class="cards"><section><h2>What is welcome</h2>
 <ul><li>A channel with your own work, made completely or partly with AI, or your own tutorials about AI.</li>
 <li>Public on YouTube, with playing on other sites (embedding) turned on.</li>
@@ -339,6 +339,7 @@ ${theme}
   .mk a { display:grid; gap:2px; text-decoration:none; color:var(--mute); font-size:13.5px; line-height:1.35; } .mk b { color:var(--text); font-size:15.5px; margin-top:6px; overflow-wrap:anywhere; }
   .mk img, .mk .noimg { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:12px; background:var(--line); display:block; } .mk a:hover b { text-decoration:underline; }
   @media (min-width:700px) { .mk { grid-template-columns:repeat(3, minmax(0, 1fr)); } } @media (min-width:1000px) { .mk { grid-template-columns:repeat(5, minmax(0, 1fr)); gap:26px 18px; } .mkhead h1 { font-size:40px; } }
+  .subHelp { margin:4px 0 0; font-size:14px; color:var(--muted, #5b6170); } .subHelp a { color:inherit; }
   @media (min-width:1000px) { .subtop { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:clamp(40px, 5vw, 96px); align-items:center; } .subp h1 { font-size:clamp(40px, 3.6vw, 64px); line-height:1.05; letter-spacing:-.02em; margin:0 0 18px; } .lead { font-size:20px; line-height:1.5; max-width:34em; margin-bottom:22px; } .ticks { font-size:17px; gap:12px; max-width:38em; }
     .subp .sub { margin:0; padding:30px 32px 32px; border-radius:16px; gap:8px; } .sent { margin-top:44px; } .sent ul { grid-template-columns:repeat(6, minmax(0, 1fr)); gap:18px; } .cards { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:18px; margin-top:40px; } .cards section { padding:22px 26px; border:1px solid var(--line); border-radius:14px; background:var(--card); } .cards h2:first-child { margin-top:0; } .cards ul { margin:8px 0 0; } .cards li + li { margin-top:6px; } }
   .subprev { margin:6px 0 8px; padding:12px; border-radius:10px; background:var(--bg); border:1px solid var(--line); font-size:14px; } .subprev p { margin:0 0 8px; } .subprev .tip { margin:10px 0 0; color:var(--mute); font-size:13.5px; }
