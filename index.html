@@ -54,13 +54,8 @@
   @media (min-width:1400px) { .wrap { padding:0 32px; } }
 
   /* header (sticky): logo, search, controls and the kind tabs */
-  header { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); }
-  .row { display:flex; gap:10px; align-items:center; padding:12px 0 10px; flex-wrap:wrap; }
   /* logo: the Ainevia symbol, a thin line and the name AINEVIA, drawn as one SVG (traced from the logo); dark parts follow the text colour (light/dark), the orange stays orange.
      The tagline "The creative side of AI" is too small to read at header size, so it is in the page title, the share image and the footer instead */
-  .brand { margin:0; flex:none; line-height:0; font-size:inherit; }
-  .logo { display:inline-block; color:var(--text); text-decoration:none; margin-right:6px; line-height:0; }
-  .logo svg { display:block; height:28px; width:auto; }
   .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   input, select, button { background:var(--card); color:var(--text); border:1px solid var(--field); border-radius:8px; padding:8px 12px; font-size:14px; }
   input { flex:1; min-width:180px; }
@@ -70,7 +65,6 @@
   #lang { max-width:200px; }
   .view { display:inline-flex; gap:4px; }
   .view button.on { background:var(--text); color:var(--on); border-color:var(--text); }
-  #themeBtn { order:1; display:inline-flex; align-items:center; gap:6px; }
   /* what's new: a button with an orange dot, a strip with the newest update, and the list */
   #wnBtn { order:1; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; } #wnBtn[hidden] { display:none; } #wnBtn .wni { display:none; }
   /* the welcome on the home page (the first two visits large, then one small row): What's new · Make it · Show it */
@@ -117,7 +111,6 @@
   #wnList small { color:var(--mute); font-size:12px; } #wnList b { display:block; font-size:15px; margin:2px 0; } #wnList p { margin:0 0 7px; color:var(--body); font-size:14px; line-height:1.45; }
   .wnrow { display:flex; gap:12px; align-items:center; font-size:13.5px; } .wnrow a { color:var(--link); font-weight:600; text-decoration:none; }
   .wnlike { background:none; border:1px solid var(--line); border-radius:999px; padding:3px 10px; color:var(--body); font-size:12.5px; } .wnlike.on { border-color:#e96b22; color:var(--text); }
-  #themeBtn svg { display:block; flex:none; }
   /* Creative or All AI news, then the kind tabs */
   .bar { display:flex; align-items:center; gap:14px; }
   .scope { display:inline-flex; flex:none; gap:2px; padding:3px; border-radius:10px; background:var(--raise); }
@@ -413,8 +406,6 @@
   /* phone: compact header, everything scrolls sideways, one card per row */
   @media (max-width:700px) {
     .wrap { padding:0 12px; }
-    .row { gap:8px; flex-wrap:nowrap; padding:8px 0 6px; }
-    .logo { margin:0; } .logo svg { height:19px; } .logo .dv { display:none; } .logo .nm { transform:translate(-26px, 36.5px); }
     input { min-width:0; padding:8px 10px; font-size:16px; }
     #wnBtn { display:none !important; }   /* a phone has no room for it next to search: there the strip and the link at the bottom open the list */
     .wnstrip { flex-wrap:wrap; gap:6px 12px; } .wnstrip > span { flex:1 1 100%; } .wnstrip #wnAll { margin-left:0; } .wnstrip .wnx { margin-left:auto; }
@@ -452,6 +443,22 @@
     main.list .title { font-size:15.5px; } main.list .text { display:none; }
   }
   @media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto !important; } .brand { transition:none !important; } }
+  /* MENU: the header (logo, menu, search, favorites, light/dark). seo.mjs copies this block and the header element as they are into the text pages
+     (submit, about, makers, tools ...), so there is one menu for the whole site: change it here only. */
+  header { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); font-size:15px; line-height:1.5; }
+  header .wrap { max-width:1760px; margin:0 auto; padding:0 20px; }   /* the same as .wrap here, also on pages that have their own margins */
+  header, header * { box-sizing:border-box; }
+  .row { display:flex; gap:10px; align-items:center; padding:12px 0 10px; flex-wrap:wrap; }
+  .brand { margin:0; flex:none; line-height:0; font-size:inherit; }
+  .logo { display:inline-block; color:var(--text); text-decoration:none; margin-right:6px; line-height:0; }
+  .logo svg { display:block; height:28px; width:auto; }
+  #themeBtn { order:1; display:inline-flex; align-items:center; gap:6px; }
+  #themeBtn svg { display:block; flex:none; }
+  @media (max-width:700px) {
+    header .wrap { padding:0 12px; }
+    .row { gap:8px; flex-wrap:nowrap; padding:8px 0 6px; }
+    .logo { margin:0; } .logo svg { height:19px; } .logo .dv { display:none; } .logo .nm { transform:translate(-26px, 36.5px); }
+  }
   /* the menu at the top (December 2026): logo · Creative Make Community AI News ★ My feed · search, favorites, light/dark as round icons.
      It never wraps: on a computer one row; on a phone (and narrow windows) the five parts get a row of their own under the logo */
   header .row { flex-wrap:nowrap; gap:14px; padding:12px 0; }
@@ -485,6 +492,8 @@
     .ic, #themeBtn { width:38px; height:38px; }
   }
   @media (max-width:400px) { .nav { gap:0; } .nav a { padding:7px 6px; font-size:13px; letter-spacing:-.01em; } }
+  body.qopen #qBtn.go { background:#e96b22; border-color:#e96b22; color:#fff; }
+  /* /MENU */
   /* the heading above the stories, with the Filters button; the crafts (and on AI News the topics) as plain words */
   .hello .hsmall, .known .hsmall { display:none; }
   .known .hello { margin:0; } .known .sp { margin-top:24px; }
@@ -548,7 +557,6 @@
     .brow { grid-auto-columns:72%; margin:10px -14px -2px; padding:2px 14px 8px; scroll-padding:0 14px; }
   }
   /* Rodney's pick: a warm card with his line */
-  body.qopen #qBtn.go { background:#e96b22; border-color:#e96b22; color:#fff; }
   .pick { caret-color:transparent; -webkit-user-select:none; user-select:none; display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.25fr); gap:26px; align-items:center; margin:30px 0 4px; max-width:1320px; padding:16px; border-radius:22px; background:color-mix(in srgb, #e96b22 9%, var(--raise)); color:var(--text); text-decoration:none; }
   .ppic { position:relative; display:block; margin:30px 40px 30px 30px; } .ppic img { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:14px; background:var(--raise); }
   .ppic .ptop { position:relative; z-index:2; will-change:transform; box-shadow:0 14px 34px rgba(0,0,0,.28); transition:transform .3s; }

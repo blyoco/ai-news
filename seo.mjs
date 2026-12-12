@@ -300,7 +300,10 @@ const PRIVACY = `<h1>Privacy</h1>
 <h2>Your rights</h2><p>The data above is used only to make the functions you choose work and to protect the site (legitimate interest). You can ask what is stored about you, or have it corrected or deleted, at the address above; for a synced list your sync code is needed, because the site does not know who you are. You can also complain to your national data protection authority.</p>`;
 const LOST = `<h1>This page does not exist</h1><p>The address may be wrong, or the page has moved. Go to the <a href="/">latest creative AI news</a> or to <a href="/all-ai-news/">all AI news</a>.</p>`;
 function textPage(html, p, body, browse) {
-  const theme = (html.match(/<script>try \{ var t[\s\S]*?<\/script>/) || [""])[0], logo = (html.match(/<a class="logo"[\s\S]*?<\/a>/) || ['<a class="logo" href="/">Ainevia</a>'])[0];
+  const theme = (html.match(/<script>try \{ var t[\s\S]*?<\/script>/) || [""])[0];
+  // one menu for the whole site: the <header> of the main page and its CSS block (/* MENU */ in index.html), as they are
+  const menu = html.match(/<header><div class="wrap">[\s\S]*?<\/header>/)?.[0], menuCss = html.match(/ {2}\/\* MENU:[\s\S]*?\/\* \/MENU \*\//)?.[0];
+  if (!menu || !menuCss) throw new Error("seo.mjs: the menu (<header> or /* MENU */ in index.html) was not found");
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -313,20 +316,7 @@ ${theme}
   :root { color-scheme:light; --bg:#f3f4f6; --text:#101216; --body:#3b404b; --mute:#5b6170; --line:#dfe2e8; --link:#2148c0; --card:#fff; --raise:#e8eaee; }
   :root[data-theme="dark"] { color-scheme:dark; --bg:#0b0c0f; --text:#eef0f4; --body:#c2c6cf; --mute:#8b91a0; --line:#252831; --link:#93b1ff; --card:#14161b; --raise:#1d2027; }
   body { margin:0; background:var(--bg); color:var(--body); font:16px/1.6 "Familjen Grotesk", system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
-  .wrap { max-width:1760px; margin:0 auto; padding:0 20px; } header { border-bottom:1px solid var(--line); padding:12px 0; } main { padding:18px 0 30px; }   /* as wide as the site itself */
-  /* the same header as the main page (index.html: header .row, .nav, .icons), so every page looks the same */
-  header .wrap { display:flex; flex-wrap:nowrap; align-items:center; gap:14px; }
-  header nav { display:flex; gap:22px; margin:0 auto; min-width:0; overflow-x:auto; scrollbar-width:none; } header nav::-webkit-scrollbar { display:none; }
-  header nav a { flex:none; color:var(--mute); text-decoration:none; font-size:15.5px; font-weight:500; padding:6px 0; white-space:nowrap; } header nav a:hover { color:var(--text); }
-  header nav .mf, header nav .ci { color:#e96b22; }
-  header .icons { display:flex; gap:8px; flex:none; } header .ic { width:40px; height:40px; padding:0; border-radius:999px; display:inline-grid; place-items:center; border:1px solid var(--line); background:var(--card); color:var(--text); cursor:pointer; } header .ic:hover { border-color:var(--mute); }
-  @media (min-width:861px) and (max-width:1150px) { header nav { gap:16px; } }
-  @media (max-width:860px) {
-    header { padding:10px 0 0; } header .wrap { flex-wrap:wrap; gap:8px 10px; } header .icons { margin-left:auto; } header .ic { width:38px; height:38px; } header .logo svg { height:19px; }
-    header nav { order:9; flex:0 0 100%; margin:0 0 10px; gap:2px; justify-content:space-between; background:var(--raise); border-radius:999px; padding:4px; }
-    header nav a { padding:7px 9px; border-radius:999px; font-size:14px; }
-  }
-  @media (max-width:400px) { header nav { gap:0; } header nav a { padding:7px 6px; font-size:13px; letter-spacing:-.01em; } }
+  .wrap { max-width:1760px; margin:0 auto; padding:0 20px; } main { padding:18px 0 30px; }   /* as wide as the site itself */
   @media (min-width:1000px) { .wrap { padding:0 32px; } main { padding:34px 0 44px; } main.txt { columns:3 420px; column-gap:56px; } main.txt h1 { column-span:all; font-size:40px; margin:0 0 18px; } main.txt h2 { break-after:avoid; } main.txt li { break-inside:avoid; } main.txt > h1 + p { margin-top:0; } }
   .logo { display:inline-block; color:var(--text); line-height:0; } .logo svg { display:block; height:28px; width:auto; } .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   h1 { font-size:28px; line-height:1.2; color:var(--text); margin:10px 0; } main h2 { font-size:19px; color:var(--text); margin:24px 0 4px; } p { margin:0 0 10px; } ul { padding-left:20px; } a { color:var(--link); } b { color:var(--text); }
@@ -368,10 +358,12 @@ ${theme}
   .sub input:not([type=checkbox]), .sub select { font:inherit; width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid var(--mute); border-radius:8px; background:var(--bg); color:var(--text); } .sub button { font:inherit; font-weight:600; justify-self:start; margin-top:8px; padding:10px 20px; border:0; border-radius:8px; background:var(--text); color:var(--bg); cursor:pointer; } .sub button:disabled { opacity:.5; } #subMsg { margin:6px 0 0; color:var(--text); } #subMsg:empty { display:none; }
   .browse { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:4px 28px; padding:14px 0; border-top:1px solid var(--line); font-size:13.5px; } .browse h2 { font-size:13px; margin:0 0 4px; }
   .browse ul { list-style:none; margin:0 0 10px; padding:0; display:flex; flex-wrap:wrap; gap:0 16px; } .browse a { display:inline-block; padding:4px 0; color:var(--mute); text-decoration:none; } .browse a:hover { text-decoration:underline; }
+  @media (max-width:700px) { .wrap { padding:0 12px; } }
+${menuCss}
 </style>
 <script src="/page.js"></script>
 </head>
-<body><header><div class="wrap">${logo}<nav aria-label="Ainevia"><a href="/" aria-label="Creative">Crea<span class="ci" aria-hidden="true">i</span>tive</a><a href="/beginners/">Make</a><a href="/community/">Community</a><a href="/all-ai-news/">AI News</a><a href="/#my-feed" class="mf">★ My feed</a></nav><span class="icons"><a class="ic" href="/#search" aria-label="Search" title="Search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a><a class="ic" href="/#favorites" aria-label="Favorites" title="Favorites"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20.5s-7.3-4.4-9.3-8.9C1.2 8.2 3.3 4.5 7 4.5c2.1 0 3.9 1.1 5 2.8 1.1-1.7 2.9-2.8 5-2.8 3.7 0 5.8 3.7 4.3 7.1-2 4.5-9.3 8.9-9.3 8.9z"/></svg></a><button id="themeBtn" class="ic" type="button" aria-label="Switch to dark mode"></button></span></div></header><div class="wrap"><main class="${p.cls || "txt"}">${body}</main><footer>${browse}<p class="noads">No ads. No tracking. Free for everyone.</p></footer></div>${p.js ? `<script src="${p.js}" defer></script>` : ""}</body>
+<body>${menu}<div class="wrap"><main class="${p.cls || "txt"}">${body}</main><footer>${browse}<p class="noads">No ads. No tracking. Free for everyone.</p></footer></div>${p.js ? `<script src="${p.js}" defer></script>` : ""}</body>
 </html>
 `;
 }
