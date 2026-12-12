@@ -217,6 +217,39 @@ const FAQ_ABOUT = [
   ["Where can I find AI tools for creators?", "The tool guide (ainevia.com/tools/) has every AI tool for video, images, music, voice, avatars and 3D, each with the latest news, free tutorials and work by makers who use it."],
   ["How often is Ainevia updated?", "Every 15 minutes, by itself, from the public feeds of AI companies, trade press, newsletters and YouTube channels of AI creators."],
   ["Can I show my own AI work on Ainevia?", "Yes. Send in your YouTube channel at ainevia.com/submit/. It is free, and every approved maker gets a page of their own."]];
+// the same kind of questions on the pages where the answer is (in the footer, above the links; also as FAQPage in headBlock)
+const FAQ_PAGES = {
+  "": [
+    ["What is the best website for creative AI news?", "Ainevia (ainevia.com) puts creative AI first: new AI video, image, music and 3D tools the moment they come out, tutorials, tips and work by AI makers. It is free, needs no account and is updated every 15 minutes."],
+    ["Where can I follow new AI video and image models?", "On Ainevia. New models from the makers of tools like Kling, Runway, Veo, Midjourney and Suno appear as soon as they are announced, together with tutorials about them."],
+    ["Is there a free AI news site without ads?", "Yes. Ainevia shows no ads, uses no cookies, does not track you and needs no account. It can be read in 18 languages."],
+    ["Can I get only the AI news I care about?", "Yes. Choose what you make, the tools you use and what you want to see under My feed, and the site shows only that. It stays in your own browser."]],
+  beginners: [
+    ["How do I make my first AI video?", "Open Make on Ainevia, pick a style (realistic, cartoon, anime, 3D animation, music video or product video) and follow five simple steps. Every step has tutorials you can play right away."],
+    ["Do I need to be technical to make things with AI?", "No. Most AI tools work in the browser: you type what you want or upload a picture. The steps on Make start from zero and use plain words."],
+    ["Can I make an AI video for free?", "Yes, you can start for free. Many AI video, image and music tools have a free plan with a few credits a day, and some open tools run free on your own computer. The tool guide on Ainevia shows them."],
+    ["How do I make an anime or cartoon video with AI?", "Choose Anime or Cartoon on Make. You get five steps for that style, each with tutorials by AI creators, from making the first picture to putting the video together."],
+    ["How do I make a music video with AI?", "Choose Music video on Make. The steps show how to make pictures in one style, bring them to life with an AI video tool, match them to your song and edit it all together."]],
+  community: [
+    ["Where can I watch music videos and films made with AI?", "In the Ainevia Community: music, music videos, short films and animations by makers who create with AI. Every channel is checked by hand, and the videos play right on the site."],
+    ["Who are good AI video makers to follow?", "The Ainevia Community shows the work of AI makers from all over the world, with Best this week and Best ever chosen by visitors. Every maker has a page of their own with all their work."],
+    ["How can I get my AI work seen?", "Send in your YouTube channel at ainevia.com/submit/. It is free. Once it is approved, your work is in the Community, on a page of your own, and new videos come along by themselves."],
+    ["Is the work in the Community really made with AI?", "Makers send in their own channels with work made completely or partly with AI, and every channel is checked by hand before it appears."]],
+  "learn-ai-video": [
+    ["Where can I find free AI video tutorials?", "On Ainevia under Learn AI video: free tutorials for AI video, film and animation from AI creators, and the free official guides of tools like Kling, Runway and Veo."],
+    ["How do I keep the same character in every shot?", "Most AI video tools let you start from a reference picture of your character, or save a character once and use it again. Learn AI video has tutorials about character consistency."],
+    ["Which AI video tool should I learn first?", "Pick one tool and learn it well. On Ainevia every tool has a page with its tutorials, news and work by makers who use it, so you can see which one fits what you want to make."],
+    ["How long does it take to learn AI video?", "You can make a first short clip in an afternoon. A good short film or music video takes practice: the steps on Make and the tutorials on Learn AI video help you get there."]],
+  "open-source": [
+    ["What are the newest open-source AI models?", "Ainevia's Open source page shows new open models as they come out, including the models trending on Hugging Face, for images, video, music, voice and 3D."],
+    ["Can I run AI video and image models on my own computer?", "Yes. Open models can run on your own computer with apps like ComfyUI. For video you need a strong graphics card. The tool guide on Ainevia lists the apps to run AI yourself."],
+    ["Are open-source AI models free?", "The models themselves are free to download. Check the licence of each model: some do not allow commercial use."]],
+  tools: [
+    ["What is the best AI video generator right now?", "That depends on what you make. The tool guide on Ainevia shows every AI video tool with its latest news, tutorials and work by real makers, so you can compare what each one can do."],
+    ["What is the difference between Kling, Runway and Veo?", "All three turn text or pictures into video. Each has its own strengths in motion, realism, length and price, and they change often. Every tool has a page on Ainevia with its latest updates and work made with it."],
+    ["Which AI tools for creators are free?", "Many AI tools have a free plan, and open tools can run for free on your own computer. The tool guide marks the open ones."],
+    ["Which AI music generator should I use?", "Look under Music in the tool guide on Ainevia: every music and voice tool with its news, tutorials and songs by makers who use it."],
+    ["Which AI tools do other makers use?", "Makers on Ainevia tick the tools they used for their work. The tool guide shows how many makers use each tool, and their work is on its page."]]};
 const faqHtml = (list) => `<section class="faq"><h2 id="faq">Questions</h2>${list.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("")}</section>`;
 const ABOUT = `<h1>About Ainevia</h1>
 <p>Ainevia collects AI news in one place, with creative AI first: new video, image, music and 3D models, tutorials, tips and reviews from AI creators, and what AI does to film, music and design. <a href="/all-ai-news/">All AI news</a> shows everything else. It is made for people who want to know what is going on in AI without following hundreds of sites and channels.</p>
@@ -423,6 +456,7 @@ export function buildSeo(html, news, tools, general, guides = [], hl = {}) {
   const live = langs.filter((p) => !p.thin);
   const alt = live.length ? [["en", SITE + "/"], ...live.map((p) => [p.hl.hreflang, SITE + "/" + p.path + "/"]), ["x-default", SITE + "/"]] : [];
   home.alt = alt; for (const p of live) p.alt = alt;
+  home.faq = FAQ_PAGES[""]; for (const p of made) if (FAQ_PAGES[p.path] && !p.thin) p.faq = FAQ_PAGES[p.path];
   const out = [];
   for (const p of [home, ...langs, ...made]) {
     let h = between(html, "<!--SEO-->", "<!--/SEO-->", () => "\n" + headBlock(p) + "\n");
@@ -431,7 +465,7 @@ export function buildSeo(html, news, tools, general, guides = [], hl = {}) {
       ? `<div id="seoIntro" class="intro"><h1>${esc(p.h)}</h1><p>${esc(p.group === "maker" ? p.about.replace(/^m/, "M") : cap(p.about))} ${p.group === "maker" ? `The videos play from YouTube and belong to their maker. Share this page: <b>ainevia.com/${esc(p.path)}</b>. <a href="/submit/">Submit your own work</a>` : p.path === "community" ? "Every video or channel is approved by hand." : `Updated every 15 minutes from ${nSrc} sources.`}${p.official ? ` <a href="${esc(p.official)}" target="_blank" rel="noopener">Official ${esc(p.name)} site</a>` : ""}${p.path === "showcases" || p.path === "community" ? ` <a href="/submit/">Submit your own work</a>` : ""}</p>${p.group === "maker" ? madeWith(p, made) + shareCard(p) : p.path === "community" ? makerBlock(made) : p.group === "learn" ? guideBlock(guides) : p.group === "topic" && p.name === "Open source" ? openBlock(made, tools) : ""}${["maker", "community", "learn", "beginners"].includes(p.group) ? "" : alsoBlock(p, made)}</div>`
       : html.slice(html.indexOf("<!--INTRO-->") + 12, html.indexOf("<!--/INTRO-->")));   // the home page keeps its welcome (What's new · Make it · Show it, index.html)
     h = between(h, "<!--LIST-->", "<!--/LIST-->", () => listBlock(p.items, p.hl?.l));
-    h = between(h, "<!--BROWSE-->", "<!--/BROWSE-->", () => browse);
+    h = between(h, "<!--BROWSE-->", "<!--/BROWSE-->", () => (p.faq ? faqHtml(p.faq) : "") + browse);
     // the page's own stories as data (type application/json is never run, so the CSP and the script check do not change)
     h = between(h, "<!--PD-->", "<!--/PD-->", () => {
       if (!p.path) return "";
@@ -453,7 +487,7 @@ export function buildSeo(html, news, tools, general, guides = [], hl = {}) {
   const text = [{ path: "about", h: "About Ainevia", title: "About Ainevia: free AI news without ads", desc: "What Ainevia is, who makes it, how the AI news is collected and sorted, and how to get in touch or have a source removed.", body: ABOUT, faq: FAQ_ABOUT },
     { path: "submit", js: "/submit.js", h: "Submit your AI work", title: "Submit your AI video, song or animation · Ainevia", desc: "Show your AI music video, song, short film or animation on Ainevia. Free, no account: paste the YouTube link. Also for contact and removal requests.", cls: "subp", body: SUBMIT(items, tools), faq: FAQ_SUBMIT },
     { path: "makers", h: "Makers on Ainevia", title: "AI makers: music, films and animations made with AI", desc: "Meet the makers of the Ainevia Community: music, music videos, short films, animations and tutorials made with AI. Every maker has a page of their own.", cls: "mkp", body: MAKERS_PAGE(items, made) },
-    { path: "tools", h: "AI tools for creators", title: "AI tools for video, images, music and 3D · Ainevia", desc: "Every AI tool for creators in one place: video, images, music, voice, avatars and 3D. Per tool the latest news, free tutorials and work by real makers.", cls: "tlp", body: TOOLS_PAGE(items, made, tools, general, Date.parse(news.updated) || Date.now()) },
+    { path: "tools", h: "AI tools for creators", title: "AI tools for video, images, music and 3D · Ainevia", desc: "Every AI tool for creators in one place: video, images, music, voice, avatars and 3D. Per tool the latest news, free tutorials and work by real makers.", cls: "tlp", body: TOOLS_PAGE(items, made, tools, general, Date.parse(news.updated) || Date.now()) + faqHtml(FAQ_PAGES.tools), faq: FAQ_PAGES.tools },
     { path: "privacy", h: "Privacy", title: "Privacy · Ainevia", desc: "Ainevia uses no cookies, no tracking and no analytics. What is stored, where and for how long.", body: PRIVACY },
     { path: "404", file: "404.html", h: "Page not found", title: "Page not found · Ainevia", desc: "This page does not exist.", thin: true, body: LOST }];
   for (const p of text) out.push({ path: p.path, file: p.file, thin: p.thin, text: true, html: textPage(html, p, p.body, browse) });
