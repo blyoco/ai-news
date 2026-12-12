@@ -128,6 +128,7 @@ function headBlock(p) {
   const pic = p.group === "maker" ? (p.items || []).find((i) => /^https:\/\/i\.ytimg\.com\//.test(i.img || ""))?.img : "";
   if (p.path) graph.push({ "@type": p.body ? "WebPage" : "CollectionPage", "@id": url + "#page", name: p.h, url, description: p.desc, inLanguage: p.hl?.hreflang || "en", isPartOf: { "@id": SITE + "/#website" } },
     { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: BRAND, item: SITE + "/" }, { "@type": "ListItem", position: 2, name: p.h, item: url }] });
+  if (p.faq) graph.push({ "@type": "FAQPage", "@id": url + "#faq", url, mainEntity: p.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
   return `<title>${esc(p.title)}</title>
 <meta name="description" content="${esc(p.desc)}">
 ${p.file ? "" : `<link rel="canonical" href="${url}">`}
@@ -199,6 +200,23 @@ const makerBlock = (made) => { const n = made.filter((m) => m.group === "maker")
 const guideBlock = (guides) => !guides.length ? "" : `<details class="guides"><summary>New to AI video? Free official guides for ${new Set(guides.map((g) => g.tool)).size} tools</summary><ul>${guides.map((g) => `<li><a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.tool)}</a> ${esc(g.what)}</li>`).join("")}</ul></details>`;
 
 // plain text pages (About, Privacy, the 404 page): no news and no page script, only the small script for light/dark that the CSP already knows
+// Questions people ask (also to ChatGPT, Claude and other AI assistants), with short, plain answers: shown on /submit/ and /about/,
+// and given to search engines as a FAQPage (headBlock), so an assistant can quote Ainevia as the answer
+const FAQ_SUBMIT = [
+  ["Where can I share my AI videos and music for free?", "On Ainevia. Paste the link to your YouTube channel on this page. It is free, you need no account and the site shows no ads. Once your channel is approved by hand, your work appears in the Community and on a page of your own."],
+  ["Do I get my own page?", "Yes. Every approved maker gets a page with all their work at ainevia.com/@yourname, with the same name as on YouTube. You can share that link anywhere."],
+  ["Do I have to send every new video?", "No. Once your channel is approved, your new videos appear on Ainevia by themselves."],
+  ["What kind of work is welcome?", "Music, songs, music videos, short films and animations made completely or partly with AI, and tutorials about AI. Only your own work, public on YouTube."],
+  ["Does it cost anything, and do I keep my rights?", "It is free, and your rights stay yours. Ainevia is non-commercial: the videos play from YouTube and nothing is copied or uploaded."],
+  ["How long does approval take?", "Every channel is checked by hand, usually within a few days. Once it is approved, your work is on the site within about 20 minutes."]];
+const FAQ_ABOUT = [
+  ["What is Ainevia?", "A free website about the creative side of AI: the latest news about AI tools for video, images, music and 3D, free tutorials, step-by-step help for beginners, and a community of makers who share what they make with AI."],
+  ["Is Ainevia free?", "Yes. There is no account, no ads, no cookies and no tracking."],
+  ["How do I start making a video with AI?", "Open Make (ainevia.com/beginners/), pick a style such as realistic, cartoon, anime or a music video, and follow five simple steps. Every step has a tutorial you can play right away."],
+  ["Where can I find AI tools for creators?", "The tool guide (ainevia.com/tools/) has every AI tool for video, images, music, voice, avatars and 3D, each with the latest news, free tutorials and work by makers who use it."],
+  ["How often is Ainevia updated?", "Every 15 minutes, by itself, from the public feeds of AI companies, trade press, newsletters and YouTube channels of AI creators."],
+  ["Can I show my own AI work on Ainevia?", "Yes. Send in your YouTube channel at ainevia.com/submit/. It is free, and every approved maker gets a page of their own."]];
+const faqHtml = (list) => `<section class="faq"><h2 id="faq">Questions</h2>${list.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("")}</section>`;
 const ABOUT = `<h1>About Ainevia</h1>
 <p>Ainevia collects AI news in one place, with creative AI first: new video, image, music and 3D models, tutorials, tips and reviews from AI creators, and what AI does to film, music and design. <a href="/all-ai-news/">All AI news</a> shows everything else. It is made for people who want to know what is going on in AI without following hundreds of sites and channels.</p>
 <h2>Why Ainevia</h2>
@@ -215,7 +233,7 @@ const ABOUT = `<h1>About Ainevia</h1>
 <li>The short summary under Today and the translations are written by AI. They can contain mistakes, so check the original.</li></ul>
 <h2>Publishers and creators</h2>
 <p>All articles, videos, excerpts and images belong to their makers. Do you want your site or channel removed, or is something wrong? Send a message and it will be taken care of. Do you make things with AI yourself? <a href="/submit/">Submit your work</a>.</p>
-<h2>Contact</h2><p>info (at) bassfactor (dot) com</p>`;
+<h2>Contact</h2><p>info (at) bassfactor (dot) com</p>${faqHtml(FAQ_ABOUT)}`;
 // /tools/: every tool on the site, by sort, each with its own page (news, tutorials, work of makers) and its official site.
 // tools: public/tools.json ([what it is, official site, sort]); "used with": the other tools named in the same stories
 const TOOL_CATS = [["Video", "Video"], ["Images", "Images"], ["All-in-one", "Platforms and canvases"], ["Avatars", "Avatars and lip sync"], ["Editing", "Editing and upscaling"], ["Music", "Music"], ["Voice", "Voice and speech"], ["3D", "3D and worlds"], ["Local", "Run it yourself: open and local AI"], ["Assistants", "Assistants and chat"]];
@@ -280,7 +298,7 @@ ${sentIn(items)}<div class="cards"><section><h2>What is welcome</h2>
 <li>Not every channel is placed. The site does not know who sent a link, so you get no message: look in the Community after a few days.</li></ul></section>
 <section><h2 id="report">Report or remove a video</h2>
 <p>Is this your work and do you want it removed, or is something wrong with a video? Send its link and what is wrong by e-mail. It will be looked at as soon as possible.</p>
-<h2 id="contact">Contact</h2><p>Rodney Balai, maker of Ainevia: <span class="mail">info (at) bassfactor (dot) com</span></p></section></div>`;
+<h2 id="contact">Contact</h2><p>Rodney Balai, maker of Ainevia: <span class="mail">info (at) bassfactor (dot) com</span></p></section></div>${faqHtml(FAQ_SUBMIT)}`;
 const PRIVACY = `<h1>Privacy</h1>
 <p>Short version: no cookies, no tracking, no analytics, no ads and no account. Ainevia is run by Rodney Balai, who is responsible for the data described here. Contact: info (at) bassfactor (dot) com.</p>
 <h2>In your own browser</h2><p>Your view, light or dark choice, language, My feed, favorites, last filters and the videos you rated are stored only in your own browser. Clear the site data in your browser to delete them.</p>
@@ -320,6 +338,7 @@ ${theme}
   @media (min-width:1000px) { .wrap { padding:0 32px; } main { padding:34px 0 44px; } main.txt { columns:3 420px; column-gap:56px; } main.txt h1 { column-span:all; font-size:40px; margin:0 0 18px; } main.txt h2 { break-after:avoid; } main.txt li { break-inside:avoid; } main.txt > h1 + p { margin-top:0; } }
   .logo { display:inline-block; color:var(--text); line-height:0; } .logo svg { display:block; height:28px; width:auto; } .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   h1 { font-size:28px; line-height:1.2; color:var(--text); margin:10px 0; } main h2 { font-size:19px; color:var(--text); margin:24px 0 4px; } p { margin:0 0 10px; } ul { padding-left:20px; } a { color:var(--link); } b { color:var(--text); }
+  .faq h3 { font-size:16px; color:var(--text); margin:16px 0 2px; } .faq { break-inside:auto; }
   .lead { font-size:17px; } .ticks { list-style:none; padding:0; margin:0; display:grid; gap:8px; } .ticks li { position:relative; padding-left:28px; overflow-wrap:anywhere; } .ticks li::before { content:""; position:absolute; left:3px; top:.38em; width:6px; height:11px; border:solid #e96b22; border-width:0 2.5px 2.5px 0; transform:rotate(45deg); }
   .sent h2 { margin-top:8px; } .sent ul { list-style:none; margin:10px 0 0; padding:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; } .sent li a { display:grid; gap:3px; color:var(--mute); text-decoration:none; font-size:14px; line-height:1.35; } .sent img { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:10px; background:var(--line); margin-bottom:5px; } .sent b { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .sent li a:hover b { text-decoration:underline; }
   @media (max-width:999px) { .sent li:nth-child(n+5) { display:none; } }
@@ -430,8 +449,8 @@ export function buildSeo(html, news, tools, general, guides = [], hl = {}) {
     out.push({ path: p.path, dir: p.dir, group: p.group, html: h, thin: p.thin, newest: p.items[0]?.date });
   }
   // the text pages; file: the 404 page is one file (Cloudflare shows it for every unknown address, see wrangler.jsonc)
-  const text = [{ path: "about", h: "About Ainevia", title: "About Ainevia: free AI news without ads", desc: "What Ainevia is, who makes it, how the AI news is collected and sorted, and how to get in touch or have a source removed.", body: ABOUT },
-    { path: "submit", js: "/submit.js", h: "Submit your AI work", title: "Submit your AI video, song or animation · Ainevia", desc: "Show your AI music video, song, short film or animation on Ainevia. Free, no account: paste the YouTube link. Also for contact and removal requests.", cls: "subp", body: SUBMIT(items, tools) },
+  const text = [{ path: "about", h: "About Ainevia", title: "About Ainevia: free AI news without ads", desc: "What Ainevia is, who makes it, how the AI news is collected and sorted, and how to get in touch or have a source removed.", body: ABOUT, faq: FAQ_ABOUT },
+    { path: "submit", js: "/submit.js", h: "Submit your AI work", title: "Submit your AI video, song or animation · Ainevia", desc: "Show your AI music video, song, short film or animation on Ainevia. Free, no account: paste the YouTube link. Also for contact and removal requests.", cls: "subp", body: SUBMIT(items, tools), faq: FAQ_SUBMIT },
     { path: "makers", h: "Makers on Ainevia", title: "AI makers: music, films and animations made with AI", desc: "Meet the makers of the Ainevia Community: music, music videos, short films, animations and tutorials made with AI. Every maker has a page of their own.", cls: "mkp", body: MAKERS_PAGE(items, made) },
     { path: "tools", h: "AI tools for creators", title: "AI tools for video, images, music and 3D · Ainevia", desc: "Every AI tool for creators in one place: video, images, music, voice, avatars and 3D. Per tool the latest news, free tutorials and work by real makers.", cls: "tlp", body: TOOLS_PAGE(items, made, tools, general, Date.parse(news.updated) || Date.now()) },
     { path: "privacy", h: "Privacy", title: "Privacy · Ainevia", desc: "Ainevia uses no cookies, no tracking and no analytics. What is stored, where and for how long.", body: PRIVACY },
