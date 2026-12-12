@@ -15,7 +15,7 @@
     empty: "This channel has no public videos yet.",
     video: "YouTube cannot find this video, or it is private or may not play on other sites.",
     429: "That was your maximum for now. Please try again tomorrow.", fail: "That did not work. Please try again later.",
-    noPrev: "We can't show a preview of your videos right now, but that's no problem: fill in the rest and send it. We check your link after you submit.",
+    noPrev: "We can't show a preview of your videos right now, but that's no problem: fill in the rest and send it. I check your link after you submit.",
   };
   // a preview while you type: which videos will appear on Ainevia (worker.js /api/preview). Titles come from YouTube, so only as plain text.
   const box = $("subPrev"), el = (tag, text, cls) => { const x = document.createElement(tag); if (text) x.textContent = text; if (cls) x.className = cls; return x; };
@@ -53,7 +53,7 @@
     const d = el("dialog", "", "subDone"), ck = el("div", "", "ck"), ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path"), b = el("button", "Great"), a = el("a", "See the makers in the Community");
     svg.setAttribute("viewBox", "0 0 24 24"); p.setAttribute("d", "M5 12.5l4.5 4.5L19 7.5"); svg.append(p); ck.append(svg);
     a.href = "/community/"; b.type = "button";
-    d.append(ck, el("h2", "Thank you!"), el("p", "Your channel is in. We check it by hand first; once it is approved, your videos appear on Ainevia by themselves."), b, a);
+    d.append(ck, el("h2", "Thank you!"), el("p", "Your channel is in. I check it by hand first; once it is approved, your videos appear on Ainevia by themselves."), b, a);
     b.addEventListener("click", () => d.close());
     d.addEventListener("click", (e) => { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); });
     d.addEventListener("close", () => d.remove());

@@ -241,7 +241,7 @@ const TOOLS_PAGE = (items, made, tools, general, now) => {
 <nav class="tljump" aria-label="Sorts of tools">${groups.map(([c, h, l]) => `<a href="#${slug(c)}">${esc(h)} <span>${l.length}</span></a>`).join("")}</nav>
 </div>
 ${groups.map(([c, h, l]) => `<section class="tlg" id="${slug(c)}"><h2>${esc(h)}</h2><ul class="tlB">${l.map(card).join("")}</ul></section>`).join("\n")}
-<p class="tlmore">Missing a tool? <a href="/submit/#contact">Let us know</a>. Make things with AI yourself? <a href="/submit/">Show your work</a>.</p>`;
+<p class="tlmore">Missing a tool? <a href="/submit/#contact">Let me know</a>. Make things with AI yourself? <a href="/submit/">Show your work</a>.</p>`;
 };
 // /makers/: every maker in the Community, newest work first, each with a picture of their newest video and a link to their own page
 const MAKERS_PAGE = (items, made) => {
@@ -269,7 +269,7 @@ const SUBMIT = (items, tools) => `<div class="subtop"><div><h1>Submit your AI wo
 </div><div><label for="subVia">Where did you find us? (optional)</label><select id="subVia"><option value="">Choose</option><option value="search">Google or another search engine</option><option value="youtube">YouTube</option><option value="social">Social media</option><option value="ai">ChatGPT, Claude or another AI</option><option value="site">Another website</option><option value="friend">A friend or another maker</option><option value="other">Somewhere else</option></select></div></div>
 ${subTools(tools)}
 <label class="own"><input id="subOwn" type="checkbox" required> I made this myself, or the maker allows me to submit it</label>
-<button id="subGo">Submit</button><p id="subMsg" role="status"></p><p class="subHelp">Something not working? Let us know: <span class="mail">info (at) bassfactor (dot) com</span></p><noscript><p>This form needs JavaScript. You can also send the link by e-mail, see below.</p></noscript></form></div>
+<button id="subGo">Submit</button><p id="subMsg" role="status"></p><p class="subHelp">Something not working? Let me know: <span class="mail">info (at) bassfactor (dot) com</span></p><noscript><p>This form needs JavaScript. You can also send the link by e-mail, see below.</p></noscript></form></div>
 ${sentIn(items)}<div class="cards"><section><h2>What is welcome</h2>
 <ul><li>A channel with your own work, made completely or partly with AI, or your own tutorials about AI.</li>
 <li>Public on YouTube, with playing on other sites (embedding) turned on.</li>
