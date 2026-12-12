@@ -1972,6 +1972,8 @@ document.querySelector(".view").onclick = (e) => { const b = e.target.closest("b
 $("#filtersBtn").onclick = () => { const p = $("#fpanel"); p.hidden = !p.hidden; $("#filtersBtn").setAttribute("aria-expanded", !p.hidden); };
 // search: the magnifier opens the field (on a phone over the logo); empty and left, it closes again. focus() right in the click, or a phone shows no keyboard
 const qOpen = (on) => { document.body.classList.toggle("qopen", on); $("#qBtn").setAttribute("aria-expanded", on); };
+// from a text page (seo.mjs, page.js): /#search opens the search field
+if (location.hash === "#search") { history.replaceState(null, "", "/"); qOpen(true); setTimeout(() => $("#q").focus(), 50); }
 // search: Enter, or the magnifier right after the field (orange once you type), takes you down to the results (Rodney: "you press enter and it feels like nothing happens")
 function goResults() {
   $("#q").blur();   // a phone closes its keyboard
