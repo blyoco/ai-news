@@ -48,13 +48,24 @@
   const tick = () => { const all = [...document.querySelectorAll("input[name=subTool]")], n = all.filter((x) => x.checked).length; for (const x of all) x.disabled = !x.checked && n >= 8; };
   $("sub").addEventListener("change", (e) => { if (e.target.name === "subTool") tick(); });
   $("sub").addEventListener("reset", () => { asked = ""; box.hidden = true; setTimeout(tick); });
+  // sent: a window that stands out (Rodney's wish), the page blurred behind it; Close, Esc or a click beside it closes it
+  const done = () => {
+    const d = el("dialog", "", "subDone"), ck = el("div", "", "ck"), ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path"), b = el("button", "Great"), a = el("a", "See the makers in the Community");
+    svg.setAttribute("viewBox", "0 0 24 24"); p.setAttribute("d", "M5 12.5l4.5 4.5L19 7.5"); svg.append(p); ck.append(svg);
+    a.href = "/community/"; b.type = "button";
+    d.append(ck, el("h2", "Thank you!"), el("p", "Your channel is in. We check it by hand first; once it is approved, your videos appear on Ainevia by themselves."), b, a);
+    b.addEventListener("click", () => d.close());
+    d.addEventListener("click", (e) => { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); });
+    d.addEventListener("close", () => d.remove());
+    document.body.append(d); d.showModal(); b.focus();
+  };
   $("sub").addEventListener("submit", async (e) => {
     e.preventDefault();
     const go = $("subGo"); go.disabled = true; say("One moment…");
     try {
       const r = await fetch("/api/submit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ link: $("subLink").value.trim(), craft: $("subCraft").value, via: $("subVia").value, own: $("subOwn").checked, tools: [...document.querySelectorAll("input[name=subTool]:checked")].map((x) => x.value).slice(0, 8), whole: document.querySelector("input[name=subWhole]:checked")?.value === "all" }) });
       const j = await r.json().catch(() => ({}));
-      say(MSG[j.result] || MSG[r.status] || MSG[j.error] || MSG.fail);
+      if (j.result === "ok") { say(""); done(); } else say(MSG[j.result] || MSG[r.status] || MSG[j.error] || MSG.fail);
       if (["ok", "known", "listed", "waiting", "banned"].includes(j.result)) $("sub").reset();
     } catch { say(MSG.fail); }
     go.disabled = false;
