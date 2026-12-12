@@ -501,7 +501,9 @@ const securityHeaders = (html) => {
 // van de site (/api/translate, live), die elke vertaling 60 dagen bewaart. Eerst wat er al is (only: kost niets), dan per taal
 // hooguit HL_NEW nieuwe (de nieuwste eerst), zodat bezoekers genoeg overhouden van het dagelijkse maximum.
 // Een kop die de live site nog niet kent (nieuw in deze build) komt bij de volgende build.
-const HL_LANGS = ["ja", "ko", "zh-CN"], HL_NEW = 1, HL_POOL = 120;
+// Sinds 13 december 2026 ook es, pt, de, fr en hi: per build vragen maar 2 talen om een nieuwe vertaling (om de beurt, HL_TURN),
+// zodat de builds samen hooguit ~200 van de 1500 vertalingen per dag gebruiken.
+const HL_LANGS = ["ja", "ko", "zh-CN", "es", "pt", "de", "fr", "hi"], HL_NEW = 1, HL_POOL = 120, HL_TURN = 4;
 const hlKey = (i) => i.link + "#" + i.title.length + "#" + (i.text || "").length;   // as tk() in index.html
 async function hlAsk(lang, list, only) {
   try {
@@ -515,7 +517,8 @@ async function hlTrans(items) {
   for (const l of HL_LANGS) {
     const now = {};
     for (let n = 0; n < pool.length; n += 40) { const part = pool.slice(n, n + 40); (await hlAsk(l, part, true)).forEach((x, k) => { if (x) now[hlKey(part[k])] = x; }); }
-    const ask = pool.filter((i) => !now[hlKey(i)]).slice(0, HL_NEW);
+    const turn = (HL_LANGS.indexOf(l) - Math.floor(Date.now() / 9e5)) % HL_TURN === 0;   // this build's turn for this language
+    const ask = turn ? pool.filter((i) => !now[hlKey(i)]).slice(0, HL_NEW) : [];
     if (ask.length) (await hlAsk(l, ask, false)).forEach((x, k) => { if (x) now[hlKey(ask[k])] = x; });
     out[l] = now;
   }

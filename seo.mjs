@@ -16,7 +16,7 @@ const VIEW_MIN = 12;     // a page per topic opens on this week, or on this mont
 const TITLE_MAX = 60, DESC_MAX = 158;   // longer is cut off in the search results
 
 const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-// the home page in Japanese, Korean and Chinese (/ja/, /ko/, /zh/): the headlines translated by the site's own translation (hl, server.mjs),
+// the home page in Japanese, Korean, Chinese, Spanish, Portuguese, German, French and Hindi (/ja/, /ko/, /zh/, /es/, /pt/, /de/, /fr/, /hi/): the headlines translated by the site's own translation (hl, server.mjs),
 // with words written by hand here (titles and descriptions are not translated on the fly). HL_MIN: fewer translated headlines than this = noindex, no hreflang
 const HL = {
   ja: { l: "ja", hreflang: "ja", og: "ja_JP", title: "Ainevia · クリエイティブAIニュース、新モデルとチュートリアル", h: "Ainevia：クリエイティブAIの最新ニュース",
@@ -25,6 +25,16 @@ const HL = {
     desc: "AI 영상, 이미지, 음악, 3D의 새 모델과 크리에이터의 튜토리얼과 팁을 한곳에서 확인하세요. 무료, 가입 불필요, 15분마다 업데이트." },
   zh: { l: "zh-CN", hreflang: "zh-Hans", og: "zh_CN", title: "Ainevia · 创意AI资讯：新模型与教程", h: "Ainevia：创意AI最新资讯",
     desc: "AI视频、图像、音乐和3D的新模型，以及创作者的教程与技巧，每天汇总在一起。免费，无需注册，每15分钟更新。" },
+  es: { l: "es", hreflang: "es", og: "es_ES", title: "Ainevia · Noticias de IA creativa, modelos y tutoriales", h: "Ainevia: lo último en IA creativa",
+    desc: "Nuevos modelos de IA para vídeo, imagen, música y 3D, con tutoriales y consejos de creadores, todo en un solo lugar. Gratis, sin registro, cada 15 minutos." },
+  pt: { l: "pt", hreflang: "pt", og: "pt_BR", title: "Ainevia · Notícias de IA criativa, modelos e tutoriais", h: "Ainevia: o mais novo em IA criativa",
+    desc: "Novos modelos de IA para vídeo, imagem, música e 3D, com tutoriais e dicas de criadores, tudo em um só lugar. Grátis, sem cadastro, a cada 15 minutos." },
+  de: { l: "de", hreflang: "de", og: "de_DE", title: "Ainevia · Kreative KI-News, neue Modelle und Tutorials", h: "Ainevia: das Neueste aus kreativer KI",
+    desc: "Neue KI-Modelle für Video, Bild, Musik und 3D, dazu Tutorials und Tipps von Creators, alles an einem Ort. Kostenlos, ohne Anmeldung, alle 15 Minuten neu." },
+  fr: { l: "fr", hreflang: "fr", og: "fr_FR", title: "Ainevia · Actu IA créative, nouveaux modèles et tutoriels", h: "Ainevia : l’actu de l’IA créative",
+    desc: "Nouveaux modèles d’IA pour la vidéo, l’image, la musique et la 3D, avec tutoriels et astuces de créateurs, au même endroit. Gratuit, sans inscription." },
+  hi: { l: "hi", hreflang: "hi", og: "hi_IN", title: "Ainevia · क्रिएटिव AI न्यूज़, नए मॉडल और ट्यूटोरियल", h: "Ainevia: क्रिएटिव AI की ताज़ा ख़बरें",
+    desc: "AI वीडियो, इमेज, म्यूज़िक और 3D के नए मॉडल, क्रिएटर्स के ट्यूटोरियल और टिप्स, सब एक जगह। मुफ़्त, बिना साइन-अप, हर 15 मिनट में अपडेट।" },
 };
 const HL_MIN = 10;
 export const hlKey = (i) => i.link + "#" + i.title.length + "#" + (i.text || "").length;   // as tk() in index.html

@@ -659,8 +659,8 @@
 const $ = (s) => document.querySelector(s);
 // a page per topic has a real path (/kling/, /video/): that is its filter, unless the # says otherwise; its title is the one in <title>
 const CANON = location.pathname.length > 1 ? new URL(document.querySelector("link[rel=canonical]")?.href || "/", location.href).pathname : "/";
-// the home page in another language (/ja/, /ko/, /zh/, seo.mjs): no filter of its own, but that language
-const HL_PAGE = { ja: "ja", ko: "ko", zh: "zh-CN" }[CANON.split("/")[1]] || "", PAGE = HL_PAGE ? "" : CANON.split("/")[1].toLowerCase().replace(/[^a-z0-9@._-]/g, ""), PAGE_TITLE = document.title;
+// the home page in another language (/ja/, /ko/, /zh/, /es/, /pt/, /de/, /fr/, /hi/, seo.mjs): no filter of its own, but that language
+const HL_PAGE = { ja: "ja", ko: "ko", zh: "zh-CN", es: "es", pt: "pt", de: "de", fr: "fr", hi: "hi" }[CANON.split("/")[1]] || "", PAGE = HL_PAGE ? "" : CANON.split("/")[1].toLowerCase().replace(/[^a-z0-9@._-]/g, ""), PAGE_TITLE = document.title;
 // the time filter a page per topic opens with: this week, or longer when there is little news (seo.mjs); ownPage: its own filter is on
 const PAGE_W = { 30: "30", 0: "0" }[document.querySelector("#pd")?.dataset.w] || "7"; let ownPage = false;
 const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
