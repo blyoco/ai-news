@@ -1462,6 +1462,8 @@ function restore() {
   if (!s || (s.path || "/") !== location.pathname) return;   // the filters of another page (/kling/) are not for this one
   if (s.hash !== location.hash) history.replaceState(null, "", s.hash || location.pathname + location.search);
   $("#q").value = s.q || "";
+  // "Open the site on My feed": a refresh on the plain Creative page (no other filters) goes back to My feed
+  if (nav === "reload" && location.pathname === "/" && location.hash === "#creative" && !s.q && mine.start && mine.items.length) history.replaceState(null, "", "/");
 }
 const mk = (i) => f.kind === "all" || (f.kind === LEARN ? !!i.learn : f.kind === BEG ? isBeg(i) : slug(kindOf(i)) === f.kind);
 const mc = (i) => { const c = begCraft(); return !c || craftsOf(i).some((x) => slug(x) === c); };
@@ -1532,7 +1534,7 @@ let rated = new Set(); try { rated = new Set(JSON.parse(localStorage.getItem("ra
 const THEME = { m: "2026-12", re: /\b(winter\w*|snow\w*|christmas|xmas|holidays?|santa|reindeer|new year|frost\w*)\b/i };
 const comSeed = String(Math.random()).slice(2, 10);   // a new pick of each maker's work on every visit
 const hashStr = (t) => { let h = 2166136261; for (let n = 0; n < t.length; n++) h = Math.imul(h ^ t.charCodeAt(n), 16777619); return h >>> 0; };
-let comMore = {}, topList = null, topAt = 0, comSort = "week"; try { comSort = ["week", "all", "new"].find((x) => x === localStorage.getItem("comSort")) || "week"; } catch {}
+let comMore = {}, comGroups = null, topList = null, topAt = 0, comSort = "week"; try { comSort = ["week", "all", "new"].find((x) => x === localStorage.getItem("comSort")) || "week"; } catch {}
 let fanOf = ""; try { fanOf = sessionStorage.getItem("fan") || ""; } catch {}   // came in through a maker's own page: a rating for that maker counts half
 const rateKey = () => { let k = ""; try { k = localStorage.getItem("rk") || ""; } catch {} if (!/^[0-9a-f]{32}$/.test(k)) { k = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join(""); try { localStorage.setItem("rk", k); } catch {} } return k; };
 const rateBtn = (i) => { const on = rated.has(ytId(i.link)); return `<button class="rate ${on ? "on" : ""}" data-rate="${esc(i.link)}" data-rm="${esc(i.m)}" aria-pressed="${on}" title="${esc(L("rateTitle"))}">✦ ${esc(L(on ? "rated" : "rate"))}</button>`; };
@@ -1750,6 +1752,7 @@ function render() {
   if (f.kind === "showcases" && !fav && !f.maker) all = mixMakers(all);
   // Community: the best first (this week or ever), the rest by date
   const rateOn = f.maker === "*" && !fav, rb = $("#rateBox"); rb.hidden = !rateOn;
+  comGroups = null;
   paintComHero(rateOn && f.scope !== MINE);
   if (rateOn) {
     loadTop();
@@ -1765,6 +1768,7 @@ function render() {
     // the order still goes by the maker's best work (this week or ever) or by their newest work / when they joined
     const groups = new Map(); comMore = {};
     for (const i of all) { const k = who(i); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); comMore[k] = (comMore[k] || 0) + 1; }
+    comGroups = groups;
     const nw = (i) => Math.max(Date.parse(i.date) || 0, Date.parse(i.mj || "") || 0);
     all = [...groups].map(([k, l], n) => {
       const pool = l.filter((i) => i.img).length ? l.filter((i) => i.img) : l;
@@ -1823,12 +1827,19 @@ function render() {
   document.title = ownPage ? PAGE_TITLE : f.kind === BEG ? L("navMake") + " · Ainevia" : f.scope === ALL ? L("sAll") + " · Ainevia" : fav ? L("sFav") + " · Ainevia" : mf ? L("sMine") + " · Ainevia" : HL_PAGE ? PAGE_TITLE : "Ainevia · Creative AI news, new models and tutorials";
 }
 
+// Community shows one card per maker: playing one plays that maker's other videos next (newest first), then the other makers
+function comPlay(link) {
+  if (!comGroups) return null;
+  const it = lastList.find((i) => i.link === link); if (!it) return null;
+  const k = (it.m || it.source).toLowerCase(), own = (comGroups.get(k) || []).filter((i) => i !== it).sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
+  return [it, ...own, ...lastList.filter((i) => i !== it && (i.m || i.source).toLowerCase() !== k)];
+}
 const reset = () => { shown = 48; render(); window.scrollTo(0, 0); };
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-play],[data-cluster],[data-pk],[data-fav],[data-addmine],[data-mine],[data-scope],[data-nav],[data-kind],[data-begs],[data-stepplay],[data-pick],[data-begc],[data-tech],[data-step],[data-steptech],#hideSeen,#filtTog,[data-rate],[data-csort],[data-craft],[data-topic],[data-tool],#moreTools,#mineEditBtn,#mineDone,#moreBtn,#clearBtn");
   if (!b) return;
   // a video picture: play it here (with Ctrl, Cmd or Shift it still opens YouTube)
-  if (b.dataset.play) { markSeen(b.dataset.play); b.closest(".item")?.classList.add("seen"); if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); return openPlayer(lastList, b.dataset.play); }
+  if (b.dataset.play) { markSeen(b.dataset.play); b.closest(".item")?.classList.add("seen"); if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); return openPlayer(comPlay(b.dataset.play) || lastList, b.dataset.play); }
   if (b.dataset.cluster) return openSheet(b.dataset.cluster);
   if (b.dataset.pk) return playAt(+b.dataset.pk);
   if (b.dataset.pick) { const v = PICKS[b.dataset.pick]; markSeen(v.link); if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); return openPlayer([{ ...v, yt: true }], v.link); }
