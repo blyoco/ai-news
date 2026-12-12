@@ -152,9 +152,9 @@ ${pic ? `<meta property="og:image" content="${esc(pic)}">
 <meta name="twitter:image" content="${pic ? esc(pic) : SITE + "/og-image.png?v=6"}">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0b0c0f">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/icon-192.png?v=2" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <!-- for search engines: what this page is (data only, never run as a script) -->
 <script type="application/ld+json">${ld({ "@context": "https://schema.org", "@graph": graph })}</script>`;
 }
