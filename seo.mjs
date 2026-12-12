@@ -310,15 +310,23 @@ ${headBlock(p)}
 ${theme}
 <style>
   @font-face { font-family:"Familjen Grotesk"; font-display:swap; font-weight:400 700; src:url(/font-familjen-latin.woff2) format("woff2"); }
-  :root { color-scheme:light; --bg:#f3f4f6; --text:#101216; --body:#3b404b; --mute:#5b6170; --line:#dfe2e8; --link:#2148c0; --card:#fff; }
-  :root[data-theme="dark"] { color-scheme:dark; --bg:#0b0c0f; --text:#eef0f4; --body:#c2c6cf; --mute:#8b91a0; --line:#252831; --link:#93b1ff; --card:#14161b; }
+  :root { color-scheme:light; --bg:#f3f4f6; --text:#101216; --body:#3b404b; --mute:#5b6170; --line:#dfe2e8; --link:#2148c0; --card:#fff; --raise:#e8eaee; }
+  :root[data-theme="dark"] { color-scheme:dark; --bg:#0b0c0f; --text:#eef0f4; --body:#c2c6cf; --mute:#8b91a0; --line:#252831; --link:#93b1ff; --card:#14161b; --raise:#1d2027; }
   body { margin:0; background:var(--bg); color:var(--body); font:16px/1.6 "Familjen Grotesk", system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
-  .wrap { max-width:1760px; margin:0 auto; padding:0 20px; } header { border-bottom:1px solid var(--line); padding:14px 0; } main { padding:18px 0 30px; }   /* as wide as the site itself */
-  header .wrap { display:flex; flex-wrap:wrap; align-items:center; gap:8px 28px; } header nav { display:flex; gap:20px; } header nav a { color:var(--body); text-decoration:none; font-weight:600; font-size:15px; padding:4px 0; } header nav a:hover { color:var(--text); text-decoration:underline; }
+  .wrap { max-width:1760px; margin:0 auto; padding:0 20px; } header { border-bottom:1px solid var(--line); padding:12px 0; } main { padding:18px 0 30px; }   /* as wide as the site itself */
+  /* the same header as the main page (index.html: header .row, .nav, .icons), so every page looks the same */
+  header .wrap { display:flex; flex-wrap:nowrap; align-items:center; gap:14px; }
+  header nav { display:flex; gap:22px; margin:0 auto; min-width:0; overflow-x:auto; scrollbar-width:none; } header nav::-webkit-scrollbar { display:none; }
+  header nav a { flex:none; color:var(--mute); text-decoration:none; font-size:15.5px; font-weight:500; padding:6px 0; white-space:nowrap; } header nav a:hover { color:var(--text); }
   header nav .mf, header nav .ci { color:#e96b22; }
-  header .icons { display:flex; gap:8px; margin-left:auto; } header .ic { width:40px; height:40px; padding:0; border-radius:999px; display:inline-grid; place-items:center; border:1px solid var(--line); background:var(--card); color:var(--text); cursor:pointer; } header .ic:hover { border-color:var(--mute); }
-  @media (max-width:700px) { header nav { order:3; } header .ic { width:38px; height:38px; } header .logo svg { height:auto; width:150px; } header .wrap { flex-wrap:wrap; } header .icons { gap:6px; } }
-  @media (max-width:700px) { header nav { flex:0 0 100%; gap:18px; overflow-x:auto; scrollbar-width:none; } header nav a { flex:none; font-size:14.5px; } }
+  header .icons { display:flex; gap:8px; flex:none; } header .ic { width:40px; height:40px; padding:0; border-radius:999px; display:inline-grid; place-items:center; border:1px solid var(--line); background:var(--card); color:var(--text); cursor:pointer; } header .ic:hover { border-color:var(--mute); }
+  @media (min-width:861px) and (max-width:1150px) { header nav { gap:16px; } }
+  @media (max-width:860px) {
+    header { padding:10px 0 0; } header .wrap { flex-wrap:wrap; gap:8px 10px; } header .icons { margin-left:auto; } header .ic { width:38px; height:38px; } header .logo svg { height:19px; }
+    header nav { order:9; flex:0 0 100%; margin:0 0 10px; gap:2px; justify-content:space-between; background:var(--raise); border-radius:999px; padding:4px; }
+    header nav a { padding:7px 9px; border-radius:999px; font-size:14px; }
+  }
+  @media (max-width:400px) { header nav { gap:0; } header nav a { padding:7px 6px; font-size:13px; letter-spacing:-.01em; } }
   @media (min-width:1000px) { .wrap { padding:0 32px; } main { padding:34px 0 44px; } main.txt { columns:3 420px; column-gap:56px; } main.txt h1 { column-span:all; font-size:40px; margin:0 0 18px; } main.txt h2 { break-after:avoid; } main.txt li { break-inside:avoid; } main.txt > h1 + p { margin-top:0; } }
   .logo { display:inline-block; color:var(--text); line-height:0; } .logo svg { display:block; height:28px; width:auto; } .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   h1 { font-size:28px; line-height:1.2; color:var(--text); margin:10px 0; } main h2 { font-size:19px; color:var(--text); margin:24px 0 4px; } p { margin:0 0 10px; } ul { padding-left:20px; } a { color:var(--link); } b { color:var(--text); }
