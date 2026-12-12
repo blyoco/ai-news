@@ -317,7 +317,7 @@ ${theme}
   header .wrap { display:flex; flex-wrap:wrap; align-items:center; gap:8px 28px; } header nav { display:flex; gap:20px; } header nav a { color:var(--body); text-decoration:none; font-weight:600; font-size:15px; padding:4px 0; } header nav a:hover { color:var(--text); text-decoration:underline; }
   header nav .mf, header nav .ci { color:#e96b22; }
   header .icons { display:flex; gap:8px; margin-left:auto; } header .ic { width:40px; height:40px; padding:0; border-radius:999px; display:inline-grid; place-items:center; border:1px solid var(--line); background:var(--card); color:var(--text); cursor:pointer; } header .ic:hover { border-color:var(--mute); }
-  @media (max-width:700px) { header nav { order:3; } header .ic { width:38px; height:38px; } }
+  @media (max-width:700px) { header nav { order:3; } header .ic { width:38px; height:38px; } .logo svg { height:auto; width:150px; } header .wrap { flex-wrap:wrap; } header .icons { gap:6px; } }
   @media (max-width:700px) { header nav { flex:0 0 100%; gap:18px; overflow-x:auto; scrollbar-width:none; } header nav a { flex:none; font-size:14.5px; } }
   @media (min-width:1000px) { .wrap { padding:0 32px; } main { padding:34px 0 44px; } main.txt { columns:3 420px; column-gap:56px; } main.txt h1 { column-span:all; font-size:40px; margin:0 0 18px; } main.txt h2 { break-after:avoid; } main.txt li { break-inside:avoid; } main.txt > h1 + p { margin-top:0; } }
   .logo { display:inline-block; color:var(--text); line-height:0; } .logo svg { display:block; height:28px; width:auto; } .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
