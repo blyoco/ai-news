@@ -153,6 +153,7 @@ ${pic ? `<meta property="og:image" content="${esc(pic)}">
 <meta name="twitter:image" content="${pic ? esc(pic) : SITE + "/og-image.png?v=6"}">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0b0c0f">
+<meta name="msvalidate.01" content="B92C01E6399395A3A5D7ECAF427F79D8">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="icon" href="/icon-192.png?v=2" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
