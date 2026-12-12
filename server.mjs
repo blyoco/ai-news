@@ -132,6 +132,14 @@ const decode = (s = "") => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
 const strip = (s = "") => decode(decode(s)).replace(/<(style|script)\b[\s\S]*?<\/\1\s*>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 const tag = (x, n) => x.match(new RegExp(`<${n}(?:\\s[^>]*)?>([\\s\\S]*?)</${n}>`, "i"))?.[1];
 const attr = (x, n, a) => x.match(new RegExp(`<${n}\\b[^>]*\\b${a}=["']([^"']+)["']`, "i"))?.[1];
+// links in a description are not clickable on the site, so they go: a line that is only a link or a call to one ("join here: …") goes as a whole
+const URLS = /(?:https?:\/\/|www\.)\S+/gi;
+const noUrl = (s = "") => s.replace(URLS, " ").replace(/\s+/g, " ").trim();
+const ytText = (d = "") => decode(decode(d)).split(/\r?\n/).map((l) => {
+  const s = strip(l), r = noUrl(s);
+  if (r === s) return s;
+  return r.replace(/[^\p{L}\p{N}]/gu, "").length < 25 || /[:：→👉⬇]\s*\S{0,2}$/u.test(r) ? "" : r;
+}).filter(Boolean).join(" ").slice(0, 280);
 const shorten = (s, n) => (s.length > n ? s.slice(0, n).replace(/\s+\S*$/, "") + "…" : s);
 const DATE_TITLE = /^((jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{1,2},? \d{4}|\d{4}-\d\d-\d\d|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{1,2})$/i;
 const VERSION_TITLE = /^(version )?v?\d+(\.\d+)+[\w.\-]*$/i;
@@ -170,7 +178,7 @@ function parse(xml, source, filter = 0, max = 60, meta = {}) {
     if (!link || link.startsWith("<")) link = decode(attr(b, "link", "href") ?? "");
     const sub = source.startsWith("NL ") ? tag(b, "description") : null;   // nieuwsbrieven: de ondertitel zegt meer dan het begin van de tekst (vaak reclame)
     const raw = (strip(sub ?? "").length > 20 ? sub : null) ?? tag(b, "content:encoded") ?? tag(b, "description") ?? tag(b, "summary") ?? tag(b, "content") ?? "";
-    let text = strip(raw).slice(0, 280);
+    let text = noUrl(strip(raw)).slice(0, 280);
     const rawDate = strip(tag(b, "pubDate") ?? tag(b, "published") ?? tag(b, "updated") ?? tag(b, "dc:date") ?? "");
     // a date without a time zone (some Korean feeds): the source's own zone (tz in the source list, in hours)
     const date = (Number.isFinite(meta.tz) && zonelessAt(rawDate, meta.tz)) || new Date(rawDate);
@@ -184,7 +192,7 @@ function parse(xml, source, filter = 0, max = 60, meta = {}) {
       try { link = new URL(link).searchParams.get("url") || link; } catch {}
       const bi = decode(tag(b, "News:Image") ?? ""); if (bi) img = bi.replace(/^http:/, "https:") + "&w=640&h=360&c=14";
     }
-    if (source.startsWith("YT ")) { src = source.slice(3) + " · YouTube"; const vid = tag(b, "yt:videoId"); img = vid ? `https://i.ytimg.com/vi/${vid.trim()}/hqdefault.jpg` : img; text = strip(tag(b, "media:description") ?? "").slice(0, 280); ch = chaptersOf(decode(decode(tag(b, "media:description") ?? ""))); }
+    if (source.startsWith("YT ")) { src = source.slice(3) + " · YouTube"; const vid = tag(b, "yt:videoId"); img = vid ? `https://i.ytimg.com/vi/${vid.trim()}/hqdefault.jpg` : img; text = ytText(tag(b, "media:description") ?? ""); ch = chaptersOf(decode(decode(tag(b, "media:description") ?? ""))); }
     if (source.startsWith("BS ")) { src = source.slice(3) + " · Bluesky"; if (!title) { title = shorten(text, 110); text = text.length > 110 ? text : ""; } }
     if (source.startsWith("NL ")) src = source.slice(3);
     if (source.startsWith("DEV ")) src = "DEV Community";

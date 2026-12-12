@@ -1066,7 +1066,7 @@ function saveTr() { try { localStorage.setItem(trKey(), JSON.stringify([...tr].s
 const tk = (i) => i.link + "#" + i.title.length + "#" + (i.text || "").length;
 const trOf = (i) => (lang || i.ol ? tr.get(tk(i)) : null);
 const T = (i) => trOf(i)?.[0] || i.title;
-const X = (i) => trOf(i)?.[1] || i.text || "";
+const X = (i) => (trOf(i)?.[1] || i.text || "").replace(/(?:https?:\/\/|www\.)\S+/gi, " ").replace(/\s+/g, " ").trim();   // older stories (archive) may still hold links: never shown
 const isDutch = (i) => topicsOf(i).includes("Dutch");
 // after a render: ask for what is on screen, top of the page first
 function queueTr() { clearTimeout(trT); trT = setTimeout(pumpTr, 250); }
