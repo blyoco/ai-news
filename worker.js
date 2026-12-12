@@ -656,13 +656,44 @@ function plOf(link) {
 // YouTube sometimes refuses its video feeds to Cloudflare (403), while its normal pages still open: then the video codes come from the
 // channel's or the playlist's own page (newest or top first), with titles and name from oEmbed, written out the way the feed does
 const xmlEsc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// The official YouTube Data API (key YT_KEY, a Worker secret Rodney pasted himself; free, 1 unit per question) comes first.
+// Without the key, or when it fails, the public feed, and after that the page itself.
+let YT_KEY = "", VIA = "";   // VIA: which way the last list came (api, feed or page), shown in the preview answer
+const ytApi = async (path, yt) => { if (!YT_KEY) return null; const r = await fetch("https://www.googleapis.com/youtube/v3/" + path + "&key=" + encodeURIComponent(YT_KEY), yt).catch(() => null); return r; };
+async function chanId(page, yt) {   // https://www.youtube.com/@Name: the channel code, from the API
+  const h = page.match(/^https:\/\/www\.youtube\.com\/@([\w.-]{3,60})$/)?.[1];
+  if (!h) return "";
+  const r = await ytApi("channels?part=id&forHandle=" + encodeURIComponent("@" + h), yt);
+  if (!r?.ok) return "";
+  return (await r.json().catch(() => ({})))?.items?.[0]?.id?.match(/^UC[\w-]{22}$/)?.[0] || "";
+}
+async function apiFeed(q, yt) {
+  const [k, id] = q.split("="), list = k === "playlist_id" ? id : "UU" + id.slice(2);   // a channel's uploads are its list UU...
+  const r = await ytApi("playlistItems?part=snippet&maxResults=8&playlistId=" + encodeURIComponent(list), yt);
+  if (!r) return null;
+  if (r.status === 404) return new Response("", { status: 404 });
+  if (!r.ok) return null;
+  const items = (await r.json().catch(() => ({})))?.items || [];
+  let author = "", out = "";
+  for (const i of items) {
+    const sn = i?.snippet || {}, v = String(sn?.resourceId?.videoId || "");
+    if (!/^[\w-]{11}$/.test(v) || /^(Private|Deleted) video$/.test(sn.title || "")) continue;
+    author ||= tidy(sn.videoOwnerChannelTitle || sn.channelTitle, 100);
+    out += `<entry><yt:videoId>${v}</yt:videoId><title>${xmlEsc(tidy(sn.title, 200))}</title></entry>`;
+  }
+  return new Response(`<feed><author><name>${xmlEsc(author)}</name></author>${out}</feed>`);
+}
 async function feedOf(q, yt) {
+  const api = await apiFeed(q, yt);
+  if (api) { VIA = "api"; return api; }
+  VIA = "feed";
   const f = await fetch("https://www.youtube.com/feeds/videos.xml?" + q, yt);
   if (f.ok || f.status === 404) return f;
   const [k, id] = q.split("="), page = k === "playlist_id" ? "https://www.youtube.com/playlist?list=" + id : "https://www.youtube.com/channel/" + id + "/videos";
   const r = await fetch(page, yt);
   if (r.status === 404) return r;
   if (!r.ok) throw new Error("feed " + f.status + " page " + r.status);
+  VIA = "page";
   const vids = [...new Set([...(await r.text()).slice(0, 3e6).matchAll(/"videoId":"([\w-]{11})"/g)].map((m) => m[1]))].slice(0, 6);
   let author = "", out = "";
   for (const v of vids) {
@@ -677,6 +708,7 @@ async function feedOf(q, yt) {
 async function newestOf(chan, pl = "") {
   const yt = { headers: { "user-agent": "Mozilla/5.0 (ai-news-reader/1.0)", "accept-language": "en" }, signal: AbortSignal.timeout(8000) };
   let id = chan.match(/\/channel\/(UC[\w-]{22})$/)?.[1];
+  if (!id && !pl) id = await chanId(chan, yt);
   if (!id && !pl) {   // @Name, /c/ or /user/: the channel code is on its page
     const r = await fetch(chan, yt);
     if (r.status === 404) return null;
@@ -798,6 +830,7 @@ async function preview(request, env, url) {
     let page = chan;
     if (vid) { const o = await oembed(vid); if (!o) return json({ error: "video" }, 422); page = String(o.author_url || ""); }
     let id = page.match(/\/channel\/(UC[\w-]{22})$/)?.[1];
+    if (!id) id = await chanId(page, yt);
     if (!id && /^https:\/\/www\.youtube\.com\//.test(page)) { const r = await fetch(page, yt); if (r.ok) id = (await r.text()).slice(0, 3e6).match(/"externalId":"(UC[\w-]{22})"/)?.[1]; else if (r.status !== 404) throw new Error("channel " + r.status); }
     if (!id) return json({ error: "channel" }, 422);
     feed = "channel_id=" + id;
@@ -809,7 +842,7 @@ async function preview(request, env, url) {
   if (!items.length) return json({ error: "empty" }, 422);
   const o = await oembed(items[0].vid).catch(() => null), handle = o ? await handleOf(o.author_url) : "";
   const state = handle ? await trStore(env).subState(handle) : "";
-  return json({ kind: pl ? "playlist" : "channel", name: tidy(o?.author_name || unxml(xml.match(/<author>\s*<name>([^<]*)<\/name>/)?.[1] || ""), 100), n: entries.length, items, state, page: state === "ok" && HANDLE.test(handle) ? handle : "" });
+  return json({ via: VIA, kind: pl ? "playlist" : "channel", name: tidy(o?.author_name || unxml(xml.match(/<author>\s*<name>([^<]*)<\/name>/)?.[1] || ""), 100), n: entries.length, items, state, page: state === "ok" && HANDLE.test(handle) ? handle : "" });
 }
 
 async function approved(request, env) {
@@ -897,6 +930,7 @@ ${tab ? history : inbox}
 
 export default {
   async fetch(request, env) {
+    YT_KEY = typeof env.YT_KEY === "string" ? env.YT_KEY : "";
     const url = new URL(request.url), p = url.pathname;
     // www.ainevia.com -> ainevia.com (one address for the site; same page, same filters)
     if (url.hostname === "www.ainevia.com") { url.hostname = "ainevia.com"; return Response.redirect(url.toString(), 301); }
