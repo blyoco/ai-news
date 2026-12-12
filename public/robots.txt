@@ -3,3 +3,4 @@ Allow: /
 Disallow: /api/
 
 Sitemap: https://ainevia.com/sitemap.xml
+Sitemap: https://ainevia.com/sitemap-video.xml

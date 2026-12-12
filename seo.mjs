@@ -515,5 +515,12 @@ export function buildSeo(html, news, tools, general, guides = [], hl = {}) {
 <atom:link href="${SITE}/feed.xml" rel="self" type="application/rss+xml"/><lastBuildDate>${rssDate(news.updated)}</lastBuildDate>
 ${home.items.filter((i) => i.title && okLink(i.link)).slice(0, 50).map((i) => `<item><title>${esc(i.title)}</title><link>${esc(i.link)}</link><guid isPermaLink="true">${esc(i.link)}</guid><pubDate>${rssDate(i.date)}</pubDate><source url="${SITE}/feed.xml">${esc(i.source || BRAND)}</source>${i.text ? `<description>${esc(i.text.slice(0, 300))}</description>` : ""}</item>`).join("\n")}
 </channel></rss>`;
-  return { pages: out, sitemap, feed };
+  // /sitemap-video.xml: the videos on every maker's page, so search engines can show them in video results (the makers' own work, from YouTube)
+  const vEntry = (p) => (p.items || []).filter((i) => ytOf(i.link) && okLink(i.img) && i.title && Date.parse(i.date)).slice(0, 20).map((i) => `<video:video><video:thumbnail_loc>${esc(i.img)}</video:thumbnail_loc><video:title>${esc(i.title.slice(0, 100))}</video:title><video:description>${esc((i.text || i.title).slice(0, 2000))}</video:description><video:player_loc>https://www.youtube-nocookie.com/embed/${ytOf(i.link)}</video:player_loc><video:publication_date>${new Date(Date.parse(i.date)).toISOString()}</video:publication_date><video:uploader>${esc(i.m || i.source || BRAND)}</video:uploader></video:video>`).join("");
+  const vPages = made.filter((p) => p.group === "maker" && !p.thin).map((p) => [SITE + href(p), vEntry(p)]).filter(([, v]) => v);
+  const videoSitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+${vPages.map(([u, v]) => `<url><loc>${esc(u)}</loc>${v}</url>`).join("\n")}
+</urlset>`;
+  return { pages: out, sitemap, feed, videoSitemap: vPages.length ? videoSitemap : "" };
 }
