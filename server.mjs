@@ -611,6 +611,7 @@ if (process.argv.includes("--build")) {
       const dir = path.join(out, p.dir || p.path); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, "index.html"), p.html);
     }
     fs.writeFileSync(path.join(out, "sitemap.xml"), seo.sitemap);
+    if (seo.feed) fs.writeFileSync(path.join(out, "feed.xml"), seo.feed);
     console.log("seo:", seo.pages.filter((p) => p.path && !p.thin && !p.text).length, "pagina's per onderwerp in de sitemap,", seo.pages.filter((p) => p.thin && !p.text).length, "met te weinig nieuws (noindex)");
   } catch (e) { console.error("seo overgeslagen:", e); }
   // de pagina zelf altijd even nagaan bij de server (dan zie je na een update meteen de nieuwe versie); het nieuws mag 5 minuten bewaard worden, de letters een week

@@ -119,7 +119,7 @@ const fmtDate = (d, loc = "en-GB") => { const t = new Date(d); return isNaN(t) ?
 function headBlock(p) {
   const url = SITE + href(p);
   const graph = [{ "@type": "WebSite", "@id": SITE + "/#website", name: BRAND, alternateName: "Ainevia: the creative side of AI", url: SITE + "/", description: HOME_DESC, inLanguage: "en", publisher: { "@id": SITE + "/#org" } },
-    { "@type": "Organization", "@id": SITE + "/#org", name: BRAND, slogan: "The creative side of AI", url: SITE + "/", logo: { "@type": "ImageObject", url: SITE + "/icon-512.png", width: 512, height: 512 } }];
+    { "@type": "Organization", "@id": SITE + "/#org", name: BRAND, slogan: "The creative side of AI", url: SITE + "/", sameAs: ["https://www.instagram.com/rodney_balai/"], founder: { "@type": "Person", name: "Rodney Balai", url: "https://www.balai.music", sameAs: ["https://www.instagram.com/rodney_balai/", "https://www.visualdj.music"] }, logo: { "@type": "ImageObject", url: SITE + "/icon-512.png", width: 512, height: 512 } }];
   // makers' work as videos (Google can show them in video results): the newest on a maker's page, the Community and Showcases
   const vids = p.group === "maker" || p.path === "community" || p.path === "showcases" ? (p.items || []).filter((i) => ytOf(i.link) && okLink(i.img) && i.title && Date.parse(i.date)).slice(0, 20) : [];
   if (vids.length) graph.push({ "@type": "ItemList", "@id": url + "#videos", itemListElement: vids.map((i, n) => ({ "@type": "ListItem", position: n + 1, item: { "@type": "VideoObject", name: i.title.slice(0, 200), description: (i.text || i.title).slice(0, 300), thumbnailUrl: i.img, uploadDate: new Date(i.date).toISOString(), embedUrl: "https://www.youtube-nocookie.com/embed/" + ytOf(i.link), url: i.link, ...(i.m ? { creator: { "@type": "Person", name: String(i.source).replace(/ · YouTube$/, ""), url: SITE + "/@" + i.m } } : {}) } })) });
@@ -151,6 +151,7 @@ ${pic ? `<meta property="og:image" content="${esc(pic)}">
 <meta name="twitter:title" content="${esc(p.title)}">
 <meta name="twitter:description" content="${esc(p.desc)}">
 <meta name="twitter:image" content="${pic ? esc(pic) : SITE + "/og-image.png?v=6"}">
+<link rel="alternate" type="application/rss+xml" title="Ainevia: the creative side of AI" href="/feed.xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0b0c0f">
 <meta name="msvalidate.01" content="B92C01E6399395A3A5D7ECAF427F79D8">
@@ -496,5 +497,13 @@ export function buildSeo(html, news, tools, general, guides = [], hl = {}) {
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`
     + out.filter((p) => !p.thin).map((p) => `  <url><loc>${SITE}${href(p)}</loc>${mod(p)}</url>\n`).join("")
     + `</urlset>\n`;
-  return { pages: out, sitemap };
+  // /feed.xml: the newest 50 creative stories as RSS, for feed readers and other sites (title, short excerpt and the link to the original)
+  const rssDate = (d) => new Date(Date.parse(d) || Date.now()).toUTCString();
+  const feed = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
+<title>Ainevia: the creative side of AI</title><link>${SITE}/</link><description>${esc(HOME_DESC)}</description><language>en</language>
+<atom:link href="${SITE}/feed.xml" rel="self" type="application/rss+xml"/><lastBuildDate>${rssDate(news.updated)}</lastBuildDate>
+${home.items.filter((i) => i.title && okLink(i.link)).slice(0, 50).map((i) => `<item><title>${esc(i.title)}</title><link>${esc(i.link)}</link><guid isPermaLink="true">${esc(i.link)}</guid><pubDate>${rssDate(i.date)}</pubDate><source url="${SITE}/feed.xml">${esc(i.source || BRAND)}</source>${i.text ? `<description>${esc(i.text.slice(0, 300))}</description>` : ""}</item>`).join("\n")}
+</channel></rss>`;
+  return { pages: out, sitemap, feed };
 }
