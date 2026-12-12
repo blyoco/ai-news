@@ -297,6 +297,38 @@ async function get(url) {
   return r.text();
 }
 
+// Hugging Face: new open models that are trending (their public list, no key; robots.txt allows it). Only originals of the last 60 days:
+// no quantized copies, adapters, merges or "uncensored" versions, no finetunes of someone else's model (unless a creative one with 300+ likes).
+// Creative kinds (image, video, audio, 3D) go under Creative in their craft; the rest (language, vision, speech-to-text ...) only under AI News.
+const HF_KIND = { "text-to-image": ["image", "Image"], "image-to-image": ["image", "Image"], "image-text-to-image": ["image", "Image"],
+  "text-to-video": ["video", "Video"], "image-to-video": ["video", "Video"], "image-text-to-video": ["video", "Video"], "video-to-video": ["video", "Video"],
+  "text-to-speech": ["voice", "Audio & Music"], "text-to-audio": ["audio", "Audio & Music"], "audio-to-audio": ["audio", "Audio & Music"],
+  "text-to-3d": ["3D", "3D & VFX"], "image-to-3d": ["3D", "3D & VFX"],
+  "text-generation": ["language"], "image-text-to-text": ["vision-language"], "any-to-any": ["multimodal"], "automatic-speech-recognition": ["speech recognition"] };
+const HF_COPY = /gguf|gptq|awq|exl\d|mlx|fp8|int[48]|nf4|bnb|quant|uncensored|abliterat|obliterat|heretic|unbound|lora|merge|-oq\d|dflash/i;
+async function hfTrending() {
+  const list = JSON.parse(await get("https://huggingface.co/api/models?sort=trendingScore&limit=100")), out = [], names = new Set();
+  const x = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  for (const m of Array.isArray(list) ? list : []) {
+    const id = String(m.id || ""), [org, name] = id.split("/"), tags = Array.isArray(m.tags) ? m.tags : [], made = Date.parse(m.createdAt);
+    if (!org || !name || !/^[\w.-]+$/.test(org + name) || HF_COPY.test(id) || !(Date.now() - made < 60 * 864e5)) continue;
+    if (tags.some((t) => /^base_model:(quantized|adapter|merge):/.test(t))) continue;
+    const [what, craft] = HF_KIND[m.pipeline_tag] || ["AI"], likes = Number(m.likes) || 0;
+    const other = tags.filter((t) => t.startsWith("base_model:finetune:")).some((t) => t.split(":")[2].split("/")[0] !== org);
+    if (other && !(craft && likes >= 300)) continue;
+    const key = name.toLowerCase().replace(/-(comfy|diffusers|base)$/, "");   // the same model packed for ComfyUI or as a base: once
+    if (names.has(key)) continue; names.add(key);
+    const xml = `<item><title>${x(`${name}: new open ${what} model by ${org}`)}</title><link>https://huggingface.co/${x(id)}</link><description>${x(`Trending on Hugging Face with ${likes} likes. Open weights: you can download it and run it yourself.`)}</description><pubDate>${new Date(made).toUTCString()}</pubDate></item>`;
+    for (const it of parse(xml, "Hugging Face trending", craft ? 0 : GEN, 1, { craft })) {
+      it.source = "Hugging Face"; it.kind = "New models";
+      if (craft && !it.crafts.includes(craft)) it.crafts.unshift(craft);
+      if (!it.topics.includes("Open source")) it.topics.push("Open source");
+      out.push(it);
+    }
+  }
+  return out;
+}
+
 // een goedgekeurde maker: zijn hele kanaal komt erbij (de nieuwste video's uit de feed van YouTube), niet alleen de ingestuurde video.
 // De kanaalcode (UC...) staat op de kanaalpagina van zijn @naam; die wordt onthouden in cache.json, zodat hij maar één keer wordt opgezocht.
 const CHAN_MAX = 200, CHAN_ID = /^UC[\w-]{22}$/, PL_ID = /^PL[\w-]{10,64}$/;
@@ -366,7 +398,9 @@ async function load() {
     const out = []; for (const f of list) { out.push(await one(f)); if (list.length > 1) await wait(700); } return out.flat();
   })));
   // lukt het ophalen niet, dan blijft de vorige lijst staan; een video die al via zijn kanaal binnenkomt, komt er niet nog een keer bij
-  const news = res.flat(), vid = (i) => i.link.slice(-11), have = new Set(news.filter((i) => i.yt).map(vid));   // een gewone video en een Short eindigen allebei op de videocode
+  const news = res.flat(), vid = (i) => i.link.slice(-11), have = new Set(news.filter((i) => i.yt).map(vid));
+  try { const hf = await hfTrending(); news.push(...hf); status.push({ name: "Hugging Face trending", ok: true, n: hf.length }); }
+  catch (e) { status.push({ name: "Hugging Face trending", ok: false, error: String(e.message || e) }); }   // een gewone video en een Short eindigen allebei op de videocode
   try {
     const text = await get(SUBMITTED), own = submitted(text), chans = { ...(cache?.chans || {}) };
     const fromCh = (await channels(JSON.parse(text).items, chans)).filter((i) => !have.has(vid(i)));
