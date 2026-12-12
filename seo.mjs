@@ -339,7 +339,7 @@ ${theme}
   .mk a { display:grid; gap:2px; text-decoration:none; color:var(--mute); font-size:13.5px; line-height:1.35; } .mk b { color:var(--text); font-size:15.5px; margin-top:6px; overflow-wrap:anywhere; }
   .mk img, .mk .noimg { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:12px; background:var(--line); display:block; } .mk a:hover b { text-decoration:underline; }
   @media (min-width:700px) { .mk { grid-template-columns:repeat(3, minmax(0, 1fr)); } } @media (min-width:1000px) { .mk { grid-template-columns:repeat(5, minmax(0, 1fr)); gap:26px 18px; } .mkhead h1 { font-size:40px; } }
-  .subDone { border:0; border-radius:26px; padding:44px 30px 30px; width:calc(100% - 40px); max-width:430px; text-align:center; background:var(--card, #fff); color:inherit; box-shadow:0 30px 90px rgba(20,20,30,.28); }
+  .subDone, .subDone * { box-sizing:border-box; } .subDone { border:0; border-radius:26px; padding:44px 30px 30px; width:calc(100% - 32px); max-width:430px; margin:auto; text-align:center; background:var(--card, #fff); color:inherit; box-shadow:0 30px 90px rgba(20,20,30,.28); }
   .subDone::backdrop { background:rgba(20,20,30,.32); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
   .subDone[open] { animation:subPop .45s cubic-bezier(.2,1.35,.4,1); } @keyframes subPop { from { transform:scale(.8) translateY(20px); opacity:0; } }
   .subDone .ck { width:92px; height:92px; margin:0 auto 20px; border-radius:50%; background:#e96b22; display:grid; place-items:center; box-shadow:0 12px 30px rgba(233,107,34,.35); }
