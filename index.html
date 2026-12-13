@@ -1557,6 +1557,11 @@ function mixMakers(list) {
   }
   return out;
 }
+// a story without its own picture gets the picture of its theme (public/covers/, made with AI for Ainevia)
+const COVERS = [["video", (c) => c.includes("Video")], ["animation", (c) => c.includes("Animation") || c.includes("3D & VFX")], ["music", (c) => c.includes("Audio & Music")], ["image", (c) => c.includes("Image")], ["design", (c) => c.includes("Design")],
+  ["build", (c, t) => t.includes("Code") || t.includes("Agents & Automation")], ["prompts", (c, t, i) => t.includes("Prompts") || kindOf(i) === "Tips & prompts"], ["research", (c, t) => t.includes("Research") || t.includes("Robotics")],
+  ["models", (c, t) => t.includes("Models & Chatbots") || t.includes("Open source") || t.includes("Hardware & Chips")], ["news", () => true]];
+const coverOf = (i) => COVERS.find(([, ok]) => ok(craftsOf(i), topicsOf(i), i))[0];
 function card(i, n) {
   const [bl, bc] = i.web ? ["Web", "k-web"] : BADGE[kindOf(i)] || BADGE.News, badge = esc(tx("b:", bl));
   const tools = toolsOf(i).slice(0, 4), crafts = craftsOf(i).slice(0, 2), yt = i.yt || / · YouTube$/.test(i.source);
@@ -1564,7 +1569,7 @@ function card(i, n) {
   const fv = favLinks.has(i.link), fl = esc(L(fv ? "unfav" : "fav"));
   return `<article class="item${isSeen(i) ? " seen" : ""}">
     <button class="fav ${fv ? "on" : ""}" data-fav="${esc(i.link)}" aria-pressed="${fv}" aria-label="${fl}" title="${fl}">${HEART}</button>
-    <a class="pic ${i.img ? "" : "none"}" href="${esc(linkOf(i))}" target="_blank" rel="noopener" ${yt ? `data-play="${esc(i.link)}" title="${esc(L("playHere"))}"` : ""}>${i.img ? `<img src="${esc(i.img)}" loading="${n < 6 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer" alt="">` : ""}<span class="ph">${esc(i.source.replace(/ · YouTube$/, ""))}</span><span class="badge ${bc}">${badge}</span>${yt ? '<span class="play" aria-hidden="true"></span>' : ""}</a>
+    <a class="pic" href="${esc(linkOf(i))}" target="_blank" rel="noopener" ${yt ? `data-play="${esc(i.link)}" title="${esc(L("playHere"))}"` : ""}><img src="${esc(i.img || `/covers/${coverOf(i)}.jpg`)}"${i.img ? ` data-cv="/covers/${coverOf(i)}.jpg"` : ""} loading="${n < 6 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer" alt=""><span class="ph">${esc(i.source.replace(/ · YouTube$/, ""))}</span><span class="badge ${bc}">${badge}</span>${yt ? '<span class="play" aria-hidden="true"></span>' : ""}</a>
     <div class="txt">
       <div class="meta">${f.scope !== FAV && isNew(i) ? `<span class="nd" title="${esc(L("newSince"))}"></span>` : ""}${i.m ? `<a class="mk" href="/@${encodeURIComponent(i.m)}"><b>${esc(i.source)}</b></a>` : `<b>${esc(i.source)}</b>`}${OLN[i.ol] ? ` · <span class="olang" lang="${i.ol}" title="${esc(L("olTitle"))}">${OLN[i.ol]}</span>` : ""} · ${ago(i.date)}${i.n > 1 ? " · " + heat(i) : ""}${i.feed === "Submitted" ? ` · <a href="/submit/#report">${esc(L("report"))}</a>` : ""}</div>
       <h2 class="title"><a href="${esc(linkOf(i))}" target="_blank" rel="noopener" data-tt="${esc(tk(i))}"${yt ? ` data-play="${esc(i.link)}"` : ""}>${esc(T(i))}</a></h2>
@@ -2021,7 +2026,7 @@ $("#themeBtn").onclick = () => { const t = isDark() ? "light" : "dark"; document
 showTheme();
 
 // a picture that does not load: show the source name instead (no code inside the HTML, so the strict security rules can forbid that)
-document.addEventListener("error", (e) => { const img = e.target; if (img?.tagName === "IMG" && img.parentNode?.classList?.contains("pic")) { img.parentNode.classList.add("none"); img.remove(); } }, true);
+document.addEventListener("error", (e) => { const img = e.target; if (img?.tagName === "IMG" && img.parentNode?.classList?.contains("pic")) { if (img.dataset.cv) { img.src = img.dataset.cv; delete img.dataset.cv; return; } img.parentNode.classList.add("none"); img.remove(); } }, true);
 
 // the contact address is put together here, so it is not written out in the page for spam bots to collect
 { const m = ["info", "bassfactor.com"].join("@"); $("#mail").href = "mailto:" + m; $("#mail").textContent = m; }
