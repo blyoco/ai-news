@@ -602,7 +602,8 @@ if (process.argv.includes("--build")) {
   const html = page();
   fs.writeFileSync(path.join(out, "index.html"), html);
   // vaste bestanden: de service worker (meldingen), het app-manifest en de pictogrammen
-  for (const f of fs.readdirSync(path.join(ROOT, "public"))) fs.copyFileSync(path.join(ROOT, "public", f), path.join(out, f));
+  // (folders too, such as public/covers: the theme pictures)
+  fs.cpSync(path.join(ROOT, "public"), out, { recursive: true });
   // SEO (seo.mjs): a findable page per tool, craft, kind and topic (dist/kling/index.html ...) and the sitemap.
   // If this ever fails, the site still goes live as before, only without those pages (and with the simple sitemap)
   try {
