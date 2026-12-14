@@ -353,7 +353,7 @@ export class Translations extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS sess (k TEXT PRIMARY KEY, until INTEGER NOT NULL)");
     // ratings: per video, a scrambled code of the browser (never an address), its weight and when
     this.sql.exec("CREATE TABLE IF NOT EXISTS rates (vid TEXT NOT NULL, who TEXT NOT NULL, w REAL NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (vid, who))");
-    for (const c of ["via", "handle", "pl", "tools"]) try { this.sql.exec("ALTER TABLE vids ADD COLUMN " + c + " TEXT NOT NULL DEFAULT ''"); } catch {}   // added later; fails when it is already there
+    for (const c of ["via", "handle", "pl", "tools", "img"]) try { this.sql.exec("ALTER TABLE vids ADD COLUMN " + c + " TEXT NOT NULL DEFAULT ''"); } catch {}   // added later; fails when it is already there
   }
   // may this visitor write once more today (kind: new code, update, alert sign-up)? Counted right away.
   async allow(kind, ip, mine, all) {
@@ -439,7 +439,7 @@ export class Translations extends DurableObject {
     if (this.sql.exec("SELECT 1 FROM vids WHERE vid = ?", vid).toArray().length) return "known";
     return this.sql.exec("SELECT COUNT(*) AS n FROM vids WHERE st = 'new'").one().n >= SUB_WAIT ? "full" : "";
   }
-  subAdd(vid, title, author, craft, via, handle, pl = "", tools = "") {
+  subAdd(vid, title, author, craft, via, handle, pl = "", tools = "", img = "") {
     // one channel, one place: approved = the whole channel is on the site (server.mjs); waiting or turned down = not again
     if (handle) {
       const st = this.sql.exec("SELECT st FROM vids WHERE lower(handle) = lower(?)", handle).toArray().map((r) => r.st);
@@ -449,7 +449,7 @@ export class Translations extends DurableObject {
       if (st.includes("no")) return "known";
     }
     const before = this.subCheck(vid); if (before) return before;
-    this.sql.exec("INSERT INTO vids (vid, title, author, craft, via, handle, pl, tools, at, st, done) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', 0)", vid, title, author, craft, via, handle, pl, tools, Date.now());
+    this.sql.exec("INSERT INTO vids (vid, title, author, craft, via, handle, pl, tools, img, at, st, done) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', 0)", vid, title, author, craft, via, handle, pl, tools, img, Date.now());
     return "ok";
   }
   // for the preview: is this maker already on the site, waiting, or kept out?
@@ -461,7 +461,7 @@ export class Translations extends DurableObject {
     else this.sql.exec("UPDATE vids SET st = ?, done = ? WHERE vid = ? AND st != ?", st, Date.now(), vid, st);
   }
   subList() {
-    const get = (st, order, n) => this.sql.exec("SELECT vid, title, author, craft, via, handle, pl, tools, at FROM vids WHERE st = ? ORDER BY " + order + " LIMIT ?", st, n).toArray();
+    const get = (st, order, n) => this.sql.exec("SELECT vid, title, author, craft, via, handle, pl, tools, img, at FROM vids WHERE st = ? ORDER BY " + order + " LIMIT ?", st, n).toArray();
     return { wait: get("new", "at", SUB_WAIT), live: get("ok", "done DESC", SUB_LIVE), no: get("no", "done DESC", 20), ban: get("ban", "done DESC", 100), via: this.sql.exec("SELECT via, COUNT(*) AS n FROM vids WHERE via != '' GROUP BY via ORDER BY n DESC").toArray() };
   }
   // for the mail to Rodney: how many are waiting, and when the newest one came in
@@ -470,7 +470,7 @@ export class Translations extends DurableObject {
   sessAdd(k) { this.sql.exec("DELETE FROM sess WHERE until < ?", Date.now()); this.sql.exec("INSERT OR REPLACE INTO sess (k, until) VALUES (?, ?)", k, Date.now() + OWN_DAYS * 864e5); }
   sessOk(k) { return this.sql.exec("SELECT 1 FROM sess WHERE k = ? AND until > ?", k, Date.now()).toArray().length > 0; }
   sessEnd() { this.sql.exec("DELETE FROM sess"); }
-  subLive() { return this.sql.exec("SELECT vid, title, author, craft, handle, pl, tools, done FROM vids WHERE st = 'ok' ORDER BY done DESC LIMIT ?", SUB_LIVE).toArray(); }
+  subLive() { return this.sql.exec("SELECT vid, title, author, craft, handle, pl, tools, img, done FROM vids WHERE st = 'ok' ORDER BY done DESC LIMIT ?", SUB_LIVE).toArray(); }
   // "Great work": one rating per browser per video, and one per internet connection per video per day (scrambled, forgotten the next day)
   async rate(vid, k, ip, w, on) {
     const now = Date.now(), who = await fingerprint("rate|" + k), h = await fingerprint(this.dayStart(new Date().toISOString().slice(0, 10), now) + "|" + ip);
@@ -660,6 +660,50 @@ function plOf(link) {
   if (!/^https?:$/.test(u.protocol) || !/^((www|m)\.)?youtube\.com$/i.test(u.hostname) || u.pathname.replace(/\/$/, "") !== "/playlist") return "";
   const l = u.searchParams.get("list") || ""; return PL.test(l) ? l : "";
 }
+// ---- Vimeo (14 December 2026, Rodney's wish): a maker's profile, a showcase (Vimeo's playlist) or one video, the same way as YouTube ----
+// Codes: a Vimeo video is "vm:<number>" (never 11 letters, so never mistaken for a YouTube code), a maker "vimeo.<name>", a showcase "sc:<number>".
+// Only what Vimeo shows publicly, without a key: its list of a profile or showcase (api/v2) and oEmbed for one video.
+const VM_VID = /^vm:\d{5,12}$/, VM_SC = /^sc:\d{3,12}$/;
+const VM_NOT = new Set(["channels", "channel", "showcase", "showcases", "album", "albums", "groups", "ondemand", "categories", "watch", "upload", "settings", "join", "log_in", "login", "features", "blog", "help", "about", "manage", "search", "pro", "plus", "business", "enterprise", "create", "stock", "live", "integrations", "solutions", "api", "site", "upgrade", "home", "explore", "tv", "app", "apps", "jobs", "terms", "privacy", "cookie_policy", "event", "events", "webinars", "player", "videos", "user", "users", "people", "partners", "store", "purchases", "inbox", "library", "trial", "pricing", "uploadstatus"]);
+function vmLink(link) {   // what a Vimeo address points to: { vid }, { sc } or { user }; {} for a Vimeo address we cannot use; null when it is no Vimeo address
+  let u; try { u = new URL(/^https?:\/\//i.test(link) ? link : "https://" + link); } catch { return null; }
+  if (!/^https?:$/.test(u.protocol)) return null;
+  const h = u.hostname.toLowerCase(), p = u.pathname.replace(/\/+$/, ""); let m;
+  if (h === "player.vimeo.com") return (m = p.match(/^\/video\/(\d{5,12})$/)) ? { vid: m[1] } : {};
+  if (h !== "vimeo.com" && h !== "www.vimeo.com") return null;
+  if ((m = p.match(/^\/(\d{5,12})$/)) || (m = p.match(/^\/channels\/[\w-]{1,60}\/(\d{5,12})$/))) return { vid: m[1] };   // a public video (an unlisted one has a secret code after it: not accepted)
+  if ((m = p.match(/^\/(?:showcase|album)\/(\d{3,12})$/))) return { sc: m[1] };
+  if ((m = p.match(/^\/([A-Za-z0-9_]{2,50})(?:\/videos)?$/)) && !VM_NOT.has(m[1].toLowerCase())) return { user: m[1].toLowerCase() };
+  return {};
+}
+const vmImg = (u) => (typeof u === "string" && /^https:\/\/i\.vimeocdn\.com\/video\/[\w.?=&%-]{5,300}$/.test(u) ? u : "");
+const vmUser = (u) => vmLink(String(u || ""))?.user || "";
+const vmGet = (u) => fetch(u, { headers: { "user-agent": "Mozilla/5.0 (ai-news-reader/1.0)", accept: "application/json" }, signal: AbortSignal.timeout(8000) });
+// the newest public videos of a profile or a showcase: { name, user, items: [{ id, title, img }] }; null when Vimeo does not know it
+async function vmList(t) {
+  const r = await vmGet("https://vimeo.com/api/v2/" + (t.sc ? "album/" + t.sc : t.user) + "/videos.json");
+  if (r.status === 404 || r.status === 403) return null;
+  if (!r.ok) throw new Error("vimeo " + r.status);
+  const a = JSON.parse((await r.text()).slice(0, 5e5));
+  if (!Array.isArray(a)) return null;
+  const items = a.filter((v) => v && (!v.embed_privacy || v.embed_privacy === "anywhere")).map((v) => ({ id: String(v.id), title: tidy(v.title, 200), img: vmImg(v.thumbnail_large) })).filter((v) => /^\d{5,12}$/.test(v.id) && v.title);
+  return { name: tidy(a[0]?.user_name, 100), user: vmUser(a[0]?.user_url), items };
+}
+// one public video (oEmbed): its title, maker and picture; null when it is gone, private or may not play on other sites
+async function vmVideo(id) {
+  const r = await vmGet("https://vimeo.com/api/oembed.json?url=" + encodeURIComponent("https://vimeo.com/" + id));
+  if (r.status >= 400 && r.status < 500 && r.status !== 429) return null;
+  if (!r.ok) throw new Error("vimeo oembed " + r.status);
+  const o = JSON.parse((await r.text()).slice(0, 20000));
+  return { title: tidy(o?.title, 200), name: tidy(o?.author_name, 100), user: vmUser(o?.author_url), img: vmImg(String(o?.thumbnail_url || "").replace(/-d_\d+x\d+/, "-d_640")) };
+}
+// for the review page: the video that stands for this maker (the newest, or the one sent in), and what goes on the site
+async function vmFirst(t, whole) {
+  if (t.vid) { const v = await vmVideo(t.vid); return v && v.user && v.title ? { vid: "vm:" + t.vid, title: v.title, name: v.name, handle: "vimeo." + v.user, pl: "", img: v.img } : null; }
+  const l = await vmList(t); if (!l || !l.user) return null;
+  const f = l.items[0]; if (!f) return { vid: "" };
+  return { vid: "vm:" + f.id, title: f.title, name: l.name, handle: "vimeo." + l.user, pl: t.sc && !whole ? "sc:" + t.sc : "", img: f.img };
+}
 // from a channel page (or a playlist): its @name and its newest video (that one is shown on the review page), from YouTube itself
 // YouTube sometimes refuses its video feeds to Cloudflare (403), while its normal pages still open: then the video codes come from the
 // channel's or the playlist's own page (newest or top first), with titles and name from oEmbed, written out the way the feed does
@@ -831,11 +875,19 @@ async function submit(request, env, url) {
   if (!sameSite(request, url) || !/^application\/json\b/i.test(request.headers.get("content-type") || "")) return json({ error: "not allowed" }, 403);
   let j; try { j = JSON.parse(await readText(request, 2000)); } catch (e) { if (e instanceof TooBig) throw e; throw new BadRequest("no json"); }
   const link = str(j?.link, 500).trim(), vid = vidOf(link), pl = vid ? "" : plOf(link), chan = vid || pl ? "" : chanOf(link), craft = SUB_CRAFTS.find((c) => c === j?.craft), via = Object.keys(SUB_VIA).find((v) => v === j?.via) || "";
-  if (!vid && !chan && !pl) return json({ error: "link" }, 400);
+  const vm = vid || pl || chan ? null : vmLink(link);
+  if (!vid && !chan && !pl && !(vm && (vm.vid || vm.sc || vm.user))) return json({ error: "link" }, 400);
   if (!craft || j.own !== true) throw new BadRequest("incomplete");
   // "Made with": the AI tools the maker ticked (names only, at most 8); the build keeps only names it knows (TOOLS in server.mjs)
   const tools = (Array.isArray(j.tools) ? j.tools : []).filter((t) => typeof t === "string" && TOOL_NAME.test(t)).slice(0, 8).join(",");
   await mayWrite(env, request, "vid");
+  if (vm) {   // Vimeo: a profile, a showcase or a video; a video brings its whole profile, like on YouTube
+    const n = await vmFirst(vm, j.whole === true);
+    if (!n) return json({ error: vm.vid ? "video" : vm.sc ? "playlist" : "channel" }, 422);
+    if (!n.vid) return json({ error: "empty" }, 422);
+    const res = await trStore(env).subAdd(n.vid, n.title, n.name, craft, via, n.handle, n.pl, tools, n.img);
+    return json({ result: res, what: n.pl ? "list" : "all", ...(res === "ok" ? { page: n.handle } : {}) }, res === "full" ? 503 : 200);
+  }
   if (chan || pl) {   // a channel or a playlist: its newest video stands for it on the review page
     const n = await newestOf(chan, pl);
     if (!n) return json({ error: pl ? "playlist" : "channel" }, 422);
@@ -873,7 +925,7 @@ async function rate(request, env, url) {
   if (request.method !== "POST" && request.method !== "DELETE") return json({ error: "method not allowed" }, 405);
   if (!sameSite(request, url) || !/^application\/json\b/i.test(request.headers.get("content-type") || "")) return json({ error: "not allowed" }, 403);
   let j; try { j = JSON.parse(await readText(request, 300)); } catch (e) { if (e instanceof TooBig) throw e; throw new BadRequest("no json"); }
-  if (!VID.test(j?.vid || "") || !RATE_KEY.test(j?.k || "")) throw new BadRequest("bad");
+  if (!(VID.test(j?.vid || "") || VM_VID.test(j?.vid || "")) || !RATE_KEY.test(j?.k || "")) throw new BadRequest("bad");
   const on = request.method === "POST"; if (on) await mayWrite(env, request, "rate");
   return json({ result: await trStore(env).rate(j.vid, j.k, ipOf(request), j.fan === true ? 0.5 : 1, on) });
 }
@@ -886,9 +938,18 @@ async function preview(request, env, url) {
   if (!env.TR) return json({ error: "not set up" }, 503);
   if (!sameSite(request, url) || !/^application\/json\b/i.test(request.headers.get("content-type") || "")) return json({ error: "not allowed" }, 403);
   let j; try { j = JSON.parse(await readText(request, 1000)); } catch (e) { if (e instanceof TooBig) throw e; throw new BadRequest("no json"); }
-  const link = str(j?.link, 500).trim(), vid = vidOf(link), pl = vid ? "" : plOf(link), chan = vid || pl ? "" : chanOf(link);
-  if (!vid && !pl && !chan) return json({ error: "link" }, 400);
+  const link = str(j?.link, 500).trim(), vid = vidOf(link), pl = vid ? "" : plOf(link), chan = vid || pl ? "" : chanOf(link), vm = vid || pl || chan ? null : vmLink(link);
+  if (!vid && !pl && !chan && !(vm && (vm.vid || vm.sc || vm.user))) return json({ error: "link" }, 400);
   await mayWrite(env, request, "prev");
+  if (vm) {   // Vimeo: the newest videos of the profile (also for a video link) or the top of the showcase
+    let t = vm;
+    if (vm.vid) { const v = await vmVideo(vm.vid); if (!v) return json({ error: "video" }, 422); if (!v.user) return json({ error: "channel" }, 422); t = { user: v.user }; }
+    const l = await vmList(t);
+    if (!l) return json({ error: vm.sc ? "playlist" : "channel" }, 422);
+    if (!l.items.length) return json({ error: "empty" }, 422);
+    const handle = l.user ? "vimeo." + l.user : "", state = handle ? await trStore(env).subState(handle) : "";
+    return json({ via: "vimeo", site: "vimeo", kind: vm.sc ? "playlist" : "channel", name: l.name, n: l.items.length, items: l.items.slice(0, 6).map((i) => ({ vid: i.id, title: i.title, img: i.img })), state, page: state === "ok" ? handle : "" });
+  }
   const yt = { headers: { "user-agent": "Mozilla/5.0 (ai-news-reader/1.0)", "accept-language": "en" }, signal: AbortSignal.timeout(8000) };
   const oembed = async (v) => { const o = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + v), yt); if (!o.ok) return o.status >= 400 && o.status < 500 && o.status !== 429 ? null : Promise.reject(new Error("oembed " + o.status)); return JSON.parse((await o.text()).slice(0, 20000)); };
   let feed = pl ? "playlist_id=" + pl : "";
@@ -948,7 +1009,7 @@ async function ownerLogin(request, env, url, deny) {
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
 async function review(request, env, url) {
   const head = { "cache-control": "no-store", "x-content-type-options": "nosniff", "x-robots-tag": "noindex", "referrer-policy": "same-origin", "content-type": "text/html; charset=utf-8",
-    "content-security-policy": "default-src 'none'; img-src https://i.ytimg.com; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'" };
+    "content-security-policy": "default-src 'none'; img-src https://i.ytimg.com https://i.vimeocdn.com; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'" };
   // closed: only the logo, no words (it tells nobody what is behind it); for the owner the logo is the way to the login
   const deny = (status) => new Response(`<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ainevia</title><style>body { margin:0; min-height:100vh; display:grid; place-items:center; background:#0b0c0f; } a { display:block; border-radius:22px; } svg { display:block; width:120px; height:120px; }</style><a href="/api/review/login" aria-label="Ainevia"><svg viewBox="0 0 1000 1000" aria-hidden="true"><g transform="translate(500 500) scale(1.38) translate(-390 -344)"><path fill="#fff" d="M220 227H285L345 327 310 386 249 283 136 461H61ZM319 227H401L360 296ZM436 227H496L356 461H291ZM525 227H587L719 461H651L554.5 287.4 452 461H383Z"/><path fill="#e96b22" d="M250 352 281 396 235 461H171Z"/></g></svg></a>`, { status, headers: head });
   if (url.origin !== env.SITE || !env.GH_LOGIN_ID || !env.GH_LOGIN_SECRET) return deny(403);
@@ -959,8 +1020,9 @@ async function review(request, env, url) {
     if (!sameSite(request, url)) return new Response("Niet toegestaan", { status: 403, headers: head });
     const q = new URLSearchParams(await readText(request, 500)), id = q.get("id") || "", st = q.get("st"), back = q.get("back") === "historie" ? "?tab=historie" : "";
     if (st === "out") await store.sessEnd();
-    if (VID.test(id) && (st === "ok" || st === "no" || st === "ban")) await store.subSet(id, st);
-    if (VID.test(id) && st === "reset") await store.rateReset(id);
+    const okId = VID.test(id) || VM_VID.test(id);
+    if (okId && (st === "ok" || st === "no" || st === "ban")) await store.subSet(id, st);
+    if (okId && st === "reset") await store.rateReset(id);
     return new Response(null, { status: 303, headers: { location: "/api/review" + back, "cache-control": "no-store" } });
   }
   if (request.method !== "GET") return new Response(null, { status: 405, headers: head });
@@ -969,9 +1031,12 @@ async function review(request, env, url) {
   const tab = url.searchParams.get("tab") === "historie" ? "historie" : "", ask = live.find((i) => i.vid === url.searchParams.get("ask"));
   const day = (ms) => new Date(ms).toLocaleDateString("nl-NL", { day: "numeric", month: "long", timeZone: "Europe/Amsterdam" });
   const btn = (i, st, text, cls = "") => `<form method="post" action="/api/review"><input type="hidden" name="id" value="${esc(i.vid)}"><input type="hidden" name="back" value="${tab}"><button name="st" value="${st}" class="${cls}">${text}</button></form>`;
-  const row = (i, buttons) => `<li><a href="https://www.youtube.com/watch?v=${esc(i.vid)}" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/${esc(i.vid)}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" referrerpolicy="no-referrer"></a><div><b dir="auto">${esc(i.title)}</b><p dir="auto">${esc(i.author)}${i.handle ? " · ainevia.com/@" + esc(i.handle) : ""}</p><p>${esc(i.craft)} · ingestuurd op ${day(i.at)}${SUB_VIA[i.via] ? " · vond de site via: " + SUB_VIA[i.via] : ""}</p>${i.tools ? `<p>Gemaakt met: ${esc(String(i.tools).split(",").join(", "))}</p>` : ""}${i.pl ? `<p><b>Alleen deze afspeellijst</b>, niet het hele kanaal: <a href="https://www.youtube.com/playlist?list=${esc(i.pl)}" target="_blank" rel="noopener noreferrer">bekijk de lijst ↗</a> (staat er alleen eigen AI-werk in?)</p>` : ""}<p class="yt"><a href="https://www.youtube.com/watch?v=${esc(i.vid)}" target="_blank" rel="noopener noreferrer">Bekijk op YouTube ↗</a></p><div class="b">${buttons}</div></div></li>`;
+  // a YouTube or a Vimeo video (vm:<number>; its picture was kept when it was sent in)
+  const vLink = (v) => (VM_VID.test(v) ? "https://vimeo.com/" + v.slice(3) : "https://www.youtube.com/watch?v=" + v), vImg = (i) => (VM_VID.test(i.vid) ? vmImg(i.img) : `https://i.ytimg.com/vi/${i.vid}/mqdefault.jpg`);
+  const pic = (i) => `<a href="${esc(vLink(i.vid))}" target="_blank" rel="noopener noreferrer">${vImg(i) ? `<img src="${esc(vImg(i))}" alt="" width="320" height="180" loading="lazy" referrerpolicy="no-referrer">` : "▶ Vimeo"}</a>`;
+  const row = (i, buttons) => `<li>${pic(i)}<div><b dir="auto">${esc(i.title)}</b><p dir="auto">${esc(i.author)}${i.handle ? " · ainevia.com/@" + esc(i.handle) : ""}</p><p>${esc(i.craft)} · ingestuurd op ${day(i.at)}${SUB_VIA[i.via] ? " · vond de site via: " + SUB_VIA[i.via] : ""}</p>${i.tools ? `<p>Gemaakt met: ${esc(String(i.tools).split(",").join(", "))}</p>` : ""}${VM_SC.test(i.pl || "") ? `<p><b>Alleen deze showcase op Vimeo</b>, niet het hele profiel: <a href="https://vimeo.com/showcase/${esc(i.pl.slice(3))}" target="_blank" rel="noopener noreferrer">bekijk de showcase ↗</a> (staat er alleen eigen AI-werk in?)</p>` : i.pl ? `<p><b>Alleen deze afspeellijst</b>, niet het hele kanaal: <a href="https://www.youtube.com/playlist?list=${esc(i.pl)}" target="_blank" rel="noopener noreferrer">bekijk de lijst ↗</a> (staat er alleen eigen AI-werk in?)</p>` : ""}<p class="yt"><a href="${esc(vLink(i.vid))}" target="_blank" rel="noopener noreferrer">Bekijk op ${VM_VID.test(i.vid) ? "Vimeo" : "YouTube"} ↗</a>${VM_VID.test(i.vid) && i.handle ? ` · <a href="https://vimeo.com/${esc(i.handle.replace(/^vimeo\./, ""))}" target="_blank" rel="noopener noreferrer">profiel ↗</a>` : ""}</p><div class="b">${buttons}</div></div></li>`;
   const part = (title, list, empty, buttons, intro = "") => `<h2>${title} (${list.length})</h2>${intro ? `<p class="m">${intro}</p>` : ""}${list.length ? `<ul>${list.map((i) => row(i, buttons(i))).join("")}</ul>` : `<p>${empty}</p>`}`;
-  const what = (i) => (i.pl ? "de afspeellijst van " : "") + esc(i.author);
+  const what = (i) => (VM_SC.test(i.pl || "") ? "de showcase van " : i.pl ? "de afspeellijst van " : "") + esc(i.author);
   const inbox = `<p class="m">Bekijk het kanaal even. Goedkeuren = het hele kanaal (of bij een afspeellijst alleen die lijst) komt binnen ongeveer 20 minuten op de site, bij Community, en nieuwe video's komen er vanzelf bij. Afwijzen = het komt niet op de site; na 90 dagen mag het kanaal het opnieuw proberen.</p>
 ${part("Wacht op jou", wait, "Er zijn geen nieuwe inzendingen. Alles is bijgewerkt.", (i) => btn(i, "ok", "Goedkeuren", "ok") + btn(i, "no", "Afwijzen"))}
 ${via.length ? `<h2>Zo vonden makers je site</h2><p>${via.filter((v) => SUB_VIA[v.via]).map((v) => `${SUB_VIA[v.via]} (${v.n})`).join(" · ")}</p>` : ""}`;
@@ -981,7 +1046,7 @@ ${part("Afgewezen", no, "Niets. Wat hier staat, wordt na 90 dagen gewist; daarna
 ${part("Voor altijd geweerd", ban, "Niemand.", (i) => btn(i, "ok", "Toch weer toelaten"), "Makers die je van de site hebt gehaald. Ze kunnen zich niet opnieuw aanmelden.")}
 ${useful.length ? `<h2>Updates (👍 Useful)</h2><ul>${useful.map((r) => `<li>${esc(r.vid)}: ${r.n} keer handig${r.d ? ` (${r.d} vandaag)` : ""}</li>`).join("")}</ul>` : ""}
 <h2>Waardering (✦ Great work)</h2><p class="m">Video's met de meeste stemmen. Komen er bij één video ineens heel veel stemmen bij in een dag, dan probeert iemand misschien vals te spelen: zet ze dan op nul.</p>
-${rated.length ? `<ul>${rated.map((r) => `<li><a href="https://www.youtube.com/watch?v=${esc(r.vid)}" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/${esc(r.vid)}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" referrerpolicy="no-referrer"></a><div><b>${r.n} ${r.n === 1 ? "stem" : "stemmen"}</b><p>waarvan ${r.d} in de afgelopen 24 uur</p><div class="b">${btn(r, "reset", "Stemmen op nul")}</div></div></li>`).join("")}</ul>` : "<p>Nog geen stemmen.</p>"}`;
+${rated.length ? `<ul>${rated.map((r) => `<li>${pic(r)}<div><b>${r.n} ${r.n === 1 ? "stem" : "stemmen"}</b><p>waarvan ${r.d} in de afgelopen 24 uur</p><div class="b">${btn(r, "reset", "Stemmen op nul")}</div></div></li>`).join("")}</ul>` : "<p>Nog geen stemmen.</p>"}`;
   return new Response(`<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${tab ? "Historie" : "Inzendingen"} · Ainevia</title><style>
 :root { color-scheme:light dark; } body { font:16px/1.5 system-ui, sans-serif; max-width:760px; margin:0 auto; padding:16px; } h1 { font-size:24px; margin:0 0 12px; } h2 { font-size:18px; margin:28px 0 8px; } p { margin:0 0 4px; } .m { opacity:.8; margin-bottom:8px; }
 nav { display:flex; gap:6px; border-bottom:1px solid #8886; margin-bottom:8px; } nav a { padding:10px 14px; font-weight:600; text-decoration:none; color:inherit; opacity:.65; border-bottom:3px solid transparent; } nav a.on { opacity:1; border-bottom-color:#e96b22; }

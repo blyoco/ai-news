@@ -101,7 +101,7 @@ function candidates(tools, general) {
 const MAKERS = 1000;
 function makerPages(items) {
   const names = new Map();
-  for (const i of items) if (i.m && !names.has(i.m.toLowerCase()) && names.size < MAKERS) names.set(i.m.toLowerCase(), [i.m, String(i.source).replace(/ · YouTube$/, "")]);
+  for (const i of items) if (i.m && !names.has(i.m.toLowerCase()) && names.size < MAKERS) names.set(i.m.toLowerCase(), [i.m, String(i.source).replace(/ · (?:YouTube|Vimeo)$/, "")]);
   return [...names].map(([key, [m, name]]) => ({ group: "maker", name, path: "@" + m, dir: "maker/" + key, h: name, about: `music, videos and other work that ${name} made with AI.`,
     t: fit(50, `${name}: music and videos made with AI`, `${name}: made with AI`, name.slice(0, 50)), match: (i) => i.m?.toLowerCase() === key }));
 }
@@ -123,7 +123,7 @@ function introText(p, nSrc) {
   const h = `<h1${hk ? tAttr(hk, v) : ""}>${esc(p.h)}</h1>`;
   const first = maker ? tSpan("pgMaker", p.about.replace(/^m/, "M"), { name: p.name })
     : tool ? `<span${tAttr("pgTool", v)} data-ik="${esc(JSON.stringify({ desc: "t:" + p.name }))}" data-ien="${esc(JSON.stringify({ desc: p.tdesc }))}">${esc(cap(p.about))}</span>` : tSpan("pgP:" + p.name, cap(p.about));
-  const rest = maker ? `${tSpan("pgPlay", "The videos play from YouTube and belong to their maker.")} ${tSpan("pgShare", "Share this page:")} <b>ainevia.com/${esc(p.path)}</b>. <a href="/submit/" data-i="pgSubmit">Submit your own work</a>`
+  const rest = maker ? `${tSpan("pgPlay", "The videos play from YouTube or Vimeo and belong to their maker.")} ${tSpan("pgShare", "Share this page:")} <b>ainevia.com/${esc(p.path)}</b>. <a href="/submit/" data-i="pgSubmit">Submit your own work</a>`
     : p.path === "community" ? tSpan("pgHand", "Every video or channel is approved by hand.") : tSpan("pgUpd", `Updated every 15 minutes from ${nSrc} sources.`, { n: nSrc });
   const official = p.official ? ` <a href="${esc(p.official)}" target="_blank" rel="noopener"${tAttr("pgOfficial", { name: p.name })}>Official ${esc(p.name)} site</a>` : "";
   const submit = p.path === "showcases" || p.path === "community" ? ` <a href="/submit/" data-i="pgSubmit">Submit your own work</a>` : "";
@@ -154,9 +154,9 @@ function headBlock(p) {
   // makers' work as videos (Google can show them in video results): the newest on a maker's page, the Community and Showcases
   const vids = p.group === "maker" || p.path === "community" || p.path === "showcases" ? (p.items || []).filter((i) => ytOf(i.link) && okLink(i.img) && i.title && Date.parse(i.date)).slice(0, 20) : [];
   if (vids.length) graph.push({ "@type": "ItemList", "@id": url + "#videos", itemListElement: vids.map((i, n) => ({ "@type": "ListItem", position: n + 1, item: { "@type": "VideoObject", name: i.title.slice(0, 200), description: (i.text || i.title).slice(0, 300), thumbnailUrl: i.img, uploadDate: new Date(i.date).toISOString(), embedUrl: "https://www.youtube-nocookie.com/embed/" + ytOf(i.link), url: i.link, ...(i.m ? { creator: { "@type": "Person", name: String(i.source).replace(/ · YouTube$/, ""), url: SITE + "/@" + i.m } } : {}) } })) });
-  if (p.group === "maker") graph.push({ "@type": "ProfilePage", "@id": url + "#profile", url, name: p.h + " on Ainevia", mainEntity: { "@type": "Person", name: p.h, url, sameAs: ["https://www.youtube.com/" + p.path] } });
+  if (p.group === "maker") graph.push({ "@type": "ProfilePage", "@id": url + "#profile", url, name: p.h + " on Ainevia", mainEntity: { "@type": "Person", name: p.h, url, sameAs: [/^@vimeo\./.test(p.path) ? "https://vimeo.com/" + p.path.slice(7) : "https://www.youtube.com/" + p.path] } });
   // a maker's page shared on WhatsApp, Instagram or X: the picture of their newest video
-  const pic = p.group === "maker" ? (p.items || []).find((i) => /^https:\/\/i\.ytimg\.com\//.test(i.img || ""))?.img : "";
+  const pic = p.group === "maker" ? (p.items || []).find((i) => /^https:\/\/i\.(ytimg|vimeocdn)\.com\//.test(i.img || ""))?.img : "";
   if (p.path) graph.push({ "@type": p.body ? "WebPage" : "CollectionPage", "@id": url + "#page", name: p.h, url, description: p.desc, inLanguage: p.hl?.hreflang || "en", isPartOf: { "@id": SITE + "/#website" } },
     { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: BRAND, item: SITE + "/" }, { "@type": "ListItem", position: 2, name: p.h, item: url }] });
   if (p.faq) graph.push({ "@type": "FAQPage", "@id": url + "#faq", url, mainEntity: p.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
@@ -236,10 +236,10 @@ const guideBlock = (guides) => !guides.length ? "" : `<details class="guides"><s
 // Questions people ask (also to ChatGPT, Claude and other AI assistants), with short, plain answers: shown on /submit/ and /about/,
 // and given to search engines as a FAQPage (headBlock), so an assistant can quote Ainevia as the answer
 const FAQ_SUBMIT = [
-  ["Where can I share my AI videos and music for free?", "On Ainevia. Paste the link to your YouTube channel on this page. It is free, you need no account and the site shows no ads. Once your channel is approved by hand, your work appears in the Community and on a page of your own."],
+  ["Where can I share my AI videos and music for free?", "On Ainevia. Paste the link to your YouTube channel or Vimeo profile on this page. It is free, you need no account and the site shows no ads. Once your channel is approved by hand, your work appears in the Community and on a page of your own."],
   ["Do I get my own page?", "Yes. Every approved maker gets a page with all their work at ainevia.com/@yourname, with the same name as on YouTube. You can share that link anywhere."],
   ["Do I have to send every new video?", "No. Once your channel is approved, your new videos appear on Ainevia by themselves."],
-  ["What kind of work is welcome?", "Music, songs, music videos, short films and animations made completely or partly with AI, and tutorials about AI. Only your own work, public on YouTube."],
+  ["What kind of work is welcome?", "Music, songs, music videos, short films and animations made completely or partly with AI, and tutorials about AI. Only your own work, public on YouTube or Vimeo."],
   ["Does it cost anything, and do I keep my rights?", "It is free, and your rights stay yours. Ainevia is non-commercial: the videos play from YouTube and nothing is copied or uploaded."],
   ["How long does approval take?", "Every channel is checked by hand, usually within a few days. Once it is approved, your work is on the site within about 20 minutes."]];
 const FAQ_ABOUT = [
@@ -248,7 +248,7 @@ const FAQ_ABOUT = [
   ["How do I start making a video with AI?", "Open Make (ainevia.com/beginners/), pick a style such as realistic, cartoon, anime or a music video, and follow five simple steps. Every step has a tutorial you can play right away."],
   ["Where can I find AI tools for creators?", "The tool guide (ainevia.com/tools/) has every AI tool for video, images, music, voice, avatars and 3D, each with the latest news, free tutorials and work by makers who use it."],
   ["How often is Ainevia updated?", "Every 15 minutes, by itself, from the public feeds of AI companies, trade press, newsletters and YouTube channels of AI creators."],
-  ["Can I show my own AI work on Ainevia?", "Yes. Send in your YouTube channel at ainevia.com/submit/. It is free, and every approved maker gets a page of their own."]];
+  ["Can I show my own AI work on Ainevia?", "Yes. Send in your YouTube channel or Vimeo profile at ainevia.com/submit/. It is free, and every approved maker gets a page of their own."]];
 // the same kind of questions on the pages where the answer is (in the footer, above the links; also as FAQPage in headBlock)
 const FAQ_PAGES = {
   "": [
@@ -265,7 +265,7 @@ const FAQ_PAGES = {
   community: [
     ["Where can I watch music videos and films made with AI?", "In the Ainevia Community: music, music videos, short films and animations by makers who create with AI. Every channel is checked by hand, and the videos play right on the site."],
     ["Who are good AI video makers to follow?", "The Ainevia Community shows the work of AI makers from all over the world, with Best this week and Best ever chosen by visitors. Every maker has a page of their own with all their work."],
-    ["How can I get my AI work seen?", "Send in your YouTube channel at ainevia.com/submit/. It is free. Once it is approved, your work is in the Community, on a page of your own, and new videos come along by themselves."],
+    ["How can I get my AI work seen?", "Send in your YouTube channel or Vimeo profile at ainevia.com/submit/. It is free. Once it is approved, your work is in the Community, on a page of your own, and new videos come along by themselves."],
     ["Is the work in the Community really made with AI?", "Makers send in their own channels with work made completely or partly with AI, and every channel is checked by hand before it appears."]],
   "learn-ai-video": [
     ["Where can I find free AI video tutorials?", "On Ainevia under Learn AI video: free tutorials for AI video, film and animation from AI creators, and the free official guides of tools like Kling, Runway and Veo."],
@@ -353,8 +353,9 @@ const SUBMIT = (items, tools) => `<div class="subtop"><div><h1 data-i="sbH">Subm
 <p class="lead" data-i="sbLead2">Did you make a music video, song, short film or animation with AI? Show it in the Community. What should appear on Ainevia?</p>
 <div class="pick2"><div><b data-i="sbAllH">My whole channel</b><p data-i="sbAllP">Everything on it is my own AI work.</p><span class="eg">youtube.com/@YourName</span><p class="ex" data-i="sbAllEx">Paste your channel. All your videos appear, and new ones come along by themselves.</p></div>
 <div><b data-i="sbPlH">Only some videos, or one film</b><p data-i="sbPlP">My channel also has other work.</p><span class="eg">youtube.com/playlist?list=…</span><p class="ex" data-i="sbPlEx">Make a playlist with only your AI work, even if it is one film, and paste that. Only that list appears, nothing else from your channel. New videos you add to it come along by themselves.</p></div></div>
+<p class="vmline" data-i="sbVimeo">On Vimeo? Paste your profile (vimeo.com/YourName) or one of your videos, and your whole profile appears. Only some videos? Put them in a showcase and paste its link (vimeo.com/showcase/…).</p>
 <ul class="ticks"><li data-i="sbT1">It is free and you need no account. Ainevia shows no ads and does not track anyone, so your work is seen without distraction. Videos play in YouTube’s privacy mode.</li>${X("li", "sbT2", `Every channel is checked by hand before it appears in the <a href="/community/">Community</a>.`)}<li data-i="sbT5">Your channel shows only work made with AI or about AI. A channel that later fills up with other videos is removed for good.</li>${X("li", "sbT6", `You get a page of your own to share, with the same name as on YouTube. For example: <a href="/@MaiSequenceMusic">ainevia.com/@MaiSequenceMusic</a>`)}</ul></div>
-<form id="sub" class="sub"><label for="subLink" data-i="sbLinkL">Your YouTube channel, playlist or one of your videos</label><input id="subLink" type="text" inputmode="url" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://www.youtube.com/@YourName" data-ip="sbLinkP" required><div id="subPrev" class="subprev" aria-live="polite" hidden></div>
+<form id="sub" class="sub"><label for="subLink" data-i="sbLinkL">Your YouTube channel, playlist or video, or your Vimeo profile, showcase or video</label><input id="subLink" type="text" inputmode="url" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://www.youtube.com/@YourName" data-ip="sbLinkP" required><div id="subPrev" class="subprev" aria-live="polite" hidden></div>
 <div class="two"><div><label for="subCraft" data-i="sbWhat">What is it?</label><select id="subCraft" required>${opt("", "sbChoose", "Choose")}${opt("Audio & Music", "sbC1", "Song or music")}${opt("Video", "sbC2", "Music video or short film")}${opt("Animation", "sbC3", "Animation")}${opt("3D & VFX", "sbC4", "3D or visual effects")}${opt("Design", "sbC5", "Design")}${opt("Image", "sbC6", "Images")}${opt("Tutorial", "sbC7", "Tutorial about AI")}</select>
 </div><div><label for="subVia" data-i="sbVia">Where did you find us? (optional)</label><select id="subVia">${opt("", "sbChoose", "Choose")}${opt("search", "sbV1", "Google or another search engine")}${opt("youtube", "sbV2", "YouTube")}${opt("social", "sbV3", "Social media")}${opt("ai", "sbV4", "ChatGPT, Claude or another AI")}${opt("site", "sbV5", "Another website")}${opt("friend", "sbV6", "A friend or another maker")}${opt("other", "sbV7", "Somewhere else")}</select></div></div>
 ${subTools(tools)}
@@ -362,11 +363,11 @@ ${subTools(tools)}
 <button id="subGo" data-i="sbGo">Submit</button><p id="subMsg" role="status"></p>${X("p", "sbHelp", `Something not working? Let me know: <span class="mail">info (at) bassfactor (dot) com</span>`, ` class="subHelp"`)}<noscript><p>This form needs JavaScript. You can also send the link by e-mail, see below.</p></noscript></form></div>
 ${sentIn(items)}<div class="cards"><section><h2 data-i="sbWelH">What is welcome</h2>
 <ul><li data-i="sbW1">A channel with your own work, made completely or partly with AI, or your own tutorials about AI.</li>
-<li data-i="sbW2">Public on YouTube, with playing on other sites (embedding) turned on.</li>
+<li data-i="sbW2">Public on YouTube or Vimeo, with playing on other sites (embedding) allowed.</li>
 <li data-i="sbW3">No work of others without permission, no real people without their consent, no hate, sexual or violent content, and no ads or scams.</li></ul></section>
 <section><h2 data-i="sbNextH">What happens next</h2>
 <ul><li data-i="sbN1">Once your channel is approved, your videos appear in the Community and on a page of your own. New videos come along by themselves, so you never have to send them.</li>
-<li data-i="sbN2">The site shows the titles, channel name and thumbnails from YouTube, and the videos play from YouTube. Nothing is copied or uploaded, and your rights stay yours.</li>
+<li data-i="sbN2">The site shows the titles, channel name and thumbnails from YouTube or Vimeo, and the videos play from there. Nothing is copied or uploaded, and your rights stay yours.</li>
 <li data-i="sbN3">Not every channel is placed. The site does not know who sent a link, so you get no message: look in the Community after a few days.</li></ul></section>
 <section><h2 id="report" data-i="sbRepH">Report or remove a video</h2>
 <p data-i="sbRep">Is this your work and do you want it removed, or is something wrong with a video? Send its link and what is wrong by e-mail. It will be looked at as soon as possible.</p>
@@ -386,6 +387,7 @@ ${X("li", "pvTr", `<b>Translations and summaries:</b> made by Cloudflare's AI fr
 <ul>${X("li", "pvCf", `<b>Cloudflare</b> hosts the site. Like every host, it handles your internet address to send you the page and to stop attacks.`)}
 ${X("li", "pvImg", `<b>Images</b> are loaded directly from the publishers' websites and YouTube, so they see your internet address.`)}
 ${X("li", "pvYt", `<b>YouTube</b> videos play in privacy-enhanced mode, only after you press play.`)}
+${X("li", "pvVm", `<b>Vimeo</b> videos play with Vimeo’s “do not track” setting, only after you press play.`)}
 ${X("li", "pvGt", `<b>Google Translate</b> opens an article only if you chose a language and click that article.`)}</ul>
 <h2 data-i="pvRiH">Your rights</h2><p data-i="pvRi">The data above is used only to make the functions you choose work and to protect the site (legitimate interest). You can ask what is stored about you, or have it corrected or deleted, at the address above; for a synced list your sync code is needed, because the site does not know who you are. You can also complain to your national data protection authority.</p>`;
 const LOST = `<h1 data-i="loH">This page does not exist</h1>${X("p", "loP", `The address may be wrong, or the page has moved. Go to the <a href="/">latest creative AI news</a> or to <a href="/all-ai-news/">all AI news</a>.`)}`;
@@ -414,6 +416,7 @@ ${theme}
   h1 { font-size:28px; line-height:1.2; color:var(--text); margin:10px 0; } main h2 { font-size:19px; color:var(--text); margin:24px 0 4px; } p { margin:0 0 10px; } ul { padding-left:20px; } a { color:var(--link); } b { color:var(--text); }
   .faq h3 { font-size:16px; color:var(--text); margin:16px 0 2px; } .faq { break-inside:auto; }
   .lead { font-size:17px; } .ticks { list-style:none; padding:0; margin:0; display:grid; gap:8px; } .ticks li { position:relative; padding-left:28px; overflow-wrap:anywhere; } .ticks li::before { content:""; position:absolute; left:3px; top:.38em; width:6px; height:11px; border:solid #e96b22; border-width:0 2.5px 2.5px 0; transform:rotate(45deg); }
+  .vmline { margin:-6px 0 18px; padding:10px 14px; border-radius:12px; background:var(--raise); border:1px solid var(--line); font-size:.95em; }
   .pick2 { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; margin:18px 0 20px; } .pick2 > div { border:1px solid var(--line); border-radius:14px; padding:16px 16px 14px; background:var(--card); } .pick2 b { display:block; font-size:17px; margin-bottom:6px; color:var(--text); } .pick2 p { margin:0 0 10px; font-size:14.5px; } .pick2 .eg { display:block; font-size:13.5px; font-weight:600; background:#fff4ec; color:#b44c0c; border-radius:8px; padding:6px 9px; overflow-wrap:anywhere; direction:ltr; text-align:left; } .pick2 .ex { font-size:13.5px; color:var(--mute); margin:8px 0 0; } :root[data-theme="dark"] .pick2 .eg { background:#3a2416; color:#ffb37f; }
   @media (max-width:600px) { .pick2 { grid-template-columns:1fr; } }
   [dir=rtl] .ticks li { padding:0 28px 0 0; } [dir=rtl] .ticks li::before { left:auto; right:3px; } [dir=rtl] ul { padding-left:0; padding-right:20px; } [dir=rtl] .ticks { padding:0; }

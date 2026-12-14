@@ -193,6 +193,7 @@ function parse(xml, source, filter = 0, max = 60, meta = {}) {
       const bi = decode(tag(b, "News:Image") ?? ""); if (bi) img = bi.replace(/^http:/, "https:") + "&w=640&h=360&c=14";
     }
     if (source.startsWith("YT ")) { src = source.slice(3) + " · YouTube"; const vid = tag(b, "yt:videoId"); img = vid ? `https://i.ytimg.com/vi/${vid.trim()}/hqdefault.jpg` : img; text = ytText(tag(b, "media:description") ?? ""); ch = chaptersOf(decode(decode(tag(b, "media:description") ?? ""))); }
+    if (source.startsWith("VM ")) { src = source.slice(3) + " · Vimeo"; text = ""; if (!/^https:\/\/i\.vimeocdn\.com\/video\//.test(img)) img = ""; link = link.replace(/^https?:\/\/(www\.)?vimeo\.com\//, "https://vimeo.com/"); if (!/^https:\/\/vimeo\.com\/\d{5,12}$/.test(link)) continue; }   // a maker on Vimeo (14 December 2026): its own RSS ("This is ... on Vimeo" is no text)
     if (source.startsWith("BS ")) { src = source.slice(3) + " · Bluesky"; if (!title) { title = shorten(text, 110); text = text.length > 110 ? text : ""; } }
     if (source.startsWith("NL ")) src = source.slice(3);
     if (source.startsWith("DEV ")) src = "DEV Community";
@@ -230,7 +231,7 @@ function parse(xml, source, filter = 0, max = 60, meta = {}) {
     if (source === "Bing NL" || source === "Tweakers" || meta.nl) topics.push("Dutch");
     const kind = source.endsWith(" releases") ? "New models" : meta.music ? "Showcases" : (KINDS.find(([n, re]) => (n !== "Showcases" || source.startsWith("YT ")) && re.test(title)) ?? [source.startsWith("YT ") && !(filter & CR) && TEACH.test(title) ? "Tutorials" : meta.kind ?? "News"])[0];
     if (meta.teach && kind !== "Tutorials") continue;   // the own blog of a tool (teach: true): only its how-to articles; its lists and comparisons are advertising
-    out.push({ title, link, text, img: img.startsWith("http") ? img : "", source: src, feed: source, date: isNaN(date) ? null : date.toISOString(), kind, crafts, tools, topics, cr, yt: source.startsWith("YT "), ...(meta.music && { orig: true, m: makerKey(meta.handle, source) }), ...(cr && (source.startsWith("YT ") || meta.kind === "Tutorials") && isLearn(kind, crafts) && { learn: true }) , ...(ch && { ch, ct: TOOLS.filter(([n, re]) => !tools.includes(n) && ch.some(([, l]) => re.test(l))).map(([n]) => n) }) , ...(ol && { ol }) });
+    out.push({ title, link, text, img: img.startsWith("http") ? img : "", source: src, feed: source, date: isNaN(date) ? null : date.toISOString(), kind, crafts, tools, topics, cr, yt: source.startsWith("YT "), ...(source.startsWith("VM ") && { vm: true }), ...(meta.music && { orig: true, m: makerKey(meta.handle, source) }), ...(cr && (source.startsWith("YT ") || meta.kind === "Tutorials") && isLearn(kind, crafts) && { learn: true }) , ...(ch && { ch, ct: TOOLS.filter(([n, re]) => !tools.includes(n) && ch.some(([, l]) => re.test(l))).map(([n]) => n) }) , ...(ol && { ol }) });
   }
   // een voorproefje (Short) met dezelfde titel als het hele nummer overslaan
   return meta.music ? out.filter((i) => !isShort(i) || !out.some((o) => !isShort(o) && o.title === i.title)) : out;
@@ -331,7 +332,7 @@ async function hfTrending() {
 
 // een goedgekeurde maker: zijn hele kanaal komt erbij (de nieuwste video's uit de feed van YouTube), niet alleen de ingestuurde video.
 // De kanaalcode (UC...) staat op de kanaalpagina van zijn @naam; die wordt onthouden in cache.json, zodat hij maar één keer wordt opgezocht.
-const CHAN_MAX = 200, CHAN_ID = /^UC[\w-]{22}$/, PL_ID = /^PL[\w-]{10,64}$/;
+const CHAN_MAX = 200, CHAN_ID = /^UC[\w-]{22}$/, PL_ID = /^PL[\w-]{10,64}$/, VM_HANDLE = /^vimeo\.([a-z0-9_]{2,50})$/, VM_SC = /^sc:\d{3,12}$/, VM_VID = /^vm:\d{5,12}$/;
 async function channelOf(handle, chans) {
   if (CHAN_ID.test(chans[handle] || "")) return chans[handle];
   const r = await fetch("https://www.youtube.com/@" + encodeURIComponent(handle), { headers: { "User-Agent": UA, "Accept-Language": "en" }, signal: AbortSignal.timeout(12000) });
@@ -349,13 +350,15 @@ function makerTools(list) {
 async function channels(list, chans) {
   const mts = makerTools(list);
   const by = new Map();
-  for (const i of list) if (/^\w[\w.-]{2,59}$/.test(i.handle || "") && (!by.has(i.handle) || (PL_ID.test(i.pl || "") && !by.get(i.handle).pl))) by.set(i.handle, i);
+  for (const i of list) if (/^\w[\w.-]{2,59}$/.test(i.handle || "") && (!by.has(i.handle) || ((PL_ID.test(i.pl || "") || VM_SC.test(i.pl || "")) && !by.get(i.handle).pl))) by.set(i.handle, i);
   const out = [];
   for (const [handle, i] of [...by].slice(0, CHAN_MAX)) {
     try {
-      // a playlist: only that list (the maker's AI work), otherwise the whole channel
-      const xml = await get("https://www.youtube.com/feeds/videos.xml?" + (PL_ID.test(i.pl || "") ? "playlist_id=" + i.pl : "channel_id=" + (await channelOf(handle, chans))));
-      const tut = i.craft === "Tutorial", src = "YT " + String(i.author).slice(0, 100);
+      // a playlist: only that list (the maker's AI work), otherwise the whole channel. On Vimeo: a showcase, otherwise the whole profile (its own RSS)
+      const vmu = handle.match(VM_HANDLE)?.[1];
+      const xml = await get(vmu ? (VM_SC.test(i.pl || "") ? "https://vimeo.com/album/" + i.pl.slice(3) + "/rss" : "https://vimeo.com/" + vmu + "/videos/rss")
+        : "https://www.youtube.com/feeds/videos.xml?" + (PL_ID.test(i.pl || "") ? "playlist_id=" + i.pl : "channel_id=" + (await channelOf(handle, chans))));
+      const tut = i.craft === "Tutorial", src = (vmu ? "VM " : "YT ") + String(i.author).slice(0, 100);
       out.push(...parse(xml, src, 0, 15, {}).map((x) => {
         const crafts = x.crafts.length ? x.crafts : tut ? [] : [i.craft], kind = tut || /^(Tutorials|Tips & prompts)$/.test(x.kind) ? (tut && x.kind !== "Tips & prompts" ? "Tutorials" : x.kind) : "Showcases";
         const mt = mts.get(handle.toLowerCase());
@@ -370,9 +373,10 @@ async function channels(list, chans) {
 const SUBMITTED = process.env.SUBMITTED || "https://ainevia.com/api/approved";
 function submitted(text) {
   const list = JSON.parse(text).items, mts = makerTools(list);
-  return list.filter((i) => /^[\w-]{11}$/.test(i.vid) && i.title && i.author && (i.craft === "Tutorial" || CRAFTS.some(([n]) => n === i.craft)) && i.done > 0).map((i) => ({ ...i, kind: i.craft === "Tutorial" ? "Tutorials" : "Showcases", crafts: i.craft === "Tutorial" ? CRAFTS.filter(([, re]) => re.test(i.title)).map(([n]) => n) : [i.craft] })).map((i) => ({
-    title: String(i.title).slice(0, 200), link: "https://www.youtube.com/watch?v=" + i.vid, text: "", img: `https://i.ytimg.com/vi/${i.vid}/hqdefault.jpg`, source: String(i.author).slice(0, 100) + " · YouTube", feed: "Submitted",
-    date: new Date(i.done).toISOString(), kind: i.kind, crafts: i.crafts, tools: TOOLS.filter(([, re]) => re.test(i.title)).map(([n]) => n), topics: ["YouTube"], cr: true, yt: true, orig: true, m: makerKey(i.handle, String(i.author)), ...(isLearn(i.kind, i.crafts) && { learn: true }), ...(mts.get(String(i.handle || "").toLowerCase()) && { mt: mts.get(String(i.handle || "").toLowerCase()) }) })).map(openTopic);
+  const vm = (i) => VM_VID.test(i.vid);   // a Vimeo video (vm:<number>), with the picture kept when it was sent in
+  return list.filter((i) => (/^[\w-]{11}$/.test(i.vid) || vm(i)) && i.title && i.author && (i.craft === "Tutorial" || CRAFTS.some(([n]) => n === i.craft)) && i.done > 0).map((i) => ({ ...i, kind: i.craft === "Tutorial" ? "Tutorials" : "Showcases", crafts: i.craft === "Tutorial" ? CRAFTS.filter(([, re]) => re.test(i.title)).map(([n]) => n) : [i.craft] })).map((i) => ({
+    title: String(i.title).slice(0, 200), link: vm(i) ? "https://vimeo.com/" + i.vid.slice(3) : "https://www.youtube.com/watch?v=" + i.vid, text: "", img: vm(i) ? (/^https:\/\/i\.vimeocdn\.com\/video\/[\w.?=&%-]{5,300}$/.test(i.img || "") ? i.img : "") : `https://i.ytimg.com/vi/${i.vid}/hqdefault.jpg`, source: String(i.author).slice(0, 100) + (vm(i) ? " · Vimeo" : " · YouTube"), feed: "Submitted",
+    date: new Date(i.done).toISOString(), kind: i.kind, crafts: i.crafts, tools: TOOLS.filter(([, re]) => re.test(i.title)).map(([n]) => n), topics: vm(i) ? [] : ["YouTube"], cr: true, ...(vm(i) ? { vm: true } : { yt: true }), orig: true, m: makerKey(i.handle, String(i.author)), ...(isLearn(i.kind, i.crafts) && { learn: true }), ...(mts.get(String(i.handle || "").toLowerCase()) && { mt: mts.get(String(i.handle || "").toLowerCase()) }) })).map(openTopic);
 }
 
 const CACHE_FILE = path.join(ROOT, "cache.json");
@@ -537,7 +541,7 @@ const page = () => {
 const scriptHashes = (html) => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${crypto.createHash("sha256").update(m[1], "utf8").digest("base64")}'`);
 const securityHeaders = (html) => {
   const csp = ["default-src 'self'", `script-src 'self' ${scriptHashes(html).join(" ")} https://www.youtube.com https://s.ytimg.com`, "style-src 'self' 'unsafe-inline'", "img-src * data: blob:",
-    "frame-src https://www.youtube-nocookie.com https://www.youtube.com", "connect-src 'self'", "manifest-src 'self'", "worker-src 'self'", "media-src 'self'",
+    "frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com", "connect-src 'self'", "manifest-src 'self'", "worker-src 'self'", "media-src 'self'",
     "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'"].join("; ");
   // na één bezoek gaat de browser een half jaar lang alleen nog via https naar de site
   return "/*\n  Strict-Transport-Security: max-age=15552000\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: strict-origin-when-cross-origin\n"
@@ -594,7 +598,7 @@ async function prevArchive() {
 // what YouTube says about one video: its public oEmbed answer (404 = deleted, 401/403 = private or not playable elsewhere)
 async function ytState(id) {
   try {
-    const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id), { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(8000) });
+    const r = await fetch(id.startsWith("vm:") ? "https://vimeo.com/api/oembed.json?url=" + encodeURIComponent("https://vimeo.com/" + id.slice(3)) : "https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id), { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(8000) });
     return r.ok ? "ok" : [401, 403, 404].includes(r.status) ? "gone" : "?";
   } catch { return "?"; }
 }
@@ -607,7 +611,7 @@ async function buildArchive(items) {
   try { makers = new Set(JSON.parse(await get(SUBMITTED)).items.map((i) => makerKey(i.handle, String(i.author)))); } catch { console.error("archief: makerslijst niet gelezen, makers blijven staan"); }
   const keep = (r) => ytSrc.has(r.source) || (!!r.m && (!makers || makers.has(r.m)));
   const now = Date.now(), merged = mergeArchive(prev.items, items, keep, now);
-  const cur = new Set(items.filter((i) => i.yt).map((i) => slim(i)?.id).filter(Boolean)), res = {}, ask = toCheck(merged, cur, ARCH_CHECK, now);
+  const cur = new Set(items.filter((i) => i.yt || i.vm).map((i) => slim(i)?.id).filter(Boolean)), res = {}, ask = toCheck(merged, cur, ARCH_CHECK, now);
   for (let n = 0; n < ask.length; n += 6) await Promise.all(ask.slice(n, n + 6).map(async (r) => { res[r.id] = await ytState(r.id); }));
   const checked = applyChecks(merged, res, now);
   if (tooSmall(prev.items.length, checked.items.length)) {
@@ -674,8 +678,6 @@ if (process.argv.includes("--build")) {
   favCheck(html);
   // de pagina zelf altijd even nagaan bij de server (dan zie je na een update meteen de nieuwe versie); het nieuws mag 5 minuten bewaard worden, de letters een week
   fs.writeFileSync(path.join(out, "_headers"), securityHeaders(html) + "/news.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/steps/*\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/glossary.json\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/today.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/archive.json\n  Cache-Control: public, max-age=600\n  X-Robots-Tag: noindex\n/launches.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/tk.txt\n  X-Robots-Tag: noindex\n/\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/font-*\n  Cache-Control: public, max-age=604800\n");
-  // tijdelijke proef (14 december 2026): kan de build bij Vimeo? Een openbare Vimeo-feed, geen bron van de site
-  try { const r = await fetch("https://vimeo.com/staff/videos/rss", { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(10000) }); const t = await r.text(); console.log("vimeo-proef:", r.status, (t.match(/<item>/g) || []).length, "items"); } catch (e) { console.log("vimeo-proef: fout", String(e.message || e)); }
   console.log("dist/ klaar:", cache.count, "berichten"); process.exit(0);
 }
 

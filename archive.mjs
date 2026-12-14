@@ -5,8 +5,9 @@
 // op de site staat (regel uit de bronnenlijst gehaald, of maker weggehaald), of als YouTube twee keer zegt dat hij weg of privé is.
 // Hier alleen rekenwerk, zonder internet of bestanden (te testen met jsc); ophalen en wegschrijven staat in server.mjs.
 export const ARCH_DAYS = 365, ARCH_MAX = 30000, ARCH_TEXT = 160, ARCH_CHECK = 30;
-const ID = /^[\w-]{11}$/;
-const idOf = (link) => String(link || "").match(/^https:\/\/www\.youtube\.com\/(?:watch\?v=|shorts\/)([\w-]{11})$/)?.[1] || "";
+// a YouTube code (11 signs), or a Vimeo video "vm:<number>" (14 December 2026); a Vimeo picture cannot be made from its number, so it is kept (img)
+const ID = /^([\w-]{11}|vm:\d{5,12})$/, VM_IMG = /^https:\/\/i\.vimeocdn\.com\/video\/[\w.?=&%-]{5,300}$/;
+const idOf = (link) => String(link || "").match(/^https:\/\/www\.youtube\.com\/(?:watch\?v=|shorts\/)([\w-]{11})$/)?.[1] || (String(link || "").match(/^https:\/\/vimeo\.com\/(\d{5,12})$/) ? "vm:" + link.slice(18) : "");
 const strs = (a) => (Array.isArray(a) ? a.filter((x) => typeof x === "string").slice(0, 20) : []);
 
 // one video as the archive keeps it: the link and the picture are made again from the video code (id; s = a Short)
@@ -15,6 +16,7 @@ export function slim(i) {
   if (!id || typeof i.title !== "string" || !i.title || !i.date) return null;
   const r = { id, title: i.title.slice(0, 200), source: String(i.source || "").slice(0, 120), date: String(i.date), kind: String(i.kind || ""), crafts: strs(i.crafts), tools: strs(i.tools), topics: strs(i.topics) };
   if (i.link.includes("/shorts/")) r.s = 1;
+  if (id.startsWith("vm:") && VM_IMG.test(i.img || "")) r.img = i.img;
   const t = String(i.text || "");
   if (t) r.text = t.length > ARCH_TEXT ? t.slice(0, ARCH_TEXT - 1).trimEnd() + "…" : t;
   for (const k of ["cr", "learn", "orig"]) if (i[k]) r[k] = true;
@@ -29,7 +31,7 @@ export function mergeArchive(prev, current, keep, now) {
   const by = new Map(), from = now - ARCH_DAYS * 864e5;
   for (const r of prev) if (r && typeof r === "object" && ID.test(r.id) && typeof r.title === "string" && typeof r.date === "string") by.set(r.id, r);
   for (const i of current) {
-    if (!i.yt) continue;
+    if (!i.yt && !i.vm) continue;
     const r = slim(i); if (!r) continue;
     const old = by.get(r.id); if (old?.ck) r.ck = old.ck;   // in a feed now: it exists, so an earlier "gone" (g) is forgotten
     by.set(r.id, r);

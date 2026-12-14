@@ -9,11 +9,11 @@
     banned: "This channel was removed from Ainevia because it showed other work than AI. It cannot be sent in again.",
     waiting: "Your channel is already waiting to be checked. Once it is approved, all your videos come along.",
     full: "There are too many submissions waiting right now. Please try again in a few days.",
-    link: "This is not a link to a YouTube channel, playlist or video. Example: https://www.youtube.com/@YourName",
-    playlist: "YouTube cannot find this playlist. Is it public? Check the link, for example https://www.youtube.com/playlist?list=...",
-    channel: "YouTube cannot find this channel. Check the link, for example https://www.youtube.com/@YourName",
+    link: "This is not a link to a YouTube channel, playlist or video, or to a Vimeo profile, showcase or video. Example: https://www.youtube.com/@YourName or https://vimeo.com/YourName",
+    playlist: "This playlist or showcase cannot be found. Is it public? Check the link.",
+    channel: "This channel or profile cannot be found. Check the link, for example https://www.youtube.com/@YourName or https://vimeo.com/YourName",
     empty: "This channel has no public videos yet.",
-    video: "YouTube cannot find this video, or it is private or may not play on other sites.",
+    video: "This video cannot be found, or it is private or may not play on other sites.",
     429: "That was your maximum for now. Please try again tomorrow.", fail: "That did not work. Please try again later.",
     noPrev: "We can't show a preview of your videos right now, but that's no problem: fill in the rest and send it. I check your link after you submit.",
   };
@@ -26,8 +26,8 @@
   const preview = async () => {
     const link = $("subLink").value.trim();
     if (link === asked) return; asked = link;
-    if (!/youtu|^@?[\w.-]{3,}$/i.test(link)) { box.hidden = true; return; }
-    box.hidden = false; box.replaceChildren(el("p", t("sjLook", "Looking it up on YouTube…")));
+    if (!/youtu|vimeo\.com|^@?[\w.-]{3,}$/i.test(link)) { box.hidden = true; return; }
+    box.hidden = false; box.replaceChildren(el("p", t("sjLook", "Looking it up…")));
     let r, j; try { r = await fetch("/api/preview", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ link }) }); j = await r.json().catch(() => ({})); } catch { j = {}; }
     if (link !== $("subLink").value.trim()) return;   // typed on in the meantime
     // only a real problem with the link is shown as a warning; when YouTube does not answer, the preview just stays away (sending still works)
@@ -40,9 +40,9 @@
       parts.push(fs, el("p", t("sjTop", "The videos at the top of this playlist:")));
     } else parts.push(el("p", j.name ? t("sjWholeBy", "Your whole channel, {name}, will appear on Ainevia. Its newest videos:", { name: j.name }) : t("sjWhole", "Your whole channel will appear on Ainevia. Its newest videos:")));
     const ul = el("ul");
-    for (const i of j.items) { const li = el("li"), img = el("img"); img.src = `https://i.ytimg.com/vi/${i.vid}/mqdefault.jpg`; img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer"; li.append(img, el("span", i.title)); ul.append(li); }
+    for (const i of j.items) { const li = el("li"), img = el("img"); img.src = j.site === "vimeo" ? (/^https:\/\/i\.vimeocdn\.com\//.test(i.img || "") ? i.img : "") : `https://i.ytimg.com/vi/${i.vid}/mqdefault.jpg`; img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer"; li.append(img, el("span", i.title)); ul.append(li); }
     parts.push(ul);
-    parts.push(el("p", j.kind === "playlist" ? t("sjTipList", "Tip for a playlist: in the settings of your playlist on YouTube, turn on “Add new videos to top of playlist”. Ainevia shows the 15 videos at the top of the list, so new ones then appear by themselves.") : t("sjTipChan", "Not everything on your channel is AI work? Send a playlist with only your AI work instead: then only that list appears."), "tip"));
+    if (j.site !== "vimeo") parts.push(el("p", j.kind === "playlist" ? t("sjTipList", "Tip for a playlist: in the settings of your playlist on YouTube, turn on “Add new videos to top of playlist”. Ainevia shows the 15 videos at the top of the list, so new ones then appear by themselves.") : t("sjTipChan", "Not everything on your channel is AI work? Send a playlist with only your AI work instead: then only that list appears."), "tip"));
     box.replaceChildren(...parts);
   };
   $("subLink").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(preview, 900); });

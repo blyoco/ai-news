@@ -4,7 +4,7 @@
 
 Ainevia is non-commercial and made by Rodney Balai. It collects headlines from public feeds of AI companies, trade press, newsletters and YouTube channels of AI creators, sorts them by craft (video, animation, image, audio and music, 3D, design), kind (new models, tutorials, tips, showcases, news) and tool, and always links to the original source. The site is in English and can be read in 18 languages.
 
-Makers who create with AI can show their work for free: they send in their YouTube channel, every channel is approved by hand, and approved makers get a page of their own at ainevia.com/@name where new videos appear by themselves. Their rights stay theirs: the videos play from YouTube and nothing is copied.
+Makers who create with AI can show their work for free: they send in their YouTube channel or Vimeo profile (or a playlist or showcase), every channel is approved by hand, and approved makers get a page of their own at ainevia.com/@name where new videos appear by themselves. Their rights stay theirs: the videos play from YouTube and nothing is copied.
 
 ## Main pages
 
@@ -12,7 +12,7 @@ Makers who create with AI can show their work for free: they send in their YouTu
 - [Make: your first video with AI](https://ainevia.com/beginners/): pick a style (realistic, cartoon, anime, 3D animation, music video, product video) and follow five simple steps, each with a tutorial
 - [Community](https://ainevia.com/community/): music, videos and animations by makers who create with AI, rated by visitors
 - [Makers](https://ainevia.com/makers/): every maker on Ainevia, each with a page of their own
-- [Submit your AI work](https://ainevia.com/submit/): free, no account; paste a YouTube channel, playlist or video link
+- [Submit your AI work](https://ainevia.com/submit/): free, no account; paste a YouTube channel, playlist or video link, or a Vimeo profile, showcase or video link
 - [AI tools for creators](https://ainevia.com/tools/): every AI tool for video, images, music, voice, avatars and 3D, with news, tutorials and work by makers who use it
 - [Learn AI video](https://ainevia.com/learn-ai-video/): free tutorials for AI video, film and animation, and official guides per tool
 - [Open source AI](https://ainevia.com/open-source/): open models and apps you can run yourself, including trending new models from Hugging Face
