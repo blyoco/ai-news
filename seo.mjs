@@ -210,7 +210,7 @@ function browseBlock(pages) {
     return `<div><h2 data-i="${g}">${title}</h2><ul>${ps.map((p) => `<li><a href="/${p.path}/"${g === "tool" ? "" : tAttr("n:" + p.name)}>${esc(label(p))}</a></li>`).join("")}</ul></div>`;
   }).join("");
   const all = pages.find((p) => p.group === "all");
-  return `<nav class="browse" aria-label="Browse by topic">${cols}${all ? `<div><h2>Ainevia</h2><ul><li><a href="/" data-i="bCreative">Creative AI news</a></li><li><a href="/${all.path}/" data-i="sAll">All AI news</a></li><li><a href="/beginners/" data-i="beginners">Beginners</a></li><li><a href="/makers/" data-i="bMakers">Makers</a></li><li><a href="/tools/" data-i="aiTools">AI tools</a></li><li><a href="/prices/" data-i="prNav">Prices &amp; deals</a></li><li><a href="/learn-ai-video/" data-i="learnVideo">Learn AI video</a></li><li><a href="/community/" data-i="community">Community</a></li><li><a href="/submit/" data-i="bSubmit">Submit your work</a></li><li><a href="/about/" data-i="bAbout">About</a></li><li><a href="/submit/#contact" data-i="bContact">Contact</a></li><li><a href="/privacy/" data-i="bPrivacy">Privacy</a></li></ul></div>` : ""}</nav>`;
+  return `<nav class="browse" aria-label="Browse by topic">${cols}${all ? `<div><h2>Ainevia</h2><ul><li><a href="/" data-i="bCreative">Creative AI news</a></li><li><a href="/${all.path}/" data-i="sAll">All AI news</a></li><li><a href="/beginners/" data-i="beginners">Beginners</a></li><li><a href="/makers/" data-i="bMakers">Makers</a></li><li><a href="/tools/" data-i="aiTools">AI tools</a></li><li><a href="/learn-ai-video/" data-i="learnVideo">Learn AI video</a></li><li><a href="/community/" data-i="community">Community</a></li><li><a href="/submit/" data-i="bSubmit">Submit your work</a></li><li><a href="/about/" data-i="bAbout">About</a></li><li><a href="/submit/#contact" data-i="bContact">Contact</a></li><li><a href="/privacy/" data-i="bPrivacy">Privacy</a></li></ul></div>` : ""}</nav>`;
 }
 
 // links to the tools that are in the news together with this page's subject
@@ -320,10 +320,6 @@ const FAQ_PAGES = {
     ["What are the newest open-source AI models?", "Ainevia's Open source page shows new open models as they come out, including the models trending on Hugging Face, for images, video, music, voice and 3D."],
     ["Can I run AI video and image models on my own computer?", "Yes. Open models can run on your own computer with apps like ComfyUI. For video you need a strong graphics card. The tool guide on Ainevia lists the apps to run AI yourself."],
     ["Are open-source AI models free?", "The models themselves are free to download. Check the licence of each model: some do not allow commercial use."]],
-  prices: [
-    ["Does Ainevia earn money from these AI tools?", "No. Ainevia shows no ads, uses no affiliate links and gets no payment from any tool. The price overview is only there so you can see which tools there are, what they cost and where a deal is running."],
-    ["Which AI tools for creators have a free plan?", "Many do, among them Runway, Pika, Suno, ElevenLabs, Krea and Leonardo. The price overview on Ainevia marks every tool with a free plan, next to the price per month and per year."],
-    ["How up to date are these prices?", "They are checked by hand on the official pricing pages, and the date is at the top of the page. A deal disappears by itself when it ends. Always check the official page before you pay."]],
   tools: [
     ["What is the best AI video generator right now?", "That depends on what you make. The tool guide on Ainevia shows every AI video tool with its latest news, tutorials and work by real makers, so you can compare what each one can do."],
     ["What is the difference between Kling, Runway and Veo?", "All three turn text or pictures into video. Each has its own strengths in motion, realism, length and price, and they change often. Every tool has a page on Ainevia with its latest updates and work made with it."],
@@ -373,44 +369,10 @@ const TOOLS_PAGE = (items, made, tools, general, now) => {
   const groups = TOOL_CATS.map(([c, h]) => [c, h, info.filter((t) => t.cat === c).sort((a, b) => b.n - a.n)]).filter((g) => g[2].length);
   return `<div class="tlhead"><h1 data-i="tlH">AI tools for creators</h1>
 ${X("p", "tlLead", `${info.length} AI tools for video, images, music, voice, avatars and 3D. Every tool has a page of its own with the latest news, free tutorials and work by makers who use it, so you see what a tool can really do. Want to run AI yourself, free and private? See <a href="/open-source/">open source and local AI</a>.`, ` class="lead"`, { n: info.length })}
-<p class="tlpr"><a href="/prices/" data-i="tlPrices">Prices and deals of AI tools →</a></p>
 <nav class="tljump" aria-label="Sorts of tools" data-ia="tlSorts">${groups.map(([c, h, l]) => `<a href="#${slug(c)}">${catName(c, h)} <span>${l.length}</span></a>`).join("")}</nav>
 </div>
 ${groups.map(([c, h, l]) => `<section class="tlg" id="${slug(c)}"><h2>${catName(c, h)}</h2><ul class="tlB">${l.map(card).join("")}</ul></section>`).join("\n")}
 ${X("p", "tlMore", `Missing a tool? <a href="/submit/#contact">Let me know</a>. Make things with AI yourself? <a href="/submit/">Show your work</a>.`, ` class="tlmore"`)}`;
-};
-// /prices/: what AI tools for creators cost and the deals running now (public/prices.json, checked by hand on the official pages).
-// Ainevia earns nothing from it: plain official links (nofollow, no ref or utm), and that is said at the top in a box of its own.
-// A deal disappears by itself the day after it ends (now = the time of the news). Rows are grouped like the tool guide.
-const PM = { Video: "Video", Image: "Images", Music: "Music", Voice: "Voice", Sound: "Sound", "3D": "3D", Avatars: "Avatars", Editing: "Editing" };
-const PRICES_PAGE = (prices, tools, made, now) => {
-  const pages = new Map(made.filter((m) => m.group === "tool").map((m) => [m.name, m]));
-  const day = (s) => Date.parse(s + "T23:59:59Z");
-  const date = (s) => `<time datetime="${esc(s)}" data-d="1">${esc(new Date(s + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }))}</time>`;
-  const money = (cur, v) => esc(cur + v);
-  const rows = (prices.tools || []).filter((r) => Array.isArray(r) && tools[r[0]] && okLink(r[1])).map(([name, url, mk, pay, cur, mo, yr, free, deal]) => ({
-    name, url, mk: (mk || []).filter((x) => PM[x]), pay, cur: cur || "", mo, yr, free: free === true, cat: tools[name][2] || "Assistants",
-    deal: Array.isArray(deal) && /^\d{4}-\d\d-\d\d$/.test(deal[2]) && day(deal[2]) >= now ? deal : null }));
-  const dealTxt = (d) => { const [k, v, end, show] = d; const w = k === "first" ? tSpan("dlFirst", `First month for ${v}`, { v }) : k === "firstYear" ? tSpan("dlFirstYear", `Up to ${v} off the first year`, { v }) : tSpan("dlUpTo", `Up to ${v} off`, { v });
-    return `${w}${show ? ` ${X("span", "dlUntil", `until ${date(end)}`)}` : ""}`; };
-  const name = (r) => { const m = pages.get(r.name); return m ? `<a href="${href(m)}">${esc(r.name)}</a>` : esc(r.name); };
-  const month = (r) => r.pay === "use" ? tSpan("prUse", "Pay per use") : r.pay === "credits" && r.mo ? tSpan("prCredits", `Credits from ${r.cur}${r.mo}`, { p: r.cur + r.mo }) : r.mo ? money(r.cur, r.mo) : r.pay ? "–" : tSpan("prSee", "See official site");
-  const makes = (r) => r.mk.map((x) => tSpan("pm:" + x, PM[x])).join(", ");
-  const off = (r) => `<a class="off" href="${esc(r.url)}" rel="noopener nofollow" target="_blank" data-i="prOff">Official prices ↗</a>`;
-  const groups = TOOL_CATS.map(([c, h]) => [c, h, rows.filter((r) => r.cat === c)]).filter((g) => g[2].length);
-  const deals = rows.filter((r) => r.deal);
-  const head = `<thead><tr><th scope="col" data-i="prTool">Tool</th><th scope="col" data-i="prMakes">Makes</th><th scope="col" data-i="prFreeC">Free plan</th><th scope="col" data-i="prMonth">Per month</th><th scope="col" data-i="prYear">Per month, paid yearly</th><th scope="col" data-i="prDeal">Deal</th><th scope="col"><span class="vh" data-i="prOffH">Official prices</span></th></tr></thead>`;
-  const ml = (k, en) => `<span class="ml" data-i="${k}">${en}</span>`;   // the column name, shown only on a phone (there every tool is a card)
-  const row = (r) => `<tr${r.deal ? ` class="hasdeal"` : ""}><th scope="row">${name(r)}</th><td class="pmk">${makes(r)}</td><td class="fr">${r.free ? `${ml("prFreeC", "Free plan")}<span class="yes" data-i="prYes">Yes</span>` : ""}</td><td class="pr">${ml("prMonth", "Per month")}${month(r)}</td><td class="pr">${r.yr ? `${ml("prYear", "Per month, paid yearly")}${money(r.cur, r.yr)}` : ""}</td><td class="dl">${r.deal ? `<span class="deal">${dealTxt(r.deal)}</span>` : ""}</td><td>${off(r)}</td></tr>`;
-  return `<div class="tlhead prhead"><h1 data-i="prH">AI tool prices and deals</h1>
-${X("p", "prLead", `What ${rows.length} AI tools for creators cost, side by side: the cheapest paid plan per month, the same plan when you pay for a year, whether there is a free plan, and the deals that are running now.`, ` class="lead"`, { n: rows.length })}
-${X("p", "prFree", `<b>Ainevia earns nothing from this page.</b> No ads, no affiliate links and no payment from any of these tools. This overview is only here so you can see which tools there are, what they cost and where a deal is running. The prices are only a guide: Ainevia is not responsible for them and no rights can be derived from them. This overview is a free extra, only meant to help you on your way.`, ` class="prfree"`)}
-${X("p", "prNote", `Checked by hand on the official sites on ${date(prices.checked)}. Prices can differ in your country and taxes may be added. Plans change often, so always check the official page before you pay.`, ` class="prnote"`)}
-<nav class="tljump" aria-label="Sorts of tools" data-ia="tlSorts">${groups.map(([c, h, l]) => `<a href="#${slug(c)}">${catName(c, h)} <span>${l.length}</span></a>`).join("")}</nav>
-</div>
-${deals.length ? `<section class="prdeals"><h2 data-i="prNow">Deals now</h2><ul>${deals.map((r) => `<li><a href="${esc(r.url)}" rel="noopener nofollow" target="_blank"><b>${esc(r.name)}</b> <span class="deal">${dealTxt(r.deal)}</span></a></li>`).join("")}</ul></section>` : ""}
-${groups.map(([c, h, l]) => `<section class="tlg" id="${slug(c)}"><h2>${catName(c, h)}</h2><div class="prwrap"><table class="prt">${head}<tbody>${l.map(row).join("")}</tbody></table></div></section>`).join("\n")}
-${X("p", "prMissing", `Missing a tool or a deal? <a href="/submit/#contact">Let me know</a>. Every tool also has its own page in the <a href="/tools/">tool guide</a>, with news, tutorials and work by makers.`, ` class="tlmore"`)}`;
 };
 // /makers/: every maker in the Community, newest work first, each with a picture of their newest video and a link to their own page
 const MAKERS_PAGE = (items, made) => {
@@ -510,16 +472,6 @@ ${theme}
   .tlB { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap:12px; } .tlB li { display:flex; flex-direction:column; gap:4px; padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:var(--card); font-size:14px; line-height:1.4; } .tlB p { margin:0; }
   .tn { color:var(--mute); font-size:13px; } .tw { color:var(--mute); font-size:13px; } .tw a { color:var(--body); } .off { margin-top:auto; padding-top:6px; font-size:13.5px; font-weight:600; text-decoration:none; } .off:hover { text-decoration:underline; }
   .tlB li { padding:0 0 14px; overflow:hidden; } .tlB li > :not(.tpic) { margin-left:14px; margin-right:14px; } .tpic img, .tpic .noimg { display:grid; place-items:center; width:100%; aspect-ratio:16/9; object-fit:cover; background:var(--line); color:var(--mute); font-weight:600; font-size:20px; margin-bottom:6px; }
-  .tlpr { margin:8px 0 0; font-weight:600; } .prhead { max-width:900px; }
-  .prfree { padding:14px 16px; border-radius:12px; background:#fff1e6; border:1px solid #f6c9a6; color:#5a2d0c; } .prfree b { color:#5a2d0c; } :root[data-theme="dark"] .prfree { background:#2a1a0e; border-color:#5a3517; color:#f3d3b8; } :root[data-theme="dark"] .prfree b { color:#fff; }
-  .prnote { color:var(--mute); font-size:14px; }
-  .prwrap { overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:var(--card); } .prt { width:100%; border-collapse:collapse; font-size:14.5px; } .prt th, .prt td { text-align:start; padding:10px 14px; border-bottom:1px solid var(--line); vertical-align:top; } .prt tbody tr:last-child > * { border-bottom:0; } .prt thead th { font-size:13px; color:var(--mute); font-weight:600; background:var(--raise); white-space:nowrap; } .prt tbody th { color:var(--text); white-space:nowrap; } .prt tbody th a { color:var(--text); }
-  .prt .pmk { color:var(--mute); font-size:13.5px; } .prt .pr { white-space:nowrap; font-weight:600; color:var(--text); } .prt .yes { color:#1d6b35; font-weight:700; } :root[data-theme="dark"] .prt .yes { color:#7fd69a; } .prt .off { padding:0; white-space:nowrap; } .prt tr.hasdeal { background:rgba(233,107,34,.06); }
-  .deal { display:inline-block; padding:2px 9px; border-radius:999px; background:#e96b22; color:#fff; font-size:13px; font-weight:700; line-height:1.5; } .deal time, .deal span { color:inherit; }
-  .prdeals { display:none; } .prdeals h2 { margin:22px 0 10px; } .prdeals ul { list-style:none; margin:0; padding:0; display:grid; gap:8px; } .prdeals a { display:block; padding:12px 14px; border-radius:12px; background:#fff1e6; border:1px solid #f6c9a6; color:#5a2d0c; text-decoration:none; } .prdeals b { color:#5a2d0c; margin-right:6px; } :root[data-theme="dark"] .prdeals a { background:#2a1a0e; border-color:#5a3517; color:#f3d3b8; } :root[data-theme="dark"] .prdeals b { color:#fff; }
-  .prt .ml { display:none; }
-  @media (min-width:761px) { .prt { table-layout:fixed; } .prt thead th:nth-child(1) { width:15%; } .prt thead th:nth-child(2) { width:22%; } .prt thead th:nth-child(3) { width:9%; } .prt thead th:nth-child(4) { width:12%; } .prt thead th:nth-child(5) { width:13%; } .prt thead th:nth-child(6) { width:17%; } .prt thead th:nth-child(7) { width:12%; } .prt thead th { white-space:normal; } }
-  @media (max-width:760px) { .prdeals { display:block; } .prwrap { border:0; background:none; overflow:visible; } .prt thead { display:none; } .prt, .prt tbody, .prt tr, .prt th, .prt td { display:block; } .prt tr { padding:12px 14px; margin-bottom:8px; border:1px solid var(--line); border-radius:12px; background:var(--card); } .prt th, .prt td { padding:2px 0; border:0; } .prt tbody th { font-size:17px; } .prt td:empty { display:none; } .prt .ml { display:inline; margin-inline-end:6px; color:var(--mute); font-weight:400; font-size:13.5px; } .prt .dl { padding-top:6px; } .prt td:last-child { padding-top:4px; } }
   .tlmore { margin-top:30px; } .opn { display:inline-block; vertical-align:2px; margin-left:4px; padding:1px 7px; border-radius:999px; background:#e3f4e8; color:#1d6b35; font-size:11.5px; font-weight:700; }
   :root[data-theme="dark"] .opn { background:#16301f; color:#8fd6a5; }
   .subtools { margin:4px 0 6px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--bg); } .subtools summary { cursor:pointer; font-weight:600; color:var(--text); } .subtools summary span { font-weight:400; color:var(--mute); } .subtools .tip { margin:8px 0 4px; color:var(--mute); font-size:13.5px; }
@@ -607,7 +559,7 @@ function inLang(h, ui) {
   return h;
 }
 
-export function buildSeo(html, news, tools, general, guides = [], hl = {}, ui = {}, archive = [], prices = { tools: [] }) {
+export function buildSeo(html, news, tools, general, guides = [], hl = {}, ui = {}, archive = []) {
   const items = [...(news.items || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   // a maker's older work from the archive (archive.json: kept a year), so their page shows everything, not only what is in the news now
   const seenLink = new Set(items.map((i) => i.link));
@@ -671,7 +623,6 @@ export function buildSeo(html, news, tools, general, guides = [], hl = {}, ui = 
     { path: "submit", js: "/submit.js", h: "Submit your AI work", title: "Submit your AI video, song or animation · Ainevia", desc: "Show your AI music video, song, short film or animation on Ainevia. Free, no account: paste the YouTube link. Also for contact and removal requests.", cls: "subp", body: SUBMIT(items, tools), faq: FAQ_SUBMIT },
     { path: "makers", h: "Makers on Ainevia", title: "AI makers: music, films and animations made with AI", desc: "Meet the makers of the Ainevia Community: music, music videos, short films, animations and tutorials made with AI. Every maker has a page of their own.", cls: "mkp", body: MAKERS_PAGE(items, made) },
     { path: "tools", h: "AI tools for creators", title: "AI tools for video, images, music and 3D · Ainevia", desc: "Every AI tool for creators in one place: video, images, music, voice, avatars and 3D. Per tool the latest news, free tutorials and work by real makers.", cls: "tlp", body: TOOLS_PAGE(items, made, tools, general, Date.parse(news.updated) || Date.now()) + faqHtml(FAQ_PAGES.tools, "tools"), faq: FAQ_PAGES.tools },
-    { path: "prices", h: "AI tool prices and deals", title: "AI tool prices and deals: video, image, music · Ainevia", desc: "What AI tools for video, images, music, voice and 3D cost, side by side: price per month, yearly price, free plans and deals now. No ads, no affiliate links.", cls: "tlp prp", body: PRICES_PAGE(prices, tools, made, Date.parse(news.updated) || Date.now()) + faqHtml(FAQ_PAGES.prices, "prices"), faq: FAQ_PAGES.prices },
     { path: "privacy", h: "Privacy", title: "Privacy · Ainevia", desc: "Ainevia uses no cookies, no tracking and no analytics. What is stored, where and for how long.", body: PRIVACY },
     { path: "404", file: "404.html", h: "Page not found", title: "Page not found · Ainevia", desc: "This page does not exist.", thin: true, body: LOST }];
   for (const p of text) out.push({ path: p.path, file: p.file, thin: p.thin, text: true, html: textPage(html, p, p.body, browse) });

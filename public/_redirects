@@ -1,3 +1,6 @@
 # the first address of a maker page (8 December 2026) goes to the short one
 /maker-maisequence-music /@MaiSequenceMusic 301
 /maker-maisequence-music/ /@MaiSequenceMusic 301
+# the price page was taken down again on 15 December 2026 (Rodney's choice: no price comparison on a free site); old links go to the tool guide
+/prices /tools/ 301
+/prices/ /tools/ 301

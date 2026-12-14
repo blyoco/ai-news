@@ -45,7 +45,7 @@ const TOOLS = [
   ["Moonvalley", /\b(moonvalley|marey)\b/i], ["Dreamina", /\bdreamina\b/i],
   ["Midjourney", /\b(midjourney|niji ?\d?)\b/i], ["Nano Banana", /\bnano banana\b/i], ["Flux", /\b(?<!in |of )flux\b/i],
   ["Seedream", /\bseedream\b/i], ["GPT Image", /\b(gpt[- ]image|chatgpt images?|dall-?e)\b/i], ["Ideogram", /\bideogram\b/i],
-  ["Krea", /\bkrea\b/i], ["Atlas Cloud", /\batlas ?cloud\b/i], ["Recraft", /\brecraft\b/i], ["Firefly", /\bfirefly\b/i], ["Magnific", /\b(magnific|freepik)\b/i],
+  ["Krea", /\bkrea\b/i], ["Recraft", /\brecraft\b/i], ["Firefly", /\bfirefly\b/i], ["Magnific", /\b(magnific|freepik)\b/i],
   ["Leonardo", /\bleonardo(\.ai| ai)\b/i], ["Stable Diffusion", /\b(stable diffusion|sdxl)\b/i], ["Qwen Image", /\bqwen[- ]?image\b/i],
   ["ComfyUI", /\bcomfy(ui)?\b/i], ["Topaz", /\btopaz\b/i],
   ["Suno", /\bsuno\b/i], ["Udio", /\budio\b/i], ["ElevenLabs", /\beleven ?labs\b/i], ["Lyria", /\b(lyria|musicfx)\b/i], ["Moises", /\bmoises\b/i],
@@ -666,8 +666,7 @@ if (process.argv.includes("--build")) {
     const guides = JSON.parse(fs.readFileSync(path.join(ROOT, "guides.json"), "utf8"));   // gratis officiële uitleg per tool, voor /learn-ai-video/
     // the words of the pages in another language (/ko/, /ja/ ...), so those pages are in that language in the HTML too
     const uiOf = {}; for (const l of ["ja", "ko", "zh-CN", "es", "pt", "de", "fr", "hi"]) uiOf[l] = JSON.parse(fs.readFileSync(path.join(ROOT, "public", `ui-${l}.json`), "utf8"));
-    const prices = JSON.parse(fs.readFileSync(path.join(ROOT, "public", "prices.json"), "utf8"));   // /prices/: checked by hand, see "about" in that file
-    const seo = buildSeo(html, cache, tools, [...GENERAL], guides, await hlTrans(cache.items), uiOf, arch.items, prices);
+    const seo = buildSeo(html, cache, tools, [...GENERAL], guides, await hlTrans(cache.items), uiOf, arch.items);
     uiPages = seo.pages.map((p) => p.html);
     for (const p of seo.pages) {
       if (!p.path || p.file) { fs.writeFileSync(path.join(out, p.file || "index.html"), p.html); continue; }
