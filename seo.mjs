@@ -227,7 +227,7 @@ const madeWith = (p, made) => { const mt = [...new Set(p.items.flatMap((i) => Ar
 // on /open-source/: the open models and the apps to run them, each a link to its page, and the tool guide
 const openBlock = (made, tools) => { const l = Object.entries(tools).filter(([, v]) => v[3]).map(([n]) => made.find((m) => m.group === "tool" && m.name === n && !m.thin)).filter(Boolean).sort((a, b) => b.items.length - a.items.length).slice(0, 24);
   return l.length ? `<p class="also"><span data-i="runSelf">Run it yourself:</span> ${l.map((m) => `<a href="/${m.path}/">${esc(m.name)}</a>`).join(" · ")} · <a href="/tools/#local" data-i="allOpen">All open tools →</a></p>` : ""; };
-const makerBlock = (made) => { const n = made.filter((m) => m.group === "maker").length; return n ? `<p class="also">${tSpan("makersN", `${n} ${n === 1 ? "maker" : "makers"}`, { n })} · <a href="/makers/" data-i="seeAllMakers">See all makers →</a></p>` : ""; };
+const makerBlock = (made) => made.some((m) => m.group === "maker") ? `<p class="also"><a href="/makers/" data-i="seeAllMakers">See all makers →</a></p>` : "";   // no count (Rodney's wish, 14 December 2026: a small number reads as "still empty")
 
 // free official guides per tool (guides.json, checked by hand): the best place to start, above the tutorials of /learn-ai-video/
 const guideBlock = (guides) => !guides.length ? "" : `<details class="guides"><summary${tAttr("guidesSum", { n: new Set(guides.map((g) => g.tool)).size })}>New to AI video? Free official guides for ${new Set(guides.map((g) => g.tool)).size} tools</summary><ul>${guides.map((g) => `<li><a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.tool)}</a> ${tSpan("gd:" + g.url, g.what)}</li>`).join("")}</ul></details>`;

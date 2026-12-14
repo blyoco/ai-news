@@ -31,6 +31,12 @@ Live: https://ainevia.com (oud adres, werkt nog: https://ainews.rodneybalai.work
 - Wrangler staat vast op 4.170.0, de GitHub-acties op een commit-SHA.
 - Eerlijke user-agent, nooit een browser nadoen: worker `Mozilla/5.0 (ai-news-reader/1.0)`, controles na een deploy `ainews-deploy-check/1.0 (curl)`, lokale tests `ainews-local-test/1.0 (curl)`.
 
+## Favorieten nooit kwijt (14 december 2026, Rodneys wens)
+- Favorieten mogen door geen enkele update verloren gaan. Ze staan in de browser onder `favs` (volledige kopie per bericht, dus los van het nieuws) en met een synccode ook op de server. Sleutel en vorm nooit veranderen of omzetten.
+- `favsBak`: dagelijkse kopie van de laatste lijst die goed te lezen was; is `favs` weg, kapot of leeg terwijl de kopie favorieten heeft, dan komt de kopie terug. Een onleesbare lijst gaat eenmalig naar `favsBroken`, nooit weggegooid.
+- `favCheck` in `server.mjs`: de build stopt als `index.html` niet meer onder `favs` bewaart of als `mergeFavs` een opgeslagen favoriet (oud, met weinig velden, lang geleden bewaard, of een lijst van 1000) kwijtraakt of verandert.
+- Safari wist sitegegevens na 7 dagen zonder bezoek (niet als de site op het beginscherm staat); daartegen helpt alleen de synccode.
+
 ## Lokaal werken
 - Alleen de pagina: `node server.mjs`, dan http://localhost:3333 (op Windows kan ook `start.bat`).
 - Bouwen: `node server.mjs --build` schrijft `dist/` (haalt alle feeds op, duurt even).

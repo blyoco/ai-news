@@ -471,6 +471,24 @@ const pageVersion = () => { const h = crypto.createHash("sha1").update(fs.readFi
 // every word of the site must be in every language: each public/ui-<language>.json needs every English text (EN in index.html)
 // and every text a page asks for (data-i, data-ih, data-ia, data-it, data-ip, and the words that data-ik points to).
 // Is one missing, the build stops, so nothing goes live half in English.
+// Favorites may never get lost through an update (Rodney's wish, 14 December 2026). The build stops when index.html no longer keeps them under "favs",
+// or when its merge rule (mergeFavs) drops or changes a saved favorite: old ones, ones with few fields, ones saved long ago.
+const favCheck = (html) => {
+  for (const need of ['localStorage.getItem("favs")', 'localStorage.setItem("favs", JSON.stringify(favAll))', 'localStorage.setItem("favsBak"'])
+    if (!html.includes(need)) throw new Error("favorites check: index.html no longer has " + need);
+  const grab = (start, end) => { const a = html.indexOf(start); if (a < 0) throw new Error("favorites check: " + start + " not found"); return html.slice(a, html.indexOf(end, a) + end.length); };
+  const merge = new Function(grab("const stamp =", ";\n") + grab("function mergeFavs(", "\n}\n") + "return mergeFavs;")();
+  const day = (n) => new Date(Date.now() - n * 864e5).toISOString();
+  const saved = [
+    { link: "https://www.youtube.com/watch?v=aaaaaaaaaaa", title: "New one", text: "t", img: "https://i.ytimg.com/vi/aaaaaaaaaaa/mqdefault.jpg", source: "Maker · YouTube", feed: "x", date: day(1), kind: "Showcases", crafts: ["Video"], tools: ["Kling"], topics: [], cr: 1, yt: 1, saved: day(1) },
+    { link: "https://example.com/an-old-story", title: "Old format, few fields", source: "Blog", saved: day(200) },
+    { link: "http://example.org/saved-long-ago", title: "Saved more than a year ago", saved: day(800) },
+  ];
+  const out = merge([], [...saved, { link: "https://example.com/taken-out", title: "Removed", saved: day(9), removed: day(3) }]);
+  for (const x of saved) { const y = out.find((o) => o.link === x.link); if (!y || JSON.stringify(y) !== JSON.stringify(x)) throw new Error("favorites check: mergeFavs lost or changed " + x.link); }
+  const many = Array.from({ length: 1000 }, (_, n) => ({ link: "https://example.com/" + n, title: "n" + n, saved: day(n / 10) }));
+  if (merge([], many).length !== 1000) throw new Error("favorites check: a list of 1000 favorites is no longer kept whole");
+};
 const uiCheck = (pages) => {
   const src = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   const en = JSON.parse((src.match(/^const EN = (\{.*\});$/m) || [])[1] || "null");
@@ -653,6 +671,7 @@ if (process.argv.includes("--build")) {
     console.log("seo:", seo.pages.filter((p) => p.path && !p.thin && !p.text).length, "pagina's per onderwerp in de sitemap,", seo.pages.filter((p) => p.thin && !p.text).length, "met te weinig nieuws (noindex)");
   } catch (e) { console.error("seo overgeslagen:", e); }
   uiCheck([html, ...uiPages]);
+  favCheck(html);
   // de pagina zelf altijd even nagaan bij de server (dan zie je na een update meteen de nieuwe versie); het nieuws mag 5 minuten bewaard worden, de letters een week
   fs.writeFileSync(path.join(out, "_headers"), securityHeaders(html) + "/news.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/steps/*\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/glossary.json\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/today.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/archive.json\n  Cache-Control: public, max-age=600\n  X-Robots-Tag: noindex\n/launches.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/tk.txt\n  X-Robots-Tag: noindex\n/\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/font-*\n  Cache-Control: public, max-age=604800\n");
   console.log("dist/ klaar:", cache.count, "berichten"); process.exit(0);

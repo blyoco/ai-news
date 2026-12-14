@@ -883,7 +883,18 @@ function setFavs(list, keep = true) {
   favAll = mergeFavs([], list); favs = favAll.filter((x) => !x.removed); favLinks = new Set(favs.map((x) => x.link));
   if (keep) try { localStorage.setItem("favs", JSON.stringify(favAll)); } catch {}
 }
-try { setFavs(JSON.parse(localStorage.getItem("favs") || "[]"), false); } catch {}
+// Favorites are the one thing an update may never lose (Rodney's wish, 14 December 2026): the key "favs" and its format stay as they are (favCheck in server.mjs checks this at every build).
+// favsBak: a copy of the last list that read fine, renewed once a day. When "favs" is missing, unreadable or empty while that copy has favorites, the copy comes back.
+// An unreadable list is put aside in "favsBroken" (once), never thrown away.
+(() => {
+  const read = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return Array.isArray(v) ? v : null; } catch { return null; } };
+  let raw = null; try { raw = localStorage.getItem("favs"); } catch {}
+  const cur = read("favs"), bak = read("favsBak"), live = (l) => !!l && l.some((x) => x && x.link && !x.removed);
+  if (raw !== null && cur === null) try { if (localStorage.getItem("favsBroken") === null) localStorage.setItem("favsBroken", raw); } catch {}
+  if (!(cur && cur.length) && live(bak)) { setFavs(bak); return; }
+  if (cur) setFavs(cur, false);
+  try { const day = new Date().toISOString().slice(0, 10); if (cur && cur.length && localStorage.getItem("favsBakDay") !== day) { localStorage.setItem("favsBak", raw); localStorage.setItem("favsBakDay", day); } } catch {}
+})();
 function toggleFav(link) {
   const now = new Date().toISOString();
   if (favLinks.has(link)) {
@@ -1652,7 +1663,7 @@ function paintComHero(show) {
   const big = heroList[heroK], yt = (i, q) => `https://i.ytimg.com/vi/${vidOf(i.link)}/${q}.jpg`, who = (i) => String(i.source || "").replace(/ · YouTube$/, "");
   const ai = (t) => esc(t).replace(/AI([.!]?)$/, 'A<span class="ci">I</span>$1');
   el.innerHTML = `<div class="mkh"><div class="mkt"><h1>${ai(L("comH"))}</h1><p class="mkp">${esc(L("comP"))}</p><a class="mkgo" href="/submit/">${esc(L("spShare"))} →</a>
-    <p class="mkl"><a href="/makers/">${esc(L("comAll", { n: by.size }))} →</a></p></div>
+    <p class="mkl"><a href="/makers/">${esc(L("spotAll"))} →</a></p></div>
     <a class="mkpic chp" href="${esc(big.link)}" target="_blank" rel="noopener" data-hero="${esc(big.link)}"><img src="${yt(big, "maxresdefault")}" data-lo="${yt(big, "hqdefault")}" alt="" referrerpolicy="no-referrer"><i class="chplay" aria-hidden="true">▶</i><span><b data-tt="${esc(tk(big))}">${esc(T(big))}</b><small>${esc(L("spotBy", { name: who(big) }))}</small></span></a>
     <div class="mkst" role="group" aria-label="${esc(L("spotH"))}">${heroList.map((i, n) => n === heroK ? "" : `<button class="mks" data-herok="${n}"><img src="${yt(i, "mqdefault")}" alt="" loading="lazy" referrerpolicy="no-referrer"><span>${esc(who(i))}</span></button>`).join("")}</div></div>`;
   queueTr();
