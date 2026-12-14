@@ -841,8 +841,9 @@ async function submit(request, env, url) {
     if (!n) return json({ error: pl ? "playlist" : "channel" }, 422);
     if (!n.vid || !n.title || !n.author) return json({ error: "empty" }, 422);
     // a playlist link, but the maker chose "my whole channel" on the form: then the channel feed is used, not the list
-    const res = await trStore(env).subAdd(n.vid, n.title, n.author, craft, via, n.handle, pl && j.whole !== true ? pl : "", tools);
-    return json({ result: res, ...(res === "ok" && n.handle ? { page: n.handle } : {}) }, res === "full" ? 503 : 200);   // page: their own address ainevia.com/@Name (from YouTube), shown in the thank-you window
+    const only = pl && j.whole !== true ? pl : "", res = await trStore(env).subAdd(n.vid, n.title, n.author, craft, via, n.handle, only, tools);
+    // what: only this playlist, or the whole channel; the thank-you window says which (public/submit.js)
+    return json({ result: res, what: only ? "list" : "all", ...(res === "ok" && n.handle ? { page: n.handle } : {}) }, res === "full" ? 503 : 200);   // page: their own address ainevia.com/@Name (from YouTube), shown in the thank-you window
   }
   const store = trStore(env), before = await store.subCheck(vid);
   if (before) return json({ result: before }, before === "full" ? 503 : 200);
@@ -853,7 +854,7 @@ async function submit(request, env, url) {
   const o = JSON.parse((await r.text()).slice(0, 20000)), title = tidy(o?.title, 200), author = tidy(o?.author_name, 100);
   if (!title || !author) return json({ error: "video" }, 422);
   const handle = await handleOf(o.author_url), res = await store.subAdd(vid, title, author, craft, via, handle, "", tools);
-  return json({ result: res, ...(res === "ok" && handle ? { page: handle } : {}) });
+  return json({ result: res, what: "all", ...(res === "ok" && handle ? { page: handle } : {}) });
 }
 
 // Rate the work: "Great work" on a maker's video (index.html). POST gives a rating, DELETE takes it back; the page sends it only after the video was watched.

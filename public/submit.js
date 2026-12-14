@@ -52,11 +52,11 @@
   $("sub").addEventListener("change", (e) => { if (e.target.name === "subTool") tick(); });
   $("sub").addEventListener("reset", () => { asked = ""; box.hidden = true; setTimeout(tick); });
   // sent: a window that stands out (Rodney's wish), the page blurred behind it; Close, Esc or a click beside it closes it
-  const done = (page) => {
+  const done = (page, list) => {
     const d = el("dialog", "", "subDone"), ck = el("div", "", "ck"), ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path"), b = el("button", t("sjGreat", "Great")), a = el("a", t("sjSee", "See the makers in the Community"));
     svg.setAttribute("viewBox", "0 0 24 24"); p.setAttribute("d", "M5 12.5l4.5 4.5L19 7.5"); svg.append(p); ck.append(svg);
     a.href = "/community/"; b.type = "button";
-    d.append(ck, el("h2", t("sjThanks", "Thank you!")), el("p", t("sjIn", "Your channel is in. I check it by hand, then it goes live.")));
+    d.append(ck, el("h2", t("sjThanks", "Thank you!")), el("p", list ? t("sjInList", "Your playlist is in. Only this playlist will appear on Ainevia, not the rest of your channel. I check it by hand, then it goes live.") : t("sjInAll", "Your whole channel is in. All your videos will appear on Ainevia. I check it by hand, then it goes live.")));
     // their own page (ainevia.com/@Name, the name comes from YouTube via the Worker): to keep and share from day one, with a copy button
     if (typeof page === "string" && /^[\w][\w.-]{1,59}$/.test(page)) {
       const url = "ainevia.com/@" + page, box = el("div", "", "pg"), lab = el("span", t("sjPage", "Your page on Ainevia"), "pl"), row = el("div", "", "pr"), link = el("span", "", "pu"), cp = el("button", t("sjCopyL", "Copy link"), "pc");
@@ -67,7 +67,7 @@
         catch { const r = document.createRange(); r.selectNodeContents(link); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); cp.textContent = t("sjSel", "Select and copy"); }
         setTimeout(() => { cp.textContent = t("sjCopyL", "Copy link"); }, 2500);
       });
-      row.append(link, cp); box.append(lab, row, el("span", t("sjSave", "Save it and share it. It goes live after approval. Every new video appears on it by itself."), "pn")); d.append(box);
+      row.append(link, cp); box.append(lab, row, el("span", list ? t("sjSaveList", "Save it and share it. It goes live after approval. Every new video you add to this playlist appears on it by itself.") : t("sjSave", "Save it and share it. It goes live after approval. Every new video appears on it by itself."), "pn")); d.append(box);
     }
     d.append(b, a);
     b.addEventListener("click", () => d.close());
@@ -81,7 +81,7 @@
     try {
       const r = await fetch("/api/submit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ link: $("subLink").value.trim(), craft: $("subCraft").value, via: $("subVia").value, own: $("subOwn").checked, tools: [...document.querySelectorAll("input[name=subTool]:checked")].map((x) => x.value).slice(0, 8), whole: document.querySelector("input[name=subWhole]:checked")?.value === "all" }) });
       const j = await r.json().catch(() => ({}));
-      if (j.result === "ok") { say(""); done(j.page); } else say(M(MSG[j.result] ? j.result : MSG[r.status] ? r.status : MSG[j.error] ? j.error : "fail"));
+      if (j.result === "ok") { say(""); done(j.page, j.what === "list"); } else say(M(MSG[j.result] ? j.result : MSG[r.status] ? r.status : MSG[j.error] ? j.error : "fail"));
       if (["ok", "known", "listed", "waiting", "banned"].includes(j.result)) $("sub").reset();
     } catch { say(M("fail")); }
     go.disabled = false;
