@@ -276,6 +276,7 @@
   .pinfo { display:flex; gap:14px; justify-content:space-between; align-items:flex-start; }
   .pt { display:grid; gap:3px; min-width:0; } .pt b { font-size:17px; line-height:1.3; } .pt span { font-size:13px; color:#9aa0ad; }
   .pbtns { display:flex; gap:6px; flex:none; align-items:center; }
+  #pFav { display:grid; place-items:center; } #pFav svg { fill:none; stroke:currentColor; stroke-width:2.2; } #pFav.on { color:#ff4d6d; border-color:#ff4d6d88; } #pFav.on svg { fill:currentColor; }   /* save the video you are watching */
   .pbtns button, .pbtns a { background:#1d2027; color:#eef0f4; border:1px solid #383c48; border-radius:8px; padding:7px 11px; font-size:14px; text-decoration:none; }
   /* computer: the video stays in view, the guide under it scrolls on its own */
   .pmain { overflow:hidden; } .pframe { flex:none; max-width:110vh; align-self:center; }
@@ -673,7 +674,7 @@
     <div class="pmain">
       <div class="pframe"><div id="pFrame"></div></div>
       <div class="pinfo"><div class="pt"><b id="pTitle"></b><span id="pSrc"></span></div>
-        <div class="pbtns"><button id="pPrev" aria-label="Previous video" data-ia="prevVideo">⏮</button><button id="pNext" aria-label="Next video" data-ia="nextVideo">⏭</button><a id="pOpen" target="_blank" rel="noopener">YouTube ↗</a><button id="pClose" aria-label="Close the player" data-ia="closePlayer">✕</button></div></div>
+        <div class="pbtns"><button id="pPrev" aria-label="Previous video" data-ia="prevVideo">⏮</button><button id="pNext" aria-label="Next video" data-ia="nextVideo">⏭</button><button id="pFav" aria-pressed="false"></button><a id="pOpen" target="_blank" rel="noopener">YouTube ↗</a><button id="pClose" aria-label="Close the player" data-ia="closePlayer">✕</button></div></div>
       <section id="pGuide" class="pguide" hidden></section>
     </div>
     <ol id="pList" class="plist"></ol>
@@ -910,13 +911,13 @@ function setFavs(list, keep = true) {
   if (cur) setFavs(cur, false);
   try { const day = new Date().toISOString().slice(0, 10); if (cur && cur.length && localStorage.getItem("favsBakDay") !== day) { localStorage.setItem("favsBak", raw); localStorage.setItem("favsBakDay", day); } } catch {}
 })();
-function toggleFav(link) {
+function toggleFav(link, item) {
   const now = new Date().toISOString();
   if (favLinks.has(link)) {
     setFavs(favAll.map((x) => (x.link === link ? { ...x, removed: now } : x)));
     if (f.scope === FAV) ghosts.push(link);
   } else {
-    const i = data.items.find((y) => y.link === link) || favAll.find((y) => y.link === link) || allWeb().find((y) => y.link === link); if (!i) return;
+    const i = data.items.find((y) => y.link === link) || favAll.find((y) => y.link === link) || allWeb().find((y) => y.link === link) || (item?.link === link ? item : null); if (!i) return;
     const { title, text, img, source, feed, date, kind, crafts, tools, topics, cr, yt } = i;
     setFavs([{ link, title, text, img, source, feed, date, kind, crafts, tools, topics, cr, yt, saved: now }, ...favAll.filter((y) => y.link !== link)]);
     ghosts = ghosts.filter((y) => y !== link);
@@ -1415,7 +1416,9 @@ async function playAt(k) {
   pl.k = k; const it = pl.list[k], id = vidOf(it.link), vm = vmOf(it.link);
   $("#pTitle").textContent = T(it); $("#pSrc").textContent = `${it.source.replace(/ · (?:YouTube|Vimeo)$/, "")} · ${ago(it.date)} · ${L("ofN", { k: k + 1, n: pl.list.length })}`; $("#pOpen").href = it.link;
   $("#pList").innerHTML = pl.list.map((i, n) => `<li class="${n === k ? "on" : ""}"><button data-pk="${n}"><img src="${esc(i.img || `https://i.ytimg.com/vi/${vidOf(i.link)}/mqdefault.jpg`)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span><b data-tt="${esc(tk(i))}">${esc(T(i))}</b><small>${esc(i.source.replace(/ · (?:YouTube|Vimeo)$/, ""))} · ${ago(i.date)}</small></span></button></li>`).join("");
-  $("#pList .on")?.scrollIntoView({ block: "nearest" });
+  // computer: the list has its own scroll bar, keep the playing one in view. Phone: the list is under the video, so do not jump to it, go back up to the video (Rodney's wish)
+  if (matchMedia("(min-width: 901px)").matches) $("#pList .on")?.scrollIntoView({ block: "nearest" }); else $("#player .pwrap")?.scrollTo({ top: 0 });
+  paintPFav();
   showGuide(it);
   if (vm) {   // Vimeo: its own player in a frame (no script of Vimeo on the site); the next video does not start by itself
     try { pl.player?.destroy?.(); } catch {} pl.player = null;
@@ -1473,6 +1476,13 @@ $("#pGuide").addEventListener("click", (e) => {
   else { const f = $(".pframe iframe"); if (f) f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&playsinline=1&start=${s}`; }
   if (!matchMedia("(min-width: 901px)").matches) $(".pframe").scrollIntoView({ block: "start" });
 });
+// the heart in the player: save the video you are watching, also one that is not on the page behind it
+function paintPFav() {
+  const it = pl.list[pl.k], b = $("#pFav"); if (!it || !b) return;
+  const on = favLinks.has(it.link), t = L(on ? "unfav" : "fav");
+  b.innerHTML = HEART; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", t); b.title = t;
+}
+$("#pFav")?.addEventListener("click", () => { const it = pl.list[pl.k]; if (!it) return; toggleFav(it.link, it); paintPFav(); });
 function closePlayer() {
   try { pl.player?.destroy?.(); } catch {} pl.player = null;
   $(".pframe").innerHTML = '<div id="pFrame"></div>'; $("#player").hidden = true; clearInterval(guideT); $("#pGuide").hidden = true;
