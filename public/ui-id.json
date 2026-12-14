@@ -884,5 +884,6 @@
  "fa:prices:0": "Tidak. Ainevia tidak menampilkan iklan, tidak memakai tautan afiliasi, dan tidak dibayar oleh alat mana pun. Ringkasan harga hanya untuk melihat alat apa saja yang ada, berapa biayanya, dan di mana ada promo.",
  "fa:prices:1": "Banyak, di antaranya Runway, Pika, Suno, ElevenLabs, Krea, dan Leonardo. Ringkasan harga di Ainevia menandai setiap alat dengan paket gratis, di samping harga bulanan dan tahunan.",
  "fa:prices:2": "Harga dicek manual di halaman harga resmi, dan tanggalnya ada di atas halaman. Promo hilang sendiri saat berakhir. Selalu cek halaman resmi sebelum membayar.",
- "t:Atlas Cloud": "Ratusan model AI untuk video, gambar, dan teks di satu tempat, bayar sesuai pemakaian"
+ "t:Atlas Cloud": "Ratusan model AI untuk video, gambar, dan teks di satu tempat, bayar sesuai pemakaian",
+ "prNav": "Harga & promo"
 }

@@ -917,5 +917,6 @@
  "fa:prices:0": "Nie. Ainevia nie pokazuje reklam, nie używa linków afiliacyjnych i nie dostaje pieniędzy od żadnego narzędzia. Zestawienie cen ma tylko pokazać, jakie są narzędzia, ile kosztują i gdzie trwa promocja.",
  "fa:prices:1": "Wiele, m.in. Runway, Pika, Suno, ElevenLabs, Krea i Leonardo. Zestawienie cen na Ainevia oznacza każde narzędzie z darmowym planem, obok ceny miesięcznej i rocznej.",
  "fa:prices:2": "Są sprawdzane ręcznie na oficjalnych stronach z cenami, a data jest na górze strony. Promocja znika sama, gdy się kończy. Zawsze sprawdź oficjalną stronę przed zapłatą.",
- "t:Atlas Cloud": "Setki modeli AI do wideo, obrazów i tekstu w jednym miejscu, płatność za użycie"
+ "t:Atlas Cloud": "Setki modeli AI do wideo, obrazów i tekstu w jednym miejscu, płatność za użycie",
+ "prNav": "Ceny i promocje"
 }

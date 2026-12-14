@@ -895,5 +895,6 @@
  "fa:prices:0": "Nein. Ainevia zeigt keine Werbung, nutzt keine Affiliate-Links und bekommt von keinem Tool Geld. Die Preisübersicht soll nur zeigen, welche Tools es gibt, was sie kosten und wo gerade ein Angebot läuft.",
  "fa:prices:1": "Viele, darunter Runway, Pika, Suno, ElevenLabs, Krea und Leonardo. Die Preisübersicht auf Ainevia markiert jedes Tool mit einem kostenlosen Plan, neben dem Preis pro Monat und pro Jahr.",
  "fa:prices:2": "Sie werden von Hand auf den offiziellen Preisseiten geprüft, das Datum steht oben auf der Seite. Ein Angebot verschwindet von selbst, wenn es endet. Prüfe immer die offizielle Seite, bevor du bezahlst.",
- "t:Atlas Cloud": "Hunderte KI-Modelle für Video, Bild und Text an einem Ort, Bezahlung nach Nutzung"
+ "t:Atlas Cloud": "Hunderte KI-Modelle für Video, Bild und Text an einem Ort, Bezahlung nach Nutzung",
+ "prNav": "Preise & Angebote"
 }

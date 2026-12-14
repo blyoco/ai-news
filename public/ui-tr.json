@@ -895,5 +895,6 @@
  "fa:prices:0": "Hayır. Ainevia reklam göstermez, satış ortaklığı bağlantısı kullanmaz ve hiçbir araçtan ödeme almaz. Fiyat özeti yalnızca hangi araçların olduğunu, ne kadara mal olduklarını ve nerede kampanya olduğunu görmen için var.",
  "fa:prices:1": "Birçoğunun var, örneğin Runway, Pika, Suno, ElevenLabs, Krea ve Leonardo. Ainevia'daki fiyat özeti, ücretsiz planı olan her aracı aylık ve yıllık fiyatın yanında işaretler.",
  "fa:prices:2": "Resmî fiyat sayfalarında elle kontrol edilir ve tarih sayfanın üstünde yazar. Bir kampanya bittiğinde kendiliğinden kaybolur. Ödemeden önce her zaman resmî sayfaya bak.",
- "t:Atlas Cloud": "Video, görsel ve dil için yüzlerce yapay zekâ modeli tek yerde, kullandıkça öde"
+ "t:Atlas Cloud": "Video, görsel ve dil için yüzlerce yapay zekâ modeli tek yerde, kullandıkça öde",
+ "prNav": "Fiyatlar ve kampanyalar"
 }

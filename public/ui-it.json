@@ -903,5 +903,6 @@
  "fa:prices:0": "No. Ainevia non mostra pubblicità, non usa link di affiliazione e non riceve pagamenti da nessuno strumento. La panoramica dei prezzi serve solo a vedere quali strumenti esistono, quanto costano e dove c’è un’offerta.",
  "fa:prices:1": "Molti, tra cui Runway, Pika, Suno, ElevenLabs, Krea e Leonardo. La panoramica dei prezzi su Ainevia segna ogni strumento con un piano gratuito, accanto al prezzo mensile e annuale.",
  "fa:prices:2": "Sono controllati a mano sulle pagine ufficiali dei prezzi, e la data è in cima alla pagina. Un’offerta sparisce da sola quando finisce. Controlla sempre la pagina ufficiale prima di pagare.",
- "t:Atlas Cloud": "Centinaia di modelli IA per video, immagini e testo in un solo posto, paghi a consumo"
+ "t:Atlas Cloud": "Centinaia di modelli IA per video, immagini e testo in un solo posto, paghi a consumo",
+ "prNav": "Prezzi e offerte"
 }

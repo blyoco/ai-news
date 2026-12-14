@@ -903,5 +903,6 @@
  "fa:prices:0": "Não. A Ainevia não mostra anúncios, não usa links de afiliado e não recebe pagamento de nenhuma ferramenta. O resumo de preços serve só para mostrar quais ferramentas existem, quanto custam e onde há uma promoção.",
  "fa:prices:1": "Muitas, entre elas Runway, Pika, Suno, ElevenLabs, Krea e Leonardo. O resumo de preços da Ainevia marca cada ferramenta com plano grátis, ao lado do preço por mês e por ano.",
  "fa:prices:2": "Eles são verificados à mão nas páginas oficiais de preços, e a data fica no topo da página. Uma promoção some sozinha quando termina. Confira sempre a página oficial antes de pagar.",
- "t:Atlas Cloud": "Centenas de modelos de IA de vídeo, imagem e texto em um só lugar, pague pelo uso"
+ "t:Atlas Cloud": "Centenas de modelos de IA de vídeo, imagem e texto em um só lugar, pague pelo uso",
+ "prNav": "Preços e promoções"
 }

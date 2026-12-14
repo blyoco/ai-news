@@ -884,5 +884,6 @@
  "fa:prices:0": "Không. Ainevia không hiển thị quảng cáo, không dùng liên kết tiếp thị và không nhận tiền từ công cụ nào. Bản tổng hợp giá chỉ để bạn thấy có những công cụ nào, giá bao nhiêu và đâu đang có khuyến mãi.",
  "fa:prices:1": "Nhiều công cụ có, trong đó có Runway, Pika, Suno, ElevenLabs, Krea và Leonardo. Bản tổng hợp giá trên Ainevia đánh dấu mọi công cụ có gói miễn phí, bên cạnh giá theo tháng và theo năm.",
  "fa:prices:2": "Giá được kiểm tra thủ công trên trang giá chính thức, ngày kiểm tra ghi ở đầu trang. Khuyến mãi tự biến mất khi hết hạn. Hãy luôn xem trang chính thức trước khi trả tiền.",
- "t:Atlas Cloud": "Hàng trăm mô hình AI cho video, hình ảnh và văn bản ở một nơi, trả theo mức dùng"
+ "t:Atlas Cloud": "Hàng trăm mô hình AI cho video, hình ảnh và văn bản ở một nơi, trả theo mức dùng",
+ "prNav": "Giá & khuyến mãi"
 }
