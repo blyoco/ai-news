@@ -371,7 +371,7 @@ async function channels(list, chans) {
   }
   return out;
 }
-// werk dat makers zelf insturen (/submit/) en dat Rodney heeft goedgekeurd (worker.js, "Submit your AI work"): Showcases of Tutorials, en altijd Community; nooit vertaald
+// werk dat makers zelf insturen (/submit/) en dat Rodney heeft goedgekeurd (worker.js, "Submit your AI work"): Showcases of Tutorials, en altijd Community; titels worden vertaald (sinds 14 december 2026)
 const SUBMITTED = process.env.SUBMITTED || "https://ainevia.com/api/approved";
 function submitted(text) {
   const list = JSON.parse(text).items, mts = makerTools(list);
@@ -651,7 +651,8 @@ if (process.argv.includes("--build")) {
   // also the steps under the videos and the words explained in the player (public/glossary.json): those may be translated too
   const gloss = Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, "public", "glossary.json"), "utf8"))).map(([, e]) => e);
   const upd = JSON.parse(fs.readFileSync(path.join(ROOT, "public", "updates.json"), "utf8")).map(([, , title, text]) => ({ title, text }));
-  fs.writeFileSync(path.join(out, "tk.txt"), "\n" + [...cache.items.filter((i) => !i.orig), ...arch.items.filter((i) => !i.orig), ...[...stepText, ...gloss].map((title) => ({ title })), ...upd].map(fp).join("\n") + "\n");
+  // the titles of makers' own work are translated too (14 December 2026, Rodney's wish: a visitor who picked Spanish reads them in Spanish)
+  fs.writeFileSync(path.join(out, "tk.txt"), "\n" + [...cache.items, ...arch.items, ...[...stepText, ...gloss].map((title) => ({ title })), ...upd].map(fp).join("\n") + "\n");
   const html = page();
   let uiPages = [];
   fs.writeFileSync(path.join(out, "index.html"), html);
