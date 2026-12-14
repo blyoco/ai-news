@@ -734,7 +734,7 @@
  "tc:Assistants": "Asistanlar ve sohbet",
  "sbOwn": "Bunu kendim yaptım ya da sahibi göndermeme izin veriyor",
  "sbGo": "Gönder",
- "sbHelp": "Bir şey çalışmıyor mu? Bana haber ver: <1/>",
+ "sbHelp": "Form çalışmıyor mu? Bana haber ver: <1/>. Yeni işler yalnızca yukarıdaki formla gönderilebilir, e-postayla değil.",
  "sbFrom": "<1>Topluluk</1> bölümünden",
  "sbWelH": "Neler hoş karşılanır",
  "sbW1": "Tamamen ya da kısmen yapay zekâyla yapılmış kendi işlerinin ya da yapay zekâ hakkındaki kendi eğitimlerinin olduğu bir kanal.",
@@ -855,5 +855,10 @@
  "mfWorks": "Ainevia'da {n} eser",
  "mfNew": "En yeni",
  "mkLike": "Benzer yapımcılar",
- "aboutMk": "<b>Hakkında.</b> Ainevia, yaratıcı yapay zekâ için ücretsiz bir yer: haberler, eğitimler ve yapay zekâyla üreten yapımcıların işleri. Reklam yok, takip yok."
+ "aboutMk": "<b>Hakkında.</b> Ainevia, yaratıcı yapay zekâ için ücretsiz bir yer: haberler, eğitimler ve yapay zekâyla üreten yapımcıların işleri. Reklam yok, takip yok.",
+ "nmH": "Üreticilerden yeni",
+ "nmToday": "Bugün {n} yeni",
+ "nmYest": "Dün",
+ "nmWeek": "Bu hafta daha önce",
+ "nmNew": "Yeni"
 }

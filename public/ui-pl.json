@@ -750,7 +750,7 @@
  "tc:Assistants": "Asystenci i czat",
  "sbOwn": "Zrobiłem to sam albo autor pozwala mi to przesłać",
  "sbGo": "Wyślij",
- "sbHelp": "Coś nie działa? Daj mi znać: <1/>",
+ "sbHelp": "Formularz nie działa? Daj mi znać: <1/>. Nowe prace można zgłaszać tylko przez formularz powyżej, nie e-mailem.",
  "sbFrom": "Ze <1>Społeczności</1>",
  "sbWelH": "Co jest mile widziane",
  "sbW1": "Kanał z twoimi własnymi pracami, zrobionymi w całości lub częściowo z AI, albo twoimi poradnikami o AI.",
@@ -879,5 +879,10 @@
  "mfWorks": "{n} prac na Ainevii",
  "mfNew": "Najnowsze",
  "mkLike": "Podobni twórcy",
- "aboutMk": "<b>O stronie.</b> Ainevia to darmowe miejsce dla kreatywnej AI: wiadomości, poradniki i prace twórców, którzy tworzą z AI. Bez reklam, bez śledzenia."
+ "aboutMk": "<b>O stronie.</b> Ainevia to darmowe miejsce dla kreatywnej AI: wiadomości, poradniki i prace twórców, którzy tworzą z AI. Bez reklam, bez śledzenia.",
+ "nmH": "Nowe od twórców",
+ "nmToday": "{n} nowych dzisiaj",
+ "nmYest": "Wczoraj",
+ "nmWeek": "Wcześniej w tym tygodniu",
+ "nmNew": "Nowe"
 }

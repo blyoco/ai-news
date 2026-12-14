@@ -734,7 +734,7 @@
  "tc:Assistants": "Assistenten en chat",
  "sbOwn": "Ik heb dit zelf gemaakt, of de maker vindt het goed dat ik het instuur",
  "sbGo": "Insturen",
- "sbHelp": "Werkt iets niet? Laat het me weten: <1/>",
+ "sbHelp": "Werkt het formulier niet? Laat het me weten: <1/>. Nieuw werk kan alleen met het formulier hierboven ingestuurd worden, niet per e-mail.",
  "sbFrom": "Uit de <1>Community</1>",
  "sbWelH": "Wat welkom is",
  "sbW1": "Een kanaal met je eigen werk, helemaal of deels met AI gemaakt, of je eigen tutorials over AI.",
@@ -855,5 +855,10 @@
  "mfWorks": "{n} werken op Ainevia",
  "mfNew": "Nieuwste",
  "mkLike": "Makers zoals deze",
- "aboutMk": "<b>Over deze site.</b> Ainevia is een gratis plek voor creatieve AI: nieuws, tutorials en het werk van makers die met AI maken. Geen advertenties, geen tracking."
+ "aboutMk": "<b>Over deze site.</b> Ainevia is een gratis plek voor creatieve AI: nieuws, tutorials en het werk van makers die met AI maken. Geen advertenties, geen tracking.",
+ "nmH": "Nieuw van makers",
+ "nmToday": "{n} nieuw vandaag",
+ "nmYest": "Gisteren",
+ "nmWeek": "Eerder deze week",
+ "nmNew": "Nieuw"
 }

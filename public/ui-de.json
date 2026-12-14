@@ -734,7 +734,7 @@
  "tc:Assistants": "Assistenten und Chat",
  "sbOwn": "Ich habe das selbst gemacht, oder der Urheber erlaubt mir, es einzureichen",
  "sbGo": "Einreichen",
- "sbHelp": "Klappt etwas nicht? Sag mir Bescheid: <1/>",
+ "sbHelp": "Klappt das Formular nicht? Sag mir Bescheid: <1/>. Neue Arbeiten können nur über das Formular oben eingereicht werden, nicht per E-Mail.",
  "sbFrom": "Aus der <1>Community</1>",
  "sbWelH": "Was willkommen ist",
  "sbW1": "Ein Kanal mit deinen eigenen Werken, ganz oder teilweise mit KI gemacht, oder deinen eigenen Tutorials über KI.",
@@ -855,5 +855,10 @@
  "mfWorks": "{n} Werke auf Ainevia",
  "mfNew": "Neuestes",
  "mkLike": "Ähnliche Macher",
- "aboutMk": "<b>Über diese Seite.</b> Ainevia ist ein kostenloser Ort für kreative KI: News, Tutorials und die Werke von Machern, die mit KI gestalten. Keine Werbung, kein Tracking."
+ "aboutMk": "<b>Über diese Seite.</b> Ainevia ist ein kostenloser Ort für kreative KI: News, Tutorials und die Werke von Machern, die mit KI gestalten. Keine Werbung, kein Tracking.",
+ "nmH": "Neu von Kreativen",
+ "nmToday": "{n} neu heute",
+ "nmYest": "Gestern",
+ "nmWeek": "Früher diese Woche",
+ "nmNew": "Neu"
 }

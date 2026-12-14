@@ -726,7 +726,7 @@
  "tc:Assistants": "Asisten dan chat",
  "sbOwn": "Saya membuat ini sendiri, atau pembuatnya mengizinkan saya mengirimnya",
  "sbGo": "Kirim",
- "sbHelp": "Ada yang tidak berfungsi? Beri tahu saya: <1/>",
+ "sbHelp": "Formulirnya tidak berfungsi? Beri tahu saya: <1/>. Karya baru hanya bisa dikirim lewat formulir di atas, bukan lewat email.",
  "sbFrom": "Dari <1>Komunitas</1>",
  "sbWelH": "Yang diterima",
  "sbW1": "Kanal berisi karya Anda sendiri, dibuat sepenuhnya atau sebagian dengan AI, atau tutorial Anda sendiri tentang AI.",
@@ -843,5 +843,10 @@
  "mfWorks": "{n} karya di Ainevia",
  "mfNew": "Terbaru",
  "mkLike": "Kreator serupa",
- "aboutMk": "<b>Tentang.</b> Ainevia adalah tempat gratis untuk AI kreatif: berita, tutorial, dan karya kreator yang berkarya dengan AI. Tanpa iklan, tanpa pelacakan."
+ "aboutMk": "<b>Tentang.</b> Ainevia adalah tempat gratis untuk AI kreatif: berita, tutorial, dan karya kreator yang berkarya dengan AI. Tanpa iklan, tanpa pelacakan.",
+ "nmH": "Baru dari kreator",
+ "nmToday": "{n} baru hari ini",
+ "nmYest": "Kemarin",
+ "nmWeek": "Lebih awal minggu ini",
+ "nmNew": "Baru"
 }

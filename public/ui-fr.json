@@ -742,7 +742,7 @@
  "tc:Assistants": "Assistants et chat",
  "sbOwn": "J’ai créé ceci moi-même, ou l’auteur m’autorise à le proposer",
  "sbGo": "Envoyer",
- "sbHelp": "Quelque chose ne marche pas ? Dites-le-moi : <1/>",
+ "sbHelp": "Le formulaire ne marche pas ? Dites-le-moi : <1/>. Les nouvelles œuvres ne peuvent être envoyées qu'avec le formulaire ci-dessus, pas par e-mail.",
  "sbFrom": "Dans la <1>Communauté</1>",
  "sbWelH": "Ce qui est bienvenu",
  "sbW1": "Une chaîne avec vos propres œuvres, faites entièrement ou en partie avec l’IA, ou vos propres tutoriels sur l’IA.",
@@ -863,5 +863,10 @@
  "mfWorks": "{n} œuvres sur Ainevia",
  "mfNew": "La plus récente",
  "mkLike": "Créateurs similaires",
- "aboutMk": "<b>À propos.</b> Ainevia est un lieu gratuit pour l’IA créative : actualités, tutoriels et le travail de créateurs qui créent avec l’IA. Sans publicité, sans pistage."
+ "aboutMk": "<b>À propos.</b> Ainevia est un lieu gratuit pour l’IA créative : actualités, tutoriels et le travail de créateurs qui créent avec l’IA. Sans publicité, sans pistage.",
+ "nmH": "Nouveautés des créateurs",
+ "nmToday": "{n} nouvelles aujourd'hui",
+ "nmYest": "Hier",
+ "nmWeek": "Plus tôt cette semaine",
+ "nmNew": "Nouveau"
 }

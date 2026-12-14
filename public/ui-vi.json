@@ -726,7 +726,7 @@
  "tc:Assistants": "Trợ lý và chat",
  "sbOwn": "Tôi tự làm tác phẩm này, hoặc tác giả cho phép tôi gửi",
  "sbGo": "Gửi",
- "sbHelp": "Có gì không hoạt động? Báo cho tôi: <1/>",
+ "sbHelp": "Biểu mẫu không hoạt động? Hãy cho tôi biết: <1/>. Tác phẩm mới chỉ có thể gửi bằng biểu mẫu ở trên, không qua email.",
  "sbFrom": "Từ <1>Cộng đồng</1>",
  "sbWelH": "Những gì được chào đón",
  "sbW1": "Một kênh với tác phẩm của chính bạn, làm toàn bộ hoặc một phần bằng AI, hoặc video hướng dẫn về AI của bạn.",
@@ -843,5 +843,10 @@
  "mfWorks": "{n} tác phẩm trên Ainevia",
  "mfNew": "Mới nhất",
  "mkLike": "Người làm tương tự",
- "aboutMk": "<b>Giới thiệu.</b> Ainevia là nơi miễn phí cho AI sáng tạo: tin tức, hướng dẫn và tác phẩm của những người sáng tạo bằng AI. Không quảng cáo, không theo dõi."
+ "aboutMk": "<b>Giới thiệu.</b> Ainevia là nơi miễn phí cho AI sáng tạo: tin tức, hướng dẫn và tác phẩm của những người sáng tạo bằng AI. Không quảng cáo, không theo dõi.",
+ "nmH": "Mới từ nhà sáng tạo",
+ "nmToday": "{n} mới hôm nay",
+ "nmYest": "Hôm qua",
+ "nmWeek": "Đầu tuần này",
+ "nmNew": "Mới"
 }

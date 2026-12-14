@@ -742,7 +742,7 @@
  "tc:Assistants": "Assistenti e chat",
  "sbOwn": "L’ho fatto io, oppure l’autore mi permette di inviarlo",
  "sbGo": "Invia",
- "sbHelp": "Qualcosa non funziona? Fammelo sapere: <1/>",
+ "sbHelp": "Il modulo non funziona? Fammelo sapere: <1/>. I nuovi lavori si possono inviare solo con il modulo qui sopra, non via e-mail.",
  "sbFrom": "Dalla <1>Community</1>",
  "sbWelH": "Cosa è benvenuto",
  "sbW1": "Un canale con le tue opere, fatte in tutto o in parte con l’IA, o i tuoi tutorial sull’IA.",
@@ -863,5 +863,10 @@
  "mfWorks": "{n} opere su Ainevia",
  "mfNew": "La più recente",
  "mkLike": "Creator simili",
- "aboutMk": "<b>Info.</b> Ainevia è un posto gratuito per l’IA creativa: notizie, tutorial e il lavoro di creator che creano con l’IA. Niente pubblicità, niente tracciamento."
+ "aboutMk": "<b>Info.</b> Ainevia è un posto gratuito per l’IA creativa: notizie, tutorial e il lavoro di creator che creano con l’IA. Niente pubblicità, niente tracciamento.",
+ "nmH": "Novità dai creator",
+ "nmToday": "{n} nuovi oggi",
+ "nmYest": "Ieri",
+ "nmWeek": "All'inizio della settimana",
+ "nmNew": "Nuovo"
 }
