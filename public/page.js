@@ -46,6 +46,8 @@
     }
     for (const [a, set] of [["ia", (el, t) => el.setAttribute("aria-label", t)], ["it", (el, t) => { el.title = t; }], ["ip", (el, t) => { el.placeholder = t; }]])
       for (const el of document.querySelectorAll(`[data-${a}]`)) { const w = word(el.dataset[a], 0); if (w !== null) set(el, w); }
+    // dates (the prices page): in the visitor's language, as 29 Dec or 29. Dez.
+    for (const el of document.querySelectorAll("time[data-d]")) try { el.textContent = new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(el.dateTime + "T12:00:00Z")); } catch {}
     const t = document.querySelector("#themeBtn"); if (t) showTheme(t);
     document.dispatchEvent(new Event("ainevia:words"));
   }
