@@ -2098,7 +2098,7 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").the
 
 // the first stories are already inside the page: show them at once, load the rest right after
 document.documentElement.lang = lang || "en"; loadTr();
-if (lang) { readUI(); paintUI(); refreshUI(); }   // the menus in your language straight away (from this browser), the newest words right after
+if (lang) { readUI(); paintUI(); refreshUI(); } else if (HL_PAGE) paintUI();   // a page in another language that someone reads in English: its words were put in by the server, so back to English   // the menus in your language straight away (from this browser), the newest words right after
 restore();
 readHash();
 const linkCode = pendingCode; pendingCode = "";

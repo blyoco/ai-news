@@ -474,7 +474,40 @@ const scripts = (h) => [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) 
 // html: the finished home page (page() in server.mjs); news: { items, ... }; tools: public/tools.json; general: chatbot names
 // returns { pages: [{ path, html }], sitemap } with path "" for the home page
 // hl: { "ja": { [hlKey]: [title, intro] }, "ko": ..., "zh-CN": ... } (server.mjs, hlTrans)
-export function buildSeo(html, news, tools, general, guides = [], hl = {}) {
+// a page in another language (/ko/, /ja/ ...): the menus, buttons and words already in that language in the HTML itself,
+// so search engines (Naver, Baidu, Google) see a page in that language, not only its headlines. The same words the page puts in
+// when it runs (public/ui-<language>.json); a word with a number or a value that is not there stays English, the script fills it in
+const unq = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+function inLang(h, ui) {
+  if (!ui || typeof ui !== "object") return h;
+  const vars = (tag) => {
+    const v = {}, a = (n) => tag.match(new RegExp(` data-${n}="([^"]*)"`))?.[1];
+    try { Object.assign(v, JSON.parse(unq(a("iv") || "{}"))); const k = JSON.parse(unq(a("ik") || "{}")); for (const x of Object.keys(k)) { if (typeof ui[k[x]] !== "string") return null; v[x] = ui[k[x]]; } } catch { return null; }
+    return v;
+  };
+  const word = (k, v) => {
+    let w = ui[unq(k)]; if (w && typeof w === "object") { if ("n" in v) return null; w = w.other; }
+    if (typeof w !== "string" || !w) return null;
+    w = w.replace(/\{(\w+)\}/g, (m, x) => (Object.prototype.hasOwnProperty.call(v, x) ? String(v[x]) : m));
+    return /\{\w+\}/.test(w) ? null : w;
+  };
+  // text: only an element that holds plain text (data-i) or text with bold (data-ih)
+  h = h.replace(/(<(\w+)\b[^>]*? data-i(h?)="([^"]+)"[^>]*>)((?:[^<]|<\/?b>)*)(<\/\2>)/g, (all, open, tag, ih, k, inner, close) => {
+    if (!ih && inner.includes("<")) return all;
+    const v = vars(open); if (!v) return all;
+    const w = word(k, v); if (w === null) return all;
+    return open + (ih ? esc(w).replace(/&lt;(\/?)b&gt;/g, "<$1b>") : esc(w)) + close;
+  });
+  // attributes: aria-label (data-ia), title (data-it), placeholder (data-ip)
+  for (const [d, attr] of [["ia", "aria-label"], ["it", "title"], ["ip", "placeholder"]])
+    h = h.replace(new RegExp(`<[a-z][^>]* data-${d}="([^"]+)"[^>]*>`, "g"), (tag, k) => {
+      const w = word(k, {}); if (w === null || !tag.includes(` ${attr}="`)) return tag;
+      return tag.replace(new RegExp(` ${attr}="[^"]*"`), () => ` ${attr}="${esc(w)}"`);
+    });
+  return h;
+}
+
+export function buildSeo(html, news, tools, general, guides = [], hl = {}, ui = {}) {
   const items = [...(news.items || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const nSrc = new Set(items.map((i) => i.source)).size;
   // news in Chinese, Japanese or Korean (ol) is only on the AI Asia page
@@ -518,6 +551,7 @@ export function buildSeo(html, news, tools, general, guides = [], hl = {}) {
       if (launch && !pd.includes(launch)) pd.push(launch);
       return `<script type="application/json" id="pd" data-w="${view}">${JSON.stringify(pd).replace(/</g, "\\u003c")}</script>`;
     });
+    if (p.hl) h = inLang(h, ui[p.hl.l]);
     // safety net: the scripts must stay exactly those of the home page (the CSP knows only their fingerprints)
     if (scripts(h) !== scripts(html)) throw new Error("seo: script blocks changed on /" + p.path);
     out.push({ path: p.path, dir: p.dir, group: p.group, html: h, thin: p.thin, newest: p.items[0]?.date });
