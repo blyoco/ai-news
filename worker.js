@@ -331,7 +331,7 @@ async function alerts(env) {
 // "en": for news in Chinese, Japanese or Korean, so an English reader can read it too
 const TR_LANGS = new Set(["en", "nl", "fr", "de", "es", "it", "pt", "pl", "tr", "uk", "ar", "hi", "id", "ja", "ko", "zh-CN", "zh-TW", "vi", "th"]);
 // TR_IP: new translations per visitor per day (a visitor who reads everything in one language needs far fewer; translations made by others are free)
-const TR_MODEL = "@cf/meta/m2m100-1.2b", TR_DAY = 1500, TR_IP = 300, TR_ASK = 40, TR_MAKE = 6, TR_KEEP = 60 * 864e5;
+const TR_MODEL = "@cf/meta/m2m100-1.2b", TR_DAY = 1500, TR_IP = 600, TR_ASK = 40, TR_MAKE = 6, TR_KEEP = 60 * 864e5;
 const shorten = (s, n) => (s.length > n ? s.slice(0, n).replace(/\s+\S*$/, "") + "…" : s);
 const fingerprint = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 24);
 
@@ -434,6 +434,8 @@ export class Translations extends DurableObject {
     return { found, allowed, full: allowed < want };
   }
   // submitted videos. st: new (waiting), ok (on the site), no (refused, forgotten after SUB_KEEP), ban (on the site and then taken away: other than AI work; never again)
+  // the review page: how many new translations were made today (TR_DAY a day; the count starts again at midnight UTC)
+  trUsed() { return this.sql.exec("SELECT n FROM used WHERE day = ?", new Date().toISOString().slice(0, 10)).toArray()[0]?.n || 0; }
   subCheck(vid) {
     this.sql.exec("DELETE FROM vids WHERE st = 'no' AND done < ?", Date.now() - SUB_KEEP);
     if (this.sql.exec("SELECT 1 FROM vids WHERE vid = ?", vid).toArray().length) return "known";
@@ -1027,7 +1029,7 @@ async function review(request, env, url) {
     return new Response(null, { status: 303, headers: { location: "/api/review" + back, "cache-control": "no-store" } });
   }
   if (request.method !== "GET") return new Response(null, { status: 405, headers: head });
-  const { wait, live, no, ban, via } = await store.subList(), rates = await store.rateRecent(), rated = rates.filter((r) => !r.vid.startsWith("upd_")), useful = rates.filter((r) => r.vid.startsWith("upd_"));
+  const trN = await store.trUsed(), { wait, live, no, ban, via } = await store.subList(), rates = await store.rateRecent(), rated = rates.filter((r) => !r.vid.startsWith("upd_")), useful = rates.filter((r) => r.vid.startsWith("upd_"));
   // two tabs: Inzendingen (what waits for you) and Historie (on the site, refused, kept out, ratings). ask: the check before taking a maker away
   const tab = url.searchParams.get("tab") === "historie" ? "historie" : "", ask = live.find((i) => i.vid === url.searchParams.get("ask"));
   const day = (ms) => new Date(ms).toLocaleDateString("nl-NL", { day: "numeric", month: "long", timeZone: "Europe/Amsterdam" });
@@ -1046,6 +1048,7 @@ ${via.length ? `<h2>Zo vonden makers je site</h2><p>${via.filter((v) => SUB_VIA[
 ${part("Staat op de site", live, "Nog niets goedgekeurd.", (i) => `<a class="btn" href="/api/review?tab=historie&amp;ask=${esc(i.vid)}#ask">Maker van de site halen…</a>`, "Iedere regel is één maker. Alleen nodig als er iets mis is, bijvoorbeeld als er ander werk dan AI op hun kanaal komt; opruimen hoeft niet.")}
 ${part("Afgewezen", no, "Niets. Wat hier staat, wordt na 90 dagen gewist; daarna mag het kanaal het opnieuw proberen.", (i) => btn(i, "ok", "Toch goedkeuren"))}
 ${part("Voor altijd geweerd", ban, "Niemand.", (i) => btn(i, "ok", "Toch weer toelaten"), "Makers die je van de site hebt gehaald. Ze kunnen zich niet opnieuw aanmelden.")}
+<h2>Vertalingen vandaag</h2><p>${trN} van ${TR_DAY} nieuwe vertalingen gebruikt${trN >= TR_DAY ? " · <b>vol: tot 01:00 Nederlandse tijd (00:00 UTC) komen er geen nieuwe bij</b>" : ""}. Per internetaansluiting hooguit ${TR_IP} per dag. Vertalingen die al bestaan blijven altijd zichtbaar.</p>
 ${useful.length ? `<h2>Updates (👍 Useful)</h2><ul>${useful.map((r) => `<li>${esc(r.vid)}: ${r.n} keer handig${r.d ? ` (${r.d} vandaag)` : ""}</li>`).join("")}</ul>` : ""}
 <h2>Waardering (✦ Great work)</h2><p class="m">Video's met de meeste stemmen. Komen er bij één video ineens heel veel stemmen bij in een dag, dan probeert iemand misschien vals te spelen: zet ze dan op nul.</p>
 ${rated.length ? `<ul>${rated.map((r) => `<li>${pic(r)}<div><b>${r.n} ${r.n === 1 ? "stem" : "stemmen"}</b><p>waarvan ${r.d} in de afgelopen 24 uur</p><div class="b">${btn(r, "reset", "Stemmen op nul")}</div></div></li>`).join("")}</ul>` : "<p>Nog geen stemmen.</p>"}`;

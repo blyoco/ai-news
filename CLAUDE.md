@@ -128,6 +128,8 @@ Live: https://ainevia.com (oud adres, werkt nog: https://ainews.rodneybalai.work
 - Het formulier toont geen fout als alleen het voorbeeld mislukt (`noPrev` in `public/submit.js`); alleen echte linkfouten zijn een waarschuwing. Onder de knop staat het contactadres (in stukjes, zoals de footer).
 - Dagelijkse controle (`health` in `worker.js`, met de cron, één keer per dag om 09:00 Nederlandse tijd): nieuws, YouTube-makers, archief, kanaal opzoeken (en of de sleutel werkt), vertalen, community. Iets stuk = één mailtje naar `MAIL_TO`. Uitkomst: https://ainevia.com/api/health. Pas op met testen van `/api/preview`: 60 per internetaansluiting per dag.
 
+- Vertalen (14 december 2026): hooguit 1500 nieuwe vertalingen per dag voor de hele site (`TR_DAY`) en 600 per internetaansluiting (`TR_IP`, was 300; Rodney liep er bij het testen tegenaan). Is het vol, dan blijft nieuwe tekst Engels tot 00:00 UTC; bestaande vertalingen blijven. Het verbruik van vandaag staat op de goedkeurpagina onder "Vertalingen vandaag" (`trUsed`).
+
 ## Nog open
 - Idee voor later (10 december 2026, Rodney wil eerst zien hoe het loopt): AI als voorkeuring van inzendingen (label groen/geel/rood op de goedkeurpagina op basis van titels en plaatjes van het kanaal) en een dagelijkse wachter die meldt als een goedgekeurde maker ander werk dan AI plaatst. AI doet alleen voorwerk; goedkeuren en weghalen blijft altijd een klik van Rodney.
 - Favorieten en meldingen bewaart de browser per adres. Wie ze op het oude workers.dev-adres heeft zonder synccode, ziet ze niet vanzelf op ainevia.com. Het oude adres stuurt daarom (nog) niet door.
