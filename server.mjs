@@ -468,6 +468,28 @@ const pageVersion = () => { const h = crypto.createHash("sha1").update(fs.readFi
   return h.digest("hex").slice(0, 10); };
 // de eerste 16 creatieve berichten en de eerste 16 van alles zitten al in de pagina, zodat die meteen iets laat zien;
 // de tool-uitleg (public/tools.json) gaat er ook in, die gebruikt de server ook voor de eenvoudige samenvatting
+// every word of the site must be in every language: each public/ui-<language>.json needs every English text (EN in index.html)
+// and every text a page asks for (data-i, data-ih, data-ia, data-it, data-ip, and the words that data-ik points to).
+// Is one missing, the build stops, so nothing goes live half in English.
+const uiCheck = (pages) => {
+  const src = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const en = JSON.parse((src.match(/^const EN = (\{.*\});$/m) || [])[1] || "null");
+  if (!en) throw new Error("ui check: EN not found in index.html");
+  const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  const need = new Set(Object.keys(en));
+  for (const h of pages) {
+    for (const m of h.matchAll(/ data-i[haitp]?="([^"]+)"/g)) need.add(unesc(m[1]));
+    for (const m of h.matchAll(/ data-ik="([^"]+)"/g)) for (const k of Object.values(JSON.parse(unesc(m[1])))) need.add(k);
+  }
+  const bad = [];
+  for (const f of fs.readdirSync(path.join(ROOT, "public")).filter((f) => /^ui-[\w-]+\.json$/.test(f)).sort()) {
+    const ui = JSON.parse(fs.readFileSync(path.join(ROOT, "public", f), "utf8"));
+    const miss = [...need].filter((k) => !Object.prototype.hasOwnProperty.call(ui, k));
+    if (miss.length) bad.push(f + ": " + miss.length + " missing (" + miss.slice(0, 5).join(", ") + ")");
+  }
+  if (bad.length) throw new Error("ui check: untranslated words\n" + bad.join("\n"));
+  console.log("ui check:", need.size, "words, in every language");
+};
 const page = () => {
   let c = 0;
   const firstItems = cache ? cache.items.filter((i, n) => (i.cr && c++ < 16) || n < 16) : [];
@@ -600,6 +622,7 @@ if (process.argv.includes("--build")) {
   const upd = JSON.parse(fs.readFileSync(path.join(ROOT, "public", "updates.json"), "utf8")).map(([, , title, text]) => ({ title, text }));
   fs.writeFileSync(path.join(out, "tk.txt"), "\n" + [...cache.items.filter((i) => !i.orig), ...arch.items.filter((i) => !i.orig), ...[...stepText, ...gloss].map((title) => ({ title })), ...upd].map(fp).join("\n") + "\n");
   const html = page();
+  let uiPages = [];
   fs.writeFileSync(path.join(out, "index.html"), html);
   // vaste bestanden: de service worker (meldingen), het app-manifest en de pictogrammen
   // (folders too, such as public/covers: the theme pictures)
@@ -610,6 +633,7 @@ if (process.argv.includes("--build")) {
     const tools = JSON.parse(fs.readFileSync(path.join(ROOT, "public", "tools.json"), "utf8"));
     const guides = JSON.parse(fs.readFileSync(path.join(ROOT, "guides.json"), "utf8"));   // gratis officiële uitleg per tool, voor /learn-ai-video/
     const seo = buildSeo(html, cache, tools, [...GENERAL], guides, await hlTrans(cache.items));
+    uiPages = seo.pages.filter((p) => !p.text).map((p) => p.html);   // de tekstpagina's laden de vertalingen (nog) niet
     for (const p of seo.pages) {
       if (!p.path || p.file) { fs.writeFileSync(path.join(out, p.file || "index.html"), p.html); continue; }
       const dir = path.join(out, p.dir || p.path); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, "index.html"), p.html);
@@ -619,6 +643,7 @@ if (process.argv.includes("--build")) {
     if (seo.videoSitemap) fs.writeFileSync(path.join(out, "sitemap-video.xml"), seo.videoSitemap);
     console.log("seo:", seo.pages.filter((p) => p.path && !p.thin && !p.text).length, "pagina's per onderwerp in de sitemap,", seo.pages.filter((p) => p.thin && !p.text).length, "met te weinig nieuws (noindex)");
   } catch (e) { console.error("seo overgeslagen:", e); }
+  uiCheck([html, ...uiPages]);
   // de pagina zelf altijd even nagaan bij de server (dan zie je na een update meteen de nieuwe versie); het nieuws mag 5 minuten bewaard worden, de letters een week
   fs.writeFileSync(path.join(out, "_headers"), securityHeaders(html) + "/news.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/steps/*\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/glossary.json\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/today.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/archive.json\n  Cache-Control: public, max-age=600\n  X-Robots-Tag: noindex\n/launches.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/tk.txt\n  X-Robots-Tag: noindex\n/\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/font-*\n  Cache-Control: public, max-age=604800\n");
   console.log("dist/ klaar:", cache.count, "berichten"); process.exit(0);

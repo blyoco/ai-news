@@ -82,7 +82,7 @@ function candidates(tools, general) {
   for (const [name, [h, about, t]] of Object.entries(KIND_PAGES)) out.push({ group: "kind", name, h, about, t, match: (i) => i.cr && i.kind === name });
   for (const [name, [desc, site]] of Object.entries(tools)) {
     const gen = general.includes(name);
-    out.push({ group: "tool", name, h: gen ? `${name} news` : `${name} AI news`, about: `news, releases, tutorials and tips about ${name} (${desc}).`, official: okLink(site) ? site : "",
+    out.push({ group: "tool", name, gen, tdesc: desc, h: gen ? `${name} news` : `${name} AI news`, about: `news, releases, tutorials and tips about ${name} (${desc}).`, official: okLink(site) ? site : "",
       // a creative tool opens on Creative, a chatbot on All AI news (like the page itself does)
       match: (i) => (gen || i.cr) && (i.tools || []).includes(name) });
   }
@@ -107,14 +107,32 @@ function makerPages(items) {
 }
 // on a maker's page: "You're on Ainevia!" with a line to copy for YouTube or Instagram and a badge for a website (index.html makes the copy and the download work)
 function shareCard(p) {
-  const url = "https://ainevia.com/" + p.path, yt = `🎬 More of my AI work on Ainevia: ${url}`, ig = `✨ My AI work on Ainevia: ainevia.com/${p.path}`;
-  const line = (t) => `<div class="shc">${esc(t)}</div><button class="shb" data-copy="${esc(t)}">Copy</button>`;
-  return `<section class="share"><h2>🎉 You're on Ainevia!</h2><p>Let your viewers know. Pick where you want to share it:</p>
-<div class="shtabs" role="tablist"><button class="on" data-sh="yt" aria-selected="true">YouTube</button><button data-sh="ig" aria-selected="false">Instagram</button><button data-sh="web" aria-selected="false">Website</button></div>
-<div data-shp="yt"><p>Put this line in the description of your videos:</p>${line(yt)}</div>
-<div data-shp="ig" hidden><p>Put this line in your bio:</p>${line(ig)}</div>
-<div data-shp="web" hidden><p>Put the badge on your website. Copy the code of the one you like and paste it into your page: the badge links to <b>${esc(url.slice(8))}</b>.</p>${["light", "dark"].map((v) => `<div class="shbadges"><img src="/featured-on-ainevia-${v}.svg" alt="Featured on Ainevia" width="236" height="64"></div>${line(`<a href="${url}"><img src="https://ainevia.com/featured-on-ainevia-${v}.svg" alt="Featured on Ainevia" width="236" height="64"></a>`)}`).join("")}<p class="shsmall">For Linktree or a profile without code: <button class="lnk" data-badge="light">download the light badge</button> or <button class="lnk" data-badge="dark">the dark one</button> as a picture.</p></div></section>`;
+  const url = "https://ainevia.com/" + p.path, short = "ainevia.com/" + p.path;
+  // the lines to copy are in the visitor's language too (index.html: paintUI fills them, the Copy button copies what is shown)
+  const line = (t, k, v) => `<div class="shc"${k ? tAttr(k, v) : ""}>${esc(t)}</div><button class="shb" data-copy="${esc(t)}" data-i="shCopy">Copy</button>`;
+  return `<section class="share"><h2 data-i="shH">🎉 You're on Ainevia!</h2><p data-i="shP">Let your viewers know. Pick where you want to share it:</p>
+<div class="shtabs" role="tablist"><button class="on" data-sh="yt" aria-selected="true">YouTube</button><button data-sh="ig" aria-selected="false">Instagram</button><button data-sh="web" aria-selected="false" data-i="shWebsite">Website</button></div>
+<div data-shp="yt"><p data-i="shYt">Put this line in the description of your videos:</p>${line(`🎬 More of my AI work on Ainevia: ${url}`, "shLineYt", { url })}</div>
+<div data-shp="ig" hidden><p data-i="shIg">Put this line in your bio:</p>${line(`✨ My AI work on Ainevia: ${short}`, "shLineIg", { url: short })}</div>
+<div data-shp="web" hidden><p data-ih="shWeb"${tVars({ url: short })}>Put the badge on your website. Copy the code of the one you like and paste it into your page: the badge links to <b>${esc(short)}</b>.</p>${["light", "dark"].map((v) => `<div class="shbadges"><img src="/featured-on-ainevia-${v}.svg" alt="Featured on Ainevia" width="236" height="64"></div>${line(`<a href="${url}"><img src="https://ainevia.com/featured-on-ainevia-${v}.svg" alt="Featured on Ainevia" width="236" height="64"></a>`)}`).join("")}<p class="shsmall"><span data-i="shPic">For Linktree or a profile without code, download the badge as a picture:</span> <button class="lnk" data-badge="light" data-i="light">Light</button> · <button class="lnk" data-badge="dark" data-i="dark">Dark</button></p></div></section>`;
 }
+// the heading and the first lines of a page, each part with its key, so the page can show them in the visitor's language
+function introText(p, nSrc) {
+  const tool = p.group === "tool", maker = p.group === "maker";
+  const hk = maker ? "" : tool ? (p.gen ? "pgToolHg" : "pgToolH") : "pgH:" + p.name, v = tool ? { name: p.name } : undefined;
+  const h = `<h1${hk ? tAttr(hk, v) : ""}>${esc(p.h)}</h1>`;
+  const first = maker ? tSpan("pgMaker", p.about.replace(/^m/, "M"), { name: p.name })
+    : tool ? `<span${tAttr("pgTool", v)} data-ik="${esc(JSON.stringify({ desc: "t:" + p.name }))}" data-ien="${esc(JSON.stringify({ desc: p.tdesc }))}">${esc(cap(p.about))}</span>` : tSpan("pgP:" + p.name, cap(p.about));
+  const rest = maker ? `${tSpan("pgPlay", "The videos play from YouTube and belong to their maker.")} ${tSpan("pgShare", "Share this page:")} <b>ainevia.com/${esc(p.path)}</b>. <a href="/submit/" data-i="pgSubmit">Submit your own work</a>`
+    : p.path === "community" ? tSpan("pgHand", "Every video or channel is approved by hand.") : tSpan("pgUpd", `Updated every 15 minutes from ${nSrc} sources.`, { n: nSrc });
+  const official = p.official ? ` <a href="${esc(p.official)}" target="_blank" rel="noopener"${tAttr("pgOfficial", { name: p.name })}>Official ${esc(p.name)} site</a>` : "";
+  const submit = p.path === "showcases" || p.path === "community" ? ` <a href="/submit/" data-i="pgSubmit">Submit your own work</a>` : "";
+  return `${h}<p>${first} ${rest}${official}${submit}</p>`;
+}
+// text that the page puts in the visitor's language (index.html, paintUI): data-i = the key in EN and public/ui-*.json, data-iv = the values for {name} and the like
+const tVars = (v) => v ? ` data-iv="${esc(JSON.stringify(v))}"` : "";
+const tAttr = (k, v) => ` data-i="${esc(k)}"${tVars(v)}`;
+const tSpan = (k, en, v) => `<span${tAttr(k, v)}>${esc(en)}</span>`;
 // the YouTube code of a video link
 const ytOf = (l) => String(l).match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{11})/)?.[1] || "";
 // the address of a page: /kling/, and /@Name for a maker (the Worker shows dist/maker/<name>/ there)
@@ -186,10 +204,10 @@ function browseBlock(pages) {
   const label = (p) => p.name;   // the same names as the buttons on the site
   const cols = groups.map(([g, title]) => {
     const ps = pages.filter((p) => p.group === g); if (!ps.length) return "";
-    return `<div><h2 data-i="${g}">${title}</h2><ul>${ps.map((p) => `<li><a href="/${p.path}/">${esc(label(p))}</a></li>`).join("")}</ul></div>`;
+    return `<div><h2 data-i="${g}">${title}</h2><ul>${ps.map((p) => `<li><a href="/${p.path}/"${g === "tool" ? "" : tAttr("n:" + p.name)}>${esc(label(p))}</a></li>`).join("")}</ul></div>`;
   }).join("");
   const all = pages.find((p) => p.group === "all");
-  return `<nav class="browse" aria-label="Browse by topic">${cols}${all ? `<div><h2>Ainevia</h2><ul><li><a href="/">Creative AI news</a></li><li><a href="/${all.path}/">All AI news</a></li><li><a href="/beginners/">Beginners</a></li><li><a href="/makers/">Makers</a></li><li><a href="/tools/">AI tools</a></li><li><a href="/learn-ai-video/">Learn AI video</a></li><li><a href="/community/">Community</a></li><li><a href="/submit/">Submit your work</a></li><li><a href="/about/">About</a></li><li><a href="/submit/#contact">Contact</a></li><li><a href="/privacy/">Privacy</a></li></ul></div>` : ""}</nav>`;
+  return `<nav class="browse" aria-label="Browse by topic">${cols}${all ? `<div><h2>Ainevia</h2><ul><li><a href="/" data-i="bCreative">Creative AI news</a></li><li><a href="/${all.path}/" data-i="sAll">All AI news</a></li><li><a href="/beginners/" data-i="beginners">Beginners</a></li><li><a href="/makers/" data-i="bMakers">Makers</a></li><li><a href="/tools/" data-i="aiTools">AI tools</a></li><li><a href="/learn-ai-video/" data-i="learnVideo">Learn AI video</a></li><li><a href="/community/" data-i="community">Community</a></li><li><a href="/submit/" data-i="bSubmit">Submit your work</a></li><li><a href="/about/" data-i="bAbout">About</a></li><li><a href="/submit/#contact" data-i="bContact">Contact</a></li><li><a href="/privacy/" data-i="bPrivacy">Privacy</a></li></ul></div>` : ""}</nav>`;
 }
 
 // links to the tools that are in the news together with this page's subject
@@ -197,19 +215,19 @@ function alsoBlock(p, made) {
   const n = new Map();
   for (const i of p.items.slice(0, 400)) for (const t of i.tools || []) if (t !== p.name) n.set(t, (n.get(t) || 0) + 1);
   const ps = [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t]) => made.find((m) => m.group === "tool" && m.name === t && !m.thin)).filter(Boolean).slice(0, 6);
-  const all = p.group === "tool" ? `<a href="/tools/">All AI tools →</a>` : "";
-  return ps.length ? `<p class="also">See also: ${ps.map((m) => `<a href="/${m.path}/">${esc(m.name)}</a>`).join(" · ")}${all ? " · " + all : ""}</p>` : all ? `<p class="also">${all}</p>` : "";
+  const all = p.group === "tool" ? `<a href="/tools/" data-i="allTools">All AI tools →</a>` : "";
+  return ps.length ? `<p class="also"><span data-i="seeAlso">See also:</span> ${ps.map((m) => `<a href="/${m.path}/">${esc(m.name)}</a>`).join(" · ")}${all ? " · " + all : ""}</p>` : all ? `<p class="also">${all}</p>` : "";
 }
 
 // "Made with" on a maker's page: the AI tools the maker ticked on /submit/ (i.mt, see makerTools in server.mjs), each a link to its page
-const madeWith = (p, made) => { const mt = [...new Set(p.items.flatMap((i) => Array.isArray(i.mt) ? i.mt : []))]; return mt.length ? `<p class="also">Made with ${mt.map((t) => { const x = made.find((m) => m.group === "tool" && m.name === t); return x ? `<a href="/${x.path}/">${esc(t)}</a>` : esc(t); }).join(" · ")}</p>` : ""; };
+const madeWith = (p, made) => { const mt = [...new Set(p.items.flatMap((i) => Array.isArray(i.mt) ? i.mt : []))]; return mt.length ? `<p class="also"><span data-i="madeWith">Made with</span> ${mt.map((t) => { const x = made.find((m) => m.group === "tool" && m.name === t); return x ? `<a href="/${x.path}/">${esc(t)}</a>` : esc(t); }).join(" · ")}</p>` : ""; };
 // on /open-source/: the open models and the apps to run them, each a link to its page, and the tool guide
 const openBlock = (made, tools) => { const l = Object.entries(tools).filter(([, v]) => v[3]).map(([n]) => made.find((m) => m.group === "tool" && m.name === n && !m.thin)).filter(Boolean).sort((a, b) => b.items.length - a.items.length).slice(0, 24);
-  return l.length ? `<p class="also">Run it yourself: ${l.map((m) => `<a href="/${m.path}/">${esc(m.name)}</a>`).join(" · ")} · <a href="/tools/#local">All open tools →</a></p>` : ""; };
-const makerBlock = (made) => { const n = made.filter((m) => m.group === "maker").length; return n ? `<p class="also">${n} ${n === 1 ? "maker" : "makers"} · <a href="/makers/">See all makers →</a></p>` : ""; };
+  return l.length ? `<p class="also"><span data-i="runSelf">Run it yourself:</span> ${l.map((m) => `<a href="/${m.path}/">${esc(m.name)}</a>`).join(" · ")} · <a href="/tools/#local" data-i="allOpen">All open tools →</a></p>` : ""; };
+const makerBlock = (made) => { const n = made.filter((m) => m.group === "maker").length; return n ? `<p class="also">${tSpan("makersN", `${n} ${n === 1 ? "maker" : "makers"}`, { n })} · <a href="/makers/" data-i="seeAllMakers">See all makers →</a></p>` : ""; };
 
 // free official guides per tool (guides.json, checked by hand): the best place to start, above the tutorials of /learn-ai-video/
-const guideBlock = (guides) => !guides.length ? "" : `<details class="guides"><summary>New to AI video? Free official guides for ${new Set(guides.map((g) => g.tool)).size} tools</summary><ul>${guides.map((g) => `<li><a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.tool)}</a> ${esc(g.what)}</li>`).join("")}</ul></details>`;
+const guideBlock = (guides) => !guides.length ? "" : `<details class="guides"><summary${tAttr("guidesSum", { n: new Set(guides.map((g) => g.tool)).size })}>New to AI video? Free official guides for ${new Set(guides.map((g) => g.tool)).size} tools</summary><ul>${guides.map((g) => `<li><a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.tool)}</a> ${tSpan("gd:" + g.url, g.what)}</li>`).join("")}</ul></details>`;
 
 // plain text pages (About, Privacy, the 404 page): no news and no page script, only the small script for light/dark that the CSP already knows
 // Questions people ask (also to ChatGPT, Claude and other AI assistants), with short, plain answers: shown on /submit/ and /about/,
@@ -261,7 +279,8 @@ const FAQ_PAGES = {
     ["Which AI tools for creators are free?", "Many AI tools have a free plan, and open tools can run for free on your own computer. The tool guide marks the open ones."],
     ["Which AI music generator should I use?", "Look under Music in the tool guide on Ainevia: every music and voice tool with its news, tutorials and songs by makers who use it."],
     ["Which AI tools do other makers use?", "Makers on Ainevia tick the tools they used for their work. The tool guide shows how many makers use each tool, and their work is on its page."]]};
-const faqHtml = (list) => `<section class="faq"><h2 id="faq">Questions</h2>${list.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("")}</section>`;
+// key: the questions in the visitor's language (fq:<key>:<n> and fa:<key>:<n> in public/ui-*.json; without them the English stays)
+const faqHtml = (list, key) => `<section class="faq"><h2 id="faq" data-i="faqH">Questions</h2>${list.map(([q, a], n) => `<h3${key ? tAttr(`fq:${key}:${n}`) : ""}>${esc(q)}</h3><p${key ? tAttr(`fa:${key}:${n}`) : ""}>${esc(a)}</p>`).join("")}</section>`;
 const ABOUT = `<h1>About Ainevia</h1>
 <p>Ainevia collects AI news in one place, with creative AI first: new video, image, music and 3D models, tutorials, tips and reviews from AI creators, and what AI does to film, music and design. <a href="/all-ai-news/">All AI news</a> shows everything else. It is made for people who want to know what is going on in AI without following hundreds of sites and channels.</p>
 <h2>Why Ainevia</h2>
@@ -278,7 +297,7 @@ const ABOUT = `<h1>About Ainevia</h1>
 <li>The short summary under Today and the translations are written by AI. They can contain mistakes, so check the original.</li></ul>
 <h2>Publishers and creators</h2>
 <p>All articles, videos, excerpts and images belong to their makers. Do you want your site or channel removed, or is something wrong? Send a message and it will be taken care of. Do you make things with AI yourself? <a href="/submit/">Submit your work</a>.</p>
-<h2>Contact</h2><p>info (at) bassfactor (dot) com</p>${faqHtml(FAQ_ABOUT)}`;
+<h2>Contact</h2><p>info (at) bassfactor (dot) com</p>${faqHtml(FAQ_ABOUT, "about")}`;
 // /tools/: every tool on the site, by sort, each with its own page (news, tutorials, work of makers) and its official site.
 // tools: public/tools.json ([what it is, official site, sort]); "used with": the other tools named in the same stories
 const TOOL_CATS = [["Video", "Video"], ["Images", "Images"], ["All-in-one", "Platforms and canvases"], ["Avatars", "Avatars and lip sync"], ["Editing", "Editing and upscaling"], ["Music", "Music"], ["Voice", "Voice and speech"], ["3D", "3D and worlds"], ["Local", "Run it yourself: open and local AI"], ["Assistants", "Assistants and chat"]];
@@ -343,7 +362,7 @@ ${sentIn(items)}<div class="cards"><section><h2>What is welcome</h2>
 <li>Not every channel is placed. The site does not know who sent a link, so you get no message: look in the Community after a few days.</li></ul></section>
 <section><h2 id="report">Report or remove a video</h2>
 <p>Is this your work and do you want it removed, or is something wrong with a video? Send its link and what is wrong by e-mail. It will be looked at as soon as possible.</p>
-<h2 id="contact">Contact</h2><p>Rodney Balai, maker of Ainevia: <span class="mail">info (at) bassfactor (dot) com</span></p></section></div>${faqHtml(FAQ_SUBMIT)}`;
+<h2 id="contact">Contact</h2><p>Rodney Balai, maker of Ainevia: <span class="mail">info (at) bassfactor (dot) com</span></p></section></div>${faqHtml(FAQ_SUBMIT, "submit")}`;
 const PRIVACY = `<h1>Privacy</h1>
 <p>Short version: no cookies, no tracking, no analytics, no ads and no account. Ainevia is run by Rodney Balai, who is responsible for the data described here. Contact: info (at) bassfactor (dot) com.</p>
 <h2>In your own browser</h2><p>Your view, light or dark choice, language, My feed, favorites, last filters and the videos you rated are stored only in your own browser. Clear the site data in your browser to delete them.</p>
@@ -473,10 +492,10 @@ export function buildSeo(html, news, tools, general, guides = [], hl = {}) {
     let h = between(html, "<!--SEO-->", "<!--/SEO-->", () => "\n" + headBlock(p) + "\n");
     if (p.hl) h = h.replace('<html lang="en">', () => `<html lang="${p.hl.hreflang}">`);
     h = between(h, "<!--INTRO-->", "<!--/INTRO-->", () => p.hl ? `<h1 class="vh">${esc(p.h)}</h1>` : p.path
-      ? `<div id="seoIntro" class="intro"><h1>${esc(p.h)}</h1><p>${esc(p.group === "maker" ? p.about.replace(/^m/, "M") : cap(p.about))} ${p.group === "maker" ? `The videos play from YouTube and belong to their maker. Share this page: <b>ainevia.com/${esc(p.path)}</b>. <a href="/submit/">Submit your own work</a>` : p.path === "community" ? "Every video or channel is approved by hand." : `Updated every 15 minutes from ${nSrc} sources.`}${p.official ? ` <a href="${esc(p.official)}" target="_blank" rel="noopener">Official ${esc(p.name)} site</a>` : ""}${p.path === "showcases" || p.path === "community" ? ` <a href="/submit/">Submit your own work</a>` : ""}</p>${p.group === "maker" ? madeWith(p, made) + shareCard(p) : p.path === "community" ? makerBlock(made) : p.group === "learn" ? guideBlock(guides) : p.group === "topic" && p.name === "Open source" ? openBlock(made, tools) : ""}${["maker", "community", "learn", "beginners"].includes(p.group) ? "" : alsoBlock(p, made)}</div>`
+      ? `<div id="seoIntro" class="intro">${introText(p, nSrc)}${p.group === "maker" ? madeWith(p, made) + shareCard(p) : p.path === "community" ? makerBlock(made) : p.group === "learn" ? guideBlock(guides) : p.group === "topic" && p.name === "Open source" ? openBlock(made, tools) : ""}${["maker", "community", "learn", "beginners"].includes(p.group) ? "" : alsoBlock(p, made)}</div>`
       : html.slice(html.indexOf("<!--INTRO-->") + 12, html.indexOf("<!--/INTRO-->")));   // the home page keeps its welcome (What's new · Make it · Show it, index.html)
     h = between(h, "<!--LIST-->", "<!--/LIST-->", () => listBlock(p.items, p.hl?.l));
-    h = between(h, "<!--BROWSE-->", "<!--/BROWSE-->", () => (p.faq ? faqHtml(p.faq) : "") + browse);
+    h = between(h, "<!--BROWSE-->", "<!--/BROWSE-->", () => (p.faq ? faqHtml(p.faq, p.path || "home") : "") + browse);
     // the page's own stories as data (type application/json is never run, so the CSP and the script check do not change)
     h = between(h, "<!--PD-->", "<!--/PD-->", () => {
       if (!p.path) return "";
