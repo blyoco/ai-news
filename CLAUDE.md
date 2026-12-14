@@ -36,6 +36,7 @@ Live: https://ainevia.com (oud adres, werkt nog: https://ainews.rodneybalai.work
 - `favsBak`: dagelijkse kopie van de laatste lijst die goed te lezen was; is `favs` weg, kapot of leeg terwijl de kopie favorieten heeft, dan komt de kopie terug. Een onleesbare lijst gaat eenmalig naar `favsBroken`, nooit weggegooid.
 - `favCheck` in `server.mjs`: de build stopt als `index.html` niet meer onder `favs` bewaart of als `mergeFavs` een opgeslagen favoriet (oud, met weinig velden, lang geleden bewaard, of een lijst van 1000) kwijtraakt of verandert.
 - Safari (en elke browser op iPhone/iPad) wist sitegegevens na 7 dagen gebruik zonder bezoek (niet als de site op het beginscherm staat); daartegen helpt alleen de synccode. Daarom één keer een herinnering bij 5 favorieten zonder synccode, alleen daar (`safeTip` en `wipesAfterWeek` in `index.html`, onthouden in `safeTip`).
+- "Code bewaren" (`#syncSave`) downloadt `ainevia-code.txt` met de code en de herstellink. Alleen iets naar buiten, bewust geen terugzetten uit een bestand (Rodneys keuze A: geen nieuw invulveld).
 
 ## Lokaal werken
 - Alleen de pagina: `node server.mjs`, dan http://localhost:3333 (op Windows kan ook `start.bat`).
