@@ -674,6 +674,8 @@ if (process.argv.includes("--build")) {
   favCheck(html);
   // de pagina zelf altijd even nagaan bij de server (dan zie je na een update meteen de nieuwe versie); het nieuws mag 5 minuten bewaard worden, de letters een week
   fs.writeFileSync(path.join(out, "_headers"), securityHeaders(html) + "/news.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/steps/*\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/glossary.json\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/today.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/archive.json\n  Cache-Control: public, max-age=600\n  X-Robots-Tag: noindex\n/launches.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/tk.txt\n  X-Robots-Tag: noindex\n/\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/font-*\n  Cache-Control: public, max-age=604800\n");
+  // tijdelijke proef (14 december 2026): kan de build bij Vimeo? Een openbare Vimeo-feed, geen bron van de site
+  try { const r = await fetch("https://vimeo.com/staff/videos/rss", { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(10000) }); const t = await r.text(); console.log("vimeo-proef:", r.status, (t.match(/<item>/g) || []).length, "items"); } catch (e) { console.log("vimeo-proef: fout", String(e.message || e)); }
   console.log("dist/ klaar:", cache.count, "berichten"); process.exit(0);
 }
 
