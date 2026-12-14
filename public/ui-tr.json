@@ -849,5 +849,6 @@
  "showIn": "{lang} göster",
  "sbVimeo": "Vimeo'da mısın? Profilini (vimeo.com/AdınSoyadın) ya da videolarından birini yapıştır, tüm profilin görünsün. Sadece bazı videolar mı? Onları bir showcase'e koy ve bağlantısını yapıştır (vimeo.com/showcase/…).",
  "pvVm": "<1>Vimeo</1> videoları Vimeo'nun “takip etme” ayarıyla, yalnızca oynata bastıktan sonra oynar.",
- "privVm": "Vimeo videoları Vimeo'nun “takip etme” ayarıyla, yalnızca oynata bastıktan sonra oynar."
+ "privVm": "Vimeo videoları Vimeo'nun “takip etme” ayarıyla, yalnızca oynata bastıktan sonra oynar.",
+ "sbMore": "Birden fazla oynatma listesi mi? Her birini ayrı ayrı gönder. Hepsi tek yapımcı sayfanda bir arada görünür."
 }

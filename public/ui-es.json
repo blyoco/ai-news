@@ -857,5 +857,6 @@
  "showIn": "Ver en {lang}",
  "sbVimeo": "¿Estás en Vimeo? Pega tu perfil (vimeo.com/TuNombre) o uno de tus vídeos, y aparece todo tu perfil. ¿Solo algunos vídeos? Ponlos en un showcase y pega su enlace (vimeo.com/showcase/…).",
  "pvVm": "Los vídeos de <1>Vimeo</1> se reproducen con el ajuste «no rastrear» de Vimeo, solo después de que pulses reproducir.",
- "privVm": "Los vídeos de Vimeo se reproducen con el ajuste «no rastrear» de Vimeo, solo después de que pulses reproducir."
+ "privVm": "Los vídeos de Vimeo se reproducen con el ajuste «no rastrear» de Vimeo, solo después de que pulses reproducir.",
+ "sbMore": "¿Varias listas de reproducción? Envía cada una por separado. Todas aparecen juntas en tu única página de creador."
 }

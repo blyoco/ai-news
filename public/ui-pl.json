@@ -873,5 +873,6 @@
  "showIn": "Pokaż: {lang}",
  "sbVimeo": "Jesteś na Vimeo? Wklej swój profil (vimeo.com/TwojaNazwa) lub jeden ze swoich filmów, a pojawi się cały profil. Tylko niektóre filmy? Umieść je w showcase i wklej jego link (vimeo.com/showcase/…).",
  "pvVm": "Filmy z <1>Vimeo</1> odtwarzają się z ustawieniem Vimeo „nie śledź”, dopiero gdy naciśniesz odtwarzanie.",
- "privVm": "Filmy z Vimeo odtwarzają się z ustawieniem Vimeo „nie śledź”, dopiero gdy naciśniesz odtwarzanie."
+ "privVm": "Filmy z Vimeo odtwarzają się z ustawieniem Vimeo „nie śledź”, dopiero gdy naciśniesz odtwarzanie.",
+ "sbMore": "Kilka playlist? Wyślij każdą osobno. Wszystkie pojawią się razem na jednej stronie twórcy."
 }

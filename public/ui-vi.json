@@ -837,5 +837,6 @@
  "showIn": "Xem bằng {lang}",
  "sbVimeo": "Bạn dùng Vimeo? Dán hồ sơ (vimeo.com/TenCuaBan) hoặc một video của bạn, toàn bộ hồ sơ sẽ xuất hiện. Chỉ vài video? Cho chúng vào một showcase và dán liên kết của nó (vimeo.com/showcase/…).",
  "pvVm": "Video <1>Vimeo</1> phát với cài đặt “không theo dõi” của Vimeo, chỉ sau khi bạn nhấn phát.",
- "privVm": "Video Vimeo phát với cài đặt “không theo dõi” của Vimeo, chỉ sau khi bạn nhấn phát."
+ "privVm": "Video Vimeo phát với cài đặt “không theo dõi” của Vimeo, chỉ sau khi bạn nhấn phát.",
+ "sbMore": "Nhiều danh sách phát? Gửi từng danh sách một. Tất cả sẽ cùng hiện trên một trang người làm của bạn."
 }

@@ -440,20 +440,21 @@ export class Translations extends DurableObject {
     return this.sql.exec("SELECT COUNT(*) AS n FROM vids WHERE st = 'new'").one().n >= SUB_WAIT ? "full" : "";
   }
   subAdd(vid, title, author, craft, via, handle, pl = "", tools = "", img = "") {
-    // one channel, one place: approved = the whole channel is on the site (server.mjs); waiting or turned down = not again
-    if (handle) {
-      const st = this.sql.exec("SELECT st FROM vids WHERE lower(handle) = lower(?)", handle).toArray().map((r) => r.st);
-      if (st.includes("ban")) return "banned";
-      if (st.includes("ok")) return "listed";
-      if (st.includes("new")) return "waiting";
-      if (st.includes("no")) return "known";
-    }
+    // one channel, one place: approved = the whole channel is on the site (server.mjs); waiting or turned down = not again.
+    // One maker may have several playlists on the site (14 December 2026, Rodney's wish): another playlist of the same channel is a new submission, under the same maker
+    if (handle) { const st = this.subState(handle, pl); if (st) return { ok: "listed", new: "waiting", ban: "banned", no: "known" }[st]; }
     const before = this.subCheck(vid); if (before) return before;
     this.sql.exec("INSERT INTO vids (vid, title, author, craft, via, handle, pl, tools, img, at, st, done) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', 0)", vid, title, author, craft, via, handle, pl, tools, img, Date.now());
     return "ok";
   }
   // for the preview: is this maker already on the site, waiting, or kept out?
-  subState(handle) { const st = this.sql.exec("SELECT st FROM vids WHERE lower(handle) = lower(?)", handle).toArray().map((r) => r.st); return ["ban", "ok", "new"].find((s) => st.includes(s)) || ""; }
+  // with a playlist: only the whole channel or this same playlist counts; another playlist of a maker who is on the site with playlists may be sent in
+  subState(handle, pl = "") {
+    const rows = this.sql.exec("SELECT st, pl FROM vids WHERE lower(handle) = lower(?)", handle).toArray();
+    if (rows.some((r) => r.st === "ban")) return "ban";
+    const same = pl ? rows.filter((r) => !r.pl || r.pl === pl) : rows;
+    return ["ok", "new", "no"].find((s) => same.some((r) => r.st === s)) || "";
+  }
   // a maker is kept out, or let back in, as a whole: every video of that channel (same handle) at once
   subSet(vid, st) {
     const r = this.sql.exec("SELECT st, handle FROM vids WHERE vid = ?", vid).toArray()[0]; if (!r) return;
@@ -947,7 +948,7 @@ async function preview(request, env, url) {
     const l = await vmList(t);
     if (!l) return json({ error: vm.sc ? "playlist" : "channel" }, 422);
     if (!l.items.length) return json({ error: "empty" }, 422);
-    const handle = l.user ? "vimeo." + l.user : "", state = handle ? await trStore(env).subState(handle) : "";
+    const handle = l.user ? "vimeo." + l.user : "", state = handle ? await trStore(env).subState(handle, vm.sc ? "sc:" + vm.sc : "") : "";
     return json({ via: "vimeo", site: "vimeo", kind: vm.sc ? "playlist" : "channel", name: l.name, n: l.items.length, items: l.items.slice(0, 6).map((i) => ({ vid: i.id, title: i.title, img: i.img })), state, page: state === "ok" ? handle : "" });
   }
   const yt = { headers: { "user-agent": "Mozilla/5.0 (ai-news-reader/1.0)", "accept-language": "en" }, signal: AbortSignal.timeout(8000) };
@@ -968,7 +969,7 @@ async function preview(request, env, url) {
   const items = entries.slice(0, 6).map((e) => ({ vid: e.match(/<yt:videoId>([\w-]{11})<\/yt:videoId>/)?.[1] || "", title: tidy(unxml(e.match(/<title>([^<]*)<\/title>/)?.[1] || ""), 200) })).filter((i) => i.vid && i.title);
   if (!items.length) return json({ error: "empty" }, 422);
   const o = await oembed(items[0].vid).catch(() => null), handle = o ? await handleOf(o.author_url) : "";
-  const state = handle ? await trStore(env).subState(handle) : "";
+  const state = handle ? await trStore(env).subState(handle, pl) : "";
   return json({ via: VIA, kind: pl ? "playlist" : "channel", name: tidy(o?.author_name || unxml(xml.match(/<author>\s*<name>([^<]*)<\/name>/)?.[1] || ""), 100), n: entries.length, items, state, page: state === "ok" && HANDLE.test(handle) ? handle : "" });
 }
 
@@ -1034,7 +1035,8 @@ async function review(request, env, url) {
   // a YouTube or a Vimeo video (vm:<number>; its picture was kept when it was sent in)
   const vLink = (v) => (VM_VID.test(v) ? "https://vimeo.com/" + v.slice(3) : "https://www.youtube.com/watch?v=" + v), vImg = (i) => (VM_VID.test(i.vid) ? vmImg(i.img) : `https://i.ytimg.com/vi/${i.vid}/mqdefault.jpg`);
   const pic = (i) => `<a href="${esc(vLink(i.vid))}" target="_blank" rel="noopener noreferrer">${vImg(i) ? `<img src="${esc(vImg(i))}" alt="" width="320" height="180" loading="lazy" referrerpolicy="no-referrer">` : "▶ Vimeo"}</a>`;
-  const row = (i, buttons) => `<li>${pic(i)}<div><b dir="auto">${esc(i.title)}</b><p dir="auto">${esc(i.author)}${i.handle ? " · ainevia.com/@" + esc(i.handle) : ""}</p><p>${esc(i.craft)} · ingestuurd op ${day(i.at)}${SUB_VIA[i.via] ? " · vond de site via: " + SUB_VIA[i.via] : ""}</p>${i.tools ? `<p>Gemaakt met: ${esc(String(i.tools).split(",").join(", "))}</p>` : ""}${VM_SC.test(i.pl || "") ? `<p><b>Alleen deze showcase op Vimeo</b>, niet het hele profiel: <a href="https://vimeo.com/showcase/${esc(i.pl.slice(3))}" target="_blank" rel="noopener noreferrer">bekijk de showcase ↗</a> (staat er alleen eigen AI-werk in?)</p>` : i.pl ? `<p><b>Alleen deze afspeellijst</b>, niet het hele kanaal: <a href="https://www.youtube.com/playlist?list=${esc(i.pl)}" target="_blank" rel="noopener noreferrer">bekijk de lijst ↗</a> (staat er alleen eigen AI-werk in?)</p>` : ""}<p class="yt"><a href="${esc(vLink(i.vid))}" target="_blank" rel="noopener noreferrer">Bekijk op ${VM_VID.test(i.vid) ? "Vimeo" : "YouTube"} ↗</a>${VM_VID.test(i.vid) && i.handle ? ` · <a href="https://vimeo.com/${esc(i.handle.replace(/^vimeo\./, ""))}" target="_blank" rel="noopener noreferrer">profiel ↗</a>` : ""}</p><div class="b">${buttons}</div></div></li>`;
+  const onSite = new Set(live.map((i) => String(i.handle || "").toLowerCase()).filter(Boolean));   // a playlist of a maker who is already on the site: an extra playlist under the same maker
+  const row = (i, buttons) => `<li>${pic(i)}<div><b dir="auto">${esc(i.title)}</b><p dir="auto">${esc(i.author)}${i.handle ? " · ainevia.com/@" + esc(i.handle) : ""}</p><p>${esc(i.craft)} · ingestuurd op ${day(i.at)}${SUB_VIA[i.via] ? " · vond de site via: " + SUB_VIA[i.via] : ""}</p>${i.tools ? `<p>Gemaakt met: ${esc(String(i.tools).split(",").join(", "))}</p>` : ""}${i.pl && i.handle && onSite.has(i.handle.toLowerCase()) && buttons.includes('value="ok"') ? `<p class="extra"><b>Heeft al een pagina</b> (ainevia.com/@${esc(i.handle)}) en wil deze extra ${VM_SC.test(i.pl) ? "showcase" : "afspeellijst"} toevoegen aan hetzelfde account. Goedkeuren zet deze video's op dezelfde makerpagina, er komt geen tweede account.</p>` : ""}${VM_SC.test(i.pl || "") ? `<p><b>Alleen deze showcase op Vimeo</b>, niet het hele profiel: <a href="https://vimeo.com/showcase/${esc(i.pl.slice(3))}" target="_blank" rel="noopener noreferrer">bekijk de showcase ↗</a> (staat er alleen eigen AI-werk in?)</p>` : i.pl ? `<p><b>Alleen deze afspeellijst</b>, niet het hele kanaal: <a href="https://www.youtube.com/playlist?list=${esc(i.pl)}" target="_blank" rel="noopener noreferrer">bekijk de lijst ↗</a> (staat er alleen eigen AI-werk in?)</p>` : ""}<p class="yt"><a href="${esc(vLink(i.vid))}" target="_blank" rel="noopener noreferrer">Bekijk op ${VM_VID.test(i.vid) ? "Vimeo" : "YouTube"} ↗</a>${VM_VID.test(i.vid) && i.handle ? ` · <a href="https://vimeo.com/${esc(i.handle.replace(/^vimeo\./, ""))}" target="_blank" rel="noopener noreferrer">profiel ↗</a>` : ""}</p><div class="b">${buttons}</div></div></li>`;
   const part = (title, list, empty, buttons, intro = "") => `<h2>${title} (${list.length})</h2>${intro ? `<p class="m">${intro}</p>` : ""}${list.length ? `<ul>${list.map((i) => row(i, buttons(i))).join("")}</ul>` : `<p>${empty}</p>`}`;
   const what = (i) => (VM_SC.test(i.pl || "") ? "de showcase van " : i.pl ? "de afspeellijst van " : "") + esc(i.author);
   const inbox = `<p class="m">Bekijk het kanaal even. Goedkeuren = het hele kanaal (of bij een afspeellijst alleen die lijst) komt binnen ongeveer 20 minuten op de site, bij Community, en nieuwe video's komen er vanzelf bij. Afwijzen = het komt niet op de site; na 90 dagen mag het kanaal het opnieuw proberen.</p>
@@ -1050,7 +1052,7 @@ ${rated.length ? `<ul>${rated.map((r) => `<li>${pic(r)}<div><b>${r.n} ${r.n === 
   return new Response(`<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${tab ? "Historie" : "Inzendingen"} · Ainevia</title><style>
 :root { color-scheme:light dark; } body { font:16px/1.5 system-ui, sans-serif; max-width:760px; margin:0 auto; padding:16px; } h1 { font-size:24px; margin:0 0 12px; } h2 { font-size:18px; margin:28px 0 8px; } p { margin:0 0 4px; } .m { opacity:.8; margin-bottom:8px; }
 nav { display:flex; gap:6px; border-bottom:1px solid #8886; margin-bottom:8px; } nav a { padding:10px 14px; font-weight:600; text-decoration:none; color:inherit; opacity:.65; border-bottom:3px solid transparent; } nav a.on { opacity:1; border-bottom-color:#e96b22; }
-ul { list-style:none; margin:0; padding:0; } li { display:flex; flex-wrap:wrap; gap:14px; padding:14px 0; border-top:1px solid #8886; } li > div { flex:1 1 260px; min-width:0; overflow-wrap:anywhere; } img { width:260px; max-width:100%; height:auto; border-radius:8px; display:block; }
+.extra { background:#ff7a1a22; border-left:3px solid #ff7a1a; padding:6px 10px; border-radius:6px; } ul { list-style:none; margin:0; padding:0; } li { display:flex; flex-wrap:wrap; gap:14px; padding:14px 0; border-top:1px solid #8886; } li > div { flex:1 1 260px; min-width:0; overflow-wrap:anywhere; } img { width:260px; max-width:100%; height:auto; border-radius:8px; display:block; }
 .yt a { display:inline-block; padding:6px 0; } .b { display:flex; flex-wrap:wrap; gap:10px; margin-top:28px; padding-top:20px; border-top:1px dashed #555; }   /* room between "watch" and the buttons, so a thumb never hits Approve by mistake */ form { margin:0; } button, .btn { font:inherit; font-weight:600; padding:10px 16px; border-radius:8px; border:1px solid #888; background:none; color:inherit; cursor:pointer; text-decoration:none; display:inline-block; } .ok { background:#187a3c; border-color:#187a3c; color:#fff; } .bad { background:#b42318; border-color:#b42318; color:#fff; }
 .ask { margin:16px 0; padding:16px; border:2px solid #b42318; border-radius:12px; } .ask h2 { margin-top:0; }
 </style></head><body><h1>Ainevia · makers</h1><nav><a href="/api/review" class="${tab ? "" : "on"}">Inzendingen (${wait.length})</a><a href="/api/review?tab=historie" class="${tab ? "on" : ""}">Historie</a></nav>

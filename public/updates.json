@@ -1,4 +1,5 @@
 [
+ ["upd_261214d", "2026-12-14", "More than one playlist", "Makers can now send in several playlists, one by one, for example one for music videos and one for animation. They all come together on the same maker page.", "/submit/"],
  ["upd_261214c", "2026-12-14", "Makers on Vimeo welcome too", "You can now send in your Vimeo profile, a showcase or one of your Vimeo videos, the same way as YouTube. The videos play right here, without tracking.", "/submit/"],
  ["upd_261214b", "2026-12-14", "The whole site in your language", "About, privacy, the tool guide, all makers and the page to share your work now follow the language you pick too, including every message of the form.", "/tools/"],
  ["upd_261214a", "2026-12-14", "Every page in your language", "Pick a language and the pages about a tool, a craft or a maker, the guides, the questions and the share card for makers now follow it too, not only the menus and the news.", "/kling/"],

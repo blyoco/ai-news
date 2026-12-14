@@ -349,11 +349,13 @@ function makerTools(list) {
 }
 async function channels(list, chans) {
   const mts = makerTools(list);
-  const by = new Map();
-  for (const i of list) if (/^\w[\w.-]{2,59}$/.test(i.handle || "") && (!by.has(i.handle) || ((PL_ID.test(i.pl || "") || VM_SC.test(i.pl || "")) && !by.get(i.handle).pl))) by.set(i.handle, i);
-  const out = [];
-  for (const [handle, i] of [...by].slice(0, CHAN_MAX)) {
-    try {
+  // per maker: the whole channel (an approved row without a playlist), or every playlist Rodney approved (one maker, several playlists: 14 December 2026)
+  const by = new Map(), isPl = (i) => PL_ID.test(i.pl || "") || VM_SC.test(i.pl || "");
+  for (const i of list) if (/^\w[\w.-]{2,59}$/.test(i.handle || "")) (by.get(i.handle) || by.set(i.handle, []).get(i.handle)).push(i);
+  const out = [], have = new Set();
+  for (const [handle, rows] of [...by].slice(0, CHAN_MAX)) {
+    const whole = rows.find((i) => !isPl(i));
+    for (const i of whole ? [whole] : rows.filter((r, n) => rows.findIndex((x) => x.pl === r.pl) === n).slice(0, 8)) try {
       // a playlist: only that list (the maker's AI work), otherwise the whole channel. On Vimeo: a showcase, otherwise the whole profile (its own RSS)
       const vmu = handle.match(VM_HANDLE)?.[1];
       const xml = await get(vmu ? (VM_SC.test(i.pl || "") ? "https://vimeo.com/album/" + i.pl.slice(3) + "/rss" : "https://vimeo.com/" + vmu + "/videos/rss")
@@ -363,9 +365,9 @@ async function channels(list, chans) {
         const crafts = x.crafts.length ? x.crafts : tut ? [] : [i.craft], kind = tut || /^(Tutorials|Tips & prompts)$/.test(x.kind) ? (tut && x.kind !== "Tips & prompts" ? "Tutorials" : x.kind) : "Showcases";
         const mt = mts.get(handle.toLowerCase());
         return { ...x, feed: "Submitted", kind, crafts, cr: true, orig: true, m: makerKey(handle, String(i.author)), learn: undefined, ...(isLearn(kind, crafts) && { learn: true }), ...(mt && { mt }) };
-      }).map(openTopic));
+      }).map(openTopic).filter((x) => !have.has(x.link) && have.add(x.link)));
+      await wait(400);
     } catch {}
-    await wait(400);
   }
   return out;
 }

@@ -837,5 +837,6 @@
  "showIn": "Tampilkan dalam {lang}",
  "sbVimeo": "Di Vimeo? Tempel profil Anda (vimeo.com/NamaAnda) atau salah satu video Anda, dan seluruh profil Anda akan muncul. Hanya beberapa video? Masukkan ke showcase dan tempel tautannya (vimeo.com/showcase/…).",
  "pvVm": "Video <1>Vimeo</1> diputar dengan pengaturan “jangan lacak” dari Vimeo, hanya setelah Anda menekan putar.",
- "privVm": "Video Vimeo diputar dengan pengaturan “jangan lacak” dari Vimeo, hanya setelah Anda menekan putar."
+ "privVm": "Video Vimeo diputar dengan pengaturan “jangan lacak” dari Vimeo, hanya setelah Anda menekan putar.",
+ "sbMore": "Beberapa playlist? Kirim satu per satu. Semuanya tampil bersama di satu halaman kreator Anda."
 }

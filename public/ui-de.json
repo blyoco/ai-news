@@ -849,5 +849,6 @@
  "showIn": "Auf {lang} anzeigen",
  "sbVimeo": "Auf Vimeo? Füge dein Profil (vimeo.com/DeinName) oder eines deiner Videos ein, dann erscheint dein ganzes Profil. Nur einige Videos? Lege sie in ein Showcase und füge dessen Link ein (vimeo.com/showcase/…).",
  "pvVm": "<1>Vimeo</1>-Videos laufen mit Vimeos Einstellung „nicht verfolgen“, erst nachdem du auf Abspielen drückst.",
- "privVm": "Vimeo-Videos laufen mit Vimeos Einstellung „nicht verfolgen“, erst nachdem du auf Abspielen drückst."
+ "privVm": "Vimeo-Videos laufen mit Vimeos Einstellung „nicht verfolgen“, erst nachdem du auf Abspielen drückst.",
+ "sbMore": "Mehrere Playlists? Sende jede einzeln ein. Sie erscheinen alle zusammen auf deiner einen Macherseite."
 }

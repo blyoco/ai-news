@@ -837,5 +837,6 @@
  "showIn": "用{lang}显示",
  "sbVimeo": "在用 Vimeo？粘贴你的主页（vimeo.com/YourName）或你的某个视频，你的整个主页都会出现。只想放部分视频？把它们放进一个作品集（showcase），然后粘贴它的链接（vimeo.com/showcase/…）。",
  "pvVm": "<1>Vimeo</1> 视频使用 Vimeo 的“不跟踪”设置播放，只有在你点击播放后才会加载。",
- "privVm": "Vimeo 视频使用 Vimeo 的“不跟踪”设置播放，只有在你点击播放后才会加载。"
+ "privVm": "Vimeo 视频使用 Vimeo 的“不跟踪”设置播放，只有在你点击播放后才会加载。",
+ "sbMore": "有多个播放列表？请一个一个分别提交。它们都会汇集在你唯一的创作者页面上。"
 }

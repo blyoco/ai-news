@@ -857,5 +857,6 @@
  "showIn": "Mostrar em {lang}",
  "sbVimeo": "Está no Vimeo? Cole seu perfil (vimeo.com/SeuNome) ou um dos seus vídeos, e todo o seu perfil aparece. Só alguns vídeos? Coloque-os em um showcase e cole o link dele (vimeo.com/showcase/…).",
  "pvVm": "Os vídeos do <1>Vimeo</1> tocam com a opção “não rastrear” do Vimeo, só depois que você aperta play.",
- "privVm": "Os vídeos do Vimeo tocam com a opção “não rastrear” do Vimeo, só depois que você aperta play."
+ "privVm": "Os vídeos do Vimeo tocam com a opção “não rastrear” do Vimeo, só depois que você aperta play.",
+ "sbMore": "Várias playlists? Envie cada uma separadamente. Todas aparecem juntas na sua única página de criador."
 }
