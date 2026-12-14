@@ -838,5 +838,10 @@
  "sbVimeo": "Di Vimeo? Tempel profil Anda (vimeo.com/NamaAnda) atau salah satu video Anda, dan seluruh profil Anda akan muncul. Hanya beberapa video? Masukkan ke showcase dan tempel tautannya (vimeo.com/showcase/…).",
  "pvVm": "Video <1>Vimeo</1> diputar dengan pengaturan “jangan lacak” dari Vimeo, hanya setelah Anda menekan putar.",
  "privVm": "Video Vimeo diputar dengan pengaturan “jangan lacak” dari Vimeo, hanya setelah Anda menekan putar.",
- "sbMore": "Ingin menampilkan bagian berbeda dari kanal Anda? Buat dua playlist atau lebih dan kirim satu per satu. Hanya isi playlist itu yang tampil, semuanya bersama di satu halaman kreator Anda."
+ "sbMore": "Ingin menampilkan bagian berbeda dari kanal Anda? Buat dua playlist atau lebih dan kirim satu per satu. Hanya isi playlist itu yang tampil, semuanya bersama di satu halaman kreator Anda.",
+ "mfMakes": "Membuat",
+ "mfWorks": "{n} karya di Ainevia",
+ "mfNew": "Terbaru",
+ "mkLike": "Kreator serupa",
+ "aboutMk": "<b>Tentang.</b> Ainevia adalah tempat gratis untuk AI kreatif: berita, tutorial, dan karya kreator yang berkarya dengan AI. Tanpa iklan, tanpa pelacakan."
 }

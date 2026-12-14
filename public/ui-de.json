@@ -850,5 +850,10 @@
  "sbVimeo": "Auf Vimeo? Füge dein Profil (vimeo.com/DeinName) oder eines deiner Videos ein, dann erscheint dein ganzes Profil. Nur einige Videos? Lege sie in ein Showcase und füge dessen Link ein (vimeo.com/showcase/…).",
  "pvVm": "<1>Vimeo</1>-Videos laufen mit Vimeos Einstellung „nicht verfolgen“, erst nachdem du auf Abspielen drückst.",
  "privVm": "Vimeo-Videos laufen mit Vimeos Einstellung „nicht verfolgen“, erst nachdem du auf Abspielen drückst.",
- "sbMore": "Du möchtest verschiedene Teile deines Kanals zeigen? Lege zwei oder mehr Playlists an und sende jede einzeln ein. Nur was in diesen Playlists ist, erscheint, alles zusammen auf deiner einen Macherseite."
+ "sbMore": "Du möchtest verschiedene Teile deines Kanals zeigen? Lege zwei oder mehr Playlists an und sende jede einzeln ein. Nur was in diesen Playlists ist, erscheint, alles zusammen auf deiner einen Macherseite.",
+ "mfMakes": "Macht",
+ "mfWorks": "{n} Werke auf Ainevia",
+ "mfNew": "Neuestes",
+ "mkLike": "Ähnliche Macher",
+ "aboutMk": "<b>Über diese Seite.</b> Ainevia ist ein kostenloser Ort für kreative KI: News, Tutorials und die Werke von Machern, die mit KI gestalten. Keine Werbung, kein Tracking."
 }

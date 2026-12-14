@@ -850,5 +850,10 @@
  "sbVimeo": "Vimeo'da mısın? Profilini (vimeo.com/AdınSoyadın) ya da videolarından birini yapıştır, tüm profilin görünsün. Sadece bazı videolar mı? Onları bir showcase'e koy ve bağlantısını yapıştır (vimeo.com/showcase/…).",
  "pvVm": "<1>Vimeo</1> videoları Vimeo'nun “takip etme” ayarıyla, yalnızca oynata bastıktan sonra oynar.",
  "privVm": "Vimeo videoları Vimeo'nun “takip etme” ayarıyla, yalnızca oynata bastıktan sonra oynar.",
- "sbMore": "Kanalının farklı bölümlerini mi göstermek istiyorsun? İki ya da daha fazla oynatma listesi oluştur ve her birini ayrı gönder. Yalnızca bu listelerdekiler görünür, hepsi tek yapımcı sayfanda bir arada."
+ "sbMore": "Kanalının farklı bölümlerini mi göstermek istiyorsun? İki ya da daha fazla oynatma listesi oluştur ve her birini ayrı gönder. Yalnızca bu listelerdekiler görünür, hepsi tek yapımcı sayfanda bir arada.",
+ "mfMakes": "Yapıyor",
+ "mfWorks": "Ainevia'da {n} eser",
+ "mfNew": "En yeni",
+ "mkLike": "Benzer yapımcılar",
+ "aboutMk": "<b>Hakkında.</b> Ainevia, yaratıcı yapay zekâ için ücretsiz bir yer: haberler, eğitimler ve yapay zekâyla üreten yapımcıların işleri. Reklam yok, takip yok."
 }

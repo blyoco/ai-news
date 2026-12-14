@@ -838,5 +838,10 @@
  "sbVimeo": "Bạn dùng Vimeo? Dán hồ sơ (vimeo.com/TenCuaBan) hoặc một video của bạn, toàn bộ hồ sơ sẽ xuất hiện. Chỉ vài video? Cho chúng vào một showcase và dán liên kết của nó (vimeo.com/showcase/…).",
  "pvVm": "Video <1>Vimeo</1> phát với cài đặt “không theo dõi” của Vimeo, chỉ sau khi bạn nhấn phát.",
  "privVm": "Video Vimeo phát với cài đặt “không theo dõi” của Vimeo, chỉ sau khi bạn nhấn phát.",
- "sbMore": "Muốn giới thiệu nhiều phần khác nhau của kênh? Tạo hai danh sách phát trở lên và gửi từng danh sách một. Chỉ những gì có trong các danh sách đó mới xuất hiện, tất cả cùng trên một trang người làm của bạn."
+ "sbMore": "Muốn giới thiệu nhiều phần khác nhau của kênh? Tạo hai danh sách phát trở lên và gửi từng danh sách một. Chỉ những gì có trong các danh sách đó mới xuất hiện, tất cả cùng trên một trang người làm của bạn.",
+ "mfMakes": "Làm",
+ "mfWorks": "{n} tác phẩm trên Ainevia",
+ "mfNew": "Mới nhất",
+ "mkLike": "Người làm tương tự",
+ "aboutMk": "<b>Giới thiệu.</b> Ainevia là nơi miễn phí cho AI sáng tạo: tin tức, hướng dẫn và tác phẩm của những người sáng tạo bằng AI. Không quảng cáo, không theo dõi."
 }

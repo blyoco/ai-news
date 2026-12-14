@@ -858,5 +858,10 @@
  "sbVimeo": "¿Estás en Vimeo? Pega tu perfil (vimeo.com/TuNombre) o uno de tus vídeos, y aparece todo tu perfil. ¿Solo algunos vídeos? Ponlos en un showcase y pega su enlace (vimeo.com/showcase/…).",
  "pvVm": "Los vídeos de <1>Vimeo</1> se reproducen con el ajuste «no rastrear» de Vimeo, solo después de que pulses reproducir.",
  "privVm": "Los vídeos de Vimeo se reproducen con el ajuste «no rastrear» de Vimeo, solo después de que pulses reproducir.",
- "sbMore": "¿Quieres mostrar distintas partes de tu canal? Crea dos o más listas de reproducción y envía cada una por separado. Solo aparece lo que hay en esas listas, todo junto en tu única página de creador."
+ "sbMore": "¿Quieres mostrar distintas partes de tu canal? Crea dos o más listas de reproducción y envía cada una por separado. Solo aparece lo que hay en esas listas, todo junto en tu única página de creador.",
+ "mfMakes": "Hace",
+ "mfWorks": "{n} obras en Ainevia",
+ "mfNew": "Lo más nuevo",
+ "mkLike": "Creadores parecidos",
+ "aboutMk": "<b>Sobre este sitio.</b> Ainevia es un lugar gratuito para la IA creativa: noticias, tutoriales y el trabajo de creadores que crean con IA. Sin anuncios, sin rastreo."
 }

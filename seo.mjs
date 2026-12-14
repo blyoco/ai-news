@@ -194,8 +194,8 @@ ${pic ? `<meta property="og:image" content="${esc(pic)}">
 }
 
 // the latest headlines as plain links (the page script replaces them with the normal cards right away)
-function listBlock(items, loc) {
-  const li = items.filter((i) => okLink(i.link) && i.title).slice(0, LIST_N).map((i) => {
+function listBlock(items, loc, n = LIST_N) {
+  const li = items.filter((i) => okLink(i.link) && i.title).slice(0, n).map((i) => {
     const d = new Date(i.date), iso = isNaN(d) ? "" : d.toISOString();
     return `<li><a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title)}</a> <span>${esc(i.source || "")}${iso ? ` · <time datetime="${iso}">${esc(fmtDate(i.date, loc))}</time>` : ""}</span></li>`;
   }).join("");
@@ -223,6 +223,50 @@ function alsoBlock(p, made) {
 }
 
 // "Made with" on a maker's page: the AI tools the maker ticked on /submit/ (i.mt, see makerTools in server.mjs), each a link to its page
+// ---- maker pages that stand on their own for search engines (14 December 2026, Rodney's wish) ----
+// An archived video (archive.mjs, slim) as a story again, the same way the page does it (archItem in index.html)
+const archItemSeo = (a) => ({ title: a.title, source: String(a.source || ""), date: a.date, kind: a.kind || "Showcases", crafts: Array.isArray(a.crafts) ? a.crafts : [], tools: Array.isArray(a.tools) ? a.tools : [], topics: Array.isArray(a.topics) ? a.topics : [], text: "", m: a.m, cr: true, orig: true, arch: true,
+  ...(a.id.startsWith("vm:") ? { link: "https://vimeo.com/" + a.id.slice(3), img: /^https:\/\/i\.vimeocdn\.com\//.test(a.img || "") ? a.img : "", vm: true } : { link: "https://www.youtube.com/" + (a.s ? "shorts/" : "watch?v=") + a.id, img: `https://i.ytimg.com/vi/${a.id}/hqdefault.jpg`, yt: true }) });
+// what the site knows about a maker, only from their own work: what they make, with which tools, how much and since when (no free text from anyone)
+const CRAFT_WORD = { "Audio & Music": "music", Video: "videos", Animation: "animation", "3D & VFX": "3D and visual effects", Image: "images", Design: "design" };
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const topBy = (list, n) => { const c = new Map(); for (const x of list) c.set(x, (c.get(x) || 0) + 1); return [...c].sort((a, b) => b[1] - a[1]).slice(0, n).map(([x]) => x); };
+const andList = (l) => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
+function makerFacts(p, made) {
+  const its = p.items; if (!its.length) return;
+  const crafts = topBy(its.flatMap((i) => i.crafts || []).filter((c) => CRAFT_WORD[c]), 3);
+  const tut = its.filter((i) => i.kind === "Tutorials").length * 2 >= its.length;
+  const tools = topBy([...its.flatMap((i) => (Array.isArray(i.mt) ? i.mt : [])), ...its.flatMap((i) => i.tools || [])].filter((t) => made.some((m) => m.group === "tool" && m.name === t)), 3);
+  const first = its.reduce((a, i) => (String(i.date) < a ? String(i.date) : a), String(its[0].date)), d = new Date(first);
+  const since = isNaN(d) ? "" : `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  const what = tut ? "tutorials about AI" + (crafts.length ? " " + andList(crafts.slice(0, 2).map((c) => CRAFT_WORD[c])) : "") : crafts.length ? andList(crafts.map((c) => CRAFT_WORD[c])) : "music and videos";
+  const n = its.length, newest = its[0].title.replace(/\s+/g, " ").trim();
+  p.f = { crafts, tools, n, newest: its[0], since,
+    t: fit(50, `${p.name}: AI ${what}`, `${p.name}: AI ${crafts[0] ? CRAFT_WORD[crafts[0]] : "work"}`, `${p.name}: made with AI`, p.name.slice(0, 50)),
+    desc: fit(DESC_MAX,
+      `${p.name} makes ${what} with AI${tools.length ? ", using " + andList(tools) : ""}. ${n} ${n === 1 ? "work" : "works"} on Ainevia${since ? " since " + since : ""}. Newest: ${newest}`,
+      `${p.name} makes ${what} with AI${tools.length ? ", using " + andList(tools) : ""}. ${n} ${n === 1 ? "work" : "works"} on Ainevia${since ? " since " + since : ""}.`,
+      `${p.name} makes ${what} with AI. ${n} ${n === 1 ? "work" : "works"} on Ainevia.`).slice(0, DESC_MAX) };
+}
+// on the page: what they make (links to the craft pages), how many works, and the newest one
+function factsBlock(p, made) {
+  const f = p.f; if (!f) return "";
+  const craft = (c) => { const x = made.find((m) => m.group === "craft" && m.name === c); return x ? `<a href="/${x.path}/" data-i="n:${esc(c)}">${esc(c)}</a>` : `<span data-i="n:${esc(c)}">${esc(c)}</span>`; };
+  const parts = [f.crafts.length ? `<span data-i="mfMakes">Makes</span> ${f.crafts.map(craft).join(", ")}` : "",
+    `<span${tAttr("mfWorks", { n: f.n })}>${esc(`${f.n} works on Ainevia`)}</span>`,
+    okLink(f.newest.link) ? `<span data-i="mfNew">Newest</span>: <a href="${esc(f.newest.link)}" target="_blank" rel="noopener">${esc(f.newest.title)}</a>` : ""].filter(Boolean);
+  return `<p class="also mkfacts">${parts.join(" · ")}</p>`;
+}
+// "Makers like this": up to 6 other makers who make the same kind of work or use the same tools, so every maker's page is one click from others
+function likeBlock(p) {
+  const others = (p.like || []).slice(0, 6); if (!others.length) return "";
+  return `<p class="also mklike"><span data-i="mkLike">Makers like this</span> ${others.map((o) => `<a href="/${esc(o.path)}">${esc(o.name)}</a>`).join(" · ")}</p>`;
+}
+function linkMakers(made) {
+  const ms = made.filter((p) => p.group === "maker" && p.f);
+  for (const p of ms) p.like = ms.filter((o) => o !== p).map((o) => [o.f.crafts.filter((c) => p.f.crafts.includes(c)).length * 2 + o.f.tools.filter((t) => p.f.tools.includes(t)).length + (o.thin ? -5 : 0), String(o.items[0]?.date || ""), o])
+    .filter(([sc]) => sc > 0).sort((a, b) => b[0] - a[0] || b[1].localeCompare(a[1])).map(([, , o]) => o);
+}
 const madeWith = (p, made) => { const mt = [...new Set(p.items.flatMap((i) => Array.isArray(i.mt) ? i.mt : []))]; return mt.length ? `<p class="also"><span data-i="madeWith">Made with</span> ${mt.map((t) => { const x = made.find((m) => m.group === "tool" && m.name === t); return x ? `<a href="/${x.path}/">${esc(t)}</a>` : esc(t); }).join(" · ")}</p>` : ""; };
 // on /open-source/: the open models and the apps to run them, each a link to its page, and the tool guide
 const openBlock = (made, tools) => { const l = Object.entries(tools).filter(([, v]) => v[3]).map(([n]) => made.find((m) => m.group === "tool" && m.name === n && !m.thin)).filter(Boolean).sort((a, b) => b.items.length - a.items.length).slice(0, 24);
@@ -515,14 +559,22 @@ function inLang(h, ui) {
   return h;
 }
 
-export function buildSeo(html, news, tools, general, guides = [], hl = {}, ui = {}) {
+export function buildSeo(html, news, tools, general, guides = [], hl = {}, ui = {}, archive = []) {
   const items = [...(news.items || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  // a maker's older work from the archive (archive.json: kept a year), so their page shows everything, not only what is in the news now
+  const seenLink = new Set(items.map((i) => i.link));
+  const older = (Array.isArray(archive) ? archive : []).filter((a) => a && a.m && typeof a.title === "string" && /^([\w-]{11}|vm:\d{5,12})$/.test(a.id || "")).map(archItemSeo).filter((i) => !seenLink.has(i.link));
   const nSrc = new Set(items.map((i) => i.source)).size;
   // news in Chinese, Japanese or Korean (ol) is only on the AI Asia page
-  const made = [...candidates(tools, general), ...makerPages(items)].map((c) => ({ ...c, items: items.filter((i) => c.match(i) && (!i.ol || c.name === "Asia")) }));
+  const withOld = [...items, ...older].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const made = [...candidates(tools, general), ...makerPages(withOld)].map((c) => ({ ...c, items: (c.group === "maker" ? withOld : items).filter((i) => c.match(i) && (!i.ol || c.name === "Asia")) }));
+  for (const p of made) if (p.group === "maker") makerFacts(p, made);
+  for (const p of made) p.thin = p.items.length < MIN_ITEMS;
+  linkMakers(made);
   for (const p of made) {
     p.thin = p.items.length < MIN_ITEMS;
     p.title = p.t ? `${p.t} · ${BRAND}` : fit(TITLE_MAX, `${p.h}: latest releases, tutorials and tips · ${BRAND}`, `${p.h}: releases, tutorials and tips · ${BRAND}`, `${p.h}: releases and tutorials · ${BRAND}`, `${p.h} · ${BRAND}`);
+    if (p.f) { p.title = `${p.f.t} · ${BRAND}`; p.desc = p.f.desc; continue; }
     p.desc = fit(DESC_MAX, `${cap(p.about)} Updated every 15 minutes, free, no account needed.`, `${cap(p.about)} Updated every 15 minutes, free.`, `${cap(p.about)} Updated all day.`, cap(p.about));
   }
   const browse = browseBlock(made.filter((p) => !p.thin));
@@ -542,9 +594,11 @@ export function buildSeo(html, news, tools, general, guides = [], hl = {}, ui = 
     let h = between(html, "<!--SEO-->", "<!--/SEO-->", () => "\n" + headBlock(p) + "\n");
     if (p.hl) h = h.replace('<html lang="en">', () => `<html lang="${p.hl.hreflang}">`);
     h = between(h, "<!--INTRO-->", "<!--/INTRO-->", () => p.hl ? `<h1 class="vh">${esc(p.h)}</h1>` : p.path
-      ? `<div id="seoIntro" class="intro">${introText(p, nSrc)}${p.group === "maker" ? madeWith(p, made) + shareCard(p) : p.path === "community" ? makerBlock(made) : p.group === "learn" ? guideBlock(guides) : p.group === "topic" && p.name === "Open source" ? openBlock(made, tools) : ""}${["maker", "community", "learn", "beginners"].includes(p.group) ? "" : alsoBlock(p, made)}</div>`
+      ? `<div id="seoIntro" class="intro">${introText(p, nSrc)}${p.group === "maker" ? factsBlock(p, made) + madeWith(p, made) + likeBlock(p) + shareCard(p) : p.path === "community" ? makerBlock(made) : p.group === "learn" ? guideBlock(guides) : p.group === "topic" && p.name === "Open source" ? openBlock(made, tools) : ""}${["maker", "community", "learn", "beginners"].includes(p.group) ? "" : alsoBlock(p, made)}</div>`
       : html.slice(html.indexOf("<!--INTRO-->") + 12, html.indexOf("<!--/INTRO-->")));   // the home page keeps its welcome (What's new · Make it · Show it, index.html)
-    h = between(h, "<!--LIST-->", "<!--/LIST-->", () => listBlock(p.items, p.hl?.l));
+    h = between(h, "<!--LIST-->", "<!--/LIST-->", () => listBlock(p.items, p.hl?.l, p.group === "maker" ? 120 : LIST_N));
+    // on a maker's page the maker comes first: the long text about the site becomes one line with a link to /about/
+    if (p.group === "maker") h = h.replace(/<p><span data-ih="about">[\s\S]*?<\/p>/, () => `<p><span data-ih="aboutMk"><b>About.</b> Ainevia is a free home for creative AI: news, tutorials and the work of makers who create with AI. No ads, no tracking.</span> <a class="lnk" href="/about/" data-i="bAbout">About Ainevia</a></p>`);
     h = between(h, "<!--BROWSE-->", "<!--/BROWSE-->", () => (p.faq ? faqHtml(p.faq, p.path || "home") : "") + browse);
     // the page's own stories as data (type application/json is never run, so the CSP and the script check do not change)
     h = between(h, "<!--PD-->", "<!--/PD-->", () => {

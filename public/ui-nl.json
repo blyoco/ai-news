@@ -850,5 +850,10 @@
  "sbVimeo": "Op Vimeo? Plak je profiel (vimeo.com/JouwNaam) of een van je video's, dan komt je hele profiel erop. Alleen een paar video's? Zet ze in een showcase en plak die link (vimeo.com/showcase/…).",
  "pvVm": "<1>Vimeo</1>-video's spelen af met de instelling “niet volgen” van Vimeo, pas nadat je op afspelen drukt.",
  "privVm": "Vimeo-video's spelen af met de instelling “niet volgen” van Vimeo, pas nadat je op afspelen drukt.",
- "sbMore": "Wil je verschillende delen van je kanaal laten zien? Maak twee of meer afspeellijsten en stuur ze een voor een in. Alleen wat in die afspeellijsten staat komt op Ainevia, allemaal samen op jouw ene makerpagina."
+ "sbMore": "Wil je verschillende delen van je kanaal laten zien? Maak twee of meer afspeellijsten en stuur ze een voor een in. Alleen wat in die afspeellijsten staat komt op Ainevia, allemaal samen op jouw ene makerpagina.",
+ "mfMakes": "Maakt",
+ "mfWorks": "{n} werken op Ainevia",
+ "mfNew": "Nieuwste",
+ "mkLike": "Makers zoals deze",
+ "aboutMk": "<b>Over deze site.</b> Ainevia is een gratis plek voor creatieve AI: nieuws, tutorials en het werk van makers die met AI maken. Geen advertenties, geen tracking."
 }

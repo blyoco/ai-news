@@ -665,7 +665,7 @@ if (process.argv.includes("--build")) {
     const guides = JSON.parse(fs.readFileSync(path.join(ROOT, "guides.json"), "utf8"));   // gratis officiële uitleg per tool, voor /learn-ai-video/
     // the words of the pages in another language (/ko/, /ja/ ...), so those pages are in that language in the HTML too
     const uiOf = {}; for (const l of ["ja", "ko", "zh-CN", "es", "pt", "de", "fr", "hi"]) uiOf[l] = JSON.parse(fs.readFileSync(path.join(ROOT, "public", `ui-${l}.json`), "utf8"));
-    const seo = buildSeo(html, cache, tools, [...GENERAL], guides, await hlTrans(cache.items), uiOf);
+    const seo = buildSeo(html, cache, tools, [...GENERAL], guides, await hlTrans(cache.items), uiOf, arch.items);
     uiPages = seo.pages.map((p) => p.html);
     for (const p of seo.pages) {
       if (!p.path || p.file) { fs.writeFileSync(path.join(out, p.file || "index.html"), p.html); continue; }
