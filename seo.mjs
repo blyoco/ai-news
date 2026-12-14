@@ -133,6 +133,9 @@ function introText(p, nSrc) {
 const tVars = (v) => v ? ` data-iv="${esc(JSON.stringify(v))}"` : "";
 const tAttr = (k, v) => ` data-i="${esc(k)}"${tVars(v)}`;
 const tSpan = (k, en, v) => `<span${tAttr(k, v)}>${esc(en)}</span>`;
+// text pages (page.js): an element whose English holds links or bold words. In the translation <1>..</1> stands for its first
+// child element, <2>..</2> for the second ... (the link stays the server's, only its words change); <1/> keeps it as it is
+const X = (tag, k, inner, attrs = "", v) => `<${tag}${attrs} data-ix="${esc(k)}"${tVars(v)}>${inner}</${tag}>`;
 // the YouTube code of a video link
 const ytOf = (l) => String(l).match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{11})/)?.[1] || "";
 // the address of a page: /kling/, and /@Name for a maker (the Worker shows dist/maker/<name>/ there)
@@ -281,26 +284,28 @@ const FAQ_PAGES = {
     ["Which AI tools do other makers use?", "Makers on Ainevia tick the tools they used for their work. The tool guide shows how many makers use each tool, and their work is on its page."]]};
 // key: the questions in the visitor's language (fq:<key>:<n> and fa:<key>:<n> in public/ui-*.json; without them the English stays)
 const faqHtml = (list, key) => `<section class="faq"><h2 id="faq" data-i="faqH">Questions</h2>${list.map(([q, a], n) => `<h3${key ? tAttr(`fq:${key}:${n}`) : ""}>${esc(q)}</h3><p${key ? tAttr(`fa:${key}:${n}`) : ""}>${esc(a)}</p>`).join("")}</section>`;
-const ABOUT = `<h1>About Ainevia</h1>
-<p>Ainevia collects AI news in one place, with creative AI first: new video, image, music and 3D models, tutorials, tips and reviews from AI creators, and what AI does to film, music and design. <a href="/all-ai-news/">All AI news</a> shows everything else. It is made for people who want to know what is going on in AI without following hundreds of sites and channels.</p>
-<h2>Why Ainevia</h2>
-<p>AI should be fun. It should make what you can make bigger, not replace you. A filmmaker without a crew, a musician without a studio, someone with an idea and no budget: AI gives them a way in. Ainevia is here to help with that, from your <a href="/beginners/">first steps</a> to the newest models.</p>
-<h2>What makes it different</h2>
-<p>Most AI news sites want your email, your subscription or your attention. Ainevia is free, needs no account and does not track you. Sync works with a code, not a login, so there is nothing about you to sell. Tick off your beginner steps, follow the tools you like, hide what you have read: it all stays yours. And it is in 19 languages, because good AI tools come from everywhere, and so do the people who use them.</p>
-<h2>Who makes it</h2>
-<p>Ainevia is made by <b>Rodney Balai</b> (<a href="https://www.balai.music" target="_blank" rel="noopener">balai.music</a>, <a href="https://www.visualdj.music" target="_blank" rel="noopener">visualdj.music</a>, <a href="https://www.instagram.com/rodney_balai/" target="_blank" rel="noopener">Instagram @rodney_balai</a>). It is free and non-commercial: no ads, no subscriptions, no account.</p>
-<p><b>No ads. No tracking. Free for everyone.</b> Ainevia itself shows no ads and does not follow you around. Videos play in YouTube’s privacy mode.</p>
-<h2>How it works</h2>
-<ul><li>Every 15 minutes the site reads public feeds: AI makers' own blogs and release notes, trade press, newsletters, YouTube channels of AI creators and news searches.</li>
-<li>A program, not an editor, sorts the stories by craft, kind, tool and topic, and groups the same story from several sources. It sometimes gets one wrong.</li>
-<li>You see the headline, a short excerpt and a link. The full story is always at the original source.</li>
-<li>The short summary under Today and the translations are written by AI. They can contain mistakes, so check the original.</li></ul>
-<h2>Publishers and creators</h2>
-<p>All articles, videos, excerpts and images belong to their makers. Do you want your site or channel removed, or is something wrong? Send a message and it will be taken care of. Do you make things with AI yourself? <a href="/submit/">Submit your work</a>.</p>
-<h2>Contact</h2><p>info (at) bassfactor (dot) com</p>${faqHtml(FAQ_ABOUT, "about")}`;
+const ABOUT = `<h1 data-i="abH">About Ainevia</h1>
+${X("p", "abP1", `Ainevia collects AI news in one place, with creative AI first: new video, image, music and 3D models, tutorials, tips and reviews from AI creators, and what AI does to film, music and design. <a href="/all-ai-news/">All AI news</a> shows everything else. It is made for people who want to know what is going on in AI without following hundreds of sites and channels.`)}
+<h2 data-i="abWhyH">Why Ainevia</h2>
+${X("p", "abWhy", `AI should be fun. It should make what you can make bigger, not replace you. A filmmaker without a crew, a musician without a studio, someone with an idea and no budget: AI gives them a way in. Ainevia is here to help with that, from your <a href="/beginners/">first steps</a> to the newest models.`)}
+<h2 data-i="abDiffH">What makes it different</h2>
+<p data-i="abDiff">Most AI news sites want your email, your subscription or your attention. Ainevia is free, needs no account and does not track you. Sync works with a code, not a login, so there is nothing about you to sell. Tick off your beginner steps, follow the tools you like, hide what you have read: it all stays yours. And it is in 19 languages, because good AI tools come from everywhere, and so do the people who use them.</p>
+<h2 data-i="abWhoH">Who makes it</h2>
+${X("p", "abWho", `Ainevia is made by <b>Rodney Balai</b> (<a href="https://www.balai.music" target="_blank" rel="noopener">balai.music</a>, <a href="https://www.visualdj.music" target="_blank" rel="noopener">visualdj.music</a>, <a href="https://www.instagram.com/rodney_balai/" target="_blank" rel="noopener">Instagram @rodney_balai</a>). It is free and non-commercial: no ads, no subscriptions, no account.`)}
+${X("p", "abNoAds", `<b>No ads. No tracking. Free for everyone.</b> Ainevia itself shows no ads and does not follow you around. Videos play in YouTube’s privacy mode.`)}
+<h2 data-i="abHowH">How it works</h2>
+<ul><li data-i="abHow1">Every 15 minutes the site reads public feeds: AI makers' own blogs and release notes, trade press, newsletters, YouTube channels of AI creators and news searches.</li>
+<li data-i="abHow2">A program, not an editor, sorts the stories by craft, kind, tool and topic, and groups the same story from several sources. It sometimes gets one wrong.</li>
+<li data-i="abHow3">You see the headline, a short excerpt and a link. The full story is always at the original source.</li>
+<li data-i="abHow4">The short summary under Today and the translations are written by AI. They can contain mistakes, so check the original.</li></ul>
+<h2 data-i="abPubH">Publishers and creators</h2>
+${X("p", "abPub", `All articles, videos, excerpts and images belong to their makers. Do you want your site or channel removed, or is something wrong? Send a message and it will be taken care of. Do you make things with AI yourself? <a href="/submit/">Submit your work</a>.`)}
+<h2 data-i="bContact">Contact</h2><p>info (at) bassfactor (dot) com</p>${faqHtml(FAQ_ABOUT, "about")}`;
 // /tools/: every tool on the site, by sort, each with its own page (news, tutorials, work of makers) and its official site.
 // tools: public/tools.json ([what it is, official site, sort]); "used with": the other tools named in the same stories
+// the headings are in the visitor's language too ("tc:<sort>" in public/ui-*.json)
 const TOOL_CATS = [["Video", "Video"], ["Images", "Images"], ["All-in-one", "Platforms and canvases"], ["Avatars", "Avatars and lip sync"], ["Editing", "Editing and upscaling"], ["Music", "Music"], ["Voice", "Voice and speech"], ["3D", "3D and worlds"], ["Local", "Run it yourself: open and local AI"], ["Assistants", "Assistants and chat"]];
+const catName = (c, h) => tSpan("tc:" + c, h);
 const TOOLS_PAGE = (items, made, tools, general, now) => {
   const pages = new Map(made.filter((m) => m.group === "tool").map((m) => [m.name, m]));
   const users = {}; for (const i of items) if (i.m && Array.isArray(i.mt)) for (const t of i.mt) (users[t] ||= new Set()).add(i.m.toLowerCase());   // makers who ticked this tool
@@ -313,81 +318,84 @@ const TOOLS_PAGE = (items, made, tools, general, now) => {
       with: Object.keys(w).filter((t) => w[t] > 1).sort((a, b) => w[b] - w[a]).slice(0, 3) };
   });
   const link = (t) => t.m ? href(t.m) : "/";
-  const nums = (t) => [t.users && `used by ${t.users} ${t.users === 1 ? "maker" : "makers"}`, t.tut && `${t.tut} ${t.tut === 1 ? "tutorial" : "tutorials"}`, t.mk && `${t.mk} by makers`, `${t.month} this month`].filter(Boolean).join(" · ");
-  const withL = (t) => t.with.length ? `<span class="tw">Often used with ${t.with.map((w) => { const x = pages.get(w); return x ? `<a href="${href(x)}">${esc(w)}</a>` : esc(w); }).join(", ")}</span>` : "";
-  const off = (t) => t.site ? `<a class="off" href="${esc(t.site)}" rel="noopener nofollow">Official site ↗</a>` : "";
-  const card = (t) => `<li><a class="tpic" href="${link(t)}" tabindex="-1" aria-hidden="true">${t.img ? `<img src="${esc(t.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : `<span class="noimg">${esc(t.name)}</span>`}</a><h3><a href="${link(t)}">${esc(t.name)}</a>${t.open ? ` <span class="opn" title="Open model or app: you can run it on your own computer">Open</span>` : ""}</h3><p>${esc(t.desc)}</p><span class="tn">${nums(t)}</span>${withL(t)}${off(t)}</li>`
+  const nums = (t) => [t.users && tSpan("tlUsers", `used by ${t.users} ${t.users === 1 ? "maker" : "makers"}`, { n: t.users }), t.tut && tSpan("tlTut", `${t.tut} ${t.tut === 1 ? "tutorial" : "tutorials"}`, { n: t.tut }), t.mk && tSpan("tlMk", `${t.mk} by makers`, { n: t.mk }), tSpan("tlMonth", `${t.month} this month`, { n: t.month })].filter(Boolean).join(" · ");
+  const withL = (t) => t.with.length ? `<span class="tw"><span data-i="tlWith">Often used with:</span> ${t.with.map((w) => { const x = pages.get(w); return x ? `<a href="${href(x)}">${esc(w)}</a>` : esc(w); }).join(", ")}</span>` : "";
+  const off = (t) => t.site ? `<a class="off" href="${esc(t.site)}" rel="noopener nofollow" data-i="officialSite">Official site ↗</a>` : "";
+  const card = (t) => `<li><a class="tpic" href="${link(t)}" tabindex="-1" aria-hidden="true">${t.img ? `<img src="${esc(t.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : `<span class="noimg">${esc(t.name)}</span>`}</a><h3><a href="${link(t)}">${esc(t.name)}</a>${t.open ? ` <span class="opn" title="Open model or app: you can run it on your own computer" data-i="tlOpen" data-it="tlOpenT">Open</span>` : ""}</h3><p${tAttr("t:" + t.name)}>${esc(t.desc)}</p><span class="tn">${nums(t)}</span>${withL(t)}${off(t)}</li>`
   const groups = TOOL_CATS.map(([c, h]) => [c, h, info.filter((t) => t.cat === c).sort((a, b) => b.n - a.n)]).filter((g) => g[2].length);
-  return `<div class="tlhead"><h1>AI tools for creators</h1>
-<p class="lead">${info.length} AI tools for video, images, music, voice, avatars and 3D. Every tool has a page of its own with the latest news, free tutorials and work by makers who use it, so you see what a tool can really do. Want to run AI yourself, free and private? See <a href="/open-source/">open source and local AI</a>.</p>
-<nav class="tljump" aria-label="Sorts of tools">${groups.map(([c, h, l]) => `<a href="#${slug(c)}">${esc(h)} <span>${l.length}</span></a>`).join("")}</nav>
+  return `<div class="tlhead"><h1 data-i="tlH">AI tools for creators</h1>
+${X("p", "tlLead", `${info.length} AI tools for video, images, music, voice, avatars and 3D. Every tool has a page of its own with the latest news, free tutorials and work by makers who use it, so you see what a tool can really do. Want to run AI yourself, free and private? See <a href="/open-source/">open source and local AI</a>.`, ` class="lead"`, { n: info.length })}
+<nav class="tljump" aria-label="Sorts of tools" data-ia="tlSorts">${groups.map(([c, h, l]) => `<a href="#${slug(c)}">${catName(c, h)} <span>${l.length}</span></a>`).join("")}</nav>
 </div>
-${groups.map(([c, h, l]) => `<section class="tlg" id="${slug(c)}"><h2>${esc(h)}</h2><ul class="tlB">${l.map(card).join("")}</ul></section>`).join("\n")}
-<p class="tlmore">Missing a tool? <a href="/submit/#contact">Let me know</a>. Make things with AI yourself? <a href="/submit/">Show your work</a>.</p>`;
+${groups.map(([c, h, l]) => `<section class="tlg" id="${slug(c)}"><h2>${catName(c, h)}</h2><ul class="tlB">${l.map(card).join("")}</ul></section>`).join("\n")}
+${X("p", "tlMore", `Missing a tool? <a href="/submit/#contact">Let me know</a>. Make things with AI yourself? <a href="/submit/">Show your work</a>.`, ` class="tlmore"`)}`;
 };
 // /makers/: every maker in the Community, newest work first, each with a picture of their newest video and a link to their own page
 const MAKERS_PAGE = (items, made) => {
   const ps = made.filter((m) => m.group === "maker" && m.items.length).sort((a, b) => String(b.items[0].date).localeCompare(String(a.items[0].date)));
-  const what = (m) => { const c = {}; for (const i of m.items) for (const x of i.crafts || []) c[x] = (c[x] || 0) + 1; return Object.keys(c).sort((a, b) => c[b] - c[a]).slice(0, 2).join(" · ") || "Video"; };
+  const what = (m) => { const c = {}; for (const i of m.items) for (const x of i.crafts || []) c[x] = (c[x] || 0) + 1; const l = Object.keys(c).sort((a, b) => c[b] - c[a]).slice(0, 2); return (l.length ? l : ["Video"]).map((x) => tSpan("n:" + x, x)).join(" · "); };
   const pic = (m) => m.items.find((i) => okLink(i.img))?.img || "";
-  return `<div class="mkhead"><h1>Makers on Ainevia</h1>
-<p class="lead">The people behind the <a href="/community/">Community</a>: ${ps.length} ${ps.length === 1 ? "maker" : "makers"} who make music, films, animations and tutorials with AI. Every maker has a page of their own with all their work, and new videos appear by themselves.</p>
-<p><a class="join" href="/submit/">Make things with AI? Join them</a></p></div>
-<ul class="mk">${ps.map((m) => `<li><a href="${href(m)}">${pic(m) ? `<img src="${esc(pic(m))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : `<span class="noimg"></span>`}<b dir="auto">${esc(m.name)}</b><span>${esc(what(m))} · ${m.items.length} ${m.items.length === 1 ? "video" : "videos"}</span></a></li>`).join("")}</ul>`;
+  return `<div class="mkhead"><h1 data-i="mkPageH">Makers on Ainevia</h1>
+${X("p", "mkLead", `The people behind the <a href="/community/">Community</a>: ${ps.length} ${ps.length === 1 ? "maker" : "makers"} who make music, films, animations and tutorials with AI. Every maker has a page of their own with all their work, and new videos appear by themselves.`, ` class="lead"`, { n: ps.length })}
+<p><a class="join" href="/submit/" data-i="mkJoin">Make things with AI? Join them</a></p></div>
+<ul class="mk">${ps.map((m) => `<li><a href="${href(m)}">${pic(m) ? `<img src="${esc(pic(m))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : `<span class="noimg"></span>`}<b dir="auto">${esc(m.name)}</b><span>${what(m)} · ${tSpan("mkVids", `${m.items.length} ${m.items.length === 1 ? "video" : "videos"}`, { n: m.items.length })}</span></a></li>`).join("")}</ul>`;
 };
 // a row of work from the Community on /submit/: first one of every maker, then the newest
 function sentIn(items) {
   const all = items.filter((i) => i.m && okLink(i.img) && i.title), one = all.filter((i, n) => all.findIndex((x) => x.m === i.m) === n);
   const list = [...new Set([...one, ...all])].slice(0, 6);
-  return list.length < 4 ? "" : `<section class="sent"><h2>From the <a href="/community/">Community</a></h2><ul>${list.map((i) => `<li><a href="/@${esc(i.m)}"><img src="${esc(i.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><b dir="auto">${esc(i.title)}</b><span dir="auto">${esc(String(i.source).replace(/ · YouTube$/, ""))}</span></a></li>`).join("")}</ul></section>\n`;
+  return list.length < 4 ? "" : `<section class="sent">${X("h2", "sbFrom", `From the <a href="/community/">Community</a>`)}<ul>${list.map((i) => `<li><a href="/@${esc(i.m)}"><img src="${esc(i.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><b dir="auto">${esc(i.title)}</b><span dir="auto">${esc(String(i.source).replace(/ · YouTube$/, ""))}</span></a></li>`).join("")}</ul></section>\n`;
 }
 // the AI tools a maker can tick on /submit/ ("Made with"), grouped like the tool guide
-const subTools = (tools) => `<details class="subtools"><summary>Which AI tools do you use? <span>(optional)</span></summary><p class="tip">Tick up to 8. They appear with your work as “Made with”, so people who use the same tools find you.</p>${TOOL_CATS.map(([c, h]) => { const l = Object.entries(tools).filter(([, v]) => (v[2] || "Assistants") === c).map(([n]) => n).sort((a, b) => a.localeCompare(b)); return l.length ? `<fieldset><legend>${esc(h)}</legend>${l.map((n) => `<label><input type="checkbox" name="subTool" value="${esc(n)}"> ${esc(n)}</label>`).join("")}</fieldset>` : ""; }).join("")}</details>`;
-const SUBMIT = (items, tools) => `<div class="subtop"><div><h1>Submit your AI work</h1>
-<p class="lead">Did you make a music video, song, short film or animation with AI, or a tutorial about AI? Paste the link to your YouTube channel (or one of your videos). Once it is approved, your whole channel is added, and your new videos appear by themselves.</p>
-<ul class="ticks"><li>It is free and you need no account. Ainevia shows no ads and does not track anyone, so your work is seen without distraction. Videos play in YouTube’s privacy mode.</li><li>Every channel is checked by hand before it appears in the <a href="/community/">Community</a>.</li><li>You only send your channel once. After that, Ainevia updates itself: every new video you post appears on the site automatically, so there is nothing more you need to do.</li><li>Not all of your channel is AI work, or want to show just one video? Send a playlist with only those videos: then only that list is shown. A playlist points to your videos and does not copy them, so every view still counts on your own video.</li><li>Your channel shows only work made with AI or about AI. A channel that later fills up with other videos is removed for good.</li><li>You get a page of your own to share, with the same name as on YouTube. For example: <a href="/@MaiSequenceMusic">ainevia.com/@MaiSequenceMusic</a></li></ul></div>
-<form id="sub" class="sub"><label for="subLink">Your YouTube channel, playlist or one of your videos</label><input id="subLink" type="text" inputmode="url" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://www.youtube.com/@YourName" required><div id="subPrev" class="subprev" aria-live="polite" hidden></div>
-<div class="two"><div><label for="subCraft">What is it?</label><select id="subCraft" required><option value="">Choose</option><option value="Audio &amp; Music">Song or music</option><option value="Video">Music video or short film</option><option value="Animation">Animation</option><option value="3D &amp; VFX">3D or visual effects</option><option value="Design">Design</option><option value="Image">Images</option><option value="Tutorial">Tutorial about AI</option></select>
-</div><div><label for="subVia">Where did you find us? (optional)</label><select id="subVia"><option value="">Choose</option><option value="search">Google or another search engine</option><option value="youtube">YouTube</option><option value="social">Social media</option><option value="ai">ChatGPT, Claude or another AI</option><option value="site">Another website</option><option value="friend">A friend or another maker</option><option value="other">Somewhere else</option></select></div></div>
+const subTools = (tools) => `<details class="subtools">${X("summary", "sbToolsQ", `Which AI tools do you use? <span>(optional)</span>`)}<p class="tip" data-i="sbToolsTip">Tick up to 8. They appear with your work as “Made with”, so people who use the same tools find you.</p>${TOOL_CATS.map(([c, h]) => { const l = Object.entries(tools).filter(([, v]) => (v[2] || "Assistants") === c).map(([n]) => n).sort((a, b) => a.localeCompare(b)); return l.length ? `<fieldset><legend>${catName(c, h)}</legend>${l.map((n) => `<label><input type="checkbox" name="subTool" value="${esc(n)}"> ${esc(n)}</label>`).join("")}</fieldset>` : ""; }).join("")}</details>`;
+const opt = (v, k, t) => `<option value="${esc(v)}" data-i="${k}">${esc(t)}</option>`;
+const SUBMIT = (items, tools) => `<div class="subtop"><div><h1 data-i="sbH">Submit your AI work</h1>
+<p class="lead" data-i="sbLead">Did you make a music video, song, short film or animation with AI, or a tutorial about AI? Paste the link to your YouTube channel (or one of your videos). Once it is approved, your whole channel is added, and your new videos appear by themselves.</p>
+<ul class="ticks"><li data-i="sbT1">It is free and you need no account. Ainevia shows no ads and does not track anyone, so your work is seen without distraction. Videos play in YouTube’s privacy mode.</li>${X("li", "sbT2", `Every channel is checked by hand before it appears in the <a href="/community/">Community</a>.`)}<li data-i="sbT3">You only send your channel once. After that, Ainevia updates itself: every new video you post appears on the site automatically, so there is nothing more you need to do.</li><li data-i="sbT4">Not all of your channel is AI work, or want to show just one video? Send a playlist with only those videos: then only that list is shown. A playlist points to your videos and does not copy them, so every view still counts on your own video.</li><li data-i="sbT5">Your channel shows only work made with AI or about AI. A channel that later fills up with other videos is removed for good.</li>${X("li", "sbT6", `You get a page of your own to share, with the same name as on YouTube. For example: <a href="/@MaiSequenceMusic">ainevia.com/@MaiSequenceMusic</a>`)}</ul></div>
+<form id="sub" class="sub"><label for="subLink" data-i="sbLinkL">Your YouTube channel, playlist or one of your videos</label><input id="subLink" type="text" inputmode="url" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://www.youtube.com/@YourName" data-ip="sbLinkP" required><div id="subPrev" class="subprev" aria-live="polite" hidden></div>
+<div class="two"><div><label for="subCraft" data-i="sbWhat">What is it?</label><select id="subCraft" required>${opt("", "sbChoose", "Choose")}${opt("Audio & Music", "sbC1", "Song or music")}${opt("Video", "sbC2", "Music video or short film")}${opt("Animation", "sbC3", "Animation")}${opt("3D & VFX", "sbC4", "3D or visual effects")}${opt("Design", "sbC5", "Design")}${opt("Image", "sbC6", "Images")}${opt("Tutorial", "sbC7", "Tutorial about AI")}</select>
+</div><div><label for="subVia" data-i="sbVia">Where did you find us? (optional)</label><select id="subVia">${opt("", "sbChoose", "Choose")}${opt("search", "sbV1", "Google or another search engine")}${opt("youtube", "sbV2", "YouTube")}${opt("social", "sbV3", "Social media")}${opt("ai", "sbV4", "ChatGPT, Claude or another AI")}${opt("site", "sbV5", "Another website")}${opt("friend", "sbV6", "A friend or another maker")}${opt("other", "sbV7", "Somewhere else")}</select></div></div>
 ${subTools(tools)}
-<label class="own"><input id="subOwn" type="checkbox" required> I made this myself, or the maker allows me to submit it</label>
-<button id="subGo">Submit</button><p id="subMsg" role="status"></p><p class="subHelp">Something not working? Let me know: <span class="mail">info (at) bassfactor (dot) com</span></p><noscript><p>This form needs JavaScript. You can also send the link by e-mail, see below.</p></noscript></form></div>
-${sentIn(items)}<div class="cards"><section><h2>What is welcome</h2>
-<ul><li>A channel with your own work, made completely or partly with AI, or your own tutorials about AI.</li>
-<li>Public on YouTube, with playing on other sites (embedding) turned on.</li>
-<li>No work of others without permission, no real people without their consent, no hate, sexual or violent content, and no ads or scams.</li></ul></section>
-<section><h2>What happens next</h2>
-<ul><li>Once your channel is approved, your videos appear in the Community and on a page of your own. New videos come along by themselves, so you never have to send them.</li>
-<li>The site shows the titles, channel name and thumbnails from YouTube, and the videos play from YouTube. Nothing is copied or uploaded, and your rights stay yours.</li>
-<li>Not every channel is placed. The site does not know who sent a link, so you get no message: look in the Community after a few days.</li></ul></section>
-<section><h2 id="report">Report or remove a video</h2>
-<p>Is this your work and do you want it removed, or is something wrong with a video? Send its link and what is wrong by e-mail. It will be looked at as soon as possible.</p>
-<h2 id="contact">Contact</h2><p>Rodney Balai, maker of Ainevia: <span class="mail">info (at) bassfactor (dot) com</span></p></section></div>${faqHtml(FAQ_SUBMIT, "submit")}`;
-const PRIVACY = `<h1>Privacy</h1>
-<p>Short version: no cookies, no tracking, no analytics, no ads and no account. Ainevia is run by Rodney Balai, who is responsible for the data described here. Contact: info (at) bassfactor (dot) com.</p>
-<h2>In your own browser</h2><p>Your view, light or dark choice, language, My feed, favorites, last filters and the videos you rated are stored only in your own browser. Clear the site data in your browser to delete them.</p>
-<h2>On the server, only if you use it</h2>
-<ul><li><b>Sync:</b> your favorite stories, My feed choices, the beginner steps you checked and short codes of the stories you opened (not the links themselves), under your sync code, without name, e-mail or internet address. Anyone with the code can see and change the list. You can delete it in Favorites at any time; a list that is not used for a year is deleted automatically.</li>
-<li><b>Alerts:</b> the address your browser gives for notifications and your My feed choices, until you turn alerts off.</li>
-<li><b>Search online:</b> your search words go to this site's server, which looks them up at Bing News or Google News. They do not see who you are. The results are kept for a few days, without who asked.</li>
-<li><b>Submit your work:</b> the YouTube link, the category you chose, the AI tools you ticked (if any), where you found the site (if you tell us), the date, and the title and channel name that YouTube gives. Not who sent it. The preview while you type sends the link to the server only to look it up at YouTube; nothing of it is kept. Refused videos are deleted after 90 days. Channels removed for breaking the rules are kept, so they cannot be sent in again.</li>
-<li><b>Rate the work:</b> when you tap ✦ Great work (or 👍 Useful under an update), the video (or update) and a scrambled code of your browser (so it counts only once), and the date. Not who you are and not your internet address. Ratings older than three years are deleted.</li>
-<li><b>Translations and summaries:</b> made by Cloudflare's AI from public headlines only. It gets nothing about you.</li></ul>
-<h2>Against misuse</h2><p>To keep the site free and working, the server counts per day how often each internet address searches, translates, syncs, turns on alerts, submits a video or rates one. It uses a scrambled code that is deleted the next day.</p>
-<h2>Other companies</h2>
-<ul><li><b>Cloudflare</b> hosts the site. Like every host, it handles your internet address to send you the page and to stop attacks.</li>
-<li><b>Images</b> are loaded directly from the publishers' websites and YouTube, so they see your internet address.</li>
-<li><b>YouTube</b> videos play in privacy-enhanced mode, only after you press play.</li>
-<li><b>Google Translate</b> opens an article only if you chose a language and click that article.</li></ul>
-<h2>Your rights</h2><p>The data above is used only to make the functions you choose work and to protect the site (legitimate interest). You can ask what is stored about you, or have it corrected or deleted, at the address above; for a synced list your sync code is needed, because the site does not know who you are. You can also complain to your national data protection authority.</p>`;
-const LOST = `<h1>This page does not exist</h1><p>The address may be wrong, or the page has moved. Go to the <a href="/">latest creative AI news</a> or to <a href="/all-ai-news/">all AI news</a>.</p>`;
+<label class="own"><input id="subOwn" type="checkbox" required> <span data-i="sbOwn">I made this myself, or the maker allows me to submit it</span></label>
+<button id="subGo" data-i="sbGo">Submit</button><p id="subMsg" role="status"></p>${X("p", "sbHelp", `Something not working? Let me know: <span class="mail">info (at) bassfactor (dot) com</span>`, ` class="subHelp"`)}<noscript><p>This form needs JavaScript. You can also send the link by e-mail, see below.</p></noscript></form></div>
+${sentIn(items)}<div class="cards"><section><h2 data-i="sbWelH">What is welcome</h2>
+<ul><li data-i="sbW1">A channel with your own work, made completely or partly with AI, or your own tutorials about AI.</li>
+<li data-i="sbW2">Public on YouTube, with playing on other sites (embedding) turned on.</li>
+<li data-i="sbW3">No work of others without permission, no real people without their consent, no hate, sexual or violent content, and no ads or scams.</li></ul></section>
+<section><h2 data-i="sbNextH">What happens next</h2>
+<ul><li data-i="sbN1">Once your channel is approved, your videos appear in the Community and on a page of your own. New videos come along by themselves, so you never have to send them.</li>
+<li data-i="sbN2">The site shows the titles, channel name and thumbnails from YouTube, and the videos play from YouTube. Nothing is copied or uploaded, and your rights stay yours.</li>
+<li data-i="sbN3">Not every channel is placed. The site does not know who sent a link, so you get no message: look in the Community after a few days.</li></ul></section>
+<section><h2 id="report" data-i="sbRepH">Report or remove a video</h2>
+<p data-i="sbRep">Is this your work and do you want it removed, or is something wrong with a video? Send its link and what is wrong by e-mail. It will be looked at as soon as possible.</p>
+<h2 id="contact" data-i="bContact">Contact</h2>${X("p", "sbContact", `Rodney Balai, maker of Ainevia: <span class="mail">info (at) bassfactor (dot) com</span>`)}</section></div>${faqHtml(FAQ_SUBMIT, "submit")}`;
+const PRIVACY = `<h1 data-i="pvH">Privacy</h1>
+${X("p", "pvP", `Short version: no cookies, no tracking, no analytics, no ads and no account. Ainevia is run by Rodney Balai, who is responsible for the data described here. Contact: <span>info (at) bassfactor (dot) com</span>.`)}
+<h2 data-i="pvBrH">In your own browser</h2><p data-i="pvBr">Your view, light or dark choice, language, My feed, favorites, last filters and the videos you rated are stored only in your own browser. Clear the site data in your browser to delete them.</p>
+<h2 data-i="pvSvH">On the server, only if you use it</h2>
+<ul>${X("li", "pvSync", `<b>Sync:</b> your favorite stories, My feed choices, the beginner steps you checked and short codes of the stories you opened (not the links themselves), under your sync code, without name, e-mail or internet address. Anyone with the code can see and change the list. You can delete it in Favorites at any time; a list that is not used for a year is deleted automatically.`)}
+${X("li", "pvAlerts", `<b>Alerts:</b> the address your browser gives for notifications and your My feed choices, until you turn alerts off.`)}
+${X("li", "pvSearch", `<b>Search online:</b> your search words go to this site's server, which looks them up at Bing News or Google News. They do not see who you are. The results are kept for a few days, without who asked.`)}
+${X("li", "pvSubmit", `<b>Submit your work:</b> the YouTube link, the category you chose, the AI tools you ticked (if any), where you found the site (if you tell us), the date, and the title and channel name that YouTube gives. Not who sent it. The preview while you type sends the link to the server only to look it up at YouTube; nothing of it is kept. Refused videos are deleted after 90 days. Channels removed for breaking the rules are kept, so they cannot be sent in again.`)}
+${X("li", "pvRate", `<b>Rate the work:</b> when you tap ✦ Great work (or 👍 Useful under an update), the video (or update) and a scrambled code of your browser (so it counts only once), and the date. Not who you are and not your internet address. Ratings older than three years are deleted.`)}
+${X("li", "pvTr", `<b>Translations and summaries:</b> made by Cloudflare's AI from public headlines only. It gets nothing about you.`)}</ul>
+<h2 data-i="pvMisH">Against misuse</h2><p data-i="pvMis">To keep the site free and working, the server counts per day how often each internet address searches, translates, syncs, turns on alerts, submits a video or rates one. It uses a scrambled code that is deleted the next day.</p>
+<h2 data-i="pvOthH">Other companies</h2>
+<ul>${X("li", "pvCf", `<b>Cloudflare</b> hosts the site. Like every host, it handles your internet address to send you the page and to stop attacks.`)}
+${X("li", "pvImg", `<b>Images</b> are loaded directly from the publishers' websites and YouTube, so they see your internet address.`)}
+${X("li", "pvYt", `<b>YouTube</b> videos play in privacy-enhanced mode, only after you press play.`)}
+${X("li", "pvGt", `<b>Google Translate</b> opens an article only if you chose a language and click that article.`)}</ul>
+<h2 data-i="pvRiH">Your rights</h2><p data-i="pvRi">The data above is used only to make the functions you choose work and to protect the site (legitimate interest). You can ask what is stored about you, or have it corrected or deleted, at the address above; for a synced list your sync code is needed, because the site does not know who you are. You can also complain to your national data protection authority.</p>`;
+const LOST = `<h1 data-i="loH">This page does not exist</h1>${X("p", "loP", `The address may be wrong, or the page has moved. Go to the <a href="/">latest creative AI news</a> or to <a href="/all-ai-news/">all AI news</a>.`)}`;
 function textPage(html, p, body, browse) {
+  // the version of the translations (PAGE_V), so page.js fetches new words only when they changed
+  const v = (() => { try { return JSON.parse(html.match(/const PAGE_V = (".*?");/)?.[1] || '""'); } catch { return ""; } })();
   const theme = (html.match(/<script>try \{ var t[\s\S]*?<\/script>/) || [""])[0];
   // one menu for the whole site: the <header> of the main page and its CSS block (/* MENU */ in index.html), as they are
   const menu = html.match(/<header><div class="wrap">[\s\S]*?<\/header>/)?.[0], menuCss = html.match(/ {2}\/\* MENU:[\s\S]*?\/\* \/MENU \*\//)?.[0];
   if (!menu || !menuCss) throw new Error("seo.mjs: the menu (<header> or /* MENU */ in index.html) was not found");
   return `<!doctype html>
-<html lang="en">
+<html lang="en"${v ? ` data-v="${esc(v)}"` : ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -404,6 +412,7 @@ ${theme}
   h1 { font-size:28px; line-height:1.2; color:var(--text); margin:10px 0; } main h2 { font-size:19px; color:var(--text); margin:24px 0 4px; } p { margin:0 0 10px; } ul { padding-left:20px; } a { color:var(--link); } b { color:var(--text); }
   .faq h3 { font-size:16px; color:var(--text); margin:16px 0 2px; } .faq { break-inside:auto; }
   .lead { font-size:17px; } .ticks { list-style:none; padding:0; margin:0; display:grid; gap:8px; } .ticks li { position:relative; padding-left:28px; overflow-wrap:anywhere; } .ticks li::before { content:""; position:absolute; left:3px; top:.38em; width:6px; height:11px; border:solid #e96b22; border-width:0 2.5px 2.5px 0; transform:rotate(45deg); }
+  [dir=rtl] .ticks li { padding:0 28px 0 0; } [dir=rtl] .ticks li::before { left:auto; right:3px; } [dir=rtl] ul { padding-left:0; padding-right:20px; } [dir=rtl] .ticks { padding:0; }
   .sent h2 { margin-top:8px; } .sent ul { list-style:none; margin:10px 0 0; padding:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; } .sent li a { display:grid; gap:3px; color:var(--mute); text-decoration:none; font-size:14px; line-height:1.35; } .sent img { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:10px; background:var(--line); margin-bottom:5px; } .sent b { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .sent li a:hover b { text-decoration:underline; }
   @media (max-width:999px) { .sent li:nth-child(n+5) { display:none; } }
   .tlhead { max-width:820px; } .tljump { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 6px; } .tljump a { padding:6px 12px; border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--text); text-decoration:none; font-size:14px; font-weight:600; } .tljump a span { color:var(--mute); font-weight:400; } .tljump a:hover { border-color:var(--mute); }
@@ -450,7 +459,7 @@ ${menuCss}
 </style>
 <script src="/page.js"></script>
 </head>
-<body>${menu}<div class="wrap"><main class="${p.cls || "txt"}">${body}</main><footer>${browse}<p class="noads">No ads. No tracking. Free for everyone.</p></footer></div>${p.js ? `<script src="${p.js}" defer></script>` : ""}</body>
+<body>${menu}<div class="wrap"><main class="${p.cls || "txt"}">${body}</main><footer>${browse}<p class="noads" data-i="noAds">No ads. No tracking. Free for everyone.</p></footer></div>${p.js ? `<script src="${p.js}" defer></script>` : ""}</body>
 </html>
 `;
 }
@@ -517,7 +526,7 @@ export function buildSeo(html, news, tools, general, guides = [], hl = {}) {
   const text = [{ path: "about", h: "About Ainevia", title: "About Ainevia: free AI news without ads", desc: "What Ainevia is, who makes it, how the AI news is collected and sorted, and how to get in touch or have a source removed.", body: ABOUT, faq: FAQ_ABOUT },
     { path: "submit", js: "/submit.js", h: "Submit your AI work", title: "Submit your AI video, song or animation · Ainevia", desc: "Show your AI music video, song, short film or animation on Ainevia. Free, no account: paste the YouTube link. Also for contact and removal requests.", cls: "subp", body: SUBMIT(items, tools), faq: FAQ_SUBMIT },
     { path: "makers", h: "Makers on Ainevia", title: "AI makers: music, films and animations made with AI", desc: "Meet the makers of the Ainevia Community: music, music videos, short films, animations and tutorials made with AI. Every maker has a page of their own.", cls: "mkp", body: MAKERS_PAGE(items, made) },
-    { path: "tools", h: "AI tools for creators", title: "AI tools for video, images, music and 3D · Ainevia", desc: "Every AI tool for creators in one place: video, images, music, voice, avatars and 3D. Per tool the latest news, free tutorials and work by real makers.", cls: "tlp", body: TOOLS_PAGE(items, made, tools, general, Date.parse(news.updated) || Date.now()) + faqHtml(FAQ_PAGES.tools), faq: FAQ_PAGES.tools },
+    { path: "tools", h: "AI tools for creators", title: "AI tools for video, images, music and 3D · Ainevia", desc: "Every AI tool for creators in one place: video, images, music, voice, avatars and 3D. Per tool the latest news, free tutorials and work by real makers.", cls: "tlp", body: TOOLS_PAGE(items, made, tools, general, Date.parse(news.updated) || Date.now()) + faqHtml(FAQ_PAGES.tools, "tools"), faq: FAQ_PAGES.tools },
     { path: "privacy", h: "Privacy", title: "Privacy · Ainevia", desc: "Ainevia uses no cookies, no tracking and no analytics. What is stored, where and for how long.", body: PRIVACY },
     { path: "404", file: "404.html", h: "Page not found", title: "Page not found · Ainevia", desc: "This page does not exist.", thin: true, body: LOST }];
   for (const p of text) out.push({ path: p.path, file: p.file, thin: p.thin, text: true, html: textPage(html, p, p.body, browse) });

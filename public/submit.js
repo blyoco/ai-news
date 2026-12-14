@@ -17,6 +17,9 @@
     429: "That was your maximum for now. Please try again tomorrow.", fail: "That did not work. Please try again later.",
     noPrev: "We can't show a preview of your videos right now, but that's no problem: fill in the rest and send it. I check your link after you submit.",
   };
+  // the words in the visitor's language (page.js, public/ui-*.json); without them the English here
+  const t = (k, en, p = {}) => (window.aiT ? window.aiT(k, en, p) : en.replace(/\{(\w+)\}/g, (m, x) => (x in p ? String(p[x]) : m)));
+  const M = (k) => t("sj:" + k, MSG[k] ?? MSG.fail);
   // a preview while you type: which videos will appear on Ainevia (worker.js /api/preview). Titles come from YouTube, so only as plain text.
   const box = $("subPrev"), el = (tag, text, cls) => { const x = document.createElement(tag); if (text) x.textContent = text; if (cls) x.className = cls; return x; };
   let timer = 0, asked = "";
@@ -24,22 +27,22 @@
     const link = $("subLink").value.trim();
     if (link === asked) return; asked = link;
     if (!/youtu|^@?[\w.-]{3,}$/i.test(link)) { box.hidden = true; return; }
-    box.hidden = false; box.replaceChildren(el("p", "Looking it up on YouTube…"));
+    box.hidden = false; box.replaceChildren(el("p", t("sjLook", "Looking it up on YouTube…")));
     let r, j; try { r = await fetch("/api/preview", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ link }) }); j = await r.json().catch(() => ({})); } catch { j = {}; }
     if (link !== $("subLink").value.trim()) return;   // typed on in the meantime
     // only a real problem with the link is shown as a warning; when YouTube does not answer, the preview just stays away (sending still works)
-    if (!j.items) { const bad = ["link", "playlist", "channel", "empty", "video"].includes(j.error); box.replaceChildren(bad ? el("p", MSG[j.error], "warn") : el("p", MSG.noPrev)); return; }
+    if (!j.items) { const bad = ["link", "playlist", "channel", "empty", "video"].includes(j.error); box.replaceChildren(bad ? el("p", M(j.error), "warn") : el("p", M("noPrev"))); return; }
     const parts = [];
-    if (j.state === "ok") parts.push(el("p", MSG.listed, "warn")); else if (j.state === "new") parts.push(el("p", MSG.waiting, "warn")); else if (j.state === "ban") parts.push(el("p", MSG.banned, "warn"));
+    if (j.state === "ok") parts.push(el("p", M("listed"), "warn")); else if (j.state === "new") parts.push(el("p", M("waiting"), "warn")); else if (j.state === "ban") parts.push(el("p", M("banned"), "warn"));
     if (j.kind === "playlist") {   // a playlist: ask what the maker wants, only this list or the whole channel
       const fs = el("fieldset"), choice = (value, text, on) => { const l = el("label"), r = el("input"); r.type = "radio"; r.name = "subWhole"; r.value = value; r.checked = on; l.append(r, el("span", text)); return l; };
-      fs.append(el("legend", "What should appear on Ainevia?"), choice("list", "Only this playlist" + (j.name ? " by " + j.name : "") + ". The rest of my channel stays off Ainevia.", true), choice("all", "My whole channel. Everything on it is my own AI work.", false));
-      parts.push(fs, el("p", "The videos at the top of this playlist:"));
-    } else parts.push(el("p", `Your whole channel${j.name ? ", " + j.name + "," : ""} will appear on Ainevia. Its newest videos:`));
+      fs.append(el("legend", t("sjWhat", "What should appear on Ainevia?")), choice("list", j.name ? t("sjOnlyBy", "Only this playlist by {name}. The rest of my channel stays off Ainevia.", { name: j.name }) : t("sjOnly", "Only this playlist. The rest of my channel stays off Ainevia."), true), choice("all", t("sjAll", "My whole channel. Everything on it is my own AI work."), false));
+      parts.push(fs, el("p", t("sjTop", "The videos at the top of this playlist:")));
+    } else parts.push(el("p", j.name ? t("sjWholeBy", "Your whole channel, {name}, will appear on Ainevia. Its newest videos:", { name: j.name }) : t("sjWhole", "Your whole channel will appear on Ainevia. Its newest videos:")));
     const ul = el("ul");
     for (const i of j.items) { const li = el("li"), img = el("img"); img.src = `https://i.ytimg.com/vi/${i.vid}/mqdefault.jpg`; img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer"; li.append(img, el("span", i.title)); ul.append(li); }
     parts.push(ul);
-    parts.push(el("p", j.kind === "playlist" ? "Tip for a playlist: in the settings of your playlist on YouTube, turn on “Add new videos to top of playlist”. Ainevia shows the 15 videos at the top of the list, so new ones then appear by themselves." : "Not everything on your channel is AI work? Send a playlist with only your AI work instead: then only that list appears.", "tip"));
+    parts.push(el("p", j.kind === "playlist" ? t("sjTipList", "Tip for a playlist: in the settings of your playlist on YouTube, turn on “Add new videos to top of playlist”. Ainevia shows the 15 videos at the top of the list, so new ones then appear by themselves.") : t("sjTipChan", "Not everything on your channel is AI work? Send a playlist with only your AI work instead: then only that list appears."), "tip"));
     box.replaceChildren(...parts);
   };
   $("subLink").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(preview, 900); });
@@ -50,21 +53,21 @@
   $("sub").addEventListener("reset", () => { asked = ""; box.hidden = true; setTimeout(tick); });
   // sent: a window that stands out (Rodney's wish), the page blurred behind it; Close, Esc or a click beside it closes it
   const done = (page) => {
-    const d = el("dialog", "", "subDone"), ck = el("div", "", "ck"), ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path"), b = el("button", "Great"), a = el("a", "See the makers in the Community");
+    const d = el("dialog", "", "subDone"), ck = el("div", "", "ck"), ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path"), b = el("button", t("sjGreat", "Great")), a = el("a", t("sjSee", "See the makers in the Community"));
     svg.setAttribute("viewBox", "0 0 24 24"); p.setAttribute("d", "M5 12.5l4.5 4.5L19 7.5"); svg.append(p); ck.append(svg);
     a.href = "/community/"; b.type = "button";
-    d.append(ck, el("h2", "Thank you!"), el("p", "Your channel is in. I check it by hand, then it goes live."));
+    d.append(ck, el("h2", t("sjThanks", "Thank you!")), el("p", t("sjIn", "Your channel is in. I check it by hand, then it goes live.")));
     // their own page (ainevia.com/@Name, the name comes from YouTube via the Worker): to keep and share from day one, with a copy button
     if (typeof page === "string" && /^[\w][\w.-]{1,59}$/.test(page)) {
-      const url = "ainevia.com/@" + page, box = el("div", "", "pg"), lab = el("span", "Your page on Ainevia", "pl"), row = el("div", "", "pr"), link = el("span", "", "pu"), cp = el("button", "Copy link", "pc");
+      const url = "ainevia.com/@" + page, box = el("div", "", "pg"), lab = el("span", t("sjPage", "Your page on Ainevia"), "pl"), row = el("div", "", "pr"), link = el("span", "", "pu"), cp = el("button", t("sjCopyL", "Copy link"), "pc");
       link.append("ainevia.com/", document.createElement("wbr"), "@" + page);   // a long name breaks before the @, not in the middle
       cp.type = "button";
       cp.addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText("https://" + url); cp.textContent = "Copied ✓"; }
-        catch { const r = document.createRange(); r.selectNodeContents(link); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); cp.textContent = "Select and copy"; }
-        setTimeout(() => { cp.textContent = "Copy link"; }, 2500);
+        try { await navigator.clipboard.writeText("https://" + url); cp.textContent = t("shCopied", "Copied ✓"); }
+        catch { const r = document.createRange(); r.selectNodeContents(link); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); cp.textContent = t("sjSel", "Select and copy"); }
+        setTimeout(() => { cp.textContent = t("sjCopyL", "Copy link"); }, 2500);
       });
-      row.append(link, cp); box.append(lab, row, el("span", "Save it and share it. It goes live after approval. Every new video appears on it by itself.", "pn")); d.append(box);
+      row.append(link, cp); box.append(lab, row, el("span", t("sjSave", "Save it and share it. It goes live after approval. Every new video appears on it by itself."), "pn")); d.append(box);
     }
     d.append(b, a);
     b.addEventListener("click", () => d.close());
@@ -74,13 +77,13 @@
   };
   $("sub").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const go = $("subGo"); go.disabled = true; say("One moment…");
+    const go = $("subGo"); go.disabled = true; say(t("sjWait", "One moment…"));
     try {
       const r = await fetch("/api/submit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ link: $("subLink").value.trim(), craft: $("subCraft").value, via: $("subVia").value, own: $("subOwn").checked, tools: [...document.querySelectorAll("input[name=subTool]:checked")].map((x) => x.value).slice(0, 8), whole: document.querySelector("input[name=subWhole]:checked")?.value === "all" }) });
       const j = await r.json().catch(() => ({}));
-      if (j.result === "ok") { say(""); done(j.page); } else say(MSG[j.result] || MSG[r.status] || MSG[j.error] || MSG.fail);
+      if (j.result === "ok") { say(""); done(j.page); } else say(M(MSG[j.result] ? j.result : MSG[r.status] ? r.status : MSG[j.error] ? j.error : "fail"));
       if (["ok", "known", "listed", "waiting", "banned"].includes(j.result)) $("sub").reset();
-    } catch { say(MSG.fail); }
+    } catch { say(M("fail")); }
     go.disabled = false;
   });
 })();

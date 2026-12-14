@@ -478,8 +478,15 @@ const uiCheck = (pages) => {
   const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
   const need = new Set(Object.keys(en));
   for (const h of pages) {
-    for (const m of h.matchAll(/ data-i[haitp]?="([^"]+)"/g)) need.add(unesc(m[1]));
+    for (const m of h.matchAll(/ data-i[haitpx]?="([^"]+)"/g)) need.add(unesc(m[1]));
     for (const m of h.matchAll(/ data-ik="([^"]+)"/g)) for (const k of Object.values(JSON.parse(unesc(m[1])))) need.add(k);
+  }
+  // the words the scripts of the text pages ask for: aiT("key" in page.js, t("key" and the messages ("sj:" + MSG) in submit.js
+  for (const f of ["page.js", "submit.js"]) {
+    const js = fs.readFileSync(path.join(ROOT, "public", f), "utf8");
+    for (const m of js.matchAll(/\b(?:aiT|t)\("([^"]+)",/g)) need.add(m[1]);
+    const msg = js.match(/const MSG = \{([\s\S]*?)\n {2}\};/)?.[1];
+    if (msg) for (const m of msg.matchAll(/(?:^\s*|,\s*)(\w+):\s*"/gm)) need.add("sj:" + m[1]);
   }
   const bad = [];
   for (const f of fs.readdirSync(path.join(ROOT, "public")).filter((f) => /^ui-[\w-]+\.json$/.test(f)).sort()) {
@@ -633,7 +640,7 @@ if (process.argv.includes("--build")) {
     const tools = JSON.parse(fs.readFileSync(path.join(ROOT, "public", "tools.json"), "utf8"));
     const guides = JSON.parse(fs.readFileSync(path.join(ROOT, "guides.json"), "utf8"));   // gratis officiële uitleg per tool, voor /learn-ai-video/
     const seo = buildSeo(html, cache, tools, [...GENERAL], guides, await hlTrans(cache.items));
-    uiPages = seo.pages.filter((p) => !p.text).map((p) => p.html);   // de tekstpagina's laden de vertalingen (nog) niet
+    uiPages = seo.pages.map((p) => p.html);
     for (const p of seo.pages) {
       if (!p.path || p.file) { fs.writeFileSync(path.join(out, p.file || "index.html"), p.html); continue; }
       const dir = path.join(out, p.dir || p.path); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, "index.html"), p.html);

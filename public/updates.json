@@ -1,4 +1,5 @@
 [
+ ["upd_261214b", "2026-12-14", "The whole site in your language", "About, privacy, the tool guide, all makers and the page to share your work now follow the language you pick too, including every message of the form.", "/tools/"],
  ["upd_261214a", "2026-12-14", "Every page in your language", "Pick a language and the pages about a tool, a craft or a maker, the guides, the questions and the share card for makers now follow it too, not only the menus and the news.", "/kling/"],
  ["upd_261213a", "2026-12-13", "Ainevia in more languages", "The latest in creative AI now has its own page in Spanish, Portuguese, German, French and Hindi, next to Japanese, Korean and Chinese. You can still read the whole site in 18 languages.", "/es/"],
  ["upd_261212a", "2026-12-12", "Trending open models from Hugging Face", "New open models that people are trying right now on Hugging Face show up by themselves under New models: image, video, music and 3D under Creative, the rest under AI News. Only the originals, no copies.", "/open-source/"],
