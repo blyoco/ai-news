@@ -814,5 +814,8 @@
  "sjSel": "请选中并复制",
  "sjSave": "保存并分享它。审核通过后上线。每个新视频都会自动出现在上面。",
  "sjWait": "请稍候…",
- "mkPageH": "Ainevia 上的创作者"
+ "mkPageH": "Ainevia 上的创作者",
+ "langPick": "语言",
+ "suggestPage": "用{lang}查看此页面？",
+ "showIn": "用{lang}显示"
 }

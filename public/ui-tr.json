@@ -826,5 +826,8 @@
  "sjSel": "Seç ve kopyala",
  "sjSave": "Kaydet ve paylaş. Onaydan sonra yayına girer. Her yeni video kendiliğinden orada görünür.",
  "sjWait": "Bir saniye…",
- "mkPageH": "Ainevia'daki üreticiler"
+ "mkPageH": "Ainevia'daki üreticiler",
+ "langPick": "Dil",
+ "suggestPage": "Bu sayfayı {lang} olarak görmek ister misiniz?",
+ "showIn": "{lang} göster"
 }

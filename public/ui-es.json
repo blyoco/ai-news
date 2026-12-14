@@ -834,5 +834,8 @@
  "sjSel": "Selecciona y copia",
  "sjSave": "Guárdala y compártela. Se publica tras la aprobación. Cada vídeo nuevo aparece en ella solo.",
  "sjWait": "Un momento…",
- "mkPageH": "Creadores en Ainevia"
+ "mkPageH": "Creadores en Ainevia",
+ "langPick": "Idioma",
+ "suggestPage": "¿Ver esta página en {lang}?",
+ "showIn": "Ver en {lang}"
 }

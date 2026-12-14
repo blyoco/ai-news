@@ -826,5 +826,8 @@
  "sjSel": "Selecteer en kopieer",
  "sjSave": "Bewaar hem en deel hem. Hij gaat online na goedkeuring. Elke nieuwe video verschijnt er vanzelf op.",
  "sjWait": "Even geduld…",
- "mkPageH": "Makers op Ainevia"
+ "mkPageH": "Makers op Ainevia",
+ "langPick": "Taal",
+ "suggestPage": "Deze pagina in het {lang} bekijken?",
+ "showIn": "In het {lang}"
 }

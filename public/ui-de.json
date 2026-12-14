@@ -826,5 +826,8 @@
  "sjSel": "Markieren und kopieren",
  "sjSave": "Speichere sie und teile sie. Sie geht nach der Freigabe online. Jedes neue Video erscheint dort von selbst.",
  "sjWait": "Einen Moment…",
- "mkPageH": "Creators auf Ainevia"
+ "mkPageH": "Creators auf Ainevia",
+ "langPick": "Sprache",
+ "suggestPage": "Diese Seite auf {lang} ansehen?",
+ "showIn": "Auf {lang} anzeigen"
 }

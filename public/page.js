@@ -73,5 +73,37 @@
       t.addEventListener("click", () => { const v = isDark() ? "light" : "dark"; root.dataset.theme = v; try { localStorage.setItem("theme", v); } catch {} showTheme(t); });
     }
     paint();
+    // the globe: the list of languages. A choice is kept like on the main page (localStorage "lang"), then the page loads again in it
+    const m = $("#langMenu"), lb = $("#langBtn");
+    const menu = (open) => {
+      if (!m || !lb) return;
+      if (open) for (const x of m.querySelectorAll("button")) x.setAttribute("aria-checked", String(x.dataset.lang === lang));
+      m.hidden = !open; lb.setAttribute("aria-expanded", String(open));
+      if (open) m.querySelector('[aria-checked="true"]')?.focus();
+    };
+    const choose = (v) => { try { localStorage.setItem("lang", v); localStorage.setItem("langAsked2", "1"); } catch {} if (v !== lang) location.reload(); };
+    lb?.addEventListener("click", (e) => { e.stopPropagation(); menu(m.hidden); });
+    m?.addEventListener("click", (e) => { const x = e.target.closest("button[data-lang]"); if (x) { menu(false); choose(x.dataset.lang); } });
+    document.addEventListener("click", (e) => { if (m && !m.hidden && !e.target.closest("#langMenu")) menu(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && m && !m.hidden) { menu(false); lb.focus(); } });
+    ask(m);
   });
+  // a visitor whose browser speaks one of our languages and who never chose: asked once, in that language, at the top of the page
+  async function ask(m) {
+    let asked = "", chosen = null; try { asked = localStorage.getItem("langAsked2") || ""; chosen = localStorage.getItem("lang"); } catch { return; }
+    if (lang || asked || chosen !== null || !m) return;
+    const nav = (navigator.language || "").toLowerCase(), code = nav.startsWith("zh") ? (/^zh-(tw|hk|mo|hant)/.test(nav) ? "zh-TW" : "zh-CN") : nav.split("-")[0];
+    const b = code && [...m.querySelectorAll("button[data-lang]")].find((x) => x.dataset.lang === code); if (!b) return;
+    const name = b.textContent;
+    let d = null; try { const r = await fetch(`/ui-${encodeURIComponent(code)}.json?v=${encodeURIComponent(V)}`); d = r.ok ? await r.json() : null; } catch {}
+    if (!d || typeof d !== "object") return;
+    try { localStorage.setItem("langAsked2", "1"); } catch {}
+    const q = typeof d.suggestPage === "string" ? d.suggestPage : "See this page in {lang}?", sh = typeof d.showIn === "string" ? d.showIn : "Show in {lang}";
+    const box = document.createElement("div"), p = document.createElement("p"), bs = document.createElement("span"), y = document.createElement("button"), n = document.createElement("button");
+    box.className = "lask"; box.lang = code; if (code === "ar") box.dir = "rtl";
+    p.textContent = "🌐 " + q.replace("{lang}", name); y.type = n.type = "button"; y.textContent = sh.replace("{lang}", name); n.textContent = "English"; n.lang = "en";
+    y.addEventListener("click", () => { box.remove(); choose(code); }); n.addEventListener("click", () => box.remove());
+    bs.append(y, n); box.append(p, bs);
+    const main = document.querySelector("main"); if (main) main.prepend(box);
+  }
 })();

@@ -850,5 +850,8 @@
  "sjSel": "Zaznacz i skopiuj",
  "sjSave": "Zapisz ją i udostępniaj. Pojawi się po zatwierdzeniu. Każdy nowy film trafi na nią sam.",
  "sjWait": "Chwileczkę…",
- "mkPageH": "Twórcy na Ainevii"
+ "mkPageH": "Twórcy na Ainevii",
+ "langPick": "Język",
+ "suggestPage": "Wyświetlić tę stronę w języku: {lang}?",
+ "showIn": "Pokaż: {lang}"
 }

@@ -814,5 +814,8 @@
  "sjSel": "Pilih dan salin",
  "sjSave": "Simpan dan bagikan. Halaman ini tayang setelah disetujui. Setiap video baru muncul di sana dengan sendirinya.",
  "sjWait": "Sebentar…",
- "mkPageH": "Kreator di Ainevia"
+ "mkPageH": "Kreator di Ainevia",
+ "langPick": "Bahasa",
+ "suggestPage": "Lihat halaman ini dalam {lang}?",
+ "showIn": "Tampilkan dalam {lang}"
 }
