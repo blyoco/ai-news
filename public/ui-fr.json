@@ -91,6 +91,8 @@
  "syncTryLater": "Impossible de joindre le serveur de synchronisation. Réessayez dans un instant.",
  "askConnect": "Connecter cet appareil au code de synchronisation {code} ?\n\nVos favoris et Mon fil seront alors partagés avec toutes les personnes qui ont ce code. Ne le faites qu'avec votre propre code.",
  "firstTip": "Enregistré dans <b>Favoris</b>. Vous les voulez aussi sur votre téléphone ou votre ordinateur ?",
+ "safeTip": "<b>Gardez vos favoris en sécurité.</b> Safari les efface après une semaine sans visite du site. Un code de synchronisation les conserve, sans compte.",
+ "safeGo": "Obtenir un code",
  "syncMyDevices": "Synchroniser mes appareils",
  "syncedSlim": "✓ Synchronisé avec vos autres appareils · code",
  "manage": "Gérer",

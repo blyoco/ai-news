@@ -91,6 +91,8 @@
  "syncTryLater": "Senkronizasyon sunucusuna ulaşılamadı. Lütfen biraz sonra tekrar dene.",
  "askConnect": "Bu cihaz {code} senkronizasyon koduna bağlansın mı?\n\nBu durumda favorilerin ve Akışım, bu koda sahip herkesle paylaşılır. Bunu yalnızca kendi kodunla yap.",
  "firstTip": "<b>Favoriler</b>'e kaydedildi. Telefonunda ya da bilgisayarında da görmek ister misin?",
+ "safeTip": "<b>Favorilerini güvende tut.</b> Safari, siteye bir hafta girmezsen onları siler. Bir eşitleme kodu onları saklar, hesap gerekmez.",
+ "safeGo": "Kod al",
  "syncMyDevices": "Cihazlarımı senkronize et",
  "syncedSlim": "✓ Diğer cihazlarınla senkronize · kod",
  "manage": "Yönet",

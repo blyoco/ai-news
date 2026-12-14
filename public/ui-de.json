@@ -91,6 +91,8 @@
  "syncTryLater": "Der Sync-Server ist nicht erreichbar. Bitte versuch es gleich noch einmal.",
  "askConnect": "Dieses Gerät mit dem Sync-Code {code} verbinden?\n\nDeine Favoriten und Mein Feed werden dann mit allen geteilt, die diesen Code haben. Mach das nur mit deinem eigenen Code.",
  "firstTip": "In <b>Favoriten</b> gespeichert. Willst du sie auch auf deinem Handy oder Computer haben?",
+ "safeTip": "<b>Sichere deine Favoriten.</b> Safari löscht sie, wenn du eine Woche nicht auf der Seite warst. Mit einem Sync-Code bleiben sie erhalten, ohne Konto.",
+ "safeGo": "Code erstellen",
  "syncMyDevices": "Meine Geräte synchronisieren",
  "syncedSlim": "✓ Mit deinen anderen Geräten synchronisiert · Code",
  "manage": "Verwalten",

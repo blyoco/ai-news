@@ -91,6 +91,8 @@
  "syncTryLater": "De syncserver is niet bereikbaar. Probeer het zo nog eens.",
  "askConnect": "Dit apparaat verbinden met synccode {code}?\n\nJe favorieten en Mijn feed worden dan gedeeld met iedereen die deze code heeft. Doe dit alleen met een code van jezelf.",
  "firstTip": "Bewaard in <b>Favorieten</b>. Wil je ze ook op je telefoon of computer?",
+ "safeTip": "<b>Houd je favorieten veilig.</b> Safari wist ze als je een week niet op de site bent geweest. Met een synccode blijven ze bewaard, zonder account.",
+ "safeGo": "Code aanmaken",
  "syncMyDevices": "Synchroniseer mijn apparaten",
  "syncedSlim": "✓ Gesynchroniseerd met je andere apparaten · code",
  "manage": "Beheren",

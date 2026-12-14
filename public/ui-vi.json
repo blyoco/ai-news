@@ -91,6 +91,8 @@
  "syncTryLater": "Không kết nối được máy chủ đồng bộ. Vui lòng thử lại sau giây lát.",
  "askConnect": "Kết nối thiết bị này với mã đồng bộ {code}?\n\nMục yêu thích và Feed của tôi khi đó sẽ được chia sẻ với bất kỳ ai có mã này. Chỉ làm vậy với mã của chính bạn.",
  "firstTip": "Đã lưu vào <b>Yêu thích</b>. Muốn xem chúng trên điện thoại hoặc máy tính nữa không?",
+ "safeTip": "<b>Giữ an toàn mục yêu thích.</b> Safari sẽ xóa chúng nếu bạn không vào trang trong một tuần. Mã đồng bộ giữ lại chúng, không cần tài khoản.",
+ "safeGo": "Lấy mã",
  "syncMyDevices": "Đồng bộ thiết bị",
  "syncedSlim": "✓ Đã đồng bộ với các thiết bị khác · mã",
  "manage": "Quản lý",

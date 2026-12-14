@@ -91,6 +91,8 @@
  "syncTryLater": "Nie udało się połączyć z serwerem synchronizacji. Spróbuj ponownie za chwilę.",
  "askConnect": "Połączyć to urządzenie z kodem synchronizacji {code}?\n\nTwoje ulubione i Mój feed będą wtedy udostępnione każdemu, kto ma ten kod. Rób to tylko z własnym kodem.",
  "firstTip": "Zapisano w <b>Ulubionych</b>. Chcesz mieć je też na telefonie lub komputerze?",
+ "safeTip": "<b>Zabezpiecz swoje ulubione.</b> Safari usuwa je po tygodniu bez wizyty na stronie. Kod synchronizacji je zachowa, bez konta.",
+ "safeGo": "Utwórz kod",
  "syncMyDevices": "Synchronizuj moje urządzenia",
  "syncedSlim": "✓ Zsynchronizowano z innymi urządzeniami · kod",
  "manage": "Zarządzaj",

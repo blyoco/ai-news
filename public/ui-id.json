@@ -91,6 +91,8 @@
  "syncTryLater": "Server sinkronisasi tidak dapat dijangkau. Silakan coba lagi sebentar lagi.",
  "askConnect": "Hubungkan perangkat ini ke kode sinkronisasi {code}?\n\nFavorit dan Feed Saya Anda kemudian akan dibagikan kepada semua orang yang memiliki kode ini. Lakukan ini hanya dengan kode milik Anda sendiri.",
  "firstTip": "Disimpan ke <b>Favorit</b>. Ingin melihatnya juga di ponsel atau komputer Anda?",
+ "safeTip": "<b>Jaga favoritmu tetap aman.</b> Safari menghapusnya jika kamu tidak mengunjungi situs ini selama seminggu. Kode sinkronisasi menyimpannya, tanpa akun.",
+ "safeGo": "Dapatkan kode",
  "syncMyDevices": "Sinkronkan perangkat saya",
  "syncedSlim": "✓ Disinkronkan dengan perangkat Anda yang lain · kode",
  "manage": "Kelola",
