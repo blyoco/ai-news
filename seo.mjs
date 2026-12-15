@@ -461,7 +461,14 @@ const SOON = `<div class="sw">
 <section><h2 data-i="swHowH">How it goes</h2><ol class="swsteps"><li class="done" data-i="swS1">You sent in your work</li><li class="now" data-i="swS2">We check it by hand, usually within a day or two</li><li data-i="swS3">Your page goes live here, with your videos and your name</li><li data-i="swS4">New videos come along by themselves</li></ol></section>
 <section><h2 data-i="swBackH">Come back here</h2><p data-i="swBack">Look at this page again in a day or two. When it is live, your videos are here. The bar at the top of Ainevia tells you too.</p></section>
 <section><h2 data-i="swShH">Share it already</h2><p data-i="swSh">Put this address in your YouTube description or your bio. It shows your page as soon as you are approved.</p></section>
-</div></div>
+</div>
+<section class="swlk"><h2 data-i="swLkH">Link to your page: it helps you grow</h2><ul class="ticks"><li data-i="swLk1">Every visitor who clicks your link sees all your work in one place, and can watch it, rate it and find your newest videos.</li><li data-i="swLk2">Links from your channel help search engines find your page, so new people can find you through Ainevia too.</li><li data-i="swLk3">When your page is live, it has a free "Featured on Ainevia" badge for your website. The more makers link, the more people come to see all of you.</li></ul></section>
+</div>
+<h2 class="swexh" data-i="swExH">Get to know Ainevia</h2>
+<div class="swex"><a href="/"><b data-i="community">Community</b><span data-i="swExC">Work by AI makers from all over the world. Watch it and give ✦ Great work to what you like.</span></a>
+<a href="/beginners/"><b data-i="navMake">Make</b><span data-i="swExM">Learn to make video, music and images with AI, step by step, with free tutorials.</span></a>
+<a href="/whats-new/"><b data-i="inNew">What's new</b><span data-i="swExW">New AI tools, models and updates for creators, every day.</span></a>
+<a href="/#my-feed"><b data-i="sMine">My feed</b><span data-i="swExF">Choose what you make and which tools you use, and see only that. Save favorites with ♡.</span></a></div>
 ${X("p", "soMore", `Meanwhile, see what other makers made in the <a href="/">Community</a>, or <a href="/beginners/">learn something new</a>.`, ' class="swmore"')}
 </div>`;
 const LOST = `<h1 data-i="loH">This page does not exist</h1>${X("p", "loP", `The address may be wrong, or the page has moved. Go to the <a href="/whats-new/">latest creative AI news</a> or to <a href="/all-ai-news/">all AI news</a>.`)}`;
@@ -531,6 +538,9 @@ ${theme}
   .swaddr { margin:22px 0 8px; padding:20px; border-radius:20px; background:var(--card); border:1px solid var(--line); } .swl { display:block; font-size:13.5px; font-weight:600; color:var(--mute); } #swU { display:block; font-size:clamp(20px, 3vw, 28px); color:var(--text); margin:2px 0 14px; overflow-wrap:anywhere; }
   .swb { display:flex; flex-wrap:wrap; gap:8px; } .swb button, .swgo { font:inherit; font-weight:600; font-size:15px; padding:11px 18px; border-radius:999px; border:1px solid var(--line); background:var(--raise); color:var(--text); cursor:pointer; text-decoration:none; display:inline-block; }
   .swb button.pri, .swgo { background:#e96b22; border-color:#e96b22; color:#fff; } .swb button.pri:hover, .swgo:hover { background:#d75c16; } .swtip { margin:12px 0 0; font-size:14.5px; color:var(--text); }
+  .swlk { margin:0 0 18px; padding:20px; border-radius:18px; background:#fff4ec; border:1px solid #ffd8bf; } :root[data-theme="dark"] .swlk { background:rgba(233,107,34,.1); border-color:rgba(233,107,34,.3); } .swlk h2 { margin:0 0 10px; font-size:19px; }
+  .swexh { margin:26px 0 10px !important; } .swex { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin:0 0 20px; } .swex a { display:grid; align-content:start; gap:4px; padding:16px; border-radius:16px; background:var(--card); border:1px solid var(--line); text-decoration:none; color:var(--body); font-size:14.5px; line-height:1.45; }
+  .swex a b { font-size:17px; color:var(--text); } .swex a b::after { content:" →"; color:#e96b22; } .swex a:hover { border-color:#e96b22; } @media (max-width:800px) { .swex { grid-template-columns:repeat(2, minmax(0, 1fr)); } } @media (max-width:430px) { .swex { grid-template-columns:1fr; } }
   .swvid { margin:14px 0 0; border-radius:20px; overflow:hidden; background:#000; aspect-ratio:16/9; } .swvid iframe { width:100%; height:100%; border:0; display:block; }
   .swgrid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; margin:14px 0 18px; } .swgrid section { padding:18px; border-radius:18px; background:var(--card); border:1px solid var(--line); } .swgrid h2 { margin:0 0 8px; font-size:18px; } .swgrid p { margin:0; font-size:15px; }
   .swsteps { list-style:none; margin:0; padding:0; display:grid; gap:9px; font-size:15px; } .swsteps li { position:relative; padding-left:28px; line-height:1.4; } .swsteps li::before { content:""; position:absolute; left:0; top:2px; width:16px; height:16px; border-radius:50%; border:2px solid var(--line); box-sizing:border-box; }
