@@ -605,7 +605,6 @@
   .ptx b { font-size:clamp(20px, 1.7vw, 28px); line-height:1.2; letter-spacing:-.01em; } .ptx q { font-size:16.5px; line-height:1.5; color:var(--body); font-style:italic; } .ptx small { font-size:14px; color:var(--mute); font-weight:600; } .pick:hover .ptx small { color:#e96b22; }
   @media (max-width:760px) { .pick { grid-template-columns:1fr; gap:12px; padding:12px; border-radius:18px; } .ppic { margin:22px 26px 24px; } .ptx { padding:0 4px 4px; } .ptx q { font-size:15px; } }
   /* the home page is the Community (15 December 2026, Rodney's choice "C"): the makers on top, then two short rows (learn something new, new this week); the stream itself is on What's new */
-  .hxc #fh, .hxc .filters, .hxc .ftogw, .hxc #info, .hxc #list, .hxc #rel, .hxc #todayBox, .hxc #findBox { display:none !important; }
   .hxs .nm { margin-top:30px; } .hxs .hxw { margin:22px 0 0; font-weight:600; } .hxs .hxw a { color:#e96b22; text-decoration:none; } .hxs .hxw a:hover { text-decoration:underline; } .hxs .nmg { grid-template-columns:repeat(3, minmax(0, 1fr)); }
   .hxn { display:flex; gap:8px; margin:6px 0 2px; } .hxn button { font:inherit; font-size:15px; font-weight:600; padding:8px 16px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; } .hxn button.on { background:var(--ink); color:var(--bg); border-color:var(--ink); }
 </style>
@@ -1560,6 +1559,7 @@ function readHash() {
     else if (KS.includes(s) || s === LEARN || s === BEG || s === WN) f.kind = s; else if (XS.includes(s)) f.tech = s; else if (SY.includes(s)) f.style = s; else if (CS.includes(s)) f.craft = s; else if (TS.includes(s)) f.topic = s; else f.tool = slug(s);   // only letters, digits and dashes: nothing from a link can end up in the page as code
   }
   f.scope = scope || implied(ownPage ? "creative" : homeScope());
+  if (homeView && f.scope === "creative") { f.maker = "*"; when = "0"; }   // the home page shows the whole Community (15 December 2026, Rodney: the theme, the rating and all the work belong on the front page)
   if (ownPage && f.maker && f.maker !== "*") { fanOf = f.maker; try { sessionStorage.setItem("fan", fanOf); } catch {} }   // on a maker's own page: probably a fan
   if (f.kind === BEG && !ownPage && !raw.split(",").some((s) => s in WHEN)) when = "0";   // Beginners: every tutorial ever
   if (f.scope === "creative") f.topic = "";
@@ -1570,7 +1570,7 @@ function writeHash() {
   const w = f.kind === BEG && $("#when").value === "0" ? "" : Object.keys(WHEN).find((k) => WHEN[k] === $("#when").value) || "";   // Beginners opens on any time
   const key = (home, w) => [f.scope === implied(home) ? "" : f.scope, f.kind !== "all" ? f.kind : "", f.style, f.craft, f.topic, f.tool, f.tech, f.maker && (f.maker === "*" ? "community" : "@" + f.maker), w].filter(Boolean).join(",");
   ownPage = !!PAGE && $("#when").value === PAGE_W && key("creative", "") === PAGE;
-  const p = ownPage ? "" : key(homeScope(), w);
+  const k = key(homeScope(), w), p = ownPage || (homeView && (k === "community" || k === "community,any-time")) ? "" : k;   // the home page is the Community, without # in the address
   written = p ? "#" + p : "";
   // on a page per topic the address stays /kling/ while its own filter is on; another filter goes to /#... (the topic page's text then hides)
   history.replaceState(null, "", ownPage ? CANON : PAGE ? "/" + written : written || location.pathname + location.search);
@@ -1796,7 +1796,7 @@ function render() {
   // the bare creative view is the home page (the Community) only for who opened the home page; who came from the menu or a filter gets What's new
   if (!homeView && !HL_PAGE && !ownPage && f.scope === "creative" && f.kind === "all" && !f.craft && !f.tool && !f.topic && !f.maker && !f.tech && !$("#q").value.trim()) { f.kind = WN; writeHash(); }
   const plain = !(ownPage || $("#q").value.trim() || f.kind !== "all" || f.craft || f.tool || f.topic || f.maker || f.tech || f.scope !== "creative");   // the plain home page (AI News is a part of its own now, without the welcome and the spotlight)
-  const hx = plain && homeView && !HL_PAGE;   // the home page: the Community with two short rows
+  const hx = homeView && !HL_PAGE && f.maker === "*" && f.scope === "creative" && f.kind === "all" && !f.craft && !f.tool && !f.topic && !f.tech && !$("#q").value.trim();   // the home page: the Community, with two short rows under New from makers
   document.body.classList.toggle("hxc", hx); paintStrips(hx);
   $("#hello")?.toggleAttribute("hidden", !plain || !!hx); paintSpot(plain && !hx);
   const q = $("#q").value.trim().toLowerCase(), days = +$("#when").value, fav = f.scope === FAV;
