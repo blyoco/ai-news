@@ -604,8 +604,7 @@
   .ptx { display:flex; flex-direction:column; gap:8px; padding-right:12px; } .plab { color:#e96b22; font-weight:700; font-size:15px; }
   .ptx b { font-size:clamp(20px, 1.7vw, 28px); line-height:1.2; letter-spacing:-.01em; } .ptx q { font-size:16.5px; line-height:1.5; color:var(--body); font-style:italic; } .ptx small { font-size:14px; color:var(--mute); font-weight:600; } .pick:hover .ptx small { color:#e96b22; }
   @media (max-width:760px) { .pick { grid-template-columns:1fr; gap:12px; padding:12px; border-radius:18px; } .ppic { margin:22px 26px 24px; } .ptx { padding:0 4px 4px; } .ptx q { font-size:15px; } }
-  /* the home page is the Community (15 December 2026, Rodney's choice "C"): the makers on top, then two short rows (learn something new, new this week); the stream itself is on What's new */
-  .hxs .nm { margin-top:30px; } .hxs .hxw { margin:22px 0 0; font-weight:600; } .hxs .hxw a { color:#e96b22; text-decoration:none; } .hxs .hxw a:hover { text-decoration:underline; } .hxs .nmg { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+  .mklearn { margin-top:34px; }
   .hxn { display:flex; gap:8px; margin:6px 0 2px; } .hxn button { font:inherit; font-size:15px; font-weight:600; padding:8px 16px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; } .hxn button.on { background:var(--ink); color:var(--bg); border-color:var(--ink); }
 </style>
 </head>
@@ -632,7 +631,6 @@
   <section id="comHero" class="begbox" aria-label="Community" data-ia="community" hidden></section>
   <section id="wnHero" class="begbox" aria-label="What's new" data-ia="inNew" hidden></section>
   <section id="newMk" class="nm" aria-label="New from makers" data-ia="nmH" hidden></section>
-  <section id="hxStrips" class="hxs" hidden></section>
   <div id="fh" class="fh"><div class="fht"><h2 id="fhT"></h2><button id="filtersBtn" aria-expanded="false" aria-controls="fpanel"><span data-i="filters">Filters</span><b id="fN" hidden></b></button></div><p id="fhP" hidden></p>
     <nav id="subnav" class="words" aria-label="Make" data-ia="navMake" hidden><a href="/beginners/" data-i="mkStart">Start here</a><a href="/learn-ai-video/" data-i="learnVideo">Learn AI video</a><a href="/tools/" data-i="aiTools">AI tools</a></nav></div>
   <div class="filters">
@@ -1829,7 +1827,6 @@ function render() {
   const wnOn = !$("#q").value.trim() && !f.maker && !f.craft && !f.tool && !f.topic && !f.tech && ((f.scope === "creative" && f.kind === WN) || (f.scope === ALL && f.kind === "all"));
   paintWnHero(wnOn);
   const hx = homeView && !HL_PAGE && f.maker === "*" && f.scope === "creative" && f.kind === "all" && !f.craft && !f.tool && !f.topic && !f.tech && !$("#q").value.trim();   // the home page: the Community, with two short rows under New from makers
-  document.body.classList.toggle("hxc", hx); paintStrips(hx);
   $("#hello")?.toggleAttribute("hidden", !plain || !!hx); paintSpot(plain && !hx);
   const q = $("#q").value.trim().toLowerCase(), days = +$("#when").value, fav = f.scope === FAV;
   const okTime = (i) => !days || (i.date && Date.now() - new Date(i.date) < days * 864e5);
@@ -1903,7 +1900,7 @@ function render() {
       <div class="mkpic">${big ? `<img src="${esc(big)}"${sty && styOf(sty)[4] ? ` class="zr" style="--z:${styOf(sty)[4]}"` : ""} alt="" referrerpolicy="no-referrer">` : ""}<span>${esc(sty ? L("sty_" + sty) : N(CRAFTS.find((x) => slug(x) === c) || ""))}</span></div>
       <div class="mkst" role="group" aria-label="${esc(L("mkWhat"))}">${STYLES.map(([s2, , id, , z]) => `<button class="mks ${s2 === sty ? "on" : ""}" data-begs="${s2}" aria-pressed="${s2 === sty}"><img src="${yt(id, "mqdefault")}"${z ? ` class="zr" style="--z:${z}"` : ""} alt="" loading="lazy" referrerpolicy="no-referrer"><span>${esc(L("sty_" + s2))}</span>${(() => { const n = done.steps.filter((d) => d.startsWith("s-" + s2 + ":")).length; return n ? `<small class="bn">✓ ${n}/5</small>` : ""; })()}</button>`).join("")}</div></div>
       <p class="mkalso"><span>${esc(L("mkElse"))}</span>${CRAFTS.filter((x) => !["video", "animation"].includes(slug(x))).map((x) => `<button class="lnk ${slug(x) === c ? "on" : ""}" data-begc="${slug(x)}">${esc(N(x))}</button>`).join("")}</p>`;
-    const h = `${hero}${pickHTML("make", stepPics.map((i) => i.img))}<h2 id="mksteps" class="mksh">${esc(L("mkSteps", { name: sty ? L("sty_" + sty) : N(CRAFTS.find((x) => slug(x) === c) || "") }))}</h2><ol class="bsteps path">${steps.map((i, n) => { const k = i.link.slice(10), on = done.steps.includes(k), x = BEG_TECH[key]?.[n] || "", r = rows[n]; return `<li class="${on ? "ok" : ""}"><b data-tt="${esc(tk(i))}">${esc(T(i))}</b><span data-tx="${esc(tk(i))}">${esc(X(i))}</span><span class="bbtn"><button class="bchk" data-step="${esc(k)}" aria-pressed="${on}">${on ? "✓ " : ""}${esc(L(on ? "stepDone" : "markDone"))}</button>${x ? `<button class="bst lnk" data-steptech="${x}">${esc(L("stepTuts"))}</button>` : ""}</span>${r.length ? `<div class="brow">${r.map((p) => `<a class="bcard" href="${esc(linkOf(p))}" data-stepplay="${esc(p.link)}" target="_blank" rel="noopener"><span class="bpic"><img src="${esc(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer"><i aria-hidden="true">▶</i></span><span class="bt" data-tt="${esc(tk(p))}">${esc(T(p))}</span><small>${esc(String(p.source || "").replace(/ · (?:YouTube|Vimeo)$/, ""))}</small></a>`).join("")}</div>` : ""}</li>`; }).join("")}</ol>${(() => {
+    const h = `${hero}${pickHTML("make", stepPics.map((i) => i.img))}${learnHTML()}<h2 id="mksteps" class="mksh">${esc(L("mkSteps", { name: sty ? L("sty_" + sty) : N(CRAFTS.find((x) => slug(x) === c) || "") }))}</h2><ol class="bsteps path">${steps.map((i, n) => { const k = i.link.slice(10), on = done.steps.includes(k), x = BEG_TECH[key]?.[n] || "", r = rows[n]; return `<li class="${on ? "ok" : ""}"><b data-tt="${esc(tk(i))}">${esc(T(i))}</b><span data-tx="${esc(tk(i))}">${esc(X(i))}</span><span class="bbtn"><button class="bchk" data-step="${esc(k)}" aria-pressed="${on}">${on ? "✓ " : ""}${esc(L(on ? "stepDone" : "markDone"))}</button>${x ? `<button class="bst lnk" data-steptech="${x}">${esc(L("stepTuts"))}</button>` : ""}</span>${r.length ? `<div class="brow">${r.map((p) => `<a class="bcard" href="${esc(linkOf(p))}" data-stepplay="${esc(p.link)}" target="_blank" rel="noopener"><span class="bpic"><img src="${esc(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer"><i aria-hidden="true">▶</i></span><span class="bt" data-tt="${esc(tk(p))}">${esc(T(p))}</span><small>${esc(String(p.source || "").replace(/ · (?:YouTube|Vimeo)$/, ""))}</small></a>`).join("")}</div>` : ""}</li>`; }).join("")}</ol>${(() => {
       const n = steps.filter((i) => done.steps.includes(i.link.slice(10))).length, next = steps.find((i) => !done.steps.includes(i.link.slice(10)));
       return n ? `<p class="bprog"><b>${esc(L("begProgress", { n, total: steps.length }))}</b> · ${next ? `${esc(L("nextStep"))} <b data-tt="${esc(tk(next))}">${esc(T(next))}</b>` : esc(L("allDone"))}${sync ? "" : `<br><span class="small">${esc(L("begSyncTip"))}</span>`}</p>` : ""; })()}`;
     if (!gloss && !glossWait) { glossWait = true; getJSON("/glossary.json").then((gl) => { if (gl) { gloss = gl; glossItems = Object.entries(gl).map(([w, [, e]]) => ({ link: "gloss:" + w, title: String(e), text: "", source: "" })); render(); } }); }
@@ -2031,24 +2028,22 @@ function comPlay(link) {
 }
 const reset = () => { shown = 48; render(); window.scrollTo(0, 0); };
 // the home page: under the makers two short rows that lead on: something to learn (Make) and what's new
+// "Learn something new" on Make, between Rodney's pick and the steps (15 December 2026, Rodney: everything about making in one place; the home page keeps only the makers)
 let stripList = [];
-function paintStrips(show) {
-  const el = $("#hxStrips"); if (!el) return; el.hidden = !show; if (!show) return;
-  const now = Date.now(), recent = (i) => i.date && now - Date.parse(i.date) < 14 * 864e5, cr = data.items.filter((i) => isCr(i) && !i.ol && recent(i) && !i.m).sort((a, b) => (a.date < b.date ? 1 : -1));
-  // "Learn something new" (15 December 2026, Rodney: "tutorials over Kling en zo", not tech): video tutorials from the Learn AI video channels about a creative tool (Kling, Higgsfield ...), nothing for programmers (ComfyUI, installing, courses), one per channel
+function learnHTML() {
+  const now = Date.now(), cr = data.items.filter((i) => isCr(i) && !i.ol && !i.m && i.date && now - Date.parse(i.date) < 14 * 864e5).sort((a, b) => (a.date < b.date ? 1 : -1));
+  // video tutorials from the Learn AI video channels about a creative tool (Kling, Higgsfield ...), nothing for programmers (ComfyUI, installing, courses), one per channel
   const tech = /comfy ?ui|install|lecture|full course|python|github|\bapi\b|lora|node|workflow json|terminal|claude code|cursor/i, oneSrc = new Set();
-  const learn = onePerStory(cr.filter((i) => i.learn && isBeg(i) && vidOf(i.link) && !tech.test(i.title) && !toolsOf(i).includes("ComfyUI") && toolsOf(i).some((t) => !GENERAL.includes(t)))).filter((i) => !oneSrc.has(i.source) && oneSrc.add(i.source)).slice(0, 3), news = onePerStory(cr.filter((i) => !NOT_NEW.includes(kindOf(i)))).slice(0, 3);
-  stripList = [...learn, ...news];
+  stripList = onePerStory(cr.filter((i) => i.learn && isBeg(i) && vidOf(i.link) && !tech.test(i.title) && !toolsOf(i).includes("ComfyUI") && toolsOf(i).some((t) => !GENERAL.includes(t)))).filter((i) => !oneSrc.has(i.source) && oneSrc.add(i.source)).slice(0, 6);
+  if (!stripList.length) return "";
   const who = (i) => String(i.source || "").replace(/ · (?:YouTube|Vimeo)$/, "");
-  const card = (i) => `<a class="nmv" href="${esc(linkOf(i))}" target="_blank" rel="noopener" data-hxp="${esc(i.link)}"><span class="nmt"><img src="${esc(i.img || `/covers/${coverOf(i)}.jpg`)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">${playable(i) ? '<i aria-hidden="true">▶</i>' : ""}</span><span class="t" data-tt="${esc(tk(i))}">${esc(T(i))}</span><small><b>${esc(who(i))}</b> · ${ago(i.date)}</small></a>`;
-  const row = (h, href, go, l) => l.length ? `<div class="nm"><div class="nmh"><h2>${esc(h)}</h2><a class="nmall" href="${href}">${esc(go)} →</a></div><div class="nmg">${l.map(card).join("")}</div></div>` : "";
-  el.innerHTML = `<p class="hxw"><a href="/community/">${esc(L("nwWorks"))} →</a></p>` + row(L("nwLearn"), "/beginners/", L("navMake"), learn) + row(L("nwWeek"), "/whats-new/", L("inNew"), news);
-  queueTr();
+  const card = (i) => `<a class="nmv" href="${esc(linkOf(i))}" target="_blank" rel="noopener" data-hxp="${esc(i.link)}"><span class="nmt"><img src="${esc(i.img || `https://i.ytimg.com/vi/${vidOf(i.link)}/mqdefault.jpg`)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><i aria-hidden="true">▶</i></span><span class="t" data-tt="${esc(tk(i))}">${esc(T(i))}</span><small><b>${esc(who(i))}</b> · ${ago(i.date)}</small></a>`;
+  return `<div class="nm mklearn"><div class="nmh"><h2>${esc(L("nwLearn"))}</h2><a class="nmall" href="/learn-ai-video/">${esc(L("learnVideo"))} →</a></div><div class="nmg">${stripList.map(card).join("")}</div></div>`;
 }
-$("#hxStrips")?.addEventListener("click", (e) => {
+$("#begBox")?.addEventListener("click", (e) => {
   const a = e.target.closest("[data-hxp]"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
   const it = stripList.find((i) => i.link === a.dataset.hxp); if (!it || !playable(it)) return;
-  e.preventDefault(); markSeen(it.link); openPlayer(stripList.filter(playable), it.link);
+  e.preventDefault(); e.stopPropagation(); markSeen(it.link); openPlayer(stripList, it.link);
 });
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-play],[data-cluster],[data-pk],[data-fav],[data-addmine],[data-mine],[data-scope],[data-nav],[data-kind],[data-begs],[data-stepplay],[data-pick],[data-begc],[data-tech],[data-step],[data-steptech],#hideSeen,#filtTog,[data-rate],[data-csort],[data-craft],[data-topic],[data-tool],#moreTools,#mineEditBtn,#mineDone,#moreBtn,#clearBtn,[data-wn]");
