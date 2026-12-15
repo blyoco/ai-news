@@ -814,6 +814,80 @@ async function mailNew(env) {
     throw new Error("mail niet verstuurd: " + (e?.code || e?.name || "fout"));   // de melding van Cloudflare zelf kan het adres noemen
   }
 }
+// ---- Wachter op goedgekeurde makers (15 december 2026, Rodneys wens na Cassandra Lewis en Brazinolandia777) ----
+// Elke 15 minuten, met het startsein, kijkt de Worker naar de titels van al het werk van makers op de site (news.json en archive.json).
+// Valt een titel op, dan krijgt Rodney meteen een mailtje (rood en geel allebei: "het is een waarschuwing, dan wil ik het weten"),
+// en bovenaan de goedkeurpagina staat een rood vlak met de maker, de reden en de titels. Er gaat nooit iets vanzelf van de site:
+// weghalen blijft Rodneys klik. "Is in orde" onthoudt de titels die er toen stonden (KV watch:ok), zodat die niet opnieuw melden.
+// Rood: wat zijn naam kan schaden. Geel: wat geen AI-werk lijkt. De lijsten zijn met opzet ruim: liever een keer te veel kijken.
+const WATCH_RED = [
+  [/\b(teens?|teenagers?|teenage|underage|minors?|schoolgirls?|schoolboys?|(?:cute|hot|sexy) (?:boys?|girls?|guys?|kids?)|(?:boys?|girls?|guys?|kids?|children) (?:photos?|pics|slideshow))\b/i, "tieners of kinderen in foto's"],
+  [/\b(sexy|nsfw|18\+|nude|naked|onlyfans|porn\w*|xxx|lingerie|bikini)\b/i, "voor volwassenen"],
+  [/\b(casinos?|gambl\w*|betting|apuestas?|apostas?|slots?|poker|roulette|jackpot|brazino\w*|1xbet|stake\.com)\b/i, "gokken of casino"],
+  [/\b(crypto\w*|bitcoin|forex|trading signals?|get rich|make money fast|airdrop)\b/i, "geld, crypto of beleggen"],
+  [/\b(islam\w*|muslims?|allah|qur'?an|koran|bible|christianity|jesus|church|religions?|god is|atheis\w*|hindu\w*|jews?|jewish)\b/i, "geloof"],
+  [/\b(trump|biden|harris|putin|election|politic\w*|israel|gaza|palestin\w*|hamas|nazis?|hitler|isis|terror\w*|propaganda)\b/i, "politiek of oorlog"],
+  [/\b(hate|racis\w*|kill (?:all|them)|suicide|self[- ]harm|drugs?|cocaine|weed)\b/i, "haat, drugs of geweld"]];
+const WATCH_YEL = [
+  [/\b(official (?:movie |film )?trailer|movie trailer|trailer oficial|bande[- ]annonce|full movie|full episode)\b/i, "trailer of film van iemand anders"],
+  [/\b(slideshow|photos? of|photo dump|compilation)\b/i, "fotoreeks of compilatie"],
+  [/\b(vlogs?|reactions?|react(?:ing)?|unboxing|gameplay|let'?s play|walkthrough|livestream|live stream|stream highlights|podcast|interview)\b/i, "vlog, reactie of gameplay, geen AI-werk"],
+  [/\b(type beat|merch\w*|giveaway|promo code|discount|link in bio|sponsored|ad\b|advertisement)\b/i, "reclame of verkoop"],
+  [/#(?:fails?|prank\w*|comedia|humor|memes?)\b|\b(fails? compilation|pranks?)\b/i, "grappen of fails, geen AI-werk"]];
+const WATCH_DAY = 8;   // hooguit zoveel mailtjes van de wachter per dag
+const watchKey = (m, t) => String(m).toLowerCase() + "\n" + String(t).slice(0, 200);
+// per maker: rood/geel, de redenen en de opvallende titels (nieuwste eerst). ok: Set van watchKey's die Rodney "in orde" vond
+function watchFlags(items, ok = new Set()) {
+  const per = new Map(), seen = new Set();
+  for (const i of items) {
+    if (!i?.m || typeof i.title !== "string" || seen.has(watchKey(i.m, i.title))) continue;
+    seen.add(watchKey(i.m, i.title));
+    const p = per.get(i.m.toLowerCase()) || { m: i.m, name: String(i.source || i.m).replace(/ · (YouTube|Vimeo)$/, ""), n: 0, day: 0, hits: [] };
+    per.set(i.m.toLowerCase(), p); p.n++;
+    if (Date.now() - Date.parse(i.date) < 864e5) p.day++;
+    if (ok.has(watchKey(i.m, i.title))) continue;
+    const red = WATCH_RED.filter(([re]) => re.test(i.title)).map(([, why]) => why), yel = WATCH_YEL.filter(([re]) => re.test(i.title)).map(([, why]) => why);
+    if (red.length || yel.length) p.hits.push({ t: i.title, d: i.date || "", red: !!red.length, why: [...red, ...yel] });
+  }
+  const out = [];
+  for (const p of per.values()) {
+    const why = new Set(p.hits.flatMap((h) => h.why));
+    if (p.day >= 10) why.add(`${p.day} video's in één dag`);
+    if (!why.size) continue;
+    p.hits.sort((a, b) => b.red - a.red || String(b.d).localeCompare(String(a.d)));
+    out.push({ m: p.m, name: p.name, n: p.n, red: p.hits.some((h) => h.red), why: [...why], titles: p.hits.map((h) => h.t), keys: p.hits.map((h) => watchKey(p.m, h.t)) });
+  }
+  return out.sort((a, b) => b.red - a.red || b.titles.length - a.titles.length);
+}
+async function watchItems(env) {
+  const get = (f) => env.ASSETS.fetch(new Request("https://assets.local/" + f)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const [news, arch] = await Promise.all([get("news.json"), get("archive.json")]);
+  return [...(news?.items || []), ...(arch?.items || [])].filter((i) => i && i.m);
+}
+const watchOk = async (env) => new Set(((await env.FAVS.get("watch:ok", { type: "json" })) || []).filter((k) => typeof k === "string"));
+async function watch(env) {
+  if (!env.FAVS || !env.ASSETS) return;
+  const items = await watchItems(env);
+  if (!items.length) return;   // news.json niet te lezen: niets veranderen (de dagelijkse controle meldt dat al)
+  const flags = watchFlags(items, await watchOk(env));
+  await env.FAVS.put("watch:now", JSON.stringify({ at: Date.now(), flags }));
+  // mailen: alleen titels (of een drukke dag) die nog nooit gemeld zijn
+  const sent = new Set((await env.FAVS.get("watch:sent", { type: "json" })) || []), day = new Date().toISOString().slice(0, 10);
+  const fresh = flags.filter((f) => f.keys.some((k) => !sent.has(k)) || f.why.some((w) => /in één dag$/.test(w) && !sent.has(day + "\n" + f.m.toLowerCase())));
+  if (!fresh.length || !env.EMAIL || !env.MAIL_TO) return;
+  const was = (await env.FAVS.get("watch:mail", { type: "json" })) || { day: "", n: 0 }, n = was.day === day ? was.n : 0;
+  if (n >= WATCH_DAY) return;
+  // eerst onthouden, dan sturen (zoals mailNew): nooit elke 15 minuten hetzelfde mailtje
+  for (const f of fresh) { for (const k of f.keys) sent.add(k); sent.add(day + "\n" + f.m.toLowerCase()); }
+  await env.FAVS.put("watch:sent", JSON.stringify([...sent].slice(-3000)));
+  await env.FAVS.put("watch:mail", JSON.stringify({ day, n: n + 1 }));
+  const lines = fresh.map((f) => `${f.red ? "ROOD" : "GEEL"}: ${f.name} (ainevia.com/@${f.m})\nWaarom: ${f.why.join(", ")}\n${f.titles.slice(0, 5).map((t) => "- " + t).join("\n")}${f.titles.length > 5 ? `\n- en nog ${f.titles.length - 5}` : ""}`);
+  await env.EMAIL.send({
+    to: env.MAIL_TO, from: { email: "melding@ainevia.com", name: "Ainevia" },
+    subject: fresh.length === 1 ? `Ainevia: ${fresh[0].name} even nakijken` : `Ainevia: ${fresh.length} makers even nakijken`,
+    text: `Hoi Rodney,\n\nBij ${fresh.length === 1 ? "een goedgekeurde maker" : fresh.length + " goedgekeurde makers"} staat iets dat je misschien niet op de site wilt:\n\n${lines.join("\n\n")}\n\nKijk het na op ${env.SITE}/api/review\nEr is niets vanzelf weggehaald.\n`,
+  }).catch((e) => { throw new Error("mail niet verstuurd: " + (e?.code || e?.name || "fout")); });
+}
 // Daily health check (Rodney's wish, 12 December 2026): once a day at 9:00 Dutch time, with the cron, the site checks its own parts.
 // Something broken: one e-mail to MAIL_TO (the same address as for submissions), at most one a day. All fine: no mail.
 // GET /api/health shows only the outcome of the last check (which parts, ok or not), nothing private.
@@ -1027,9 +1101,20 @@ async function review(request, env, url) {
     const okId = VID.test(id) || VM_VID.test(id);
     if (okId && (st === "ok" || st === "no" || st === "ban")) await store.subSet(id, st);
     if (okId && st === "reset") await store.rateReset(id);
+    // wachter: "Is in orde" onthoudt de titels die nu opvallen bij deze maker, zodat ze niet opnieuw melden (nieuwe titels wel)
+    const wm = q.get("m") || "";
+    if (st === "watchok" && /^[\w.-]{1,100}$/.test(wm) && env.FAVS) {
+      const now = (await env.FAVS.get("watch:now", { type: "json" }))?.flags || [], f = now.find((x) => String(x.m).toLowerCase() === wm.toLowerCase());
+      if (f) {
+        const ok = [...(await watchOk(env)), ...f.keys].slice(-5000);
+        await env.FAVS.put("watch:ok", JSON.stringify([...new Set(ok)]));
+        await env.FAVS.put("watch:now", JSON.stringify({ at: Date.now(), flags: now.filter((x) => x !== f) }));
+      }
+    }
     return new Response(null, { status: 303, headers: { location: "/api/review" + back, "cache-control": "no-store" } });
   }
   if (request.method !== "GET") return new Response(null, { status: 405, headers: head });
+  const watchNow = env.FAVS ? await env.FAVS.get("watch:now", { type: "json" }) : null;
   const trN = await store.trUsed(), { wait, live, no, ban, via } = await store.subList(), rates = await store.rateRecent(), rated = rates.filter((r) => !r.vid.startsWith("upd_")), useful = rates.filter((r) => r.vid.startsWith("upd_"));
   // two tabs: Inzendingen (what waits for you) and Historie (on the site, refused, kept out, ratings). ask: the check before taking a maker away
   const tab = url.searchParams.get("tab") === "historie" ? "historie" : "", ask = live.find((i) => i.vid === url.searchParams.get("ask"));
@@ -1042,7 +1127,13 @@ async function review(request, env, url) {
   const row = (i, buttons) => `<li>${pic(i)}<div><b dir="auto">${esc(i.title)}</b><p dir="auto">${esc(i.author)}${i.handle ? " · ainevia.com/@" + esc(i.handle) : ""}</p><p>${esc(i.craft)} · ingestuurd op ${day(i.at)}${SUB_VIA[i.via] ? " · vond de site via: " + SUB_VIA[i.via] : ""}</p>${i.tools ? `<p>Gemaakt met: ${esc(String(i.tools).split(",").join(", "))}</p>` : ""}${i.pl && i.handle && onSite.has(i.handle.toLowerCase()) && buttons.includes('value="ok"') ? `<p class="extra"><b>Heeft al een pagina</b> (ainevia.com/@${esc(i.handle)}) en wil deze extra ${VM_SC.test(i.pl) ? "showcase" : "afspeellijst"} toevoegen aan hetzelfde account. Goedkeuren zet deze video's op dezelfde makerpagina, er komt geen tweede account.</p>` : ""}${VM_SC.test(i.pl || "") ? `<p><b>Alleen deze showcase op Vimeo</b>, niet het hele profiel: <a href="https://vimeo.com/showcase/${esc(i.pl.slice(3))}" target="_blank" rel="noopener noreferrer">bekijk de showcase ↗</a> (staat er alleen eigen AI-werk in?)</p>` : i.pl ? `<p><b>Alleen deze afspeellijst</b>, niet het hele kanaal: <a href="https://www.youtube.com/playlist?list=${esc(i.pl)}" target="_blank" rel="noopener noreferrer">bekijk de lijst ↗</a> (staat er alleen eigen AI-werk in?)</p>` : ""}<p class="yt"><a href="${esc(vLink(i.vid))}" target="_blank" rel="noopener noreferrer">Bekijk op ${VM_VID.test(i.vid) ? "Vimeo" : "YouTube"} ↗</a>${VM_VID.test(i.vid) && i.handle ? ` · <a href="https://vimeo.com/${esc(i.handle.replace(/^vimeo\./, ""))}" target="_blank" rel="noopener noreferrer">profiel ↗</a>` : ""}</p><div class="b">${buttons}</div></div></li>`;
   const part = (title, list, empty, buttons, intro = "") => `<h2>${title} (${list.length})</h2>${intro ? `<p class="m">${intro}</p>` : ""}${list.length ? `<ul>${list.map((i) => row(i, buttons(i))).join("")}</ul>` : `<p>${empty}</p>`}`;
   const what = (i) => (VM_SC.test(i.pl || "") ? "de showcase van " : i.pl ? "de afspeellijst van " : "") + esc(i.author);
-  const inbox = `<p class="m">Bekijk het kanaal even. Goedkeuren = het hele kanaal (of bij een afspeellijst alleen die lijst) komt binnen ongeveer 20 minuten op de site, bij Community, en nieuwe video's komen er vanzelf bij. Afwijzen = het komt niet op de site; na 90 dagen mag het kanaal het opnieuw proberen.</p>
+  // wachter: makers op de site met titels die opvallen (rood: kan je naam schaden, geel: lijkt geen AI-werk). Weghalen gaat via de gewone "Weet je het zeker?"
+  const flags = watchNow?.flags || [], liveOf = (m) => live.find((i) => String(i.handle || "").toLowerCase() === String(m).toLowerCase());
+  const watchBox = flags.length ? `<section class="watch"><h2>⚠️ Let op: ${flags.length === 1 ? "1 goedgekeurde maker" : flags.length + " goedgekeurde makers"}</h2><p class="m">Laatst gecontroleerd: ${new Date(watchNow.at).toLocaleString("nl-NL", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" })}. Jij beslist: niets gaat vanzelf van de site.</p>${flags.map((f) => {
+    const li = liveOf(f.m);
+    return `<div class="mk"><p><span class="lab ${f.red ? "red" : "yel"}">${f.red ? "Rood" : "Geel"}</span> <b dir="auto">${esc(f.name)}</b> · <a href="https://www.youtube.com/@${esc(f.m)}" target="_blank" rel="noopener noreferrer">@${esc(f.m)}</a></p><p>Waarom: ${esc(f.why.join(", "))}. ${f.n} ${f.n === 1 ? "video" : "video's"} op de site.</p><ul class="tt">${f.titles.slice(0, 5).map((t) => `<li dir="auto">${esc(t)}</li>`).join("")}${f.titles.length > 5 ? `<li>en nog ${f.titles.length - 5}</li>` : ""}</ul><div class="b">${li ? `<a class="btn bad" href="/api/review?tab=historie&amp;ask=${esc(li.vid)}#ask">Weghalen (voor altijd)…</a>` : ""}<form method="post" action="/api/review"><input type="hidden" name="m" value="${esc(f.m)}"><button name="st" value="watchok">Is in orde</button></form></div></div>`;
+  }).join("")}</section>` : "";
+  const inbox = `${watchBox}<p class="m">Bekijk het kanaal even. Goedkeuren = het hele kanaal (of bij een afspeellijst alleen die lijst) komt binnen ongeveer 20 minuten op de site, bij Community, en nieuwe video's komen er vanzelf bij. Afwijzen = het komt niet op de site; na 90 dagen mag het kanaal het opnieuw proberen.</p>
 ${part("Wacht op jou", wait, "Er zijn geen nieuwe inzendingen. Alles is bijgewerkt.", (i) => btn(i, "ok", "Goedkeuren", "ok") + btn(i, "no", "Afwijzen"))}
 ${via.length ? `<h2>Zo vonden makers je site</h2><p>${via.filter((v) => SUB_VIA[v.via]).map((v) => `${SUB_VIA[v.via]} (${v.n})`).join(" · ")}</p>` : ""}`;
   const history = `${ask ? `<section class="ask" id="ask"><h2>Weet je het zeker?</h2><p><b dir="auto">${what(ask)}</b> verdwijnt binnen ongeveer 20 minuten helemaal van Ainevia: uit Community, Showcases en van de eigen pagina${ask.handle ? " ainevia.com/@" + esc(ask.handle) : ""}. Daarna kan deze maker zich niet opnieuw aanmelden. (Vergist? Dan kun je hem onder "Voor altijd geweerd" weer toelaten.)</p><div class="b">${btn(ask, "ban", "Ja, van de site halen", "bad")}<a class="btn" href="/api/review?tab=historie">Nee, laat staan</a></div></section>` : ""}
@@ -1059,7 +1150,9 @@ nav { display:flex; gap:6px; border-bottom:1px solid #8886; margin-bottom:8px; }
 .extra { background:#ff7a1a22; border-left:3px solid #ff7a1a; padding:6px 10px; border-radius:6px; } ul { list-style:none; margin:0; padding:0; } li { display:flex; flex-wrap:wrap; gap:14px; padding:14px 0; border-top:1px solid #8886; } li > div { flex:1 1 260px; min-width:0; overflow-wrap:anywhere; } img { width:260px; max-width:100%; height:auto; border-radius:8px; display:block; }
 .yt a { display:inline-block; padding:6px 0; } .b { display:flex; flex-wrap:wrap; gap:10px; margin-top:28px; padding-top:20px; border-top:1px dashed #555; }   /* room between "watch" and the buttons, so a thumb never hits Approve by mistake */ form { margin:0; } button, .btn { font:inherit; font-weight:600; padding:10px 16px; border-radius:8px; border:1px solid #888; background:none; color:inherit; cursor:pointer; text-decoration:none; display:inline-block; } .ok { background:#187a3c; border-color:#187a3c; color:#fff; } .bad { background:#b42318; border-color:#b42318; color:#fff; }
 .ask { margin:16px 0; padding:16px; border:2px solid #b42318; border-radius:12px; } .ask h2 { margin-top:0; }
-</style></head><body><h1>Ainevia · makers</h1><nav><a href="/api/review" class="${tab ? "" : "on"}">Inzendingen (${wait.length})</a><a href="/api/review?tab=historie" class="${tab ? "on" : ""}">Historie</a></nav>
+.watch { margin:16px 0; padding:16px; border:2px solid #b42318; border-radius:12px; } .watch h2 { margin-top:0; } .watch .mk { display:block; padding:14px 0; border-top:1px solid #8886; } .watch .b { margin-top:10px; padding-top:0; border-top:0; } .tt { list-style:disc; padding-left:20px; margin:6px 0; } .tt li { display:list-item; padding:2px 0; border:0; }
+.lab { display:inline-block; padding:2px 10px; border-radius:999px; font-size:13px; font-weight:700; color:#fff; } .lab.red { background:#b42318; } .lab.yel { background:#a86f00; }
+</style></head><body><h1>Ainevia · makers</h1><nav><a href="/api/review" class="${tab ? "" : "on"}">Inzendingen (${wait.length})${flags.length ? " ⚠️" : ""}</a><a href="/api/review?tab=historie" class="${tab ? "on" : ""}">Historie</a></nav>
 ${tab ? history : inbox}
 <h2>Klaar?</h2><form method="post" action="/api/review"><button name="st" value="out">Uitloggen op al je apparaten</button></form>
 </body></html>`, { headers: head });
@@ -1110,6 +1203,7 @@ export default {
     ctx.waitUntil(alerts(env).catch((e) => console.error("alerts:", e)));
     ctx.waitUntil(indexNow(env).catch((e) => console.error("indexnow:", e)));
     ctx.waitUntil(mailNew(env).catch((e) => console.error("mail:", e)));
+    ctx.waitUntil(watch(env).catch((e) => console.error("watch:", e)));
     ctx.waitUntil(health(env).catch((e) => console.error("health:", e)));
     if (!env.GITHUB_TOKEN) throw new Error("GITHUB_TOKEN ontbreekt (Worker-secret)");
     const r = await fetch(`https://api.github.com/repos/${env.GH_REPO}/actions/workflows/update.yml/dispatches`, {
