@@ -820,15 +820,23 @@ async function mailNew(env) {
 // en bovenaan de goedkeurpagina staat een rood vlak met de maker, de reden en de titels. Er gaat nooit iets vanzelf van de site:
 // weghalen blijft Rodneys klik. "Is in orde" onthoudt de titels die er toen stonden (KV watch:ok), zodat die niet opnieuw melden.
 // Rood: wat zijn naam kan schaden. Geel: wat geen AI-werk lijkt. De lijsten zijn met opzet ruim: liever een keer te veel kijken.
+// Kerst en Pasen (15 december 2026, Rodneys wens): een kerstliedje met "Jesus" of "church" is gewoon feestwerk. Staat zo'n woord in de titel, dan telt de regel "geloof" niet.
+const XMAS = /\b(christmas|xmas|x-mas|carols?|nativity|noel|noël|navidad|natal|weihnacht\w*|kerst\w*|holy night|silent night|advent|bethlehem|easter|pasen|ostern|santa|merry)\b/i;
+// Rood = de maker gaat vanzelf tijdelijk opzij, dus alleen woorden die bijna nooit onschuldig zijn. Twijfelwoorden (ook in gewone liedjestitels:
+// "Sexy", "Poker Face", "Hate Me", "Church Bells", "A Minor") staan bij geel: dan komt er wel een mailtje, maar gaat er niets van de site.
 const WATCH_RED = [
-  [/\b(teens?|teenagers?|teenage|underage|minors?|schoolgirls?|schoolboys?|(?:cute|hot|sexy) (?:boys?|girls?|guys?|kids?)|(?:boys?|girls?|guys?|kids?|children) (?:photos?|pics|slideshow))\b/i, "tieners of kinderen in foto's"],
-  [/\b(sexy|nsfw|18\+|nude|naked|onlyfans|porn\w*|xxx|lingerie|bikini)\b/i, "voor volwassenen"],
-  [/\b(casinos?|gambl\w*|betting|apuestas?|apostas?|slots?|poker|roulette|jackpot|brazino\w*|1xbet|stake\.com)\b/i, "gokken of casino"],
+  [/\b(teens?|teenagers?|teenage|underage|schoolgirls?|schoolboys?|(?:cute|hot|sexy) (?:boys?|girls?|guys?|kids?|teens?)|(?:boys?|girls?|guys?|kids?|children) (?:photos?|pics|slideshow))\b/i, "tieners of kinderen in foto's"],
+  [/\b(nsfw|18\+|nude|naked|onlyfans|porn\w*|xxx|hentai)\b/i, "voor volwassenen"],
+  [/\b(casinos?|gambl\w*|betting|apuestas?|apostas?|roulette|brazino\w*|1xbet|stake\.com|slot machines?|online slots?)\b/i, "gokken of casino"],
   [/\b(crypto\w*|bitcoin|forex|trading signals?|get rich|make money fast|airdrop)\b/i, "geld, crypto of beleggen"],
-  [/\b(islam\w*|muslims?|allah|qur'?an|koran|bible|christianity|jesus|church|religions?|god is|atheis\w*|hindu\w*|jews?|jewish)\b/i, "geloof"],
-  [/\b(trump|biden|harris|putin|election|politic\w*|israel|gaza|palestin\w*|hamas|nazis?|hitler|isis|terror\w*|propaganda)\b/i, "politiek of oorlog"],
-  [/\b(hate|racis\w*|kill (?:all|them)|suicide|self[- ]harm|drugs?|cocaine|weed)\b/i, "haat, drugs of geweld"]];
+  [/\b(islam\w*|muslims?|allah|qur'?an|koran|bible|christianity|jesus|religions?|atheis\w*|hindu\w*|jews?|jewish)\b/i, "geloof", XMAS],
+  [/\b(trump|biden|putin|election|politic\w*|gaza|palestin\w*|hamas|nazis?|hitler|isis|terroris\w*|propaganda)\b/i, "politiek of oorlog"],
+  [/\b(racis\w*|kill (?:all|them)|suicide|self[- ]harm|cocaine)\b/i, "haat, drugs of geweld"]];
 const WATCH_YEL = [
+  [/\b(sexy|lingerie|bikini|twerk\w*)\b/i, "misschien voor volwassenen"],
+  [/\b(poker|jackpot|slots?|bets?)\b/i, "misschien gokken"],
+  [/\b(church|god is|israel|harris)\b/i, "misschien geloof of politiek"],
+  [/\b(hate|drugs?|weed)\b/i, "misschien haat of drugs"],
   [/\b(official (?:movie |film )?trailer|movie trailer|trailer oficial|bande[- ]annonce|full movie|full episode)\b/i, "trailer of film van iemand anders"],
   [/\b(slideshow|photos? of|photo dump|compilation)\b/i, "fotoreeks of compilatie"],
   [/\b(vlogs?|reactions?|react(?:ing)?|unboxing|gameplay|let'?s play|walkthrough|livestream|live stream|stream highlights|podcast|interview)\b/i, "vlog, reactie of gameplay, geen AI-werk"],
@@ -846,7 +854,7 @@ function watchFlags(items, ok = new Set()) {
     per.set(i.m.toLowerCase(), p); p.n++;
     if (Date.now() - Date.parse(i.date) < 864e5) p.day++;
     if (ok.has(watchKey(i.m, i.title))) continue;
-    const red = WATCH_RED.filter(([re]) => re.test(i.title)).map(([, why]) => why), yel = WATCH_YEL.filter(([re]) => re.test(i.title)).map(([, why]) => why);
+    const red = WATCH_RED.filter(([re, , skip]) => re.test(i.title) && !skip?.test(i.title)).map(([, why]) => why), yel = WATCH_YEL.filter(([re]) => re.test(i.title)).map(([, why]) => why);
     if (red.length || yel.length) p.hits.push({ t: i.title, d: i.date || "", red: !!red.length, why: [...red, ...yel] });
   }
   const out = [];
@@ -864,6 +872,10 @@ async function watchItems(env) {
   const [news, arch] = await Promise.all([get("news.json"), get("archive.json")]);
   return [...(news?.items || []), ...(arch?.items || [])].filter((i) => i && i.m);
 }
+// Tijdelijk opzij (15 december 2026, Rodneys wens: "liever gelijk opzij, dan kan ik het terugzetten"): rood bij een goedgekeurde maker zet die maker
+// vanzelf opzij. /api/approved noemt hem dan in "hold" en de bouw laat zijn werk weg uit wat op de site staat (het archief blijft bewaard in cache.json).
+// Alleen Rodney zet terug (dan tellen deze titels voortaan als "in orde") of haalt weg voor altijd. KV watch:hold: { maker (kleine letters): { m, name, at, why, titles, keys } }
+const watchHold = async (env) => (env.FAVS ? (await env.FAVS.get("watch:hold", { type: "json" })) || {} : {});
 const watchOk = async (env) => new Set(((await env.FAVS.get("watch:ok", { type: "json" })) || []).filter((k) => typeof k === "string"));
 // Nieuwe inzendingen (15 december 2026, Rodneys wens: "dan weet je al gelijk dat je op je hoede moet zijn"): de titels van het hele kanaal
 // (of de afspeellijst/showcase) worden met dezelfde regels nagekeken, nog vóór het goedkeuren. Elke inzending één keer; uitkomst in KV watch:sub.
@@ -909,21 +921,24 @@ async function watch(env) {
   if (!items.length && !subNew.length) return;   // news.json niet te lezen: niets veranderen (de dagelijkse controle meldt dat al)
   const flags = watchFlags(items, await watchOk(env));
   await env.FAVS.put("watch:now", JSON.stringify({ at: Date.now(), flags }));
+  const hold = await watchHold(env), held = flags.filter((f) => f.red && !hold[f.m.toLowerCase()]);
+  for (const f of held) hold[f.m.toLowerCase()] = { m: f.m, name: f.name, at: Date.now(), why: f.why, titles: f.titles.slice(0, 8), keys: f.keys.slice(0, 300) };
+  if (held.length) await env.FAVS.put("watch:hold", JSON.stringify(hold));
   // mailen: alleen titels (of een drukke dag) die nog nooit gemeld zijn
   const sent = new Set((await env.FAVS.get("watch:sent", { type: "json" })) || []), day = new Date().toISOString().slice(0, 10);
-  const fresh = [...subNew, ...flags.filter((f) => f.keys.some((k) => !sent.has(k)) || f.why.some((w) => /in één dag$/.test(w) && !sent.has(day + "\n" + f.m.toLowerCase())))];
+  const fresh = [...subNew, ...flags.filter((f) => held.includes(f) || f.keys.some((k) => !sent.has(k)) || f.why.some((w) => /in één dag$/.test(w) && !sent.has(day + "\n" + f.m.toLowerCase())))];
   if (!fresh.length || !env.EMAIL || !env.MAIL_TO) return;
   const was = (await env.FAVS.get("watch:mail", { type: "json" })) || { day: "", n: 0 }, n = was.day === day ? was.n : 0;
-  if (n >= WATCH_DAY) return;
+  if (n >= WATCH_DAY && !held.length) return;   // iemand opzij gezet: dat mailtje gaat altijd
   // eerst onthouden, dan sturen (zoals mailNew): nooit elke 15 minuten hetzelfde mailtje
   for (const f of fresh) { for (const k of f.keys) sent.add(k); sent.add(day + "\n" + f.m.toLowerCase()); }
   await env.FAVS.put("watch:sent", JSON.stringify([...sent].slice(-3000)));
   await env.FAVS.put("watch:mail", JSON.stringify({ day, n: n + 1 }));
-  const lines = fresh.map((f) => `${f.sub ? "NIEUWE INZENDING, " : ""}${f.red ? "ROOD" : "GEEL"}: ${f.name} (${f.sub ? "youtube/vimeo: " : "ainevia.com/"}@${f.m})\nWaarom: ${f.why.join(", ")}\n${f.titles.slice(0, 5).map((t) => "- " + t).join("\n")}${f.titles.length > 5 ? `\n- en nog ${f.titles.length - 5}` : ""}`);
+  const lines = fresh.map((f) => `${f.sub ? "NIEUWE INZENDING, " : ""}${f.red ? "ROOD" : "GEEL"}${held.includes(f) ? ", TIJDELIJK OPZIJ GEZET" : ""}: ${f.name} (${f.sub ? "youtube/vimeo: " : "ainevia.com/"}@${f.m})\nWaarom: ${f.why.join(", ")}\n${f.titles.slice(0, 5).map((t) => "- " + t).join("\n")}${f.titles.length > 5 ? `\n- en nog ${f.titles.length - 5}` : ""}`);
   await env.EMAIL.send({
     to: env.MAIL_TO, from: { email: "melding@ainevia.com", name: "Ainevia" },
     subject: fresh.length === 1 ? `Ainevia: ${fresh[0].name} even nakijken` : `Ainevia: ${fresh.length} makers even nakijken`,
-    text: `Hoi Rodney,\n\nBij ${fresh.length === 1 ? "een maker" : fresh.length + " makers"} (goedgekeurd of net ingestuurd) staat iets dat je misschien niet op de site wilt:\n\n${lines.join("\n\n")}\n\nKijk het na op ${env.SITE}/api/review\nEr is niets vanzelf weggehaald.\n`,
+    text: `Hoi Rodney,\n\nBij ${fresh.length === 1 ? "een maker" : fresh.length + " makers"} (goedgekeurd of net ingestuurd) staat iets dat je misschien niet op de site wilt:\n\n${lines.join("\n\n")}\n\nKijk het na op ${env.SITE}/api/review\n${held.length ? `${held.length === 1 ? "De rode maker staat" : "De rode makers staan"} tijdelijk opzij: binnen ongeveer 20 minuten niet meer op de site. Er is niets weggehaald, terugzetten is één klik.` : "Er is niets vanzelf weggehaald."}\n`,
   }).catch((e) => { throw new Error("mail niet verstuurd: " + (e?.code || e?.name || "fout")); });
 }
 // Daily health check (Rodney's wish, 12 December 2026): once a day at 9:00 Dutch time, with the cron, the site checks its own parts.
@@ -1090,7 +1105,7 @@ async function preview(request, env, url) {
 
 async function approved(request, env) {
   if (request.method !== "GET") return json({ error: "method not allowed" }, 405);
-  return json({ items: await trStore(env).subLive() });
+  return json({ items: await trStore(env).subLive(), hold: Object.keys(await watchHold(env)) });
 }
 
 // Login with GitHub: GitHub says who is there (its own login, with two-step verification), and only the account OWNER_GH gets in.
@@ -1149,6 +1164,16 @@ async function review(request, env, url) {
         await env.FAVS.put("watch:now", JSON.stringify({ at: Date.now(), flags: now.filter((x) => x !== f) }));
       }
     }
+    // "Terugzetten": de maker komt bij de volgende bouw weer op de site, en deze titels tellen voortaan als in orde
+    if (st === "unhold" && /^[\w.-]{1,100}$/.test(wm) && env.FAVS) {
+      const hold = await watchHold(env), h = hold[wm.toLowerCase()];
+      if (h) {
+        await env.FAVS.put("watch:ok", JSON.stringify([...new Set([...(await watchOk(env)), ...(h.keys || [])])].slice(-5000)));
+        delete hold[wm.toLowerCase()]; await env.FAVS.put("watch:hold", JSON.stringify(hold));
+        const now = (await env.FAVS.get("watch:now", { type: "json" })) || { at: Date.now(), flags: [] };
+        await env.FAVS.put("watch:now", JSON.stringify({ at: now.at, flags: (now.flags || []).filter((x) => String(x.m).toLowerCase() !== wm.toLowerCase()) }));
+      }
+    }
     return new Response(null, { status: 303, headers: { location: "/api/review" + back, "cache-control": "no-store" } });
   }
   if (request.method !== "GET") return new Response(null, { status: 405, headers: head });
@@ -1168,12 +1193,20 @@ async function review(request, env, url) {
   const part = (title, list, empty, buttons, intro = "") => `<h2>${title} (${list.length})</h2>${intro ? `<p class="m">${intro}</p>` : ""}${list.length ? `<ul>${list.map((i) => row(i, buttons(i))).join("")}</ul>` : `<p>${empty}</p>`}`;
   const what = (i) => (VM_SC.test(i.pl || "") ? "de showcase van " : i.pl ? "de afspeellijst van " : "") + esc(i.author);
   // wachter: makers op de site met titels die opvallen (rood: kan je naam schaden, geel: lijkt geen AI-werk). Weghalen gaat via de gewone "Weet je het zeker?"
-  const flags = watchNow?.flags || [], liveOf = (m) => live.find((i) => String(i.handle || "").toLowerCase() === String(m).toLowerCase());
-  const watchBox = flags.length ? `<section class="watch"><h2>⚠️ Let op: ${flags.length === 1 ? "1 goedgekeurde maker" : flags.length + " goedgekeurde makers"}</h2><p class="m">Laatst gecontroleerd: ${new Date(watchNow.at).toLocaleString("nl-NL", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" })}. Jij beslist: niets gaat vanzelf van de site.</p>${flags.map((f) => {
+  const hold = await watchHold(env), banned = new Set(ban.map((i) => String(i.handle || "").toLowerCase()).filter(Boolean));
+  if (Object.keys(hold).some((k) => banned.has(k))) { for (const k of Object.keys(hold)) if (banned.has(k)) delete hold[k]; await env.FAVS.put("watch:hold", JSON.stringify(hold)); }   // weggehaald: niet meer opzij
+  const held = Object.values(hold).sort((a, b) => b.at - a.at);
+  const flags = (watchNow?.flags || []).filter((f) => !hold[String(f.m).toLowerCase()]), liveOf = (m) => live.find((i) => String(i.handle || "").toLowerCase() === String(m).toLowerCase());
+  const watchBox = flags.length ? `<section class="watch"><h2>⚠️ Let op: ${flags.length === 1 ? "1 goedgekeurde maker" : flags.length + " goedgekeurde makers"}</h2><p class="m">Laatst gecontroleerd: ${new Date(watchNow.at).toLocaleString("nl-NL", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" })}. Geel gaat nooit vanzelf van de site, jij beslist. Rood wordt bij de volgende ronde vanzelf tijdelijk opzij gezet.</p>${flags.map((f) => {
     const li = liveOf(f.m);
     return `<div class="mk"><p><span class="lab ${f.red ? "red" : "yel"}">${f.red ? "Rood" : "Geel"}</span> <b dir="auto">${esc(f.name)}</b> · <a href="https://www.youtube.com/@${esc(f.m)}" target="_blank" rel="noopener noreferrer">@${esc(f.m)}</a></p><p>Waarom: ${esc(f.why.join(", "))}. ${f.n} ${f.n === 1 ? "video" : "video's"} op de site.</p><ul class="tt">${f.titles.slice(0, 5).map((t) => `<li dir="auto">${esc(t)}</li>`).join("")}${f.titles.length > 5 ? `<li>en nog ${f.titles.length - 5}</li>` : ""}</ul><div class="b">${li ? `<a class="btn bad" href="/api/review?tab=historie&amp;ask=${esc(li.vid)}#ask">Weghalen (voor altijd)…</a>` : ""}<form method="post" action="/api/review"><input type="hidden" name="m" value="${esc(f.m)}"><button name="st" value="watchok">Is in orde</button></form></div></div>`;
   }).join("")}</section>` : "";
-  const inbox = `${watchBox}<p class="m">Bekijk het kanaal even. Goedkeuren = het hele kanaal (of bij een afspeellijst alleen die lijst) komt binnen ongeveer 20 minuten op de site, bij Community, en nieuwe video's komen er vanzelf bij. Afwijzen = het komt niet op de site; na 90 dagen mag het kanaal het opnieuw proberen.</p>
+  const when = (ms) => new Date(ms).toLocaleString("nl-NL", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" });
+  const holdBox = held.length ? `<section class="watch"><h2>⏸ Tijdelijk opzij: ${held.length === 1 ? "1 maker" : held.length + " makers"}</h2><p class="m">De wachter vond iets roods. Binnen ongeveer 20 minuten na het opzij zetten staat deze maker niet meer op de site. Er is niets weggehaald: Terugzetten zet alles weer terug.</p>${held.map((h) => {
+    const li = liveOf(h.m);
+    return `<div class="mk"><p><span class="lab red">Opzij</span> <b dir="auto">${esc(h.name)}</b> · <a href="https://www.youtube.com/@${esc(h.m)}" target="_blank" rel="noopener noreferrer">@${esc(h.m)}</a></p><p>Sinds ${when(h.at)}. Waarom: ${esc((h.why || []).join(", "))}.</p><ul class="tt">${(h.titles || []).slice(0, 5).map((t) => `<li dir="auto">${esc(t)}</li>`).join("")}</ul><div class="b">${li ? `<a class="btn bad" href="/api/review?tab=historie&amp;ask=${esc(li.vid)}#ask">Weghalen (voor altijd)…</a>` : ""}<form method="post" action="/api/review"><input type="hidden" name="m" value="${esc(h.m)}"><button name="st" value="unhold">Terugzetten</button></form></div></div>`;
+  }).join("")}</section>` : "";
+  const inbox = `${holdBox}${watchBox}<p class="m">Bekijk het kanaal even. Goedkeuren = het hele kanaal (of bij een afspeellijst alleen die lijst) komt binnen ongeveer 20 minuten op de site, bij Community, en nieuwe video's komen er vanzelf bij. Afwijzen = het komt niet op de site; na 90 dagen mag het kanaal het opnieuw proberen.</p>
 ${part("Wacht op jou", wait, "Er zijn geen nieuwe inzendingen. Alles is bijgewerkt.", (i) => btn(i, "ok", "Goedkeuren", "ok") + btn(i, "no", "Afwijzen"))}
 ${via.length ? `<h2>Zo vonden makers je site</h2><p>${via.filter((v) => SUB_VIA[v.via]).map((v) => `${SUB_VIA[v.via]} (${v.n})`).join(" · ")}</p>` : ""}`;
   const history = `${ask ? `<section class="ask" id="ask"><h2>Weet je het zeker?</h2><p><b dir="auto">${what(ask)}</b> verdwijnt binnen ongeveer 20 minuten helemaal van Ainevia: uit Community, Showcases en van de eigen pagina${ask.handle ? " ainevia.com/@" + esc(ask.handle) : ""}. Daarna kan deze maker zich niet opnieuw aanmelden. (Vergist? Dan kun je hem onder "Voor altijd geweerd" weer toelaten.)</p><div class="b">${btn(ask, "ban", "Ja, van de site halen", "bad")}<a class="btn" href="/api/review?tab=historie">Nee, laat staan</a></div></section>` : ""}
@@ -1193,7 +1226,7 @@ nav { display:flex; gap:6px; border-bottom:1px solid #8886; margin-bottom:8px; }
 .watch { margin:16px 0; padding:16px; border:2px solid #b42318; border-radius:12px; } .watch h2 { margin-top:0; } .watch .mk { display:block; padding:14px 0; border-top:1px solid #8886; } .watch .b { margin-top:10px; padding-top:0; border-top:0; } .tt { list-style:disc; padding-left:20px; margin:6px 0; } .tt li { display:list-item; padding:2px 0; border:0; }
 .sw { margin:8px 0; padding:8px 12px; border:2px solid #b42318; border-radius:10px; } .sw p { margin:0; }
 .lab { display:inline-block; padding:2px 10px; border-radius:999px; font-size:13px; font-weight:700; color:#fff; } .lab.red { background:#b42318; } .lab.yel { background:#a86f00; }
-</style></head><body><h1>Ainevia · makers</h1><nav><a href="/api/review" class="${tab ? "" : "on"}">Inzendingen (${wait.length})${flags.length ? " ⚠️" : ""}</a><a href="/api/review?tab=historie" class="${tab ? "on" : ""}">Historie</a></nav>
+</style></head><body><h1>Ainevia · makers</h1><nav><a href="/api/review" class="${tab ? "" : "on"}">Inzendingen (${wait.length})${flags.length || held.length ? " ⚠️" : ""}</a><a href="/api/review?tab=historie" class="${tab ? "on" : ""}">Historie</a></nav>
 ${tab ? history : inbox}
 <h2>Klaar?</h2><form method="post" action="/api/review"><button name="st" value="out">Uitloggen op al je apparaten</button></form>
 </body></html>`, { headers: head });

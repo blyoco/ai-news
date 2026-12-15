@@ -384,6 +384,9 @@ function submitted(text) {
 const CACHE_FILE = path.join(ROOT, "cache.json");
 let cache = null, cacheAt = 0, busy = null, chanIds = null;
 try { cache = JSON.parse(fs.readFileSync(CACHE_FILE, "utf8")); cacheAt = Date.parse(cache.updated); } catch {}
+// makers die de wachter tijdelijk opzij zette (worker.js, watch:hold): hun werk staat niet op de site tot Rodney ze terugzet. Is /api/approved niet te lezen, dan blijft de vorige lijst gelden
+let HOLD = new Set(Array.isArray(cache?.hold) ? cache.hold : []);
+const held = (i) => !!i?.m && HOLD.has(String(i.m).toLowerCase());
 // the video archive of the previous build (archive.mjs) rides along in cache.json; it never goes into news.json
 const OLD_ARCH = Array.isArray(cache?.arch) ? { at: cache.archAt || "", items: cache.arch } : null;
 if (cache) { delete cache.arch; delete cache.archAt; }
@@ -408,7 +411,8 @@ async function load() {
   try { const hf = await hfTrending(); news.push(...hf); status.push({ name: "Hugging Face trending", ok: true, n: hf.length }); }
   catch (e) { status.push({ name: "Hugging Face trending", ok: false, error: String(e.message || e) }); }   // een gewone video en een Short eindigen allebei op de videocode
   try {
-    const text = await get(SUBMITTED), own = submitted(text), chans = { ...(cache?.chans || {}) };
+    const text = await get(SUBMITTED), own = submitted(text), chans = { ...(cache?.chans || {}) }, hj = JSON.parse(text);
+    if (Array.isArray(hj.hold)) HOLD = new Set(hj.hold.map((h) => String(h).toLowerCase()));
     const fromCh = (await channels(JSON.parse(text).items, chans)).filter((i) => !have.has(vid(i)));
     for (const i of fromCh) have.add(vid(i));
     news.push(...fromCh, ...own.filter((i) => !have.has(vid(i))));
@@ -589,7 +593,9 @@ async function prevArchive() {
     const r = await fetch(SITE_URL + "/archive.json", { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(60000) });
     if (r.ok) { const d = await r.json(); if (Array.isArray(d.items)) live = { at: String(d.at || ""), items: d.items }; }
   } catch (e) { console.error("archief: live niet opgehaald:", e.message); }
-  const best = [live, OLD_ARCH].filter(Boolean).sort((a, b) => b.at.localeCompare(a.at))[0];
+  const best = [OLD_ARCH, live].filter(Boolean).sort((a, b) => b.at.localeCompare(a.at))[0];
+  // tijdelijk opzij: de live archive.json mist die makers; haal hun video's dan uit cache.json, zodat er niets verloren gaat
+  if (best && best === live && OLD_ARCH && HOLD.size) { const have = new Set(live.items.map((i) => i.id)); best.items = [...live.items, ...OLD_ARCH.items.filter((i) => held(i) && !have.has(i.id))]; }
   if (best) return best;
   try {
     const r = await fetch(SITE_URL + "/news.json", { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(30000) });
@@ -628,6 +634,9 @@ async function buildArchive(items) {
 if (process.argv.includes("--build")) {
   await refresh();
   const arch = await buildArchive(cache.items);
+  // tijdelijk opzij: niet op de site, wel in het archief van cache.json (zodat terugzetten niets kwijtraakt)
+  const pubArch = arch.items.filter((i) => !held(i));
+  if (HOLD.size) { const n = cache.items.length; cache.items = cache.items.filter((i) => !held(i)); console.log(`opzij: ${HOLD.size} maker(s), ${n - cache.items.length} berichten en ${arch.items.length - pubArch.length} archiefvideo's niet op de site`); }
   // de bronnenlijst blijft van ons: bij elk bericht staan de naam en de link van de maker, maar de lijst met feeds gaat niet mee naar de site
   cache.items = cache.items.map(({ feed, ...i }) => (feed === "Submitted" ? { ...i, feed } : i));
   const out = path.join(ROOT, "dist"); fs.mkdirSync(path.join(out, "steps"), { recursive: true });
@@ -640,10 +649,10 @@ if (process.argv.includes("--build")) {
     if (!i.orig) stepText.push(...ch.map(([, l]) => l));
     return { ...i, st: 1 };
   });
-  const { status, ...pub } = cache;
+  const { status, hold: _hold, ...pub } = cache;
   fs.writeFileSync(path.join(out, "news.json"), JSON.stringify({ ...pub, ar: arch.items.length, v: pageVersion() }));
-  fs.writeFileSync(path.join(out, "archive.json"), JSON.stringify({ at: arch.at, items: arch.items }));
-  fs.writeFileSync(CACHE_FILE, JSON.stringify({ ...cache, arch: arch.items, archAt: arch.at }));
+  fs.writeFileSync(path.join(out, "archive.json"), JSON.stringify({ at: arch.at, items: pubArch }));
+  fs.writeFileSync(CACHE_FILE, JSON.stringify({ ...cache, hold: [...HOLD], arch: arch.items, archAt: arch.at }));
   fs.writeFileSync(path.join(out, "today.json"), JSON.stringify(todayFile()));
   fs.writeFileSync(path.join(out, "launches.json"), JSON.stringify(launchesFile()));
   // vingerafdruk van elke kop + intro (met " nl" voor Nederlandse bronnen): de Worker vertaalt alleen tekst die echt van de site komt
@@ -652,7 +661,7 @@ if (process.argv.includes("--build")) {
   const gloss = Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, "public", "glossary.json"), "utf8"))).map(([, e]) => e);
   const upd = JSON.parse(fs.readFileSync(path.join(ROOT, "public", "updates.json"), "utf8")).map(([, , title, text]) => ({ title, text }));
   // the titles of makers' own work are translated too (14 December 2026, Rodney's wish: a visitor who picked Spanish reads them in Spanish)
-  fs.writeFileSync(path.join(out, "tk.txt"), "\n" + [...cache.items, ...arch.items, ...[...stepText, ...gloss].map((title) => ({ title })), ...upd].map(fp).join("\n") + "\n");
+  fs.writeFileSync(path.join(out, "tk.txt"), "\n" + [...cache.items, ...pubArch, ...[...stepText, ...gloss].map((title) => ({ title })), ...upd].map(fp).join("\n") + "\n");
   const html = page();
   let uiPages = [];
   fs.writeFileSync(path.join(out, "index.html"), html);
@@ -666,7 +675,7 @@ if (process.argv.includes("--build")) {
     const guides = JSON.parse(fs.readFileSync(path.join(ROOT, "guides.json"), "utf8"));   // gratis officiële uitleg per tool, voor /learn-ai-video/
     // the words of the pages in another language (/ko/, /ja/ ...), so those pages are in that language in the HTML too
     const uiOf = {}; for (const l of ["ja", "ko", "zh-CN", "es", "pt", "de", "fr", "hi"]) uiOf[l] = JSON.parse(fs.readFileSync(path.join(ROOT, "public", `ui-${l}.json`), "utf8"));
-    const seo = buildSeo(html, cache, tools, [...GENERAL], guides, await hlTrans(cache.items), uiOf, arch.items);
+    const seo = buildSeo(html, cache, tools, [...GENERAL], guides, await hlTrans(cache.items), uiOf, pubArch);
     uiPages = seo.pages.map((p) => p.html);
     for (const p of seo.pages) {
       if (!p.path || p.file) { fs.writeFileSync(path.join(out, p.file || "index.html"), p.html); continue; }

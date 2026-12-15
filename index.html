@@ -1735,7 +1735,7 @@ function paintNewMk(show) {
     nmList = data.items.filter((i) => i.m && i.date && playable(i) && /^https:\/\//.test(i.img || "") && age(i) < 7 && !had.has(i.link) && had.add(i.link)).sort((a, b) => (a.date < b.date ? 1 : -1));
     const who = (i) => String(i.source || "").replace(/ · (?:YouTube|Vimeo)$/, ""), today = nmList.filter((i) => age(i) < 1).length;
     const card = (i) => `<a class="nmv" href="${esc(i.link)}" target="_blank" rel="noopener" data-nm="${esc(i.link)}"><span class="nmt"><img src="${esc(i.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">${isNew(i) ? `<span class="nmn">${esc(L("nmNew"))}</span>` : ""}<i aria-hidden="true">▶</i></span><span class="t" data-tt="${esc(tk(i))}">${esc(T(i))}</span><small><b>${esc(who(i))}</b> · ${ago(i.date)}</small></a>`;
-    const days = [["w1", 0, 1], ["nmYest", 1, 2], ["nmWeek", 2, 7]].map(([h, a, b]) => [h, nmList.filter((i) => age(i) >= a && age(i) < b).slice(0, 6)]).filter(([, l]) => l.length);
+    const days = [["w1", 0, 1], ["nmYest", 1, 2], ["nmWeek", 2, 7]].map(([h, a, b]) => { const one = new Set(); return [h, nmList.filter((i) => age(i) >= a && age(i) < b && !one.has(i.m.toLowerCase()) && one.add(i.m.toLowerCase())).slice(0, 6)]; })   /* one video per maker per day (15 December 2026): nobody fills the row alone */.filter(([, l]) => l.length);
     el.innerHTML = nmList.length < 3 ? "" : `<div class="nmh"><h2>${esc(L("nmH"))}</h2>${today ? `<span class="nmc">${esc(L("nmToday", { n: today }))}</span>` : ""}<a class="nmall" href="/makers/">${esc(L("spotAll"))} →</a></div>${days.map(([h, l]) => `<div class="nmd"><h3>${esc(L(h))}</h3><div class="nmg">${l.map(card).join("")}</div></div>`).join("")}`;
     if (show) queueTr();
   }
