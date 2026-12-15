@@ -787,7 +787,7 @@
  "pvBrH": "In deinem eigenen Browser",
  "pvBr": "Deine Ansicht, deine Wahl zwischen hell und dunkel, Sprache, Mein Feed, Favoriten, letzte Filter und die Videos, die du bewertet hast, werden nur in deinem eigenen Browser gespeichert. Lösche die Websitedaten in deinem Browser, um sie zu entfernen.",
  "pvSvH": "Auf dem Server, nur wenn du es nutzt",
- "pvSync": "<1>Synchronisierung:</1> deine Lieblingsmeldungen, deine Auswahl in Mein Feed, die abgehakten Einsteigerschritte und kurze Codes der Meldungen, die du geöffnet hast (nicht die Links selbst), unter deinem Sync-Code, ohne Namen, E-Mail oder Internetadresse. Wer den Code hat, kann die Liste sehen und ändern. Du kannst sie jederzeit unter Favoriten löschen; eine Liste, die ein Jahr lang nicht genutzt wird, wird automatisch gelöscht.",
+ "pvSync": "<1>Synchronisierung:</1> deine Lieblingsmeldungen, deine Auswahl in Mein Feed, die abgehakten Einsteigerschritte und kurze Codes der Meldungen, die du geöffnet hast (nicht die Links selbst), unter deinem Sync-Code, ohne Namen, E-Mail oder Internetadresse. Wer den Code hat, kann die Liste sehen und ändern. Du kannst sie jederzeit unter Favoriten löschen; eine Liste, die ein Jahr lang nicht genutzt wird, wird automatisch gelöscht. Wenn du dein Werk eingereicht hast, auch den Namen deiner Seite auf Ainevia, der ohnehin öffentlich ist.",
  "pvAlerts": "<1>Benachrichtigungen:</1> die Adresse, die dein Browser für Benachrichtigungen angibt, und deine Auswahl in Mein Feed, bis du die Benachrichtigungen ausschaltest.",
  "pvSearch": "<1>Online suchen:</1> Deine Suchwörter gehen an den Server dieser Seite, der sie bei Bing News oder Google News nachschlägt. Die sehen nicht, wer du bist. Die Ergebnisse werden ein paar Tage gespeichert, ohne wer gefragt hat.",
  "pvSubmit": "<1>Werk einreichen:</1> der YouTube-Link, die gewählte Kategorie, die angehakten KI-Tools (falls vorhanden), wo du die Seite gefunden hast (falls du es angibst), das Datum sowie Titel und Kanalname, die YouTube liefert. Nicht, wer es geschickt hat. Die Vorschau beim Tippen schickt den Link nur an den Server, um ihn bei YouTube nachzuschlagen; davon wird nichts gespeichert. Abgelehnte Videos werden nach 90 Tagen gelöscht. Kanäle, die wegen Regelverstößen entfernt wurden, bleiben gespeichert, damit sie nicht erneut eingereicht werden können.",
@@ -875,5 +875,7 @@
  "mpShare": "So teilst du sie",
  "mpWait": "⏳ Danke, dass du dein Werk eingereicht hast! Es wartet auf Freigabe. Deine Seite wird {url}",
  "pvBr2": "Wenn du dein Werk mit diesem Browser eingereicht hast, merkt er sich auch den Namen deiner Seite, um dir zu zeigen, wann sie online ist.",
- "sjFind": "Schon eingereicht? Finde deine Seite"
+ "sjFind": "Schon eingereicht? Finde deine Seite",
+ "mpFav": "Deine Seite auf Ainevia",
+ "mpWaitS": "wartet auf Freigabe"
 }

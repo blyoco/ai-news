@@ -776,7 +776,7 @@
  "pvBrH": "Di browser Anda sendiri",
  "pvBr": "Tampilan Anda, pilihan terang atau gelap, bahasa, Feed Saya, favorit, filter terakhir, dan video yang Anda nilai hanya disimpan di browser Anda sendiri. Hapus data situs di browser Anda untuk menghapusnya.",
  "pvSvH": "Di server, hanya jika Anda memakainya",
- "pvSync": "<1>Sinkronisasi:</1> berita favorit Anda, pilihan Feed Saya, langkah pemula yang Anda centang, dan kode pendek dari berita yang Anda buka (bukan tautannya), di bawah kode sinkronisasi Anda, tanpa nama, email, atau alamat internet. Siapa pun yang punya kode bisa melihat dan mengubah daftar itu. Anda bisa menghapusnya kapan saja di Favorit; daftar yang tidak dipakai selama setahun dihapus otomatis.",
+ "pvSync": "<1>Sinkronisasi:</1> berita favorit Anda, pilihan Feed Saya, langkah pemula yang Anda centang, dan kode pendek dari berita yang Anda buka (bukan tautannya), di bawah kode sinkronisasi Anda, tanpa nama, email, atau alamat internet. Siapa pun yang punya kode bisa melihat dan mengubah daftar itu. Anda bisa menghapusnya kapan saja di Favorit; daftar yang tidak dipakai selama setahun dihapus otomatis. Jika kamu mengirim karya, juga nama halamanmu di Ainevia, yang memang sudah publik.",
  "pvAlerts": "<1>Notifikasi:</1> alamat yang diberikan browser Anda untuk notifikasi dan pilihan Feed Saya, sampai Anda mematikan notifikasi.",
  "pvSearch": "<1>Cari online:</1> kata pencarian Anda dikirim ke server situs ini, yang mencarinya di Bing News atau Google News. Mereka tidak melihat siapa Anda. Hasilnya disimpan beberapa hari, tanpa siapa yang bertanya.",
  "pvSubmit": "<1>Kirim karya Anda:</1> tautan YouTube, kategori yang Anda pilih, alat AI yang Anda centang (jika ada), dari mana Anda menemukan situs ini (jika Anda menyebutkannya), tanggal, serta judul dan nama kanal dari YouTube. Bukan siapa yang mengirim. Pratinjau saat Anda mengetik mengirim tautan ke server hanya untuk mencarinya di YouTube; tidak ada yang disimpan. Video yang ditolak dihapus setelah 90 hari. Kanal yang dihapus karena melanggar aturan tetap disimpan, agar tidak bisa dikirim lagi.",
@@ -864,5 +864,7 @@
  "mpShare": "Cara membagikan",
  "mpWait": "⏳ Terima kasih sudah mengirim karyamu! Karyamu sedang menunggu persetujuan. Halamanmu nanti {url}",
  "pvBr2": "Jika kamu mengirim karya dari browser ini, browser juga mengingat nama halamanmu agar bisa memberi tahu saat halamanmu tayang.",
- "sjFind": "Sudah mengirim karya? Temukan halamanmu"
+ "sjFind": "Sudah mengirim karya? Temukan halamanmu",
+ "mpFav": "Halamanmu di Ainevia",
+ "mpWaitS": "menunggu persetujuan"
 }

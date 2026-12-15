@@ -787,7 +787,7 @@
  "pvBrH": "In je eigen browser",
  "pvBr": "Je weergave, keuze voor licht of donker, taal, Mijn feed, favorieten, laatste filters en de video's die je waardeerde worden alleen in je eigen browser bewaard. Wis de sitegegevens in je browser om ze te verwijderen.",
  "pvSvH": "Op de server, alleen als je het gebruikt",
- "pvSync": "<1>Synchroniseren:</1> je favoriete berichten, je keuzes in Mijn feed, de beginnersstappen die je afvinkte en korte codes van de berichten die je opende (niet de links zelf), onder je synccode, zonder naam, e-mailadres of internetadres. Iedereen met de code kan de lijst zien en wijzigen. Je kunt hem altijd verwijderen bij Favorieten; een lijst die een jaar niet gebruikt wordt, wordt vanzelf verwijderd.",
+ "pvSync": "<1>Synchroniseren:</1> je favoriete berichten, je keuzes in Mijn feed, de beginnersstappen die je afvinkte en korte codes van de berichten die je opende (niet de links zelf), onder je synccode, zonder naam, e-mailadres of internetadres. Iedereen met de code kan de lijst zien en wijzigen. Je kunt hem altijd verwijderen bij Favorieten; een lijst die een jaar niet gebruikt wordt, wordt vanzelf verwijderd. Heb je werk ingestuurd, dan ook de naam van je pagina op Ainevia, die toch al openbaar is.",
  "pvAlerts": "<1>Meldingen:</1> het adres dat je browser geeft voor meldingen en je keuzes in Mijn feed, totdat je meldingen uitzet.",
  "pvSearch": "<1>Online zoeken:</1> je zoekwoorden gaan naar de server van deze site, die ze opzoekt bij Bing News of Google News. Die zien niet wie je bent. De resultaten worden een paar dagen bewaard, zonder wie erom vroeg.",
  "pvSubmit": "<1>Je werk insturen:</1> de YouTube-link, de soort die je koos, de AI-tools die je aanvinkte (als je dat deed), waar je de site vond (als je dat vertelt), de datum, en de titel en kanaalnaam die YouTube geeft. Niet wie het stuurde. Het voorbeeld tijdens het typen stuurt de link alleen naar de server om hem op te zoeken bij YouTube; daarvan wordt niets bewaard. Afgewezen video's worden na 90 dagen verwijderd. Kanalen die verwijderd zijn omdat ze de regels braken, worden bewaard, zodat ze niet opnieuw ingestuurd kunnen worden.",
@@ -875,5 +875,7 @@
  "mpShare": "Zo deel je hem",
  "mpWait": "⏳ Bedankt voor het insturen van je werk! Het wacht op goedkeuring. Je pagina wordt {url}",
  "pvBr2": "Heb je vanuit deze browser je werk ingestuurd, dan onthoudt hij ook de naam van je pagina, zodat hij je kan laten weten wanneer die live staat.",
- "sjFind": "Al werk ingestuurd? Vind je pagina"
+ "sjFind": "Al werk ingestuurd? Vind je pagina",
+ "mpFav": "Je pagina op Ainevia",
+ "mpWaitS": "wacht op goedkeuring"
 }

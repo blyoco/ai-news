@@ -96,16 +96,18 @@ function cleanDone(d) {
   return { steps: [...new Set(d.steps.filter((s) => typeof s === "string" && STEP_KEY.test(s)))].slice(0, 100), at: str(d.at, 40) };
 }
 
+// a maker's own page (15 December 2026): the name of their page on Ainevia (public, from YouTube), so every device with the code can show it; the newest wins
+const cleanPage = (p) => (p && typeof p === "object" && typeof p.p === "string" && /^[\w][\w.-]{1,59}$/.test(p.p) ? { p: p.p, at: str(p.at, 40) } : null);
 class BadRequest extends Error {}
 class TooBig extends Error {}
 class TooMany extends Error {}
 async function readBody(request) {
   const t = await readText(request, MAX_BODY);
   let j; try { j = JSON.parse(t); } catch { throw new BadRequest("no json"); }
-  return { items: (Array.isArray(j?.items) ? j.items : []).map(clean).filter(Boolean), mine: cleanMine(j?.mine), done: cleanDone(j?.done), seen: cleanSeen(j?.seen) };
+  return { items: (Array.isArray(j?.items) ? j.items : []).map(clean).filter(Boolean), mine: cleanMine(j?.mine), done: cleanDone(j?.done), seen: cleanSeen(j?.seen), page: cleanPage(j?.page) };
 }
-function store(env, code, items, mine, done = null, seen = []) {
-  const value = JSON.stringify({ items, mine, done, seen, updated: Date.now() });
+function store(env, code, items, mine, done = null, seen = [], page = null) {
+  const value = JSON.stringify({ items, mine, done, seen, page, updated: Date.now() });
   if (new TextEncoder().encode(value).length > MAX_STORED) throw new TooBig("list too big");
   return env.FAVS.put("fav:" + code, value, { expirationTtl: KEEP_SECONDS });
 }
@@ -120,8 +122,8 @@ async function sync(request, env, path) {
     for (let n = 0; n < 5; n++) {
       const code = Array.from(crypto.getRandomValues(new Uint32Array(10)), (v) => ABC[v % ABC.length]).join("");
       if ((await env.FAVS.get("fav:" + code)) !== null) continue;
-      await store(env, code, items, body.mine, body.done, body.seen);
-      return json({ code, items, mine: body.mine, done: body.done, seen: body.seen }, 201);
+      await store(env, code, items, body.mine, body.done, body.seen, body.page);
+      return json({ code, items, mine: body.mine, done: body.done, seen: body.seen, page: body.page }, 201);
     }
     return json({ error: "try again" }, 503);
   }
@@ -131,13 +133,13 @@ async function sync(request, env, path) {
   if (!cur) return json({ error: "unknown code" }, 404);
   if (request.method === "GET") {
     // af en toe opnieuw wegschrijven, zodat een lijst die alleen gelezen wordt niet na een jaar verdwijnt
-    if (Date.now() - (cur.updated || 0) > 30 * 864e5) await store(env, code, cur.items, cur.mine, cur.done ?? null, cur.seen ?? []);
-    return json({ items: cur.items, mine: cur.mine ?? null, done: cur.done ?? null, seen: cur.seen ?? [] });
+    if (Date.now() - (cur.updated || 0) > 30 * 864e5) await store(env, code, cur.items, cur.mine, cur.done ?? null, cur.seen ?? [], cur.page ?? null);
+    return json({ items: cur.items, mine: cur.mine ?? null, done: cur.done ?? null, seen: cur.seen ?? [], page: cur.page ?? null });
   }
   if (request.method === "PUT") {
-    const body = await readBody(request), items = merge(cur.items, body.items), mine = newerMine(cur.mine ?? null, body.mine), done = newerMine(cur.done ?? null, body.done), seen = mergeSeen(cur.seen, body.seen);
-    if (sig(items) !== sig(cur.items) || mine !== (cur.mine ?? null) || done !== (cur.done ?? null) || seen.join() !== (cur.seen || []).join()) { await mayWrite(env, request, "put"); await store(env, code, items, mine, done, seen); }
-    return json({ items, mine, done, seen });
+    const body = await readBody(request), items = merge(cur.items, body.items), mine = newerMine(cur.mine ?? null, body.mine), done = newerMine(cur.done ?? null, body.done), seen = mergeSeen(cur.seen, body.seen), page = newerMine(cur.page ?? null, body.page);
+    if (sig(items) !== sig(cur.items) || mine !== (cur.mine ?? null) || done !== (cur.done ?? null) || page !== (cur.page ?? null) || seen.join() !== (cur.seen || []).join()) { await mayWrite(env, request, "put"); await store(env, code, items, mine, done, seen, page); }
+    return json({ items, mine, done, seen, page });
   }
   if (request.method === "DELETE") { await env.FAVS.delete("fav:" + code); return new Response(null, { status: 204 }); }
   return json({ error: "method not allowed" }, 405);

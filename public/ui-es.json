@@ -795,7 +795,7 @@
  "pvBrH": "En tu propio navegador",
  "pvBr": "Tu vista, tu elección de modo claro u oscuro, el idioma, Mi feed, los favoritos, los últimos filtros y los vídeos que valoraste se guardan solo en tu propio navegador. Borra los datos del sitio en tu navegador para eliminarlos.",
  "pvSvH": "En el servidor, solo si lo usas",
- "pvSync": "<1>Sincronización:</1> tus noticias favoritas, tus elecciones de Mi feed, los pasos de principiante que marcaste y códigos cortos de las noticias que abriste (no los enlaces en sí), bajo tu código de sincronización, sin nombre, correo ni dirección de internet. Cualquiera con el código puede ver y cambiar la lista. Puedes borrarla en Favoritos cuando quieras; una lista que no se usa en un año se borra automáticamente.",
+ "pvSync": "<1>Sincronización:</1> tus noticias favoritas, tus elecciones de Mi feed, los pasos de principiante que marcaste y códigos cortos de las noticias que abriste (no los enlaces en sí), bajo tu código de sincronización, sin nombre, correo ni dirección de internet. Cualquiera con el código puede ver y cambiar la lista. Puedes borrarla en Favoritos cuando quieras; una lista que no se usa en un año se borra automáticamente. Si enviaste tu trabajo, también el nombre de tu página en Ainevia, que de todos modos es público.",
  "pvAlerts": "<1>Alertas:</1> la dirección que tu navegador da para las notificaciones y tus elecciones de Mi feed, hasta que desactives las alertas.",
  "pvSearch": "<1>Buscar en línea:</1> tus palabras de búsqueda van al servidor de este sitio, que las busca en Bing News o Google News. Ellos no ven quién eres. Los resultados se guardan unos días, sin saber quién preguntó.",
  "pvSubmit": "<1>Enviar tu obra:</1> el enlace de YouTube, la categoría que elegiste, las herramientas de IA que marcaste (si las hay), dónde encontraste el sitio (si lo dices), la fecha, y el título y nombre de canal que da YouTube. No quién lo envió. La vista previa mientras escribes envía el enlace al servidor solo para buscarlo en YouTube; no se guarda nada. Los vídeos rechazados se borran a los 90 días. Los canales retirados por romper las normas se guardan, para que no puedan volver a enviarse.",
@@ -883,5 +883,7 @@
  "mpShare": "Cómo compartirla",
  "mpWait": "⏳ ¡Gracias por enviar tu trabajo! Está esperando aprobación. Tu página será {url}",
  "pvBr2": "Si enviaste tu trabajo desde este navegador, también recuerda el nombre de tu página para avisarte cuando esté publicada.",
- "sjFind": "¿Ya enviaste tu trabajo? Encuentra tu página"
+ "sjFind": "¿Ya enviaste tu trabajo? Encuentra tu página",
+ "mpFav": "Tu página en Ainevia",
+ "mpWaitS": "esperando aprobación"
 }

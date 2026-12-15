@@ -809,7 +809,7 @@
  "pvBrH": "W twojej przeglądarce",
  "pvBr": "Twój widok, wybór jasnego lub ciemnego motywu, język, Mój feed, ulubione, ostatnie filtry i ocenione przez ciebie filmy są zapisywane tylko w twojej przeglądarce. Wyczyść dane strony w przeglądarce, żeby je usunąć.",
  "pvSvH": "Na serwerze, tylko jeśli z tego korzystasz",
- "pvSync": "<1>Synchronizacja:</1> twoje ulubione wiadomości, wybory w Mój feed, odhaczone kroki dla początkujących i krótkie kody otwartych wiadomości (nie same linki), pod twoim kodem synchronizacji, bez imienia, e-maila i adresu internetowego. Każdy, kto ma kod, może zobaczyć i zmienić listę. Możesz ją w każdej chwili usunąć w Ulubionych; lista nieużywana przez rok jest usuwana automatycznie.",
+ "pvSync": "<1>Synchronizacja:</1> twoje ulubione wiadomości, wybory w Mój feed, odhaczone kroki dla początkujących i krótkie kody otwartych wiadomości (nie same linki), pod twoim kodem synchronizacji, bez imienia, e-maila i adresu internetowego. Każdy, kto ma kod, może zobaczyć i zmienić listę. Możesz ją w każdej chwili usunąć w Ulubionych; lista nieużywana przez rok jest usuwana automatycznie. Jeśli wysłałeś swoją pracę, także nazwę twojej strony na Ainevia, która i tak jest publiczna.",
  "pvAlerts": "<1>Powiadomienia:</1> adres, który twoja przeglądarka podaje dla powiadomień, i twoje wybory w Mój feed, dopóki nie wyłączysz powiadomień.",
  "pvSearch": "<1>Wyszukiwanie online:</1> twoje słowa trafiają na serwer tej strony, który szuka ich w Bing News lub Google News. Oni nie widzą, kim jesteś. Wyniki są przechowywane przez kilka dni, bez informacji, kto pytał.",
  "pvSubmit": "<1>Przesyłanie pracy:</1> link do YouTube, wybrana kategoria, zaznaczone narzędzia AI (jeśli są), skąd znasz stronę (jeśli podasz), data oraz tytuł i nazwa kanału z YouTube. Nie kto to wysłał. Podgląd podczas pisania wysyła link na serwer tylko po to, by sprawdzić go na YouTube; nic z tego nie jest zapisywane. Odrzucone filmy są usuwane po 90 dniach. Kanały usunięte za łamanie zasad są przechowywane, żeby nie dało się ich przesłać ponownie.",
@@ -897,5 +897,7 @@
  "mpShare": "Jak udostępnić",
  "mpWait": "⏳ Dziękujemy za przesłanie pracy! Czeka na zatwierdzenie. Twoja strona będzie pod adresem {url}",
  "pvBr2": "Jeśli wysłałeś pracę z tej przeglądarki, zapamiętuje ona też nazwę twojej strony, aby dać znać, kiedy będzie online.",
- "sjFind": "Już wysłałeś pracę? Znajdź swoją stronę"
+ "sjFind": "Już wysłałeś pracę? Znajdź swoją stronę",
+ "mpFav": "Twoja strona na Ainevia",
+ "mpWaitS": "czeka na zatwierdzenie"
 }

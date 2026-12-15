@@ -795,7 +795,7 @@
  "pvBrH": "Dans votre propre navigateur",
  "pvBr": "Votre affichage, votre choix clair ou sombre, la langue, Mon fil, les favoris, les derniers filtres et les vidéos que vous avez notées sont enregistrés uniquement dans votre propre navigateur. Effacez les données du site dans votre navigateur pour les supprimer.",
  "pvSvH": "Sur le serveur, seulement si vous l’utilisez",
- "pvSync": "<1>Synchronisation :</1> vos articles favoris, vos choix dans Mon fil, les étapes de débutant cochées et des codes courts des articles que vous avez ouverts (pas les liens eux-mêmes), sous votre code de synchronisation, sans nom, e-mail ni adresse internet. Toute personne ayant le code peut voir et modifier la liste. Vous pouvez la supprimer à tout moment dans Favoris ; une liste inutilisée pendant un an est supprimée automatiquement.",
+ "pvSync": "<1>Synchronisation :</1> vos articles favoris, vos choix dans Mon fil, les étapes de débutant cochées et des codes courts des articles que vous avez ouverts (pas les liens eux-mêmes), sous votre code de synchronisation, sans nom, e-mail ni adresse internet. Toute personne ayant le code peut voir et modifier la liste. Vous pouvez la supprimer à tout moment dans Favoris ; une liste inutilisée pendant un an est supprimée automatiquement. Si vous avez envoyé votre travail, aussi le nom de votre page sur Ainevia, qui est de toute façon public.",
  "pvAlerts": "<1>Alertes :</1> l’adresse que votre navigateur fournit pour les notifications et vos choix dans Mon fil, jusqu’à ce que vous désactiviez les alertes.",
  "pvSearch": "<1>Recherche en ligne :</1> vos mots de recherche vont au serveur de ce site, qui les cherche sur Bing News ou Google News. Ceux-ci ne voient pas qui vous êtes. Les résultats sont conservés quelques jours, sans savoir qui a demandé.",
  "pvSubmit": "<1>Proposer votre création :</1> le lien YouTube, la catégorie choisie, les outils d’IA cochés (le cas échéant), où vous avez trouvé le site (si vous le dites), la date, ainsi que le titre et le nom de chaîne fournis par YouTube. Pas qui l’a envoyé. L’aperçu pendant la saisie envoie le lien au serveur uniquement pour le chercher sur YouTube ; rien n’en est conservé. Les vidéos refusées sont supprimées après 90 jours. Les chaînes retirées pour non-respect des règles sont conservées, afin qu’elles ne puissent pas être proposées à nouveau.",
@@ -883,5 +883,7 @@
  "mpShare": "Comment la partager",
  "mpWait": "⏳ Merci d'avoir envoyé votre travail ! Il attend d'être approuvé. Votre page sera {url}",
  "pvBr2": "Si vous avez envoyé votre travail depuis ce navigateur, il retient aussi le nom de votre page pour vous dire quand elle est en ligne.",
- "sjFind": "Déjà envoyé votre travail ? Trouvez votre page"
+ "sjFind": "Déjà envoyé votre travail ? Trouvez votre page",
+ "mpFav": "Votre page sur Ainevia",
+ "mpWaitS": "en attente d'approbation"
 }

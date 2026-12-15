@@ -776,7 +776,7 @@
  "pvBrH": "Trong trình duyệt của bạn",
  "pvBr": "Chế độ xem, lựa chọn sáng hoặc tối, ngôn ngữ, Feed của tôi, mục yêu thích, bộ lọc gần nhất và các video bạn đã đánh giá chỉ được lưu trong trình duyệt của bạn. Xóa dữ liệu trang trong trình duyệt để xóa chúng.",
  "pvSvH": "Trên máy chủ, chỉ khi bạn dùng",
- "pvSync": "<1>Đồng bộ:</1> tin yêu thích, lựa chọn trong Feed của tôi, các bước cho người mới bạn đã đánh dấu và mã ngắn của các tin bạn đã mở (không phải chính các liên kết), dưới mã đồng bộ của bạn, không có tên, email hay địa chỉ internet. Ai có mã đều có thể xem và thay đổi danh sách. Bạn có thể xóa nó bất cứ lúc nào trong Yêu thích; danh sách không dùng trong một năm sẽ tự động bị xóa.",
+ "pvSync": "<1>Đồng bộ:</1> tin yêu thích, lựa chọn trong Feed của tôi, các bước cho người mới bạn đã đánh dấu và mã ngắn của các tin bạn đã mở (không phải chính các liên kết), dưới mã đồng bộ của bạn, không có tên, email hay địa chỉ internet. Ai có mã đều có thể xem và thay đổi danh sách. Bạn có thể xóa nó bất cứ lúc nào trong Yêu thích; danh sách không dùng trong một năm sẽ tự động bị xóa. Nếu bạn đã gửi tác phẩm, cả tên trang của bạn trên Ainevia, vốn đã công khai.",
  "pvAlerts": "<1>Thông báo:</1> địa chỉ trình duyệt cung cấp cho thông báo và lựa chọn trong Feed của tôi, cho đến khi bạn tắt thông báo.",
  "pvSearch": "<1>Tìm kiếm trực tuyến:</1> từ khóa của bạn được gửi đến máy chủ của trang này, nơi tìm chúng trên Bing News hoặc Google News. Họ không thấy bạn là ai. Kết quả được lưu vài ngày, không kèm thông tin ai đã hỏi.",
  "pvSubmit": "<1>Gửi tác phẩm:</1> liên kết YouTube, danh mục bạn chọn, các công cụ AI bạn đánh dấu (nếu có), nơi bạn biết đến trang (nếu bạn cho biết), ngày, cùng tiêu đề và tên kênh do YouTube cung cấp. Không lưu ai đã gửi. Bản xem trước khi bạn gõ chỉ gửi liên kết đến máy chủ để tra trên YouTube; không lưu gì cả. Video bị từ chối sẽ bị xóa sau 90 ngày. Kênh bị gỡ vì vi phạm quy tắc được giữ lại, để không thể gửi lại.",
@@ -864,5 +864,7 @@
  "mpShare": "Cách chia sẻ",
  "mpWait": "⏳ Cảm ơn bạn đã gửi tác phẩm! Tác phẩm đang chờ duyệt. Trang của bạn sẽ là {url}",
  "pvBr2": "Nếu bạn gửi tác phẩm từ trình duyệt này, nó cũng nhớ tên trang của bạn để báo khi trang hoạt động.",
- "sjFind": "Đã gửi tác phẩm? Tìm trang của bạn"
+ "sjFind": "Đã gửi tác phẩm? Tìm trang của bạn",
+ "mpFav": "Trang của bạn trên Ainevia",
+ "mpWaitS": "đang chờ duyệt"
 }

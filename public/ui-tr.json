@@ -787,7 +787,7 @@
  "pvBrH": "Kendi tarayıcında",
  "pvBr": "Görünümün, açık ya da koyu tercihin, dilin, Akışım, favorilerin, son filtrelerin ve puan verdiğin videolar yalnızca kendi tarayıcında saklanır. Silmek için tarayıcındaki site verilerini temizle.",
  "pvSvH": "Sunucuda, yalnızca kullanırsan",
- "pvSync": "<1>Eşitleme:</1> favori haberlerin, Akışım seçimlerin, işaretlediğin başlangıç adımları ve açtığın haberlerin kısa kodları (bağlantıların kendisi değil), eşitleme kodunun altında; ad, e-posta ya da internet adresi olmadan. Kodu bilen herkes listeyi görebilir ve değiştirebilir. Favoriler bölümünden istediğin zaman silebilirsin; bir yıl kullanılmayan liste otomatik silinir.",
+ "pvSync": "<1>Eşitleme:</1> favori haberlerin, Akışım seçimlerin, işaretlediğin başlangıç adımları ve açtığın haberlerin kısa kodları (bağlantıların kendisi değil), eşitleme kodunun altında; ad, e-posta ya da internet adresi olmadan. Kodu bilen herkes listeyi görebilir ve değiştirebilir. Favoriler bölümünden istediğin zaman silebilirsin; bir yıl kullanılmayan liste otomatik silinir. Çalışmanı gönderdiysen, zaten herkese açık olan Ainevia sayfanın adı da.",
  "pvAlerts": "<1>Bildirimler:</1> tarayıcının bildirimler için verdiği adres ve Akışım seçimlerin, bildirimleri kapatana kadar.",
  "pvSearch": "<1>Çevrimiçi arama:</1> Arama kelimelerin bu sitenin sunucusuna gider, sunucu onları Bing News ya da Google News'te arar. Onlar senin kim olduğunu görmez. Sonuçlar, kimin sorduğu olmadan birkaç gün saklanır.",
  "pvSubmit": "<1>Eserini göndermek:</1> YouTube bağlantısı, seçtiğin kategori, işaretlediğin yapay zekâ araçları (varsa), siteyi nerede bulduğun (söylersen), tarih, ve YouTube'un verdiği başlık ile kanal adı. Kimin gönderdiği değil. Yazarken çıkan önizleme bağlantıyı yalnızca YouTube'da aramak için sunucuya gönderir; bundan hiçbir şey saklanmaz. Reddedilen videolar 90 gün sonra silinir. Kuralları çiğnediği için kaldırılan kanallar saklanır, böylece tekrar gönderilemezler.",
@@ -875,5 +875,7 @@
  "mpShare": "Nasıl paylaşılır",
  "mpWait": "⏳ Çalışmanı gönderdiğin için teşekkürler! Onay bekliyor. Sayfan {url} olacak",
  "pvBr2": "Çalışmanı bu tarayıcıdan gönderdiysen, sayfan yayına girdiğinde haber verebilmek için sayfanın adını da hatırlar.",
- "sjFind": "Çalışmanı gönderdin mi? Sayfanı bul"
+ "sjFind": "Çalışmanı gönderdin mi? Sayfanı bul",
+ "mpFav": "Ainevia'daki sayfan",
+ "mpWaitS": "onay bekliyor"
 }

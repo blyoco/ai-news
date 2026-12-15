@@ -795,7 +795,7 @@
  "pvBrH": "No seu próprio navegador",
  "pvBr": "Sua visualização, a escolha entre claro e escuro, o idioma, Meu feed, os favoritos, os últimos filtros e os vídeos que você avaliou ficam guardados só no seu próprio navegador. Apague os dados do site no navegador para removê-los.",
  "pvSvH": "No servidor, só se você usar",
- "pvSync": "<1>Sincronização:</1> suas notícias favoritas, suas escolhas em Meu feed, os passos de iniciante que marcou e códigos curtos das notícias que abriu (não os links em si), sob seu código de sincronização, sem nome, e-mail ou endereço de internet. Qualquer pessoa com o código pode ver e mudar a lista. Você pode apagá-la em Favoritos a qualquer momento; uma lista sem uso por um ano é apagada automaticamente.",
+ "pvSync": "<1>Sincronização:</1> suas notícias favoritas, suas escolhas em Meu feed, os passos de iniciante que marcou e códigos curtos das notícias que abriu (não os links em si), sob seu código de sincronização, sem nome, e-mail ou endereço de internet. Qualquer pessoa com o código pode ver e mudar a lista. Você pode apagá-la em Favoritos a qualquer momento; uma lista sem uso por um ano é apagada automaticamente. Se você enviou seu trabalho, também o nome da sua página no Ainevia, que já é público.",
  "pvAlerts": "<1>Alertas:</1> o endereço que seu navegador fornece para notificações e suas escolhas em Meu feed, até você desligar os alertas.",
  "pvSearch": "<1>Busca online:</1> suas palavras de busca vão para o servidor deste site, que as procura no Bing News ou Google News. Eles não veem quem você é. Os resultados ficam guardados por alguns dias, sem saber quem perguntou.",
  "pvSubmit": "<1>Enviar sua obra:</1> o link do YouTube, a categoria escolhida, as ferramentas de IA marcadas (se houver), onde você achou o site (se disser), a data, e o título e o nome do canal que o YouTube fornece. Não quem enviou. A prévia enquanto você digita envia o link ao servidor só para buscá-lo no YouTube; nada disso é guardado. Vídeos recusados são apagados após 90 dias. Canais removidos por quebrar as regras ficam guardados, para que não possam ser enviados de novo.",
@@ -883,5 +883,7 @@
  "mpShare": "Como compartilhar",
  "mpWait": "⏳ Obrigado por enviar seu trabalho! Ele está aguardando aprovação. Sua página será {url}",
  "pvBr2": "Se você enviou seu trabalho por este navegador, ele também guarda o nome da sua página para avisar quando ela estiver no ar.",
- "sjFind": "Já enviou seu trabalho? Encontre sua página"
+ "sjFind": "Já enviou seu trabalho? Encontre sua página",
+ "mpFav": "Sua página no Ainevia",
+ "mpWaitS": "aguardando aprovação"
 }

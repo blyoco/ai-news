@@ -795,7 +795,7 @@
  "pvBrH": "Nel tuo browser",
  "pvBr": "La tua vista, la scelta chiaro o scuro, la lingua, Il mio feed, i preferiti, gli ultimi filtri e i video che hai valutato sono salvati solo nel tuo browser. Cancella i dati del sito nel browser per eliminarli.",
  "pvSvH": "Sul server, solo se lo usi",
- "pvSync": "<1>Sincronizzazione:</1> le tue notizie preferite, le scelte in Il mio feed, i passi da principiante spuntati e codici brevi delle notizie che hai aperto (non i link stessi), sotto il tuo codice di sincronizzazione, senza nome, email o indirizzo internet. Chiunque abbia il codice può vedere e modificare la lista. Puoi cancellarla quando vuoi in Preferiti; una lista non usata per un anno viene cancellata automaticamente.",
+ "pvSync": "<1>Sincronizzazione:</1> le tue notizie preferite, le scelte in Il mio feed, i passi da principiante spuntati e codici brevi delle notizie che hai aperto (non i link stessi), sotto il tuo codice di sincronizzazione, senza nome, email o indirizzo internet. Chiunque abbia il codice può vedere e modificare la lista. Puoi cancellarla quando vuoi in Preferiti; una lista non usata per un anno viene cancellata automaticamente. Se hai inviato il tuo lavoro, anche il nome della tua pagina su Ainevia, che è comunque pubblico.",
  "pvAlerts": "<1>Avvisi:</1> l’indirizzo che il tuo browser fornisce per le notifiche e le tue scelte in Il mio feed, finché non disattivi gli avvisi.",
  "pvSearch": "<1>Ricerca online:</1> le tue parole di ricerca vanno al server di questo sito, che le cerca su Bing News o Google News. Loro non vedono chi sei. I risultati vengono conservati per qualche giorno, senza sapere chi li ha chiesti.",
  "pvSubmit": "<1>Inviare la tua opera:</1> il link YouTube, la categoria scelta, gli strumenti di IA spuntati (se ce ne sono), dove hai trovato il sito (se lo dici), la data, e il titolo e il nome del canale forniti da YouTube. Non chi l’ha inviato. L’anteprima mentre scrivi invia il link al server solo per cercarlo su YouTube; non viene conservato nulla. I video rifiutati vengono cancellati dopo 90 giorni. I canali rimossi per aver violato le regole vengono conservati, così non possono essere inviati di nuovo.",
@@ -883,5 +883,7 @@
  "mpShare": "Come condividerla",
  "mpWait": "⏳ Grazie per aver inviato il tuo lavoro! È in attesa di approvazione. La tua pagina sarà {url}",
  "pvBr2": "Se hai inviato il tuo lavoro da questo browser, ricorda anche il nome della tua pagina per dirti quando è online.",
- "sjFind": "Hai già inviato il tuo lavoro? Trova la tua pagina"
+ "sjFind": "Hai già inviato il tuo lavoro? Trova la tua pagina",
+ "mpFav": "La tua pagina su Ainevia",
+ "mpWaitS": "in attesa di approvazione"
 }
