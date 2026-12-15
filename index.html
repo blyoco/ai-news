@@ -577,11 +577,11 @@
   .mkalso { display:flex; flex-wrap:wrap; gap:6px 18px; align-items:center; margin:14px 0 0; font-size:14.5px; color:var(--mute); }
   .mkalso .lnk { font-size:14.5px; padding:4px 0; color:var(--body); } .mkalso .lnk.on { color:var(--text); font-weight:600; box-shadow:inset 0 -2px 0 #e96b22; }
   .begbox .mksh { font-size:24px; margin:34px 0 8px; }
-  .bsteps.path { grid-template-columns:minmax(0, 1fr); gap:14px; max-width:1320px; } .bsteps.path li { min-width:0; } .brow { min-width:0; }
+  .bsteps.path { grid-template-columns:minmax(0, 1fr); gap:14px; } .bsteps.path li { min-width:0; } .brow { min-width:0; }
   .bsteps.path li { display:grid; grid-template-columns:auto minmax(0, 1fr); column-gap:16px; row-gap:4px; align-items:start; padding:16px; font-size:15px; }
   .bsteps.path li::before { grid-row:1 / span 3; width:40px; height:40px; font-size:16px; margin:0; background:#e96b22; color:#fff; }
   .bsteps.path b { font-size:18px; margin-top:7px; } .bsteps.path li > * { grid-column:2; } .bsteps.path .bbtn { margin-top:2px; }
-  .brow { grid-column:1 / -1 !important; display:grid; grid-auto-flow:column; grid-auto-columns:clamp(200px, 22%, 290px); gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding:0 16px; margin:12px -16px -4px; padding:2px 16px 10px; scrollbar-width:thin; }
+  .brow { grid-column:1 / -1 !important; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(clamp(200px, 19%, 340px), 1fr);   /* few tutorials fill the width, many scroll (15 December 2026: on a wide screen the page looked half) */ gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding:0 16px; margin:12px -16px -4px; padding:2px 16px 10px; scrollbar-width:thin; }
   .bcard { scroll-snap-align:start; display:flex; flex-direction:column; gap:5px; color:var(--text); text-decoration:none; font-size:13.5px; line-height:1.3; }
   .bcard .bpic { position:relative; display:block; } .bcard img { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:12px; display:block; background:var(--raise); transition:transform .2s; }
   .bcard:hover img { transform:scale(1.03); } .bcard .bt { font-weight:600; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; } .bcard small { color:var(--mute); font-size:12.5px; }
@@ -594,7 +594,7 @@
     .brow { grid-auto-columns:72%; margin:10px -14px -2px; padding:2px 14px 8px; scroll-padding:0 14px; }
   }
   /* Rodney's pick: a warm card with his line */
-  .pick { caret-color:transparent; -webkit-user-select:none; user-select:none; display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.25fr); gap:26px; align-items:center; margin:30px 0 4px; max-width:1320px; padding:16px; border-radius:22px; background:color-mix(in srgb, #e96b22 9%, var(--raise)); color:var(--text); text-decoration:none; }
+  .pick { caret-color:transparent; -webkit-user-select:none; user-select:none; display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.25fr); gap:26px; align-items:center; margin:30px 0 4px; padding:16px; border-radius:22px; background:color-mix(in srgb, #e96b22 9%, var(--raise)); color:var(--text); text-decoration:none; }
   .ppic { position:relative; display:block; margin:30px 40px 30px 30px; } .ppic img { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:14px; background:var(--raise); }
   .ppic .ptop { position:relative; z-index:2; will-change:transform; box-shadow:0 14px 34px rgba(0,0,0,.28); transition:transform .3s; }
   .ppic .pdeck { position:absolute; inset:0; height:100%; opacity:.62; will-change:transform; box-shadow:0 8px 22px rgba(0,0,0,.18); transition:transform .3s; }
