@@ -6,3 +6,4 @@ images.json
 # de bronnenlijst zonder slot: nooit in git (zie feeds.mjs)
 feeds.open.mjs
 *.key
+previews/
