@@ -702,7 +702,7 @@ const $ = (s) => document.querySelector(s);
 // a page per topic has a real path (/kling/, /video/): that is its filter, unless the # says otherwise; its title is the one in <title>
 // Preview of a community-first home page (15 December 2026, for Rodney to choose between "a" and "b"): only with ?home=a or ?home=b (kept for this tab),
 // ?home=off ends it. A: the makers on top and a short row of news below; B: the makers on top and the whole news and tutorials stream below. Visitors see nothing of this
-const HOMEX = (() => { try { const p = new URLSearchParams(location.search).get("home"); if (p === "a" || p === "b") sessionStorage.setItem("homeX", p); else if (p === "off") sessionStorage.removeItem("homeX"); return sessionStorage.getItem("homeX") || ""; } catch { return ""; } })();
+const HOMEX = (() => { try { const p = new URLSearchParams(location.search).get("home"); if (p === "a" || p === "b" || p === "c") sessionStorage.setItem("homeX", p); else if (p === "off") sessionStorage.removeItem("homeX"); return sessionStorage.getItem("homeX") || ""; } catch { return ""; } })();
 let homeAll = false;   // in preview A: "All news & tutorials" (or the News tab) shows the whole stream, as its own tab would
 const CANON = location.pathname.length > 1 ? new URL(document.querySelector("link[rel=canonical]")?.href || "/", location.href).pathname : "/";
 // the home page in another language (/ja/, /ko/, /zh/, /es/, /pt/, /de/, /fr/, /hi/, seo.mjs): no filter of its own, but that language
