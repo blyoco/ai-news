@@ -446,13 +446,24 @@ ${X("li", "pvVm", `<b>Vimeo</b> videos play with Vimeo’s “do not track” se
 ${X("li", "pvGt", `<b>Google Translate</b> opens an article only if you chose a language and click that article.`)}</ul>
 <h2 data-i="pvRiH">Your rights</h2><p data-i="pvRi">The data above is used only to make the functions you choose work and to protect the site (legitimate interest). You can ask what is stored about you, or have it corrected or deleted, at the address above; for a synced list your sync code is needed, because the site does not know who you are. You can also complain to your national data protection authority.</p>`;
 // ainevia.com/@Name before the page exists (15 December 2026, Rodney: after sending in, the maker goes straight to their address): the same friendly page for every name, nothing from the submission, never indexed
-const SOON = `<h1 data-i="soH">This maker page is not live yet</h1>
-<p class="lead" data-i="soP">If you just sent in your work: thank you! Every channel is checked by hand, usually within a day or two. As soon as it is approved, your page appears right here, at this same address.</p>
-<h2 data-i="soNextH">What happens next</h2>
-<ul><li data-i="soN1">Your videos appear on this page and in the Community. New videos come along by themselves, so you never have to send them.</li>
-<li data-i="soN2">Save this address. When your page is live, share it with your viewers: put it in the description of your videos or in your bio.</li>
-<li data-i="soN3">Come back to Ainevia: a bar at the top of the site tells you when your page is live.</li></ul>
-${X("p", "soMore", `Meanwhile, see what other makers made in the <a href="/">Community</a>, or <a href="/beginners/">learn something new</a>.`)}`;
+// Rodney's own welcome video for makers who wait (a YouTube code of 11 characters; empty = no video). Shown only to the maker who sent in.
+const WELCOME_VIDEO = "";
+const welcomeVid = () => (/^[\w-]{11}$/.test(WELCOME_VIDEO) ? `<div class="swvid"><iframe src="https://www.youtube-nocookie.com/embed/${WELCOME_VIDEO}?rel=0" title="A welcome from Rodney" data-it="swVid" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>` : "");
+const SOON = `<div class="sw">
+<p class="swst" id="swSt" hidden><span class="dot"></span><span id="swStT">Under review</span></p>
+<h1 id="swH">This maker page is not live yet</h1>
+<p class="lead" id="swP">If you just sent in your work: thank you! Every channel is checked by hand, usually within a day or two. As soon as it is approved, your page appears right here, at this same address.</p>
+<p id="swNew" hidden><a class="swgo" href="/submit/" data-i="swSend">Send in your work</a></p>
+<div class="swaddr"><span class="swl" data-i="swAddr">Your address on Ainevia</span><b id="swU">ainevia.com</b>
+<div class="swb"><button type="button" id="swBm" class="pri" data-i="swBm">☆ Bookmark this page</button><button type="button" id="swCp" data-i="sjCopyL">Copy link</button><button type="button" id="swSh" hidden data-i="shareLink">Share link</button></div>
+<p class="swtip" id="swTip" hidden></p></div>
+<div id="swMine" hidden>${welcomeVid()}<div class="swgrid">
+<section><h2 data-i="swHowH">How it goes</h2><ol class="swsteps"><li class="done" data-i="swS1">You sent in your work</li><li class="now" data-i="swS2">We check it by hand, usually within a day or two</li><li data-i="swS3">Your page goes live here, with your videos and your name</li><li data-i="swS4">New videos come along by themselves</li></ol></section>
+<section><h2 data-i="swBackH">Come back here</h2><p data-i="swBack">Look at this page again in a day or two. When it is live, your videos are here. The bar at the top of Ainevia tells you too.</p></section>
+<section><h2 data-i="swShH">Share it already</h2><p data-i="swSh">Put this address in your YouTube description or your bio. It shows your page as soon as you are approved.</p></section>
+</div></div>
+${X("p", "soMore", `Meanwhile, see what other makers made in the <a href="/">Community</a>, or <a href="/beginners/">learn something new</a>.`, ' class="swmore"')}
+</div>`;
 const LOST = `<h1 data-i="loH">This page does not exist</h1>${X("p", "loP", `The address may be wrong, or the page has moved. Go to the <a href="/whats-new/">latest creative AI news</a> or to <a href="/all-ai-news/">all AI news</a>.`)}`;
 function textPage(html, p, body, browse) {
   // the version of the translations (PAGE_V), so page.js fetches new words only when they changed
@@ -514,6 +525,18 @@ ${theme}
 .subDone button { width:100%; border:0; border-radius:999px; padding:15px 20px; background:#e96b22; color:#fff; font:inherit; font-size:17px; font-weight:600; cursor:pointer; } .subDone button:hover { background:#d75c16; }
   .subDone a { display:inline-block; margin-top:14px; font-size:15px; color:inherit; }
   .subHelp { margin:4px 0 0; font-size:14px; color:var(--muted, #5b6170); } .subHelp a { color:inherit; }
+  .sw { max-width:860px; margin:0 auto; } .sw h1 { font-size:clamp(30px, 4.4vw, 52px); line-height:1.08; letter-spacing:-.02em; margin:8px 0 14px; overflow-wrap:anywhere; } .sw .lead { font-size:18px; max-width:40em; }
+  .swst { display:inline-flex; align-items:center; gap:8px; margin:0; padding:6px 14px; border-radius:999px; background:#fff4ec; border:1px solid #ffd8bf; color:#c4520f; font-weight:700; font-size:14px; }
+  :root[data-theme="dark"] .swst { background:rgba(233,107,34,.14); border-color:rgba(233,107,34,.35); color:#ff9a4d; } .swst .dot { width:9px; height:9px; border-radius:50%; background:#e96b22; animation:swp 1.6s ease-in-out infinite; } @keyframes swp { 50% { opacity:.3; } }
+  .swaddr { margin:22px 0 8px; padding:20px; border-radius:20px; background:var(--card); border:1px solid var(--line); } .swl { display:block; font-size:13.5px; font-weight:600; color:var(--mute); } #swU { display:block; font-size:clamp(20px, 3vw, 28px); color:var(--text); margin:2px 0 14px; overflow-wrap:anywhere; }
+  .swb { display:flex; flex-wrap:wrap; gap:8px; } .swb button, .swgo { font:inherit; font-weight:600; font-size:15px; padding:11px 18px; border-radius:999px; border:1px solid var(--line); background:var(--raise); color:var(--text); cursor:pointer; text-decoration:none; display:inline-block; }
+  .swb button.pri, .swgo { background:#e96b22; border-color:#e96b22; color:#fff; } .swb button.pri:hover, .swgo:hover { background:#d75c16; } .swtip { margin:12px 0 0; font-size:14.5px; color:var(--text); }
+  .swvid { margin:14px 0 0; border-radius:20px; overflow:hidden; background:#000; aspect-ratio:16/9; } .swvid iframe { width:100%; height:100%; border:0; display:block; }
+  .swgrid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; margin:14px 0 18px; } .swgrid section { padding:18px; border-radius:18px; background:var(--card); border:1px solid var(--line); } .swgrid h2 { margin:0 0 8px; font-size:18px; } .swgrid p { margin:0; font-size:15px; }
+  .swsteps { list-style:none; margin:0; padding:0; display:grid; gap:9px; font-size:15px; } .swsteps li { position:relative; padding-left:28px; line-height:1.4; } .swsteps li::before { content:""; position:absolute; left:0; top:2px; width:16px; height:16px; border-radius:50%; border:2px solid var(--line); box-sizing:border-box; }
+  .swsteps li.done::before { background:#e96b22; border-color:#e96b22; } .swsteps li.done { color:var(--mute); } .swsteps li.now { color:var(--text); font-weight:600; } .swsteps li.now::before { border-color:#e96b22; }
+  [dir=rtl] .swsteps li { padding:0 28px 0 0; } [dir=rtl] .swsteps li::before { left:auto; right:0; }
+  @media (max-width:800px) { .swgrid { grid-template-columns:1fr; } .swb button { flex:1 1 auto; } } .swmore { color:var(--mute); }
   .fy { margin:0 0 22px; max-width:420px; } .fy label { display:block; font-size:15px; font-weight:600; margin:0 0 6px; }
   .fy input { width:100%; box-sizing:border-box; font:inherit; font-size:16px; padding:10px 16px; border-radius:999px; border:1px solid #d8d8dc; background:#fff; color:#111; } .fy input:focus { outline:2px solid #e96b22; outline-offset:1px; }
   #fyR a { display:block; padding:8px 4px; border-bottom:1px solid #e4e4e8; color:inherit; font-weight:600; text-decoration:none; } #fyR a:hover { color:#e96b22; } #fyR a span { color:#e96b22; }
@@ -646,7 +669,7 @@ export function buildSeo(html, news, tools, general, guides = [], hl = {}, ui = 
     { path: "makers", h: "Makers on Ainevia", title: "AI makers: music, films and animations made with AI", desc: "Meet the makers of the Ainevia Community: music, music videos, short films, animations and tutorials made with AI. Every maker has a page of their own.", cls: "mkp", body: MAKERS_PAGE(items, made) },
     { path: "tools", h: "AI tools for creators", title: "AI tools for video, images, music and 3D · Ainevia", desc: "Every AI tool for creators in one place: video, images, music, voice, avatars and 3D. Per tool the latest news, free tutorials and work by real makers.", cls: "tlp", body: TOOLS_PAGE(items, made, tools, general, Date.parse(news.updated) || Date.now()) + faqHtml(FAQ_PAGES.tools, "tools"), faq: FAQ_PAGES.tools },
     { path: "privacy", h: "Privacy", title: "Privacy · Ainevia", desc: "Ainevia uses no cookies, no tracking and no analytics. What is stored, where and for how long.", body: PRIVACY },
-    { path: "maker-soon", h: "Maker page", title: "Maker page coming soon · Ainevia", desc: "This maker page is not live yet. Every channel is checked by hand first.", thin: true, body: SOON },
+    { path: "maker-soon", js: "/soon.js", cls: "swm", h: "Maker page", title: "Maker page coming soon · Ainevia", desc: "This maker page is not live yet. Every channel is checked by hand first.", thin: true, body: SOON },
     { path: "404", file: "404.html", h: "Page not found", title: "Page not found · Ainevia", desc: "This page does not exist.", thin: true, body: LOST }];
   for (const p of text) out.push({ path: p.path, file: p.file, thin: p.thin, text: true, html: textPage(html, p, p.body, browse) });
   // lastmod: the newest story on that page, not the time of the build (search engines ignore the date when it is always "now")

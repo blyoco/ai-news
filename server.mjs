@@ -510,7 +510,7 @@ const uiCheck = (pages) => {
     for (const m of h.matchAll(/ data-ik="([^"]+)"/g)) for (const k of Object.values(JSON.parse(unesc(m[1])))) need.add(k);
   }
   // the words the scripts of the text pages ask for: aiT("key" in page.js, t("key" and the messages ("sj:" + MSG) in submit.js
-  for (const f of ["page.js", "submit.js"]) {
+  for (const f of ["page.js", "submit.js", "soon.js"]) {
     const js = fs.readFileSync(path.join(ROOT, "public", f), "utf8");
     for (const m of js.matchAll(/\b(?:aiT|t)\("([^"]+)",/g)) need.add(m[1]);
     const msg = js.match(/const MSG = \{([\s\S]*?)\n {2}\};/)?.[1];
