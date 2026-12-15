@@ -920,5 +920,6 @@
  "swSign": "Rodney, pembuat Ainevia",
  "swWel": "Selamat datang, @{name}! Ini akan jadi halamanmu",
  "swSoon": "Segera hadir",
- "swNotYet": "Ini kanalmu dan kamu belum mengirim karyamu?"
+ "swNotYet": "Ini kanalmu dan kamu belum mengirim karyamu?",
+ "swAsk": "Ada pertanyaan? Kirim email ke saya:"
 }

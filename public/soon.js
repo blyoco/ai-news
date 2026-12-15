@@ -21,6 +21,8 @@
   document.addEventListener("DOMContentLoaded", () => {
     if (!$("#swH")) return;
     paint(); document.addEventListener("ainevia:words", paint);
+    // the contact address, put together here (not whole in the page, against spam robots)
+    const ml = $("#swMail"); if (ml) { const a = ["info", "bassfactor.com"].join("@"); ml.href = "mailto:" + a; ml.textContent = a; }
     document.title = "@" + name + " · Ainevia";
     const tip = $("#swTip"), say = (s) => { tip.textContent = s; tip.hidden = false; };
     // a page cannot set a bookmark itself: say how, for this device
