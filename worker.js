@@ -1165,8 +1165,14 @@ async function review(request, env, url) {
       const w = ((await env.FAVS.get("watch:sub", { type: "json" })) || {})[id], l = await store.subList(), i = [...l.live, ...l.wait].find((x) => x.vid === id);
       if (w?.titles?.length && i) await env.FAVS.put("watch:ok", JSON.stringify([...new Set([...(await watchOk(env)), ...w.titles.map((t) => watchKey(i.handle || i.vid, t))])].slice(-5000)));
     }
-    // wachter: "Is in orde" onthoudt de titels die nu opvallen bij deze maker, zodat ze niet opnieuw melden (nieuwe titels wel)
     const wm = q.get("m") || "";
+    // uitnodigen (15 december 2026): "Verstuurd" onthoudt dat Rodney deze maker het bericht stuurde, dan verdwijnt hij uit de lijst
+    if ((st === "told" || st === "untold") && /^[\w.-]{1,100}$/.test(wm) && env.FAVS) {
+      const t = new Set(((await env.FAVS.get("told", { type: "json" })) || []).filter((x) => typeof x === "string"));
+      if (st === "told") t.add(wm.toLowerCase()); else t.delete(wm.toLowerCase());
+      await env.FAVS.put("told", JSON.stringify([...t].slice(-2000)));
+    }
+    // wachter: "Is in orde" onthoudt de titels die nu opvallen bij deze maker, zodat ze niet opnieuw melden (nieuwe titels wel)
     if (st === "watchok" && /^[\w.-]{1,100}$/.test(wm) && env.FAVS) {
       const now = (await env.FAVS.get("watch:now", { type: "json" }))?.flags || [], f = now.find((x) => String(x.m).toLowerCase() === wm.toLowerCase());
       if (f) {
@@ -1219,9 +1225,17 @@ async function review(request, env, url) {
   }).join("")}</section>` : "";
   // pas goedgekeurd (15 december 2026, Rodneys wens: makers weten niet dat ze een pagina hebben): een kant-en-klaar berichtje om zelf te sturen via YouTube, Instagram of mail.
   // Geen script op deze pagina: het bericht staat in een vak, selecteer en kopieer het zelf.
-  const tell = []; { const had = new Set(); for (const i of live) { const h = String(i.handle || ""); if (!h || had.has(h.toLowerCase()) || !(Date.now() - (+i.done || 0) < 14 * 864e5)) continue; had.add(h.toLowerCase()); tell.push(i); } }
-  const msg = (i) => `Hi ${i.author},\n\nGood news, your work is now live on Ainevia, with a page of your own:\nhttps://ainevia.com/@${i.handle}\n\nNew videos you post appear there by themselves. If you like, put this line in the description of your videos so your viewers can find it:\nMore of my AI work on Ainevia: https://ainevia.com/@${i.handle}\n\nThanks for sharing your work!\nRodney`;
-  const tellBox = tell.length ? `<h2>Pas goedgekeurd: laat het de maker weten (${tell.length})</h2><p class="m">Makers weten niet vanzelf dat hun pagina live staat. Kopieer het bericht en stuur het zelf, bijvoorbeeld als reactie onder hun nieuwste video, op Instagram of per mail. Staat hier 14 dagen na het goedkeuren.</p>${tell.map((i) => `<details class="tell"><summary><b dir="auto">${esc(i.author)}</b> · ainevia.com/@${esc(i.handle)} · goedgekeurd ${day(i.done)}</summary><textarea readonly rows="10" dir="auto">${esc(msg(i))}</textarea></details>`).join("")}` : "";
+  // alle makers op de site (15 december 2026, Rodneys wens: "ze stonden nog voor de deur"): per maker een kant-en-klaar bericht om zelf te sturen
+  // (reactie onder hun nieuwste video, Instagram of mail), met "Verstuurd" om ze af te strepen (KV "told"). Geen script: selecteer en kopieer het bericht zelf.
+  const told = new Set(env.FAVS ? ((await env.FAVS.get("told", { type: "json" })) || []).filter((x) => typeof x === "string") : []);
+  const tell = [], toldList = []; { const had = new Set(); for (const i of live) { const h = String(i.handle || ""); if (!h || had.has(h.toLowerCase())) continue; had.add(h.toLowerCase()); (told.has(h.toLowerCase()) ? toldList : tell).push(i); } }
+  tell.sort((a, b) => (+b.done || 0) - (+a.done || 0));
+  const isNew = (i) => Date.now() - (+i.done || 0) < 14 * 864e5, since = (i) => (+i.done ? new Date(+i.done).toLocaleDateString("en-GB", { month: "long", year: "numeric" }) : "");
+  const msg = (i) => isNew(i)
+    ? `Hi ${i.author},\n\nGood news, your work is now live on Ainevia, with a page of your own:\nhttps://ainevia.com/@${i.handle}\n\nNew videos you post appear there by themselves. If you like, put this line in the description of your videos or in your bio so your viewers can find it:\nMore of my AI work on Ainevia: https://ainevia.com/@${i.handle}\n\nOn your page you'll also find a free "Featured on Ainevia" badge for your website.\n\nThanks for sharing your work!\nRodney`
+    : `Hi ${i.author},\n\nYour AI work has been on Ainevia${since(i) ? " since " + since(i) : " for a while"}, and you have a page of your own there:\nhttps://ainevia.com/@${i.handle}\n\nAll your new videos appear on it by themselves, and visitors can watch them and give them a "Great work". If you like, put this line in your video descriptions or your bio so your viewers can find it:\nMore of my AI work on Ainevia: https://ainevia.com/@${i.handle}\n\nOn your page you'll also find a free "Featured on Ainevia" badge for your website.\n\nThanks for being part of it!\nRodney`;
+  const toldBtn = (i, st, text) => `<form method="post" action="/api/review"><input type="hidden" name="m" value="${esc(i.handle)}"><input type="hidden" name="back" value="${tab}"><button name="st" value="${st}">${text}</button></form>`;
+  const tellBox = (tell.length || toldList.length) ? `<h2>Laat makers weten dat ze een pagina hebben (${tell.length})</h2><p class="m">Makers weten niet vanzelf dat ze een eigen pagina hebben. Open een maker, kopieer het bericht en stuur het zelf, bijvoorbeeld als reactie onder hun nieuwste video, op Instagram of per mail. Daarna "Verstuurd", dan verdwijnt hij uit deze lijst. Nieuwste makers bovenaan.</p>${tell.map((i) => `<details class="tell"><summary>${isNew(i) ? "🆕 " : ""}<b dir="auto">${esc(i.author)}</b> · ainevia.com/@${esc(i.handle)}${+i.done ? " · goedgekeurd " + day(i.done) : ""}</summary><textarea readonly rows="14" dir="auto">${esc(msg(i))}</textarea><p><a href="https://ainevia.com/@${esc(i.handle)}" target="_blank" rel="noopener">Bekijk hun pagina</a></p><div class="b">${toldBtn(i, "told", "Verstuurd ✓")}</div></details>`).join("")}${toldList.length ? `<details class="tell"><summary>Al verstuurd (${toldList.length})</summary>${toldList.map((i) => `<p><b dir="auto">${esc(i.author)}</b> · @${esc(i.handle)}</p><div class="b">${toldBtn(i, "untold", "Terug in de lijst")}</div>`).join("")}</details>` : ""}` : "";
   const inbox = `${holdBox}${watchBox}<p class="m">Bekijk het kanaal even. Goedkeuren = het hele kanaal (of bij een afspeellijst alleen die lijst) komt binnen ongeveer 20 minuten op de site, bij Community, en nieuwe video's komen er vanzelf bij. Afwijzen = het komt niet op de site; na 90 dagen mag het kanaal het opnieuw proberen.</p>
 ${part("Wacht op jou", wait, "Er zijn geen nieuwe inzendingen. Alles is bijgewerkt.", (i) => btn(i, "ok", "Goedkeuren", "ok") + btn(i, "no", "Afwijzen"))}
 ${tellBox}
