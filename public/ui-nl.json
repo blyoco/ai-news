@@ -877,5 +877,12 @@
  "pvBr2": "Heb je vanuit deze browser je werk ingestuurd, dan onthoudt hij ook de naam van je pagina, zodat hij je kan laten weten wanneer die live staat.",
  "sjFind": "Al werk ingestuurd? Vind je pagina",
  "mpFav": "Je pagina op Ainevia",
- "mpWaitS": "wacht op goedkeuring"
+ "mpWaitS": "wacht op goedkeuring",
+ "soH": "Deze makerpagina staat nog niet live",
+ "soP": "Heb je net je werk ingestuurd? Dank je wel! Elk kanaal wordt met de hand bekeken, meestal binnen een of twee dagen. Zodra het is goedgekeurd, verschijnt je pagina precies hier, op ditzelfde adres.",
+ "soNextH": "Wat er nu gebeurt",
+ "soN1": "Je video's komen op deze pagina en in de Community. Nieuwe video's komen er vanzelf bij, je hoeft ze nooit in te sturen.",
+ "soN2": "Bewaar dit adres. Staat je pagina live, deel hem dan met je kijkers: in de beschrijving van je video's of in je bio.",
+ "soN3": "Kom terug op Ainevia: een balk bovenaan de site laat je weten wanneer je pagina live staat.",
+ "soMore": "Kijk ondertussen wat andere makers maakten in de <1>Community</1>, of <2>leer iets nieuws</2>."
 }

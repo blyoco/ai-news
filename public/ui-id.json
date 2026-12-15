@@ -866,5 +866,12 @@
  "pvBr2": "Jika kamu mengirim karya dari browser ini, browser juga mengingat nama halamanmu agar bisa memberi tahu saat halamanmu tayang.",
  "sjFind": "Sudah mengirim karya? Temukan halamanmu",
  "mpFav": "Halamanmu di Ainevia",
- "mpWaitS": "menunggu persetujuan"
+ "mpWaitS": "menunggu persetujuan",
+ "soH": "Halaman kreator ini belum tayang",
+ "soP": "Jika kamu baru mengirim karya: terima kasih! Setiap kanal diperiksa manual, biasanya dalam satu atau dua hari. Begitu disetujui, halamanmu muncul di sini, di alamat yang sama.",
+ "soNextH": "Selanjutnya",
+ "soN1": "Videomu muncul di halaman ini dan di Komunitas. Video baru ikut masuk sendiri, jadi kamu tidak perlu mengirimnya.",
+ "soN2": "Simpan alamat ini. Saat halamanmu tayang, bagikan ke penontonmu: di deskripsi videomu atau di bio.",
+ "soN3": "Kembali ke Ainevia: bilah di bagian atas situs akan memberi tahu saat halamanmu tayang.",
+ "soMore": "Sementara itu, lihat karya kreator lain di <1>Komunitas</1>, atau <2>pelajari hal baru</2>."
 }

@@ -877,5 +877,12 @@
  "pvBr2": "Çalışmanı bu tarayıcıdan gönderdiysen, sayfan yayına girdiğinde haber verebilmek için sayfanın adını da hatırlar.",
  "sjFind": "Çalışmanı gönderdin mi? Sayfanı bul",
  "mpFav": "Ainevia'daki sayfan",
- "mpWaitS": "onay bekliyor"
+ "mpWaitS": "onay bekliyor",
+ "soH": "Bu üretici sayfası henüz yayında değil",
+ "soP": "Çalışmanı yeni gönderdiysen: teşekkürler! Her kanal elle kontrol edilir, genellikle bir iki gün içinde. Onaylanınca sayfan tam burada, aynı adreste görünür.",
+ "soNextH": "Sırada ne var",
+ "soN1": "Videoların bu sayfada ve Toplulukta görünür. Yeni videolar kendiliğinden eklenir, onları göndermen gerekmez.",
+ "soN2": "Bu adresi kaydet. Sayfan yayına girince izleyicilerinle paylaş: videolarının açıklamasına veya biyografine ekle.",
+ "soN3": "Ainevia'ya geri gel: sitenin üstündeki bir çubuk sayfanın ne zaman yayında olduğunu söyler.",
+ "soMore": "Bu arada diğer üreticilerin <1>Toplulukta</1> neler yaptığına bak ya da <2>yeni bir şey öğren</2>."
 }

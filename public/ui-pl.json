@@ -899,5 +899,12 @@
  "pvBr2": "Jeśli wysłałeś pracę z tej przeglądarki, zapamiętuje ona też nazwę twojej strony, aby dać znać, kiedy będzie online.",
  "sjFind": "Już wysłałeś pracę? Znajdź swoją stronę",
  "mpFav": "Twoja strona na Ainevia",
- "mpWaitS": "czeka na zatwierdzenie"
+ "mpWaitS": "czeka na zatwierdzenie",
+ "soH": "Ta strona twórcy nie jest jeszcze online",
+ "soP": "Jeśli właśnie wysłałeś swoją pracę: dziękujemy! Każdy kanał jest sprawdzany ręcznie, zwykle w ciągu jednego lub dwóch dni. Po zatwierdzeniu twoja strona pojawi się właśnie tutaj, pod tym samym adresem.",
+ "soNextH": "Co dalej",
+ "soN1": "Twoje filmy pojawią się na tej stronie i w Społeczności. Nowe filmy dodają się same, nie musisz ich wysyłać.",
+ "soN2": "Zapisz ten adres. Gdy strona będzie online, udostępnij ją widzom: w opisie filmów lub w bio.",
+ "soN3": "Wróć na Ainevia: pasek na górze strony powie ci, kiedy twoja strona jest online.",
+ "soMore": "W międzyczasie zobacz, co stworzyli inni twórcy w <1>Społeczności</1>, albo <2>naucz się czegoś nowego</2>."
 }

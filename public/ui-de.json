@@ -877,5 +877,12 @@
  "pvBr2": "Wenn du dein Werk mit diesem Browser eingereicht hast, merkt er sich auch den Namen deiner Seite, um dir zu zeigen, wann sie online ist.",
  "sjFind": "Schon eingereicht? Finde deine Seite",
  "mpFav": "Deine Seite auf Ainevia",
- "mpWaitS": "wartet auf Freigabe"
+ "mpWaitS": "wartet auf Freigabe",
+ "soH": "Diese Macher-Seite ist noch nicht online",
+ "soP": "Wenn du gerade dein Werk eingereicht hast: Danke! Jeder Kanal wird von Hand geprüft, meist innerhalb von ein oder zwei Tagen. Sobald er freigegeben ist, erscheint deine Seite genau hier, unter derselben Adresse.",
+ "soNextH": "Wie es weitergeht",
+ "soN1": "Deine Videos erscheinen auf dieser Seite und in der Community. Neue Videos kommen von selbst dazu, du musst sie nie einreichen.",
+ "soN2": "Speichere diese Adresse. Wenn deine Seite online ist, teile sie mit deinen Zuschauern: in der Beschreibung deiner Videos oder in deiner Bio.",
+ "soN3": "Komm zurück zu Ainevia: Ein Balken oben auf der Seite zeigt dir, wann deine Seite online ist.",
+ "soMore": "Schau dir inzwischen an, was andere Macher in der <1>Community</1> gemacht haben, oder <2>lerne etwas Neues</2>."
 }

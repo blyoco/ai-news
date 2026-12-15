@@ -70,8 +70,8 @@
       row.append(link, cp); box.append(lab, row, el("span", list ? t("sjSaveList", "Save it and share it. It goes live after approval. Every new video you add to this playlist appears on it by itself.") : t("sjSave", "Save it and share it. It goes live after approval. Every new video appears on it by itself."), "pn")); d.append(box);
     }
     d.append(b, a);
-    // with a page: "Great" takes the maker to the site, where the bar at the top says where their page will be (it only exists after approval)
-    b.addEventListener("click", () => { d.close(); if (typeof page === "string" && /^[\w][\w.-]{1,59}$/.test(page)) location.href = "/"; });
+    // with a page: "Great" takes the maker straight to their own address (before approval it shows "not live yet", then their page)
+    b.addEventListener("click", () => { d.close(); if (typeof page === "string" && /^[\w][\w.-]{1,59}$/.test(page)) location.href = "/@" + encodeURIComponent(page); });
     d.addEventListener("click", (e) => { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); });
     d.addEventListener("close", () => d.remove());
     document.body.append(d); d.showModal(); b.focus();

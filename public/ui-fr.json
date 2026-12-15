@@ -885,5 +885,12 @@
  "pvBr2": "Si vous avez envoyé votre travail depuis ce navigateur, il retient aussi le nom de votre page pour vous dire quand elle est en ligne.",
  "sjFind": "Déjà envoyé votre travail ? Trouvez votre page",
  "mpFav": "Votre page sur Ainevia",
- "mpWaitS": "en attente d'approbation"
+ "mpWaitS": "en attente d'approbation",
+ "soH": "Cette page de créateur n'est pas encore en ligne",
+ "soP": "Si vous venez d'envoyer votre travail : merci ! Chaque chaîne est vérifiée à la main, généralement en un ou deux jours. Dès qu'elle est approuvée, votre page apparaît ici même, à cette même adresse.",
+ "soNextH": "Et ensuite",
+ "soN1": "Vos vidéos apparaissent sur cette page et dans la Communauté. Les nouvelles vidéos s'ajoutent toutes seules, vous n'avez jamais à les envoyer.",
+ "soN2": "Gardez cette adresse. Quand votre page est en ligne, partagez-la avec votre public : dans la description de vos vidéos ou dans votre bio.",
+ "soN3": "Revenez sur Ainevia : une barre en haut du site vous dira quand votre page est en ligne.",
+ "soMore": "En attendant, découvrez ce que d'autres créateurs ont fait dans la <1>Communauté</1>, ou <2>apprenez quelque chose de nouveau</2>."
 }

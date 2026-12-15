@@ -866,5 +866,12 @@
  "pvBr2": "Nếu bạn gửi tác phẩm từ trình duyệt này, nó cũng nhớ tên trang của bạn để báo khi trang hoạt động.",
  "sjFind": "Đã gửi tác phẩm? Tìm trang của bạn",
  "mpFav": "Trang của bạn trên Ainevia",
- "mpWaitS": "đang chờ duyệt"
+ "mpWaitS": "đang chờ duyệt",
+ "soH": "Trang nhà sáng tạo này chưa hoạt động",
+ "soP": "Nếu bạn vừa gửi tác phẩm: cảm ơn bạn! Mỗi kênh được kiểm tra thủ công, thường trong một hoặc hai ngày. Khi được duyệt, trang của bạn sẽ xuất hiện ngay tại đây, ở chính địa chỉ này.",
+ "soNextH": "Tiếp theo",
+ "soN1": "Video của bạn xuất hiện trên trang này và trong Cộng đồng. Video mới tự được thêm vào, bạn không cần gửi lại.",
+ "soN2": "Hãy lưu địa chỉ này. Khi trang hoạt động, chia sẻ với người xem: trong mô tả video hoặc phần giới thiệu.",
+ "soN3": "Quay lại Ainevia: một thanh ở đầu trang sẽ báo khi trang của bạn hoạt động.",
+ "soMore": "Trong lúc chờ, xem các nhà sáng tạo khác làm gì trong <1>Cộng đồng</1>, hoặc <2>học điều mới</2>."
 }

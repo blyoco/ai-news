@@ -885,5 +885,12 @@
  "pvBr2": "Se hai inviato il tuo lavoro da questo browser, ricorda anche il nome della tua pagina per dirti quando è online.",
  "sjFind": "Hai già inviato il tuo lavoro? Trova la tua pagina",
  "mpFav": "La tua pagina su Ainevia",
- "mpWaitS": "in attesa di approvazione"
+ "mpWaitS": "in attesa di approvazione",
+ "soH": "Questa pagina creator non è ancora online",
+ "soP": "Se hai appena inviato il tuo lavoro: grazie! Ogni canale viene controllato a mano, di solito entro un giorno o due. Appena approvato, la tua pagina appare proprio qui, a questo stesso indirizzo.",
+ "soNextH": "Cosa succede ora",
+ "soN1": "I tuoi video appaiono su questa pagina e nella Community. I nuovi video si aggiungono da soli, non devi mai inviarli.",
+ "soN2": "Salva questo indirizzo. Quando la tua pagina è online, condividila con il tuo pubblico: nella descrizione dei video o nella bio.",
+ "soN3": "Torna su Ainevia: una barra in alto ti dirà quando la tua pagina è online.",
+ "soMore": "Nel frattempo, guarda cosa hanno fatto altri creator nella <1>Community</1>, oppure <2>impara qualcosa di nuovo</2>."
 }

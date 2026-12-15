@@ -445,6 +445,14 @@ ${X("li", "pvYt", `<b>YouTube</b> videos play in privacy-enhanced mode, only aft
 ${X("li", "pvVm", `<b>Vimeo</b> videos play with Vimeo’s “do not track” setting, only after you press play.`)}
 ${X("li", "pvGt", `<b>Google Translate</b> opens an article only if you chose a language and click that article.`)}</ul>
 <h2 data-i="pvRiH">Your rights</h2><p data-i="pvRi">The data above is used only to make the functions you choose work and to protect the site (legitimate interest). You can ask what is stored about you, or have it corrected or deleted, at the address above; for a synced list your sync code is needed, because the site does not know who you are. You can also complain to your national data protection authority.</p>`;
+// ainevia.com/@Name before the page exists (15 December 2026, Rodney: after sending in, the maker goes straight to their address): the same friendly page for every name, nothing from the submission, never indexed
+const SOON = `<h1 data-i="soH">This maker page is not live yet</h1>
+<p class="lead" data-i="soP">If you just sent in your work: thank you! Every channel is checked by hand, usually within a day or two. As soon as it is approved, your page appears right here, at this same address.</p>
+<h2 data-i="soNextH">What happens next</h2>
+<ul><li data-i="soN1">Your videos appear on this page and in the Community. New videos come along by themselves, so you never have to send them.</li>
+<li data-i="soN2">Save this address. When your page is live, share it with your viewers: put it in the description of your videos or in your bio.</li>
+<li data-i="soN3">Come back to Ainevia: a bar at the top of the site tells you when your page is live.</li></ul>
+${X("p", "soMore", `Meanwhile, see what other makers made in the <a href="/">Community</a>, or <a href="/beginners/">learn something new</a>.`)}`;
 const LOST = `<h1 data-i="loH">This page does not exist</h1>${X("p", "loP", `The address may be wrong, or the page has moved. Go to the <a href="/whats-new/">latest creative AI news</a> or to <a href="/all-ai-news/">all AI news</a>.`)}`;
 function textPage(html, p, body, browse) {
   // the version of the translations (PAGE_V), so page.js fetches new words only when they changed
@@ -638,6 +646,7 @@ export function buildSeo(html, news, tools, general, guides = [], hl = {}, ui = 
     { path: "makers", h: "Makers on Ainevia", title: "AI makers: music, films and animations made with AI", desc: "Meet the makers of the Ainevia Community: music, music videos, short films, animations and tutorials made with AI. Every maker has a page of their own.", cls: "mkp", body: MAKERS_PAGE(items, made) },
     { path: "tools", h: "AI tools for creators", title: "AI tools for video, images, music and 3D · Ainevia", desc: "Every AI tool for creators in one place: video, images, music, voice, avatars and 3D. Per tool the latest news, free tutorials and work by real makers.", cls: "tlp", body: TOOLS_PAGE(items, made, tools, general, Date.parse(news.updated) || Date.now()) + faqHtml(FAQ_PAGES.tools, "tools"), faq: FAQ_PAGES.tools },
     { path: "privacy", h: "Privacy", title: "Privacy · Ainevia", desc: "Ainevia uses no cookies, no tracking and no analytics. What is stored, where and for how long.", body: PRIVACY },
+    { path: "maker-soon", h: "Maker page", title: "Maker page coming soon · Ainevia", desc: "This maker page is not live yet. Every channel is checked by hand first.", thin: true, body: SOON },
     { path: "404", file: "404.html", h: "Page not found", title: "Page not found · Ainevia", desc: "This page does not exist.", thin: true, body: LOST }];
   for (const p of text) out.push({ path: p.path, file: p.file, thin: p.thin, text: true, html: textPage(html, p, p.body, browse) });
   // lastmod: the newest story on that page, not the time of the build (search engines ignore the date when it is always "now")

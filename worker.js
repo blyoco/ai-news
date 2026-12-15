@@ -1260,7 +1260,11 @@ export default {
     // Anything else after the @ gets the normal "page not found"
     if (/^\/(@|%40)/.test(p)) {
       const name = p.match(/^\/(?:@|%40)(\w[\w.-]{2,59})\/?$/)?.[1].toLowerCase() || "-";
-      return env.ASSETS.fetch(new Request(new URL("/maker/" + name + "/", url), request));
+      const res = await env.ASSETS.fetch(new Request(new URL("/maker/" + name + "/", url), request));
+      if (res.status !== 404 || name === "-") return res;
+      // no page (yet): the friendly "not live yet" page for makers who just sent in their work, still a 404 for search engines
+      const soon = await env.ASSETS.fetch(new Request(new URL("/maker-soon/", url), request));
+      return soon.ok ? new Response(soon.body, { status: 404, headers: soon.headers }) : res;
     }
     const fail = (e) => (e instanceof BadRequest ? json({ error: "bad request" }, 400) : e instanceof TooBig ? json({ error: "too big" }, 413)
       : e instanceof TooMany ? json({ error: "daily limit reached, try again tomorrow" }, 429) : json({ error: "busy, try again later" }, 503));
