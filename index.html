@@ -1774,7 +1774,7 @@ $("#comHero")?.addEventListener("input", (e) => {
   if (q.length < 2) { r.innerHTML = ""; return; }
   const seenM = new Set(), hits = [];
   for (const i of data.items) { if (!i.m || seenM.has(i.m.toLowerCase())) continue; const name = String(i.source || "").replace(/ · (?:YouTube|Vimeo)$/, ""); if (name.toLowerCase().includes(q) || i.m.toLowerCase().includes(q)) { seenM.add(i.m.toLowerCase()); hits.push([i.m, name]); } }
-  r.innerHTML = hits.length ? hits.slice(0, 6).map(([m, n]) => `<a href="/@${encodeURIComponent(m)}">${esc(n)} <small>ainevia.com/@${esc(m)}</small> →</a>`).join("") : `<p>${esc(L("fyNo"))}</p>`;
+  r.innerHTML = hits.length ? hits.slice(0, 6).map(([m, n]) => `<a href="/@${encodeURIComponent(m)}">${esc(n)} <span class="ci">→</span><small>ainevia.com/@${esc(m)}</small></a>`).join("") : `<p>${esc(L("fyNo"))}</p>`;
 });
 $("#comHero")?.addEventListener("click", (e) => {
   const k = e.target.closest("[data-herok]"); if (k) { heroK = +k.dataset.herok; heroKey = ""; paintComHero(true); return; }
