@@ -1823,9 +1823,9 @@ function render() {
   const part = q && preQ ? "" : com ? "community" : f.kind === BEG || f.kind === LEARN ? "make" : fav ? "" : f.scope === MINE ? MINE : f.scope === ALL ? ALL : "creative";
   document.querySelectorAll("#nav a").forEach((a) => { const on = hx ? a.getAttribute("href") === "/community/" : a.dataset.nav ? a.dataset.nav === part : a.getAttribute("href") === "/community/" ? part === "community" : part === "make"; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
   // "Creaitive": in English an extra orange i next to the a, so you read AI in it (like the orange I in the logo; Rodney's idea). Screen readers and other languages get the plain word
-  { const c = HOMEX ? "News" : L("sCreative"), a = $("#navCr"); a.setAttribute("aria-label", c); if (a.dataset.c !== c) { a.dataset.c = c; a.innerHTML = c === "Creative" ? 'Crea<span class="ci" aria-hidden="true">i</span>tive' : esc(c); } }
+  { const c = L("sCreative"), a = $("#navCr"); a.setAttribute("aria-label", c); if (a.dataset.c !== c) { a.dataset.c = c; a.innerHTML = c === "Creative" ? 'Crea<span class="ci" aria-hidden="true">i</span>tive' : esc(c); } }
   $("#favBtn").classList.toggle("on", fav); $("#favBtn").setAttribute("aria-pressed", fav);
-  const fhT = q && preQ ? L("searchH", { q: $("#q").value.trim() }) : f.kind === BEG && !fav && f.scope !== MINE ? L("mkLearn", { name: begSty() ? L("sty_" + begSty()) : N(CRAFTS.find((x) => slug(x) === begCraft()) || "") }) : part === ALL ? L("navNews") : part === MINE ? L("sMine") : fav ? L("sFav") : hx === "a" ? "Latest news & tutorials" : part === "creative" ? L("fhCreative") : "";
+  const fhT = q && preQ ? L("searchH", { q: $("#q").value.trim() }) : f.kind === BEG && !fav && f.scope !== MINE ? L("mkLearn", { name: begSty() ? L("sty_" + begSty()) : N(CRAFTS.find((x) => slug(x) === begCraft()) || "") }) : part === ALL ? L("navNews") : part === MINE ? L("sMine") : fav ? L("sFav") : part === "creative" ? L("fhCreative") : "";
   $("#fhT").textContent = ownPage && $("#seoIntro") && f.kind !== BEG ? "" : fhT;
   const fhP = ownPage && $("#seoIntro") ? "" : part === ALL && !q ? L("fhNews") : "";
   $("#fhP").textContent = fhP; $("#fhP").hidden = !fhP;
@@ -1950,7 +1950,7 @@ function render() {
   const items = all.slice(0, hx === "a" ? 6 : shown);
   $("#list").className = view;
   document.querySelectorAll(".view button").forEach((b) => b.classList.toggle("on", b.dataset.v === view));
-  $("#list").innerHTML = items.length ? items.map(card).join("") + (hx === "a" ? `<div class="end"><button id="homeAllBtn">All news & tutorials →</button></div>` : all.length > shown ? `<div class="end"><button id="moreBtn">${esc(L("loadMore", { n: all.length - shown }))}</button></div>` : "")
+  $("#list").innerHTML = items.length ? items.map(card).join("") + (hx === "a" ? `<div class="end"><button id="homeAllBtn">See everything in Creative →</button></div>` : all.length > shown ? `<div class="end"><button id="moreBtn">${esc(L("loadMore", { n: all.length - shown }))}</button></div>` : "")
     : `<div class="end">${fav && !favs.length && !ghosts.length ? `<span class="empty">${HEART}</span>${esc(L("noFavs"))}`
       : mf && !mine.items.length ? esc(L("chooseAbove"))
       : mineHide && !q ? `✓ ${esc(L("caughtUp"))} <button id="hideMine" class="lnk">${esc(L("showOpened"))}</button>`
@@ -1985,7 +1985,7 @@ function comPlay(link) {
   return [it, ...own, ...lastList.filter((i) => i !== it && (i.m || i.source).toLowerCase() !== k)];
 }
 const reset = () => { shown = 48; render(); window.scrollTo(0, 0); };
-if (HOMEX) {   // preview: Community first in the menu, Creative is called News
+if (HOMEX) {   // preview: Community first in the menu, then Creative (news, tutorials and tips), Make, AI News
   const c = document.querySelector('#nav a[href="/community/"]'); if (c) $("#nav").prepend(c);
   document.addEventListener("click", (e) => { if (e.target.closest("#homeAllBtn")) { homeAll = true; render(); $("#fh").scrollIntoView(); } else if (e.target.closest("#navCr")) homeAll = true; }, true);
 }
