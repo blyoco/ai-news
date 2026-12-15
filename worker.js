@@ -807,7 +807,7 @@ async function mailNew(env) {
     await env.EMAIL.send({
       to: env.MAIL_TO, from: { email: "melding@ainevia.com", name: "Ainevia" },
       subject: wait === 1 ? "Er wacht 1 inzending op je" : `Er wachten ${wait} inzendingen op je`,
-      text: `Er is iets nieuws ingestuurd op Ainevia.\n\nBekijken en goedkeuren of afwijzen:\n${env.SITE}/api/review\n`,
+      text: `Er is iets nieuws ingestuurd op Ainevia (${new Date(last).toLocaleString("nl-NL", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" })}).\n\nBekijken en goedkeuren of afwijzen:\n${env.SITE}/api/review\n`,
     });
   } catch (e) {
     await env.FAVS.put("mail:last", JSON.stringify(was));   // volgende ronde opnieuw proberen
@@ -1156,7 +1156,7 @@ async function review(request, env, url) {
   const trN = await store.trUsed(), { wait, live, no, ban, via } = await store.subList(), subW = env.FAVS && request.method === "GET" ? (await watchSubs(env, wait, 3).catch(() => ({ subs: {} }))).subs : {}, rates = await store.rateRecent(), rated = rates.filter((r) => !r.vid.startsWith("upd_")), useful = rates.filter((r) => r.vid.startsWith("upd_"));
   // two tabs: Inzendingen (what waits for you) and Historie (on the site, refused, kept out, ratings). ask: the check before taking a maker away
   const tab = url.searchParams.get("tab") === "historie" ? "historie" : "", ask = live.find((i) => i.vid === url.searchParams.get("ask"));
-  const day = (ms) => new Date(ms).toLocaleDateString("nl-NL", { day: "numeric", month: "long", timeZone: "Europe/Amsterdam" });
+  const day = (ms) => new Date(ms).toLocaleString("nl-NL", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" }).replace(" om ", ", ").replace(/, (\d)/, " om $1");
   const btn = (i, st, text, cls = "") => `<form method="post" action="/api/review"><input type="hidden" name="id" value="${esc(i.vid)}"><input type="hidden" name="back" value="${tab}"><button name="st" value="${st}" class="${cls}">${text}</button></form>`;
   // a YouTube or a Vimeo video (vm:<number>; its picture was kept when it was sent in)
   const vLink = (v) => (VM_VID.test(v) ? "https://vimeo.com/" + v.slice(3) : "https://www.youtube.com/watch?v=" + v), vImg = (i) => (VM_VID.test(i.vid) ? vmImg(i.img) : `https://i.ytimg.com/vi/${i.vid}/mqdefault.jpg`);
