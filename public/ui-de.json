@@ -922,5 +922,14 @@
  "vsDi": "Apps oder direkt eingetippt",
  "vsTip": "Teile deinen Link, um mehr Leute hierher zu bringen.",
  "pvCountH": "So zählen wir",
- "pvCount": "Für jede Macher-Seite zählen wir pro Woche nur zwei Summen: wie oft ihre Videos auf Ainevia abgespielt wurden und wie viele Besuche von außerhalb Ainevia kamen, nur mit der Art der Website (etwa YouTube, Instagram oder eine Suchmaschine), nicht der Seite oder dem Link. Keine Cookies, kein Code des Besuchers. Damit jeder Besuch nur einmal am Tag zählt, wird die Internetadresse als verschlüsselter Code verwendet, der am nächsten Tag vergessen ist. Die Summen werden nach 10 Wochen gelöscht. Die Macher sehen ihre Zahlen auf ihrer eigenen Seite."
+ "pvCount": "Für jede Macher-Seite zählen wir pro Woche nur zwei Summen: wie oft ihre Videos auf Ainevia abgespielt wurden und wie viele Besuche von außerhalb Ainevia kamen, nur mit der Art der Website (etwa YouTube, Instagram oder eine Suchmaschine), nicht der Seite oder dem Link. Keine Cookies, kein Code des Besuchers. Damit jeder Besuch nur einmal am Tag zählt, wird die Internetadresse als verschlüsselter Code verwendet, der am nächsten Tag vergessen ist. Die Summen werden nach 10 Wochen gelöscht. Die Macher sehen ihre Zahlen auf ihrer eigenen Seite.",
+ "swHey": "Hallo @{name},",
+ "swL1": "danke, dass du dein Werk eingereicht hast. Ich freue mich wirklich, dass du hier bist.",
+ "swL2": "Ainevia ist ein kostenloses Zuhause für Leute, die mit KI etwas erschaffen, in 18 Sprachen und ohne Werbung. Jeder Macher bekommt eine eigene Seite, und deine neuen Videos landen von selbst darauf, du musst also nie wieder etwas einreichen.",
+ "swL3": "Ich schaue mir jeden Kanal selbst an. Sobald deiner freigegeben ist, füllt sich diese Seite mit deinem Werk, und Menschen aus aller Welt können es hier ansehen und ihm ein ✦ Great work geben.",
+ "swL4": "Bis bald auf deiner Seite!",
+ "swSign": "Rodney, Macher von Ainevia",
+ "swWel": "Willkommen, @{name}! Das wird deine Seite",
+ "swSoon": "Bald",
+ "swNotYet": "Ist das dein Kanal und hast du dein Werk noch nicht eingereicht?"
 }

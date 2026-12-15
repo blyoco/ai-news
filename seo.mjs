@@ -451,14 +451,14 @@ ${X("li", "pvGt", `<b>Google Translate</b> opens an article only if you chose a 
 const WELCOME_VIDEO = "";
 const welcomeVid = () => (/^[\w-]{11}$/.test(WELCOME_VIDEO) ? `<div class="swvid"><iframe src="https://www.youtube-nocookie.com/embed/${WELCOME_VIDEO}?rel=0" title="A welcome from Rodney" data-it="swVid" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>` : "");
 const SOON = `<div class="sw">
-<p class="swst" id="swSt" hidden><span class="dot"></span><span id="swStT">Under review</span></p>
-<h1 id="swH">This maker page is not live yet</h1>
+<p class="swst" id="swSt"><span class="dot"></span><span id="swStT">Coming soon</span></p>
+<h1 id="swH">Welcome! This will be your page</h1>
 <p class="lead" id="swP">If you just sent in your work: thank you! Every channel is checked by hand, usually within a day or two. As soon as it is approved, your page appears right here, at this same address.</p>
-<p id="swNew" hidden><a class="swgo" href="/submit/" data-i="swSend">Send in your work</a></p>
+<div class="swlet"><p id="swHey">Hi,</p><p data-i="swL1">Thank you for sending in your work. I'm really happy you're here.</p><p data-i="swL2">Ainevia is a free home for people who make things with AI, in 18 languages and without ads. Every maker gets a page of their own, and your new videos land on it by themselves, so you never have to send anything again.</p><p data-i="swL3">I look at every channel myself. Once yours is approved, this page fills with your work, and people from all over the world can watch it here and give it a ✦ Great work.</p><p data-i="swL4">See you soon on your page!</p><p class="swsig" data-i="swSign">Rodney, maker of Ainevia</p></div>
 <div class="swaddr"><span class="swl" data-i="swAddr">Your address on Ainevia</span><b id="swU">ainevia.com</b>
 <div class="swb"><button type="button" id="swBm" class="pri" data-i="swBm">☆ Bookmark this page</button><button type="button" id="swCp" data-i="sjCopyL">Copy link</button><button type="button" id="swSh" hidden data-i="shareLink">Share link</button></div>
 <p class="swtip" id="swTip" hidden></p></div>
-<div id="swMine" hidden>${welcomeVid()}<div class="swgrid">
+<div id="swMine">${welcomeVid()}<div class="swgrid">
 <section><h2 data-i="swHowH">How it goes</h2><ol class="swsteps"><li class="done" data-i="swS1">You sent in your work</li><li class="now" data-i="swS2">We check it by hand, usually within a day or two</li><li data-i="swS3">Your page goes live here, with your videos and your name</li><li data-i="swS4">New videos come along by themselves</li></ol></section>
 <section><h2 data-i="swBackH">Come back here</h2><p data-i="swBack">Look at this page again in a day or two. When it is live, your videos are here. The bar at the top of Ainevia tells you too.</p></section>
 <section><h2 data-i="swShH">Share it already</h2><p data-i="swSh">Put this address in your YouTube description or your bio. It shows your page as soon as you are approved.</p></section>
@@ -470,6 +470,7 @@ const SOON = `<div class="sw">
 <a href="/beginners/"><b data-i="navMake">Make</b><span data-i="swExM">Learn to make video, music and images with AI, step by step, with free tutorials.</span></a>
 <a href="/whats-new/"><b data-i="inNew">What's new</b><span data-i="swExW">New AI tools, models and updates for creators, every day.</span></a>
 <a href="/#my-feed"><b data-i="sMine">My feed</b><span data-i="swExF">Choose what you make and which tools you use, and see only that. Save favorites with ♡.</span></a></div>
+<p id="swNew" hidden class="swmore"><span id="swNewT">Is this your channel and did you not send in your work yet?</span> <a href="/submit/" data-i="swSend">Send in your work</a></p>
 ${X("p", "soMore", `Meanwhile, see what other makers made in the <a href="/">Community</a>, or <a href="/beginners/">learn something new</a>.`, ' class="swmore"')}
 </div>`;
 const LOST = `<h1 data-i="loH">This page does not exist</h1>${X("p", "loP", `The address may be wrong, or the page has moved. Go to the <a href="/whats-new/">latest creative AI news</a> or to <a href="/all-ai-news/">all AI news</a>.`)}`;
@@ -536,6 +537,7 @@ ${theme}
   .sw { max-width:860px; margin:0 auto; } .sw h1 { font-size:clamp(30px, 4.4vw, 52px); line-height:1.08; letter-spacing:-.02em; margin:8px 0 14px; overflow-wrap:anywhere; } .sw .lead { font-size:18px; max-width:40em; }
   .swst { display:inline-flex; align-items:center; gap:8px; margin:0; padding:6px 14px; border-radius:999px; background:#fff4ec; border:1px solid #ffd8bf; color:#c4520f; font-weight:700; font-size:14px; }
   :root[data-theme="dark"] .swst { background:rgba(233,107,34,.14); border-color:rgba(233,107,34,.35); color:#ff9a4d; } .swst .dot { width:9px; height:9px; border-radius:50%; background:#e96b22; animation:swp 1.6s ease-in-out infinite; } @keyframes swp { 50% { opacity:.3; } }
+  .swlet { margin:20px 0 6px; padding:22px 24px; border-radius:20px; background:var(--card); border:1px solid var(--line); border-left:5px solid #e96b22; font-size:17px; line-height:1.6; max-width:720px; } .swlet p { margin:0 0 10px; } #swHey { font-weight:700; color:var(--text); } .swsig { font-weight:700; color:var(--text); margin:14px 0 0 !important; }
   .swaddr { margin:22px 0 8px; padding:20px; border-radius:20px; background:var(--card); border:1px solid var(--line); } .swl { display:block; font-size:13.5px; font-weight:600; color:var(--mute); } #swU { display:block; font-size:clamp(20px, 3vw, 28px); color:var(--text); margin:2px 0 14px; overflow-wrap:anywhere; }
   .swb { display:flex; flex-wrap:wrap; gap:8px; } .swb button, .swgo { font:inherit; font-weight:600; font-size:15px; padding:11px 18px; border-radius:999px; border:1px solid var(--line); background:var(--raise); color:var(--text); cursor:pointer; text-decoration:none; display:inline-block; }
   .swb button.pri, .swgo { background:#e96b22; border-color:#e96b22; color:#fff; } .swb button.pri:hover, .swgo:hover { background:#d75c16; } .swtip { margin:12px 0 0; font-size:14.5px; color:var(--text); }

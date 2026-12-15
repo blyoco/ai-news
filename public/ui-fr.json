@@ -930,5 +930,14 @@
  "vsDi": "applis ou saisi directement",
  "vsTip": "Partagez votre lien pour amener plus de monde ici.",
  "pvCountH": "Comment nous comptons",
- "pvCount": "Pour chaque page de créateur, nous comptons seulement deux totaux par semaine : combien de fois ses vidéos ont été lues sur Ainevia et combien de visites sont venues de l'extérieur d'Ainevia, avec seulement le type de site (YouTube, Instagram ou un moteur de recherche par exemple), pas la page ni le lien. Pas de cookies, pas de code du visiteur. Pour ne compter chaque visite qu'une fois par jour, l'adresse internet sert de code brouillé, oublié le lendemain. Les totaux sont supprimés après 10 semaines. Les créateurs voient leurs chiffres sur leur propre page."
+ "pvCount": "Pour chaque page de créateur, nous comptons seulement deux totaux par semaine : combien de fois ses vidéos ont été lues sur Ainevia et combien de visites sont venues de l'extérieur d'Ainevia, avec seulement le type de site (YouTube, Instagram ou un moteur de recherche par exemple), pas la page ni le lien. Pas de cookies, pas de code du visiteur. Pour ne compter chaque visite qu'une fois par jour, l'adresse internet sert de code brouillé, oublié le lendemain. Les totaux sont supprimés après 10 semaines. Les créateurs voient leurs chiffres sur leur propre page.",
+ "swHey": "Bonjour @{name},",
+ "swL1": "Merci d'avoir envoyé votre travail. Je suis vraiment content que vous soyez là.",
+ "swL2": "Ainevia est une maison gratuite pour celles et ceux qui créent avec l'IA, en 18 langues et sans publicité. Chaque créateur a sa propre page, et vos nouvelles vidéos y arrivent toutes seules : vous n'aurez plus jamais rien à envoyer.",
+ "swL3": "Je regarde chaque chaîne moi-même. Dès que la vôtre est approuvée, cette page se remplit de votre travail, et des gens du monde entier peuvent le regarder ici et lui donner un ✦ Great work.",
+ "swL4": "À très bientôt sur votre page !",
+ "swSign": "Rodney, créateur d'Ainevia",
+ "swWel": "Bienvenue, @{name} ! Ce sera votre page",
+ "swSoon": "Bientôt",
+ "swNotYet": "C'est votre chaîne et vous n'avez pas encore envoyé votre travail ?"
 }

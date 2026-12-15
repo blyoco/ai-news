@@ -930,5 +930,14 @@
  "vsDi": "apps o escrito a mano",
  "vsTip": "Comparte tu enlace para traer más gente aquí.",
  "pvCountH": "Cómo contamos",
- "pvCount": "Para cada página de creador contamos solo dos totales por semana: cuántas veces se reprodujeron sus videos en Ainevia y cuántas visitas llegaron desde fuera de Ainevia, solo con el tipo de sitio (como YouTube, Instagram o un buscador), no la página ni el enlace. Sin cookies ni código del visitante. Para contar cada visita una vez al día, la dirección de internet se usa como un código cifrado que se olvida al día siguiente. Los totales se borran a las 10 semanas. Los creadores ven sus números en su propia página."
+ "pvCount": "Para cada página de creador contamos solo dos totales por semana: cuántas veces se reprodujeron sus videos en Ainevia y cuántas visitas llegaron desde fuera de Ainevia, solo con el tipo de sitio (como YouTube, Instagram o un buscador), no la página ni el enlace. Sin cookies ni código del visitante. Para contar cada visita una vez al día, la dirección de internet se usa como un código cifrado que se olvida al día siguiente. Los totales se borran a las 10 semanas. Los creadores ven sus números en su propia página.",
+ "swHey": "Hola @{name}:",
+ "swL1": "Gracias por enviar tu trabajo. Me alegra mucho que estés aquí.",
+ "swL2": "Ainevia es un hogar gratuito para quienes crean con IA, en 18 idiomas y sin anuncios. Cada creador tiene su propia página, y tus videos nuevos llegan a ella solos, así que nunca tendrás que volver a enviar nada.",
+ "swL3": "Reviso cada canal yo mismo. En cuanto se apruebe el tuyo, esta página se llenará con tu trabajo, y gente de todo el mundo podrá verlo aquí y darle un ✦ Great work.",
+ "swL4": "¡Nos vemos pronto en tu página!",
+ "swSign": "Rodney, creador de Ainevia",
+ "swWel": "¡Bienvenido, @{name}! Esta será tu página",
+ "swSoon": "Muy pronto",
+ "swNotYet": "¿Es tu canal y aún no enviaste tu trabajo?"
 }

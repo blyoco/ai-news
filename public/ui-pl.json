@@ -944,5 +944,14 @@
  "vsDi": "aplikacje lub wpisane ręcznie",
  "vsTip": "Udostępnij swój link, by przyciągnąć tu więcej ludzi.",
  "pvCountH": "Jak liczymy",
- "pvCount": "Dla każdej strony twórcy liczymy tylko dwie sumy tygodniowo: ile razy jego filmy odtworzono na Ainevia i ile wizyt przyszło spoza Ainevia, tylko z rodzajem strony (np. YouTube, Instagram lub wyszukiwarka), bez strony ani linku. Bez plików cookie, bez kodu odwiedzającego. By liczyć każdą wizytę raz dziennie, adres internetowy służy jako zaszyfrowany kod zapominany następnego dnia. Sumy są usuwane po 10 tygodniach. Twórcy widzą swoje liczby na własnej stronie."
+ "pvCount": "Dla każdej strony twórcy liczymy tylko dwie sumy tygodniowo: ile razy jego filmy odtworzono na Ainevia i ile wizyt przyszło spoza Ainevia, tylko z rodzajem strony (np. YouTube, Instagram lub wyszukiwarka), bez strony ani linku. Bez plików cookie, bez kodu odwiedzającego. By liczyć każdą wizytę raz dziennie, adres internetowy służy jako zaszyfrowany kod zapominany następnego dnia. Sumy są usuwane po 10 tygodniach. Twórcy widzą swoje liczby na własnej stronie.",
+ "swHey": "Cześć @{name},",
+ "swL1": "dziękuję, że wysłałeś swoją pracę. Naprawdę cieszę się, że tu jesteś.",
+ "swL2": "Ainevia to darmowy dom dla ludzi, którzy tworzą z AI, w 18 językach i bez reklam. Każdy twórca dostaje własną stronę, a twoje nowe filmy trafiają na nią same, więc nigdy więcej nie musisz niczego wysyłać.",
+ "swL3": "Każdy kanał oglądam osobiście. Gdy twój zostanie zatwierdzony, ta strona wypełni się twoją twórczością, a ludzie z całego świata będą mogli ją tu oglądać i dawać jej ✦ Great work.",
+ "swL4": "Do zobaczenia wkrótce na twojej stronie!",
+ "swSign": "Rodney, twórca Ainevia",
+ "swWel": "Witaj, @{name}! To będzie twoja strona",
+ "swSoon": "Już wkrótce",
+ "swNotYet": "To twój kanał i jeszcze nie wysłałeś swojej pracy?"
 }

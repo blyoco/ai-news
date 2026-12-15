@@ -922,5 +922,14 @@
  "vsDi": "apps of zelf ingetikt",
  "vsTip": "Deel je link om meer mensen hierheen te halen.",
  "pvCountH": "Zo tellen we",
- "pvCount": "Per makerpagina tellen we per week alleen twee totalen: hoe vaak hun video's op Ainevia zijn afgespeeld, en hoeveel bezoeken van buiten Ainevia kwamen, met alleen de soort site (zoals YouTube, Instagram of een zoekmachine), niet de pagina of de link. Geen cookies, geen code van de bezoeker. Om elk bezoek maar één keer per dag te tellen, wordt het internetadres gebruikt als versleutelde code die de volgende dag vergeten is. De totalen worden na 10 weken gewist. Makers zien hun cijfers op hun eigen pagina."
+ "pvCount": "Per makerpagina tellen we per week alleen twee totalen: hoe vaak hun video's op Ainevia zijn afgespeeld, en hoeveel bezoeken van buiten Ainevia kwamen, met alleen de soort site (zoals YouTube, Instagram of een zoekmachine), niet de pagina of de link. Geen cookies, geen code van de bezoeker. Om elk bezoek maar één keer per dag te tellen, wordt het internetadres gebruikt als versleutelde code die de volgende dag vergeten is. De totalen worden na 10 weken gewist. Makers zien hun cijfers op hun eigen pagina.",
+ "swHey": "Hoi @{name},",
+ "swL1": "Dank je wel dat je je werk hebt ingestuurd. Ik vind het echt fijn dat je er bent.",
+ "swL2": "Ainevia is een gratis thuis voor mensen die dingen maken met AI, in 18 talen en zonder reclame. Elke maker krijgt een eigen pagina, en je nieuwe video's komen er vanzelf op, dus je hoeft nooit meer iets in te sturen.",
+ "swL3": "Ik bekijk elk kanaal zelf. Zodra het jouwe is goedgekeurd, vult deze pagina zich met je werk, en kunnen mensen van over de hele wereld het hier kijken en een ✦ Great work geven.",
+ "swL4": "Tot snel op je pagina!",
+ "swSign": "Rodney, maker van Ainevia",
+ "swWel": "Welkom, @{name}! Dit wordt jouw pagina",
+ "swSoon": "Binnenkort",
+ "swNotYet": "Is dit jouw kanaal en heb je je werk nog niet ingestuurd?"
 }

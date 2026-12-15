@@ -911,5 +911,14 @@
  "vsDi": "ứng dụng hoặc gõ trực tiếp",
  "vsTip": "Chia sẻ link của bạn để đưa thêm người đến đây.",
  "pvCountH": "Cách chúng tôi đếm",
- "pvCount": "Với mỗi trang nhà sáng tạo, chúng tôi chỉ đếm hai tổng số mỗi tuần: số lần video được phát trên Ainevia và số lượt ghé từ ngoài Ainevia, chỉ kèm loại trang (như YouTube, Instagram hoặc công cụ tìm kiếm), không có trang hay link. Không cookie, không mã người xem. Để mỗi lượt chỉ đếm một lần mỗi ngày, địa chỉ internet được dùng như một mã đã xáo trộn và bị quên vào ngày hôm sau. Tổng số bị xóa sau 10 tuần. Nhà sáng tạo xem số liệu trên trang của chính họ."
+ "pvCount": "Với mỗi trang nhà sáng tạo, chúng tôi chỉ đếm hai tổng số mỗi tuần: số lần video được phát trên Ainevia và số lượt ghé từ ngoài Ainevia, chỉ kèm loại trang (như YouTube, Instagram hoặc công cụ tìm kiếm), không có trang hay link. Không cookie, không mã người xem. Để mỗi lượt chỉ đếm một lần mỗi ngày, địa chỉ internet được dùng như một mã đã xáo trộn và bị quên vào ngày hôm sau. Tổng số bị xóa sau 10 tuần. Nhà sáng tạo xem số liệu trên trang của chính họ.",
+ "swHey": "Chào @{name},",
+ "swL1": "Cảm ơn bạn đã gửi tác phẩm. Mình thật sự vui vì bạn ở đây.",
+ "swL2": "Ainevia là ngôi nhà miễn phí cho những ai sáng tạo bằng AI, với 18 ngôn ngữ và không quảng cáo. Mỗi nhà sáng tạo có trang riêng, video mới của bạn sẽ tự lên đó, nên bạn không bao giờ phải gửi lại gì nữa.",
+ "swL3": "Mình tự xem từng kênh. Khi kênh của bạn được duyệt, trang này sẽ đầy tác phẩm của bạn, và mọi người khắp thế giới có thể xem ở đây và tặng ✦ Great work.",
+ "swL4": "Hẹn sớm gặp lại trên trang của bạn!",
+ "swSign": "Rodney, người làm ra Ainevia",
+ "swWel": "Chào mừng @{name}! Đây sẽ là trang của bạn",
+ "swSoon": "Sắp ra mắt",
+ "swNotYet": "Đây là kênh của bạn và bạn chưa gửi tác phẩm?"
 }

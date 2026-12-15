@@ -911,5 +911,14 @@
  "vsDi": "aplikasi atau diketik langsung",
  "vsTip": "Bagikan tautanmu untuk membawa lebih banyak orang ke sini.",
  "pvCountH": "Cara kami menghitung",
- "pvCount": "Untuk setiap halaman kreator kami hanya menghitung dua total per minggu: berapa kali videonya diputar di Ainevia, dan berapa kunjungan datang dari luar Ainevia, hanya dengan jenis situsnya (misalnya YouTube, Instagram, atau mesin pencari), bukan halaman atau tautannya. Tanpa cookie, tanpa kode pengunjung. Agar setiap kunjungan dihitung sekali sehari, alamat internet dipakai sebagai kode acak yang dilupakan keesokan harinya. Total dihapus setelah 10 minggu. Kreator melihat angkanya di halaman mereka sendiri."
+ "pvCount": "Untuk setiap halaman kreator kami hanya menghitung dua total per minggu: berapa kali videonya diputar di Ainevia, dan berapa kunjungan datang dari luar Ainevia, hanya dengan jenis situsnya (misalnya YouTube, Instagram, atau mesin pencari), bukan halaman atau tautannya. Tanpa cookie, tanpa kode pengunjung. Agar setiap kunjungan dihitung sekali sehari, alamat internet dipakai sebagai kode acak yang dilupakan keesokan harinya. Total dihapus setelah 10 minggu. Kreator melihat angkanya di halaman mereka sendiri.",
+ "swHey": "Hai @{name},",
+ "swL1": "Terima kasih sudah mengirim karyamu. Aku sangat senang kamu ada di sini.",
+ "swL2": "Ainevia adalah rumah gratis bagi orang yang berkarya dengan AI, dalam 18 bahasa dan tanpa iklan. Setiap kreator mendapat halamannya sendiri, dan video barumu masuk ke sana dengan sendirinya, jadi kamu tidak perlu mengirim apa pun lagi.",
+ "swL3": "Aku melihat setiap kanal sendiri. Begitu kanalmu disetujui, halaman ini terisi dengan karyamu, dan orang dari seluruh dunia bisa menontonnya di sini dan memberinya ✦ Great work.",
+ "swL4": "Sampai jumpa di halamanmu!",
+ "swSign": "Rodney, pembuat Ainevia",
+ "swWel": "Selamat datang, @{name}! Ini akan jadi halamanmu",
+ "swSoon": "Segera hadir",
+ "swNotYet": "Ini kanalmu dan kamu belum mengirim karyamu?"
 }

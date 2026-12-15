@@ -10,12 +10,12 @@
   const url = "https://ainevia.com/@" + name, $ = (s) => document.querySelector(s);
   const phone = matchMedia("(pointer:coarse)").matches, mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
   function paint() {
-    $("#swSt").hidden = !mine;
-    if (mine) $("#swStT").textContent = t("swStat", "Under review") + (+mine.at ? " · " + t("swSince", "sent in {date}", { date: new Date(+mine.at).toLocaleDateString(document.documentElement.lang || undefined, { day: "numeric", month: "long" }) }) : "");
-    $("#swH").textContent = mine ? t("swHi", "Thank you! This is your page, @{name}", { name }) : t("swNo", "@{name} is not on Ainevia yet", { name });
-    $("#swP").textContent = mine ? t("swP", "Your work is being checked by hand, usually within a day or two. As soon as it is approved, your videos appear right here, at this same address.")
-      : t("swPNo", "Is this your channel? Send in your work and this address becomes your page.");
-    $("#swNew").hidden = !!mine; $("#swMine").hidden = !mine;
+    // everyone who lands here is almost always the maker (also on another device): a warm welcome for all; the date only for the browser that sent in
+    $("#swStT").textContent = mine ? t("swStat", "Under review") + (+mine.at ? " · " + t("swSince", "sent in {date}", { date: new Date(+mine.at).toLocaleDateString(document.documentElement.lang || undefined, { day: "numeric", month: "long" }) }) : "") : t("swSoon", "Coming soon");
+    $("#swH").textContent = mine ? t("swHi", "Thank you! This is your page, @{name}", { name }) : t("swWel", "Welcome, @{name}! This will be your page", { name });
+    $("#swP").textContent = t("swP", "Your work is being checked by hand, usually within a day or two. As soon as it is approved, your videos appear right here, at this same address.");
+    $("#swHey").textContent = t("swHey", "Hi @{name},", { name });
+    $("#swNew").hidden = !!mine; $("#swNewT").textContent = t("swNotYet", "Is this your channel and did you not send in your work yet?");
     $("#swU").textContent = "ainevia.com/@" + name;
   }
   document.addEventListener("DOMContentLoaded", () => {

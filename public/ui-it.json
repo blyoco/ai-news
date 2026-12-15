@@ -930,5 +930,14 @@
  "vsDi": "app o digitato a mano",
  "vsTip": "Condividi il tuo link per portare più persone qui.",
  "pvCountH": "Come contiamo",
- "pvCount": "Per ogni pagina creator contiamo solo due totali a settimana: quante volte i suoi video sono stati riprodotti su Ainevia e quante visite sono arrivate da fuori Ainevia, solo con il tipo di sito (per esempio YouTube, Instagram o un motore di ricerca), non la pagina o il link. Niente cookie, nessun codice del visitatore. Per contare ogni visita una sola volta al giorno, l'indirizzo internet è usato come codice cifrato che viene dimenticato il giorno dopo. I totali vengono cancellati dopo 10 settimane. I creator vedono i loro numeri sulla propria pagina."
+ "pvCount": "Per ogni pagina creator contiamo solo due totali a settimana: quante volte i suoi video sono stati riprodotti su Ainevia e quante visite sono arrivate da fuori Ainevia, solo con il tipo di sito (per esempio YouTube, Instagram o un motore di ricerca), non la pagina o il link. Niente cookie, nessun codice del visitatore. Per contare ogni visita una sola volta al giorno, l'indirizzo internet è usato come codice cifrato che viene dimenticato il giorno dopo. I totali vengono cancellati dopo 10 settimane. I creator vedono i loro numeri sulla propria pagina.",
+ "swHey": "Ciao @{name},",
+ "swL1": "grazie per aver inviato il tuo lavoro. Sono davvero contento che tu sia qui.",
+ "swL2": "Ainevia è una casa gratuita per chi crea con l'IA, in 18 lingue e senza pubblicità. Ogni creator ha una pagina tutta sua, e i tuoi nuovi video ci arrivano da soli, così non dovrai mai più inviare niente.",
+ "swL3": "Guardo ogni canale di persona. Appena il tuo è approvato, questa pagina si riempie del tuo lavoro, e persone da tutto il mondo possono guardarlo qui e dargli un ✦ Great work.",
+ "swL4": "A presto sulla tua pagina!",
+ "swSign": "Rodney, creatore di Ainevia",
+ "swWel": "Benvenuto, @{name}! Questa sarà la tua pagina",
+ "swSoon": "In arrivo",
+ "swNotYet": "È il tuo canale e non hai ancora inviato il tuo lavoro?"
 }

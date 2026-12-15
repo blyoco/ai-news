@@ -922,5 +922,14 @@
  "vsDi": "uygulamalar veya elle yazılan",
  "vsTip": "Daha çok insanı buraya getirmek için linkini paylaş.",
  "pvCountH": "Nasıl sayıyoruz",
- "pvCount": "Her üretici sayfası için haftada yalnızca iki toplam sayıyoruz: videolarının Ainevia'da kaç kez oynatıldığı ve Ainevia dışından kaç ziyaret geldiği; yalnızca sitenin türüyle (YouTube, Instagram veya bir arama motoru gibi), sayfa ya da link olmadan. Çerez yok, ziyaretçi kodu yok. Her ziyareti günde bir kez saymak için internet adresi, ertesi gün unutulan karıştırılmış bir kod olarak kullanılır. Toplamlar 10 hafta sonra silinir. Üreticiler rakamlarını kendi sayfalarında görür."
+ "pvCount": "Her üretici sayfası için haftada yalnızca iki toplam sayıyoruz: videolarının Ainevia'da kaç kez oynatıldığı ve Ainevia dışından kaç ziyaret geldiği; yalnızca sitenin türüyle (YouTube, Instagram veya bir arama motoru gibi), sayfa ya da link olmadan. Çerez yok, ziyaretçi kodu yok. Her ziyareti günde bir kez saymak için internet adresi, ertesi gün unutulan karıştırılmış bir kod olarak kullanılır. Toplamlar 10 hafta sonra silinir. Üreticiler rakamlarını kendi sayfalarında görür.",
+ "swHey": "Merhaba @{name},",
+ "swL1": "Çalışmanı gönderdiğin için teşekkürler. Burada olmana gerçekten çok sevindim.",
+ "swL2": "Ainevia, yapay zekâyla bir şeyler üreten insanlar için ücretsiz bir yuva: 18 dilde ve reklamsız. Her üreticinin kendi sayfası var ve yeni videoların oraya kendiliğinden gelir, yani bir daha hiçbir şey göndermen gerekmez.",
+ "swL3": "Her kanala kendim bakıyorum. Seninki onaylanınca bu sayfa çalışmalarınla dolar ve dünyanın her yerinden insanlar burada izleyip ✦ Great work verebilir.",
+ "swL4": "Yakında sayfanda görüşmek üzere!",
+ "swSign": "Rodney, Ainevia'nın yapımcısı",
+ "swWel": "Hoş geldin, @{name}! Burası senin sayfan olacak",
+ "swSoon": "Çok yakında",
+ "swNotYet": "Bu senin kanalın ve çalışmanı henüz göndermedin mi?"
 }
