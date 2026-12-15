@@ -723,9 +723,9 @@ async function chanId(page, yt) {   // https://www.youtube.com/@Name: the channe
   if (!r?.ok) return "";
   return (await r.json().catch(() => ({})))?.items?.[0]?.id?.match(/^UC[\w-]{22}$/)?.[0] || "";
 }
-async function apiFeed(q, yt) {
+async function apiFeed(q, yt, n = 8) {
   const [k, id] = q.split("="), list = k === "playlist_id" ? id : "UU" + id.slice(2);   // a channel's uploads are its list UU...
-  const r = await ytApi("playlistItems?part=snippet&maxResults=8&playlistId=" + encodeURIComponent(list), yt);
+  const r = await ytApi("playlistItems?part=snippet&maxResults=" + n + "&playlistId=" + encodeURIComponent(list), yt);
   if (!r) return null;
   if (r.status === 404) return new Response("", { status: 404 });
   if (!r.ok) return null;
@@ -739,8 +739,8 @@ async function apiFeed(q, yt) {
   }
   return new Response(`<feed><author><name>${xmlEsc(author)}</name></author>${out}</feed>`);
 }
-async function feedOf(q, yt) {
-  const api = await apiFeed(q, yt);
+async function feedOf(q, yt, n = 8) {
+  const api = await apiFeed(q, yt, n);
   if (api) { VIA = "api"; return api; }
   VIA = "feed";
   const f = await fetch("https://www.youtube.com/feeds/videos.xml?" + q, yt);
@@ -865,15 +865,53 @@ async function watchItems(env) {
   return [...(news?.items || []), ...(arch?.items || [])].filter((i) => i && i.m);
 }
 const watchOk = async (env) => new Set(((await env.FAVS.get("watch:ok", { type: "json" })) || []).filter((k) => typeof k === "string"));
+// Nieuwe inzendingen (15 december 2026, Rodneys wens: "dan weet je al gelijk dat je op je hoede moet zijn"): de titels van het hele kanaal
+// (of de afspeellijst/showcase) worden met dezelfde regels nagekeken, nog vóór het goedkeuren. Elke inzending één keer; uitkomst in KV watch:sub.
+async function subTitles(i) {
+  const yt = { headers: { "user-agent": "Mozilla/5.0 (ai-news-reader/1.0)", "accept-language": "en" }, signal: AbortSignal.timeout(8000) };
+  const h = String(i.handle || "");
+  if (h.startsWith("vimeo.")) { const l = await vmList(VM_SC.test(i.pl || "") ? { sc: i.pl.slice(3) } : { user: h.slice(6) }); return l ? l.items.map((v) => v.title) : null; }
+  let q = i.pl && !VM_SC.test(i.pl) ? "playlist_id=" + i.pl : "";
+  if (!q) {
+    let id = HANDLE.test(h) && !/^m-/.test(h) ? await chanId("https://www.youtube.com/@" + h, yt) : "";
+    if (!id && VID.test(i.vid)) {
+      const o = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + i.vid), yt);
+      const page = o.ok ? String(JSON.parse((await o.text()).slice(0, 20000))?.author_url || "") : "";
+      id = page.match(/\/channel\/(UC[\w-]{22})$/)?.[1] || (await chanId(page, yt));
+      if (!id && /^https:\/\/www\.youtube\.com\//.test(page)) { const r = await fetch(page, yt); if (r.ok) id = (await r.text()).slice(0, 3e6).match(/"externalId":"(UC[\w-]{22})"/)?.[1] || ""; }
+    }
+    if (!id) return null;
+    q = "channel_id=" + id;
+  }
+  const f = await feedOf(q, yt, 30);
+  if (!f.ok) return null;
+  return [...(await f.text()).slice(0, 5e5).matchAll(/<entry>[\s\S]*?<title>([^<]*)<\/title>/g)].map((m) => tidy(unxml(m[1]), 200)).filter(Boolean);
+}
+// wait: de wachtende inzendingen; max: hoeveel nieuwe er nu nagekeken mogen worden. Geeft { vid: { red, why, titles } } terug, plus welke net nagekeken zijn
+async function watchSubs(env, wait, max) {
+  const was = (await env.FAVS.get("watch:sub", { type: "json" })) || {}, now = {}, fresh = [];
+  for (const i of wait) {
+    if (was[i.vid]) { now[i.vid] = was[i.vid]; continue; }
+    if (max-- <= 0) continue;
+    const titles = await subTitles(i).catch(() => null);
+    if (!titles) continue;   // YouTube gaf niets: volgende ronde opnieuw
+    const f = watchFlags([i.title, ...titles].map((t) => ({ m: i.handle || i.vid, title: t, source: i.author, date: "" })))[0];
+    now[i.vid] = f ? { red: f.red, why: f.why, titles: f.titles.slice(0, 8), n: f.titles.length } : { red: false, why: [], titles: [], n: 0 };
+    if (f) fresh.push({ ...f, name: i.author, sub: true });
+  }
+  await env.FAVS.put("watch:sub", JSON.stringify(now));
+  return { subs: now, fresh };
+}
 async function watch(env) {
   if (!env.FAVS || !env.ASSETS) return;
+  const subNew = env.TR ? (await watchSubs(env, (await trStore(env).subList()).wait, 4).catch((e) => (console.error("watch subs:", e), { fresh: [] }))).fresh : [];
   const items = await watchItems(env);
-  if (!items.length) return;   // news.json niet te lezen: niets veranderen (de dagelijkse controle meldt dat al)
+  if (!items.length && !subNew.length) return;   // news.json niet te lezen: niets veranderen (de dagelijkse controle meldt dat al)
   const flags = watchFlags(items, await watchOk(env));
   await env.FAVS.put("watch:now", JSON.stringify({ at: Date.now(), flags }));
   // mailen: alleen titels (of een drukke dag) die nog nooit gemeld zijn
   const sent = new Set((await env.FAVS.get("watch:sent", { type: "json" })) || []), day = new Date().toISOString().slice(0, 10);
-  const fresh = flags.filter((f) => f.keys.some((k) => !sent.has(k)) || f.why.some((w) => /in één dag$/.test(w) && !sent.has(day + "\n" + f.m.toLowerCase())));
+  const fresh = [...subNew, ...flags.filter((f) => f.keys.some((k) => !sent.has(k)) || f.why.some((w) => /in één dag$/.test(w) && !sent.has(day + "\n" + f.m.toLowerCase())))];
   if (!fresh.length || !env.EMAIL || !env.MAIL_TO) return;
   const was = (await env.FAVS.get("watch:mail", { type: "json" })) || { day: "", n: 0 }, n = was.day === day ? was.n : 0;
   if (n >= WATCH_DAY) return;
@@ -881,11 +919,11 @@ async function watch(env) {
   for (const f of fresh) { for (const k of f.keys) sent.add(k); sent.add(day + "\n" + f.m.toLowerCase()); }
   await env.FAVS.put("watch:sent", JSON.stringify([...sent].slice(-3000)));
   await env.FAVS.put("watch:mail", JSON.stringify({ day, n: n + 1 }));
-  const lines = fresh.map((f) => `${f.red ? "ROOD" : "GEEL"}: ${f.name} (ainevia.com/@${f.m})\nWaarom: ${f.why.join(", ")}\n${f.titles.slice(0, 5).map((t) => "- " + t).join("\n")}${f.titles.length > 5 ? `\n- en nog ${f.titles.length - 5}` : ""}`);
+  const lines = fresh.map((f) => `${f.sub ? "NIEUWE INZENDING, " : ""}${f.red ? "ROOD" : "GEEL"}: ${f.name} (${f.sub ? "youtube/vimeo: " : "ainevia.com/"}@${f.m})\nWaarom: ${f.why.join(", ")}\n${f.titles.slice(0, 5).map((t) => "- " + t).join("\n")}${f.titles.length > 5 ? `\n- en nog ${f.titles.length - 5}` : ""}`);
   await env.EMAIL.send({
     to: env.MAIL_TO, from: { email: "melding@ainevia.com", name: "Ainevia" },
     subject: fresh.length === 1 ? `Ainevia: ${fresh[0].name} even nakijken` : `Ainevia: ${fresh.length} makers even nakijken`,
-    text: `Hoi Rodney,\n\nBij ${fresh.length === 1 ? "een goedgekeurde maker" : fresh.length + " goedgekeurde makers"} staat iets dat je misschien niet op de site wilt:\n\n${lines.join("\n\n")}\n\nKijk het na op ${env.SITE}/api/review\nEr is niets vanzelf weggehaald.\n`,
+    text: `Hoi Rodney,\n\nBij ${fresh.length === 1 ? "een maker" : fresh.length + " makers"} (goedgekeurd of net ingestuurd) staat iets dat je misschien niet op de site wilt:\n\n${lines.join("\n\n")}\n\nKijk het na op ${env.SITE}/api/review\nEr is niets vanzelf weggehaald.\n`,
   }).catch((e) => { throw new Error("mail niet verstuurd: " + (e?.code || e?.name || "fout")); });
 }
 // Daily health check (Rodney's wish, 12 December 2026): once a day at 9:00 Dutch time, with the cron, the site checks its own parts.
@@ -1115,7 +1153,7 @@ async function review(request, env, url) {
   }
   if (request.method !== "GET") return new Response(null, { status: 405, headers: head });
   const watchNow = env.FAVS ? await env.FAVS.get("watch:now", { type: "json" }) : null;
-  const trN = await store.trUsed(), { wait, live, no, ban, via } = await store.subList(), rates = await store.rateRecent(), rated = rates.filter((r) => !r.vid.startsWith("upd_")), useful = rates.filter((r) => r.vid.startsWith("upd_"));
+  const trN = await store.trUsed(), { wait, live, no, ban, via } = await store.subList(), subW = env.FAVS && request.method === "GET" ? (await watchSubs(env, wait, 3).catch(() => ({ subs: {} }))).subs : {}, rates = await store.rateRecent(), rated = rates.filter((r) => !r.vid.startsWith("upd_")), useful = rates.filter((r) => r.vid.startsWith("upd_"));
   // two tabs: Inzendingen (what waits for you) and Historie (on the site, refused, kept out, ratings). ask: the check before taking a maker away
   const tab = url.searchParams.get("tab") === "historie" ? "historie" : "", ask = live.find((i) => i.vid === url.searchParams.get("ask"));
   const day = (ms) => new Date(ms).toLocaleDateString("nl-NL", { day: "numeric", month: "long", timeZone: "Europe/Amsterdam" });
@@ -1124,7 +1162,9 @@ async function review(request, env, url) {
   const vLink = (v) => (VM_VID.test(v) ? "https://vimeo.com/" + v.slice(3) : "https://www.youtube.com/watch?v=" + v), vImg = (i) => (VM_VID.test(i.vid) ? vmImg(i.img) : `https://i.ytimg.com/vi/${i.vid}/mqdefault.jpg`);
   const pic = (i) => `<a href="${esc(vLink(i.vid))}" target="_blank" rel="noopener noreferrer">${vImg(i) ? `<img src="${esc(vImg(i))}" alt="" width="320" height="180" loading="lazy" referrerpolicy="no-referrer">` : "▶ Vimeo"}</a>`;
   const onSite = new Set(live.map((i) => String(i.handle || "").toLowerCase()).filter(Boolean));   // a playlist of a maker who is already on the site: an extra playlist under the same maker
-  const row = (i, buttons) => `<li>${pic(i)}<div><b dir="auto">${esc(i.title)}</b><p dir="auto">${esc(i.author)}${i.handle ? " · ainevia.com/@" + esc(i.handle) : ""}</p><p>${esc(i.craft)} · ingestuurd op ${day(i.at)}${SUB_VIA[i.via] ? " · vond de site via: " + SUB_VIA[i.via] : ""}</p>${i.tools ? `<p>Gemaakt met: ${esc(String(i.tools).split(",").join(", "))}</p>` : ""}${i.pl && i.handle && onSite.has(i.handle.toLowerCase()) && buttons.includes('value="ok"') ? `<p class="extra"><b>Heeft al een pagina</b> (ainevia.com/@${esc(i.handle)}) en wil deze extra ${VM_SC.test(i.pl) ? "showcase" : "afspeellijst"} toevoegen aan hetzelfde account. Goedkeuren zet deze video's op dezelfde makerpagina, er komt geen tweede account.</p>` : ""}${VM_SC.test(i.pl || "") ? `<p><b>Alleen deze showcase op Vimeo</b>, niet het hele profiel: <a href="https://vimeo.com/showcase/${esc(i.pl.slice(3))}" target="_blank" rel="noopener noreferrer">bekijk de showcase ↗</a> (staat er alleen eigen AI-werk in?)</p>` : i.pl ? `<p><b>Alleen deze afspeellijst</b>, niet het hele kanaal: <a href="https://www.youtube.com/playlist?list=${esc(i.pl)}" target="_blank" rel="noopener noreferrer">bekijk de lijst ↗</a> (staat er alleen eigen AI-werk in?)</p>` : ""}<p class="yt"><a href="${esc(vLink(i.vid))}" target="_blank" rel="noopener noreferrer">Bekijk op ${VM_VID.test(i.vid) ? "Vimeo" : "YouTube"} ↗</a>${VM_VID.test(i.vid) && i.handle ? ` · <a href="https://vimeo.com/${esc(i.handle.replace(/^vimeo\./, ""))}" target="_blank" rel="noopener noreferrer">profiel ↗</a>` : ""}</p><div class="b">${buttons}</div></div></li>`;
+  // wat de wachter van een wachtende inzending vond (alleen in de lijst "Wacht op jou")
+  const subBox = (w) => !w ? "" : w.why.length ? `<div class="sw"><p><span class="lab ${w.red ? "red" : "yel"}">${w.red ? "Rood" : "Geel"}</span> <b>Let op, kijk het kanaal goed na.</b> Waarom: ${esc(w.why.join(", "))}.</p><ul class="tt">${w.titles.slice(0, 5).map((t) => `<li dir="auto">${esc(t)}</li>`).join("")}${w.n > 5 ? `<li>en nog ${w.n - 5}</li>` : ""}</ul></div>` : `<p class="m">✓ Titels van het kanaal nagekeken: niets opvallends.</p>`;
+  const row = (i, buttons) => `<li>${pic(i)}<div><b dir="auto">${esc(i.title)}</b>${subBox(subW[i.vid])}<p dir="auto">${esc(i.author)}${i.handle ? " · ainevia.com/@" + esc(i.handle) : ""}</p><p>${esc(i.craft)} · ingestuurd op ${day(i.at)}${SUB_VIA[i.via] ? " · vond de site via: " + SUB_VIA[i.via] : ""}</p>${i.tools ? `<p>Gemaakt met: ${esc(String(i.tools).split(",").join(", "))}</p>` : ""}${i.pl && i.handle && onSite.has(i.handle.toLowerCase()) && buttons.includes('value="ok"') ? `<p class="extra"><b>Heeft al een pagina</b> (ainevia.com/@${esc(i.handle)}) en wil deze extra ${VM_SC.test(i.pl) ? "showcase" : "afspeellijst"} toevoegen aan hetzelfde account. Goedkeuren zet deze video's op dezelfde makerpagina, er komt geen tweede account.</p>` : ""}${VM_SC.test(i.pl || "") ? `<p><b>Alleen deze showcase op Vimeo</b>, niet het hele profiel: <a href="https://vimeo.com/showcase/${esc(i.pl.slice(3))}" target="_blank" rel="noopener noreferrer">bekijk de showcase ↗</a> (staat er alleen eigen AI-werk in?)</p>` : i.pl ? `<p><b>Alleen deze afspeellijst</b>, niet het hele kanaal: <a href="https://www.youtube.com/playlist?list=${esc(i.pl)}" target="_blank" rel="noopener noreferrer">bekijk de lijst ↗</a> (staat er alleen eigen AI-werk in?)</p>` : ""}<p class="yt"><a href="${esc(vLink(i.vid))}" target="_blank" rel="noopener noreferrer">Bekijk op ${VM_VID.test(i.vid) ? "Vimeo" : "YouTube"} ↗</a>${VM_VID.test(i.vid) && i.handle ? ` · <a href="https://vimeo.com/${esc(i.handle.replace(/^vimeo\./, ""))}" target="_blank" rel="noopener noreferrer">profiel ↗</a>` : ""}</p><div class="b">${buttons}</div></div></li>`;
   const part = (title, list, empty, buttons, intro = "") => `<h2>${title} (${list.length})</h2>${intro ? `<p class="m">${intro}</p>` : ""}${list.length ? `<ul>${list.map((i) => row(i, buttons(i))).join("")}</ul>` : `<p>${empty}</p>`}`;
   const what = (i) => (VM_SC.test(i.pl || "") ? "de showcase van " : i.pl ? "de afspeellijst van " : "") + esc(i.author);
   // wachter: makers op de site met titels die opvallen (rood: kan je naam schaden, geel: lijkt geen AI-werk). Weghalen gaat via de gewone "Weet je het zeker?"
@@ -1151,6 +1191,7 @@ nav { display:flex; gap:6px; border-bottom:1px solid #8886; margin-bottom:8px; }
 .yt a { display:inline-block; padding:6px 0; } .b { display:flex; flex-wrap:wrap; gap:10px; margin-top:28px; padding-top:20px; border-top:1px dashed #555; }   /* room between "watch" and the buttons, so a thumb never hits Approve by mistake */ form { margin:0; } button, .btn { font:inherit; font-weight:600; padding:10px 16px; border-radius:8px; border:1px solid #888; background:none; color:inherit; cursor:pointer; text-decoration:none; display:inline-block; } .ok { background:#187a3c; border-color:#187a3c; color:#fff; } .bad { background:#b42318; border-color:#b42318; color:#fff; }
 .ask { margin:16px 0; padding:16px; border:2px solid #b42318; border-radius:12px; } .ask h2 { margin-top:0; }
 .watch { margin:16px 0; padding:16px; border:2px solid #b42318; border-radius:12px; } .watch h2 { margin-top:0; } .watch .mk { display:block; padding:14px 0; border-top:1px solid #8886; } .watch .b { margin-top:10px; padding-top:0; border-top:0; } .tt { list-style:disc; padding-left:20px; margin:6px 0; } .tt li { display:list-item; padding:2px 0; border:0; }
+.sw { margin:8px 0; padding:8px 12px; border:2px solid #b42318; border-radius:10px; } .sw p { margin:0; }
 .lab { display:inline-block; padding:2px 10px; border-radius:999px; font-size:13px; font-weight:700; color:#fff; } .lab.red { background:#b42318; } .lab.yel { background:#a86f00; }
 </style></head><body><h1>Ainevia · makers</h1><nav><a href="/api/review" class="${tab ? "" : "on"}">Inzendingen (${wait.length})${flags.length ? " ⚠️" : ""}</a><a href="/api/review?tab=historie" class="${tab ? "on" : ""}">Historie</a></nav>
 ${tab ? history : inbox}
