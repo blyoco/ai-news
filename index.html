@@ -1732,20 +1732,23 @@ $("#comHero")?.addEventListener("click", (e) => {
   e.preventDefault(); openPlayer([heroList[heroK], ...heroList.filter((_, n) => n !== heroK)], a.dataset.hero);
 });
 
-let wnList = [], wnK = 0, wnKey = "";
+let wnList = [], wnK = 0, wnKey = "", wnCraft = "";
 function paintWnHero(show) {
   const el = $("#wnHero"); if (!el) return; el.hidden = !show; if (!show) return;
-  const key = (data.updated || "") + "|" + data.items.length + "|" + lang + "|" + f.scope + "|" + wnK;
+  if (wnCraft !== f.craft) { wnCraft = f.craft; wnK = 0; }
+  const key = (data.updated || "") + "|" + data.items.length + "|" + lang + "|" + f.scope + "|" + f.craft + "|" + wnK;
   if (wnKey === key) return; wnKey = key;
-  const now = Date.now(), one = new Set();
-  const pool = onePerStory(data.items.filter((i) => ms(i) && !NOT_NEW.includes(kindOf(i)) && !i.ol && i.date && now - Date.parse(i.date) < 7 * 864e5 && /^https:\/\//.test(i.img || "")).sort((a, b) => (a.date < b.date ? 1 : -1)));
+  const now = Date.now(), one = new Set(), cName = f.craft && CRAFTS.find((x) => slug(x) === f.craft);
+  // a craft you chose (Video, Animation ...) keeps the big top, filled with that craft (15 December 2026, Rodney's wish); few new things: look back a month
+  const fresh = (d) => onePerStory(data.items.filter((i) => ms(i) && !NOT_NEW.includes(kindOf(i)) && !i.ol && i.date && now - Date.parse(i.date) < d * 864e5 && /^https:\/\//.test(i.img || "") && (!cName || craftsOf(i).includes(cName))).sort((a, b) => (a.date < b.date ? 1 : -1)));
+  let pool = fresh(7); if (cName && pool.length < 7) pool = fresh(30);
   const first = pool.find((i) => kindOf(i) === "New models") || pool[0];
   wnList = [first, ...pool.filter((i) => i !== first)].filter((i) => i && !one.has(i.source) && one.add(i.source)).slice(0, 7);
   if (!wnList.length) { el.innerHTML = ""; return; }
   wnK = Math.min(wnK, wnList.length - 1);
   const big = wnList[wnK], src = (i) => String(i.source || "").replace(/ · (?:YouTube|Vimeo)$/, ""), cr = f.scope !== ALL;
   const ai = (t) => esc(t).replace(/AI([.!]?)$/, 'A<span class="ci">I</span>$1');
-  el.innerHTML = `<div class="mkh"><div class="mkt"><h1>${ai(cr ? L("pgH:What's new") : L("sAll"))}</h1><p class="mkp">${esc(cr ? L("pgP:What's new") : L("fhNews"))}</p><a class="mkgo" href="/tools/">${esc(L("aiTools"))} →</a>
+  el.innerHTML = `<div class="mkh"><div class="mkt"><h1>${cName ? esc(L("inNew")) + ` · <span class="ci">${esc(N(cName))}</span>` : ai(cr ? L("pgH:What's new") : L("sAll"))}</h1><p class="mkp">${esc(cr ? L("pgP:What's new") : L("fhNews"))}</p><a class="mkgo" href="/tools/">${esc(L("aiTools"))} →</a>
     <p class="mkl"><a href="/beginners/">${esc(L("nwLearn"))} →</a></p></div>
     <a class="mkpic chp" href="${esc(linkOf(big))}" target="_blank" rel="noopener" data-wnbig="${esc(big.link)}"><img src="${esc(big.img)}" data-cv="/covers/${coverOf(big)}.jpg" alt="" referrerpolicy="no-referrer">${playable(big) ? '<i class="chplay" aria-hidden="true">▶</i>' : ""}<span><b data-tt="${esc(tk(big))}">${esc(T(big))}</b><small>${esc(src(big))} · ${ago(big.date)}</small></span></a>
     <div class="mkst" role="group" aria-label="${esc(L("inNew"))}">${wnList.map((i, n) => n === wnK ? "" : `<button class="mks" data-wnk="${n}"><img src="${esc(i.img)}" data-cv="/covers/${coverOf(i)}.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><span data-tt="${esc(tk(i))}">${esc(T(i).length > 60 ? T(i).slice(0, 58) + "…" : T(i))}</span></button>`).join("")}</div></div>`;
@@ -1824,7 +1827,7 @@ function render() {
   if (!homeView && !HL_PAGE && !ownPage && f.scope === "creative" && f.kind === "all" && !f.craft && !f.tool && !f.topic && !f.maker && !f.tech && !$("#q").value.trim()) { f.kind = WN; writeHash(); }
   const plain = !(ownPage || $("#q").value.trim() || f.kind !== "all" || f.craft || f.tool || f.topic || f.maker || f.tech || f.scope !== "creative");   // the plain home page (AI News is a part of its own now, without the welcome and the spotlight)
   // What's new has a big top like Make and Community (15 December 2026, Rodney: "een uniform gezicht"): the newest launch big, six other new things next to it
-  const wnOn = !$("#q").value.trim() && !f.maker && !f.craft && !f.tool && !f.topic && !f.tech && ((f.scope === "creative" && f.kind === WN) || (f.scope === ALL && f.kind === "all"));
+  const wnOn = !$("#q").value.trim() && !f.maker && !f.tool && !f.topic && !f.tech && ((f.scope === "creative" && f.kind === WN) || (f.scope === ALL && f.kind === "all"));
   paintWnHero(wnOn);
   const hx = homeView && !HL_PAGE && f.maker === "*" && f.scope === "creative" && f.kind === "all" && !f.craft && !f.tool && !f.topic && !f.tech && !$("#q").value.trim();   // the home page: the Community, with two short rows under New from makers
   $("#hello")?.toggleAttribute("hidden", !plain || !!hx); paintSpot(plain && !hx);
