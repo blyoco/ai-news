@@ -2097,6 +2097,9 @@ document.addEventListener("click", (e) => {
   else if ("craft" in b.dataset) f.craft = b.dataset.craft ? toggle(f.craft, b.dataset.craft) : "";
   else if ("topic" in b.dataset) { f.topic = b.dataset.topic ? toggle(f.topic, b.dataset.topic) : ""; if (f.scope === "creative") f.scope = ALL; }
   else if (b.dataset.tool) f.tool = toggle(f.tool, b.dataset.tool);
+  // a filter word (Video, Animation, a kind, a tool, a topic) keeps the page where it is, with the row you clicked under your finger (15 December 2026, Rodney: "de pagina schiet omhoog, heel irritant")
+  const row = !b.dataset.nav && !b.dataset.scope && !b.dataset.wn && b.id !== "clearBtn" && ("craft" in b.dataset || "topic" in b.dataset || b.dataset.kind || b.dataset.tool || b.dataset.tech) && b.parentElement?.closest("[id]");
+  if (row && scrollY > 0) { const id = row.id, y0 = row.getBoundingClientRect().top; writeHash(); shown = 48; render(); const r = document.getElementById(id); if (r && r.offsetParent) scrollBy(0, r.getBoundingClientRect().top - y0); return; }
   writeHash(); reset();
 });
 // opening a story (picture or title, also with the middle button): remember it, so it looks lighter next time
