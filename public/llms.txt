@@ -8,7 +8,8 @@ Makers who create with AI can show their work for free: they send in their YouTu
 
 ## Main pages
 
-- [Latest in creative AI](https://ainevia.com/): new AI video, image, music and 3D tools, tutorials and tips, updated every 15 minutes
+- [Home: the Ainevia Community](https://ainevia.com/): music, films and animations by makers who create with AI, plus something to learn and what is new
+- [What's new in creative AI](https://ainevia.com/whats-new/): new AI video, image, music and 3D tools and models, updates and reviews, updated every 15 minutes
 - [Make: your first video with AI](https://ainevia.com/beginners/): pick a style (realistic, cartoon, anime, 3D animation, music video, product video) and follow five simple steps, each with a tutorial
 - [Community](https://ainevia.com/community/): music, videos and animations by makers who create with AI, rated by visitors
 - [Makers](https://ainevia.com/makers/): every maker on Ainevia, each with a page of their own

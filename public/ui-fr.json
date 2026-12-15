@@ -435,7 +435,7 @@
  "openTitle": "Modèle ou app ouverts : à faire tourner sur votre ordinateur",
  "begWords": "Les mots que vous croiserez ({n})",
  "asiaTab": "AI Asia",
- "wnBtn": "Nouveautés",
+ "wnBtn": "Nouveautés du site",
  "wnH": "Nouveautés sur Ainevia",
  "wnNewOn": "Nouveau sur Ainevia :",
  "wnGo": "Voir",
@@ -865,5 +865,12 @@
  "nmToday": "{n} nouvelles aujourd'hui",
  "nmYest": "Hier",
  "nmWeek": "Plus tôt cette semaine",
- "nmNew": "Nouveau"
+ "nmNew": "Nouveau",
+ "nwCr": "IA créative",
+ "nwAll": "Toute l'IA",
+ "nwLearn": "Apprendre quelque chose de nouveau",
+ "nwWeek": "Nouveau cette semaine en IA créative",
+ "nwWorks": "Toutes les œuvres des créateurs",
+ "pgH:What's new": "Quoi de neuf en IA créative",
+ "pgP:What's new": "Nouveaux outils et modèles d'IA pour la vidéo, l'image, la musique et la 3D, mises à jour, tests et actualité du cinéma, de la musique et du design."
 }

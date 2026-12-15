@@ -7,8 +7,8 @@
 
 export const SITE = "https://ainevia.com";
 const BRAND = "Ainevia";
-const HOME_TITLE = "Ainevia · Creative AI news, new models and tutorials";
-const HOME_DESC = "The creative side of AI: new AI video, image, music and 3D models, tutorials and work by AI makers, plus all other AI news. Free, in 19 languages.";
+const HOME_TITLE = "Ainevia · AI makers community and creative AI news";
+const HOME_DESC = "The creative side of AI: music, films and animations by AI makers, step-by-step help to make your own, and the newest AI tools and news. Free, no ads.";
 const MIN_ITEMS = 5;     // fewer matching stories than this: the page stays (no broken address when a tool is quiet for a while), but with noindex, not in the sitemap and not in the footer
 const LIST_N = 30;       // headlines in the HTML of each page
 const PD_DAYS = 14, PD_MAX = 300;   // stories given to the page script as data (enough for its first view and the tool box)
@@ -88,6 +88,8 @@ function candidates(tools, general) {
   }
   for (const [name, [h, about, t]] of Object.entries(TOPIC_PAGES)) out.push({ group: "topic", name, h, about, t, match: (i) => (i.topics || []).includes(name) });
   out.push({ group: "all", name: "All AI news", path: "all-ai-news", h: "All AI news", t: "All AI news today: ChatGPT, Claude and Gemini", about: "everything about AI: ChatGPT, Claude, Gemini, coding, agents, business, research, chips, policy and creative AI.", match: () => true });
+  // What's new (15 December 2026): the creative stream without tutorials, tips and makers' work, which have their own place in Make and Community (WN in index.html)
+  out.push({ group: "whatsnew", name: "What's new", path: "whats-new", h: "What's new in creative AI", t: "Creative AI news: new AI tools, models and updates", about: "new AI tools and models for video, images, music and 3D, updates, reviews and what happens in film, music and design.", match: (i) => i.cr && !["Tutorials", "Tips & prompts", "Showcases"].includes(i.kind) });
   out.push({ group: "community", name: "Community", h: "Ainevia Community", t: "AI community: videos, music and tutorials", about: "music, videos, animations and tutorials about AI or made with AI, sent in by the makers themselves.", match: (i) => !!i.m });
   // the same rule as isBeg in index.html: creative tutorials and tips with a craft, or from Learn AI video (any age)
   out.push({ group: "beginners", name: "Beginners", h: "New to AI? Start here", t: "AI for beginners: where to start with AI video", about: "where to start with AI video, images, music and 3D: the first five steps, then every tutorial on the site by tool and technique.", match: (i) => (!!i.learn || (i.cr !== false && (i.crafts || []).length > 0)) && (i.kind === "Tutorials" || i.kind === "Tips & prompts") });
@@ -210,7 +212,7 @@ function browseBlock(pages) {
     return `<div><h2 data-i="${g}">${title}</h2><ul>${ps.map((p) => `<li><a href="/${p.path}/"${g === "tool" ? "" : tAttr("n:" + p.name)}>${esc(label(p))}</a></li>`).join("")}</ul></div>`;
   }).join("");
   const all = pages.find((p) => p.group === "all");
-  return `<nav class="browse" aria-label="Browse by topic">${cols}${all ? `<div><h2>Ainevia</h2><ul><li><a href="/" data-i="bCreative">Creative AI news</a></li><li><a href="/${all.path}/" data-i="sAll">All AI news</a></li><li><a href="/beginners/" data-i="beginners">Beginners</a></li><li><a href="/makers/" data-i="bMakers">Makers</a></li><li><a href="/tools/" data-i="aiTools">AI tools</a></li><li><a href="/learn-ai-video/" data-i="learnVideo">Learn AI video</a></li><li><a href="/community/" data-i="community">Community</a></li><li><a href="/submit/" data-i="bSubmit">Submit your work</a></li><li><a href="/about/" data-i="bAbout">About</a></li><li><a href="/submit/#contact" data-i="bContact">Contact</a></li><li><a href="/privacy/" data-i="bPrivacy">Privacy</a></li></ul></div>` : ""}</nav>`;
+  return `<nav class="browse" aria-label="Browse by topic">${cols}${all ? `<div><h2>Ainevia</h2><ul><li><a href="/whats-new/" data-i="bCreative">Creative AI news</a></li><li><a href="/${all.path}/" data-i="sAll">All AI news</a></li><li><a href="/beginners/" data-i="beginners">Beginners</a></li><li><a href="/makers/" data-i="bMakers">Makers</a></li><li><a href="/tools/" data-i="aiTools">AI tools</a></li><li><a href="/learn-ai-video/" data-i="learnVideo">Learn AI video</a></li><li><a href="/community/" data-i="community">Community</a></li><li><a href="/submit/" data-i="bSubmit">Submit your work</a></li><li><a href="/about/" data-i="bAbout">About</a></li><li><a href="/submit/#contact" data-i="bContact">Contact</a></li><li><a href="/privacy/" data-i="bPrivacy">Privacy</a></li></ul></div>` : ""}</nav>`;
 }
 
 // links to the tools that are in the news together with this page's subject
@@ -435,7 +437,7 @@ ${X("li", "pvYt", `<b>YouTube</b> videos play in privacy-enhanced mode, only aft
 ${X("li", "pvVm", `<b>Vimeo</b> videos play with Vimeo’s “do not track” setting, only after you press play.`)}
 ${X("li", "pvGt", `<b>Google Translate</b> opens an article only if you chose a language and click that article.`)}</ul>
 <h2 data-i="pvRiH">Your rights</h2><p data-i="pvRi">The data above is used only to make the functions you choose work and to protect the site (legitimate interest). You can ask what is stored about you, or have it corrected or deleted, at the address above; for a synced list your sync code is needed, because the site does not know who you are. You can also complain to your national data protection authority.</p>`;
-const LOST = `<h1 data-i="loH">This page does not exist</h1>${X("p", "loP", `The address may be wrong, or the page has moved. Go to the <a href="/">latest creative AI news</a> or to <a href="/all-ai-news/">all AI news</a>.`)}`;
+const LOST = `<h1 data-i="loH">This page does not exist</h1>${X("p", "loP", `The address may be wrong, or the page has moved. Go to the <a href="/whats-new/">latest creative AI news</a> or to <a href="/all-ai-news/">all AI news</a>.`)}`;
 function textPage(html, p, body, browse) {
   // the version of the translations (PAGE_V), so page.js fetches new words only when they changed
   const v = (() => { try { return JSON.parse(html.match(/const PAGE_V = (".*?");/)?.[1] || '""'); } catch { return ""; } })();

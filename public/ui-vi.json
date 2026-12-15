@@ -421,7 +421,7 @@
  "openTitle": "Mô hình hoặc ứng dụng mở: chạy được trên máy tính của bạn",
  "begWords": "Những từ bạn sẽ gặp ({n})",
  "asiaTab": "AI Asia",
- "wnBtn": "Có gì mới",
+ "wnBtn": "Cập nhật trang web",
  "wnH": "Có gì mới trên Ainevia",
  "wnNewOn": "Mới trên Ainevia:",
  "wnGo": "Xem thử",
@@ -846,5 +846,12 @@
  "nmToday": "{n} mới hôm nay",
  "nmYest": "Hôm qua",
  "nmWeek": "Đầu tuần này",
- "nmNew": "Mới"
+ "nmNew": "Mới",
+ "nwCr": "AI sáng tạo",
+ "nwAll": "Tất cả AI",
+ "nwLearn": "Học điều mới",
+ "nwWeek": "Mới tuần này trong AI sáng tạo",
+ "nwWorks": "Tất cả tác phẩm của nhà sáng tạo",
+ "pgH:What's new": "Có gì mới trong AI sáng tạo",
+ "pgP:What's new": "Công cụ và mô hình AI mới cho video, hình ảnh, âm nhạc và 3D, bản cập nhật, đánh giá và những gì đang diễn ra trong điện ảnh, âm nhạc và thiết kế."
 }

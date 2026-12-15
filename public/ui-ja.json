@@ -421,7 +421,7 @@
  "openTitle": "オープンなモデルやアプリ：自分のパソコンで動かせます",
  "begWords": "よく出てくる用語（{n}）",
  "asiaTab": "AI Asia",
- "wnBtn": "新着情報",
+ "wnBtn": "サイトの更新情報",
  "wnH": "Ainevia の新着",
  "wnNewOn": "Ainevia の新機能：",
  "wnGo": "見てみる",
@@ -846,5 +846,12 @@
  "nmToday": "今日の新着 {n} 本",
  "nmYest": "昨日",
  "nmWeek": "今週のはじめ",
- "nmNew": "新着"
+ "nmNew": "新着",
+ "nwCr": "クリエイティブAI",
+ "nwAll": "すべてのAI",
+ "nwLearn": "新しいことを学ぶ",
+ "nwWeek": "今週のクリエイティブAIの新着",
+ "nwWorks": "クリエイターの全作品",
+ "pgH:What's new": "クリエイティブAIの新着",
+ "pgP:What's new": "動画・画像・音楽・3Dの新しいAIツールとモデル、アップデート、レビュー、映画・音楽・デザインの動き。"
 }

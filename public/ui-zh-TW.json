@@ -421,7 +421,7 @@
  "openTitle": "開源模型或應用程式：可在自己的電腦上執行",
  "begWords": "你會遇到的術語（{n}）",
  "asiaTab": "AI Asia",
- "wnBtn": "新功能",
+ "wnBtn": "網站更新",
  "wnH": "Ainevia 新功能",
  "wnNewOn": "Ainevia 新功能：",
  "wnGo": "去看看",
@@ -846,5 +846,12 @@
  "nmToday": "今天新增 {n} 部",
  "nmYest": "昨天",
  "nmWeek": "本週稍早",
- "nmNew": "新"
+ "nmNew": "新",
+ "nwCr": "創意 AI",
+ "nwAll": "全部 AI",
+ "nwLearn": "學點新東西",
+ "nwWeek": "本週創意 AI 新動態",
+ "nwWorks": "創作者的所有作品",
+ "pgH:What's new": "創意 AI 新動態",
+ "pgP:What's new": "影片、圖像、音樂和 3D 的新 AI 工具和模型、更新、評測，以及電影、音樂和設計領域的動態。"
 }

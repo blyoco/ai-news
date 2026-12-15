@@ -421,7 +421,7 @@
  "openTitle": "Model atau aplikasi terbuka: bisa dijalankan di komputermu",
  "begWords": "Istilah yang akan kamu temui ({n})",
  "asiaTab": "AI Asia",
- "wnBtn": "Yang baru",
+ "wnBtn": "Pembaruan situs",
  "wnH": "Yang baru di Ainevia",
  "wnNewOn": "Baru di Ainevia:",
  "wnGo": "Lihat",
@@ -846,5 +846,12 @@
  "nmToday": "{n} baru hari ini",
  "nmYest": "Kemarin",
  "nmWeek": "Lebih awal minggu ini",
- "nmNew": "Baru"
+ "nmNew": "Baru",
+ "nwCr": "AI kreatif",
+ "nwAll": "Semua AI",
+ "nwLearn": "Pelajari hal baru",
+ "nwWeek": "Baru minggu ini di AI kreatif",
+ "nwWorks": "Semua karya kreator",
+ "pgH:What's new": "Yang baru di AI kreatif",
+ "pgP:What's new": "Alat dan model AI baru untuk video, gambar, musik, dan 3D, pembaruan, ulasan, dan apa yang terjadi di film, musik, dan desain."
 }
