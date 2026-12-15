@@ -822,7 +822,10 @@ async function mailNew(env) {
   if (!env.EMAIL || !env.MAIL_TO || !env.TR || !env.FAVS) return;
   const was = (await env.FAVS.get("mail:last", { type: "json" })) || { at: 0, day: "", n: 0 };
   const { wait, last } = await trStore(env).subNews(), day = new Date().toISOString().slice(0, 10), n = was.day === day ? was.n : 0;
-  if (!wait || last <= was.at || n >= MAIL_DAY) return;
+  if (!wait || last <= was.at) return;
+  // what happened with each mail (the last 15), shown on the review page, so a late or missing mail can be explained (16 December 2026)
+  const note = async (res) => { try { const l = ((await env.FAVS.get("mail:log", { type: "json" })) || []).slice(-14); l.push({ at: Date.now(), sub: last, wait, res }); await env.FAVS.put("mail:log", JSON.stringify(l)); } catch {} };
+  if (n >= MAIL_DAY) { if (was.full !== day) { await env.FAVS.put("mail:last", JSON.stringify({ ...was, full: day })); await note("daglimiet"); } return; }
   // eerst onthouden, dan sturen: gaat het onthouden mis, dan komt er geen mailtje (en niet elke 15 minuten hetzelfde)
   await env.FAVS.put("mail:last", JSON.stringify({ at: last, day, n: n + 1 }));
   try {
@@ -831,8 +834,10 @@ async function mailNew(env) {
       subject: wait === 1 ? "Er wacht 1 inzending op je" : `Er wachten ${wait} inzendingen op je`,
       text: `Er is iets nieuws ingestuurd op Ainevia (${new Date(last).toLocaleString("nl-NL", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" })}).\n\nBekijken en goedkeuren of afwijzen:\n${env.SITE}/api/review\n`,
     });
+    await note("verstuurd");
   } catch (e) {
     await env.FAVS.put("mail:last", JSON.stringify(was));   // volgende ronde opnieuw proberen
+    await note("mislukt: " + String(e?.code || e?.name || "fout").slice(0, 40));
     throw new Error("mail niet verstuurd: " + (e?.code || e?.name || "fout"));   // de melding van Cloudflare zelf kan het adres noemen
   }
 }
@@ -1241,7 +1246,7 @@ async function review(request, env, url) {
   }
   if (request.method !== "GET") return new Response(null, { status: 405, headers: head });
   const watchNow = env.FAVS ? await env.FAVS.get("watch:now", { type: "json" }) : null;
-  const vtop = await store.visitTop().catch(() => []);
+  const vtop = await store.visitTop().catch(() => []), mlog = env.FAVS ? ((await env.FAVS.get("mail:log", { type: "json" })) || []) : [];
   const trN = await store.trUsed(), { wait, live, no, ban, via } = await store.subList(), subW = env.FAVS && request.method === "GET" ? (await watchSubs(env, wait, 3).catch(() => ({ subs: {} }))).subs : {}, rates = await store.rateRecent(), rated = rates.filter((r) => !r.vid.startsWith("upd_")), useful = rates.filter((r) => r.vid.startsWith("upd_"));
   // two tabs: Inzendingen (what waits for you) and Historie (on the site, refused, kept out, ratings). ask: the check before taking a maker away
   const tab = url.searchParams.get("tab") === "historie" ? "historie" : "", ask = live.find((i) => i.vid === url.searchParams.get("ask"));
@@ -1286,6 +1291,7 @@ async function review(request, env, url) {
   const inbox = `${holdBox}${watchBox}<p class="m">Bekijk het kanaal even. Goedkeuren = het hele kanaal (of bij een afspeellijst alleen die lijst) komt binnen ongeveer 20 minuten op de site, bij Community, en nieuwe video's komen er vanzelf bij. Afwijzen = het komt niet op de site; na 90 dagen mag het kanaal het opnieuw proberen.</p>
 ${part("Wacht op jou", wait, "Er zijn geen nieuwe inzendingen. Alles is bijgewerkt.", (i) => btn(i, "ok", "Goedkeuren", "ok") + btn(i, "no", "Afwijzen"))}
 ${tellBox}
+${mlog.length ? `<h2>Mailtjes over inzendingen</h2><p class="m">Wanneer de site je een mailtje stuurde over nieuwe inzendingen (de laatste 15). Normaal binnen 15 minuten na het insturen.</p><ul>${mlog.slice().reverse().map((x) => `<li>${day(x.at)}: ${esc(x.res)} (inzending van ${day(x.sub)}, ${x.wait} wachtend)</li>`).join("")}</ul>` : ""}
 ${vtop.length ? `<h2>Bezoek van buiten deze week</h2><p class="m">Zoveel mensen kwamen deze week via een link van buiten Ainevia (YouTube, Instagram, zoekmachines ...) op de pagina van een maker. Eén per internetaansluiting per dag, alleen totalen.</p><ul>${vtop.map((v) => `<li><a href="https://ainevia.com/@${esc(v.m)}" target="_blank" rel="noopener">@${esc(v.m)}</a>: ${v.n}</li>`).join("")}</ul>` : ""}
 ${via.length ? `<h2>Zo vonden makers je site</h2><p>${via.filter((v) => SUB_VIA[v.via]).map((v) => `${SUB_VIA[v.via]} (${v.n})`).join(" · ")}</p>` : ""}`;
   const history = `${ask ? `<section class="ask" id="ask"><h2>Weet je het zeker?</h2><p><b dir="auto">${what(ask)}</b> verdwijnt binnen ongeveer 20 minuten helemaal van Ainevia: uit Community, Showcases en van de eigen pagina${ask.handle ? " ainevia.com/@" + esc(ask.handle) : ""}. Daarna kan deze maker zich niet opnieuw aanmelden. (Vergist? Dan kun je hem onder "Voor altijd geweerd" weer toelaten.)</p><div class="b">${btn(ask, "ban", "Ja, van de site halen", "bad")}<a class="btn" href="/api/review?tab=historie">Nee, laat staan</a></div></section>` : ""}
