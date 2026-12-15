@@ -2003,7 +2003,9 @@ let stripList = [];
 function paintStrips(show) {
   const el = $("#hxStrips"); if (!el) return; el.hidden = !show; if (!show) return;
   const now = Date.now(), recent = (i) => i.date && now - Date.parse(i.date) < 14 * 864e5, cr = data.items.filter((i) => isCr(i) && !i.ol && recent(i) && !i.m).sort((a, b) => (a.date < b.date ? 1 : -1));
-  const learn = onePerStory(cr.filter((i) => isBeg(i) && (i.img || vidOf(i.link)))).slice(0, 3), news = onePerStory(cr.filter((i) => !NOT_NEW.includes(kindOf(i)))).slice(0, 3);
+  // "Learn something new" (15 December 2026, Rodney: "tutorials over Kling en zo", not tech): video tutorials from the Learn AI video channels about a creative tool (Kling, Higgsfield ...), nothing for programmers (ComfyUI, installing, courses), one per channel
+  const tech = /comfy ?ui|install|lecture|full course|python|github|\bapi\b|lora|node|workflow json|terminal|claude code|cursor/i, oneSrc = new Set();
+  const learn = onePerStory(cr.filter((i) => i.learn && isBeg(i) && vidOf(i.link) && !tech.test(i.title) && !toolsOf(i).includes("ComfyUI") && toolsOf(i).some((t) => !GENERAL.includes(t)))).filter((i) => !oneSrc.has(i.source) && oneSrc.add(i.source)).slice(0, 3), news = onePerStory(cr.filter((i) => !NOT_NEW.includes(kindOf(i)))).slice(0, 3);
   stripList = [...learn, ...news];
   const who = (i) => String(i.source || "").replace(/ · (?:YouTube|Vimeo)$/, "");
   const card = (i) => `<a class="nmv" href="${esc(linkOf(i))}" target="_blank" rel="noopener" data-hxp="${esc(i.link)}"><span class="nmt"><img src="${esc(i.img || `/covers/${coverOf(i)}.jpg`)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">${playable(i) ? '<i aria-hidden="true">▶</i>' : ""}</span><span class="t" data-tt="${esc(tk(i))}">${esc(T(i))}</span><small><b>${esc(who(i))}</b> · ${ago(i.date)}</small></a>`;
