@@ -695,6 +695,10 @@
 <script>
 const $ = (s) => document.querySelector(s);
 // a page per topic has a real path (/kling/, /video/): that is its filter, unless the # says otherwise; its title is the one in <title>
+// Preview of a community-first home page (15 December 2026, for Rodney to choose between "a" and "b"): only with ?home=a or ?home=b (kept for this tab),
+// ?home=off ends it. A: the makers on top and a short row of news below; B: the makers on top and the whole news and tutorials stream below. Visitors see nothing of this
+const HOMEX = (() => { try { const p = new URLSearchParams(location.search).get("home"); if (p === "a" || p === "b") sessionStorage.setItem("homeX", p); else if (p === "off") sessionStorage.removeItem("homeX"); return sessionStorage.getItem("homeX") || ""; } catch { return ""; } })();
+let homeAll = false;   // in preview A: "All news & tutorials" (or the News tab) shows the whole stream, as its own tab would
 const CANON = location.pathname.length > 1 ? new URL(document.querySelector("link[rel=canonical]")?.href || "/", location.href).pathname : "/";
 // the home page in another language (/ja/, /ko/, /zh/, /es/, /pt/, /de/, /fr/, /hi/, seo.mjs): no filter of its own, but that language
 const HL_PAGE = { ja: "ja", ko: "ko", zh: "zh-CN", es: "es", pt: "pt", de: "de", fr: "fr", hi: "hi" }[CANON.split("/")[1]] || "", PAGE = HL_PAGE ? "" : CANON.split("/")[1].toLowerCase().replace(/[^a-z0-9@._-]/g, ""), PAGE_TITLE = document.title;
@@ -1784,7 +1788,8 @@ function render() {
   wnRender();
   if (!data) return;
   const plain = !(ownPage || $("#q").value.trim() || f.kind !== "all" || f.craft || f.tool || f.topic || f.maker || f.tech || f.scope !== "creative");   // the plain home page (AI News is a part of its own now, without the welcome and the spotlight)
-  $("#hello")?.toggleAttribute("hidden", !plain); paintSpot(plain);
+  const hx = plain && HOMEX && !homeAll ? HOMEX : "";
+  $("#hello")?.toggleAttribute("hidden", !plain || !!hx); paintSpot(plain && !hx);
   const q = $("#q").value.trim().toLowerCase(), days = +$("#when").value, fav = f.scope === FAV;
   const okTime = (i) => !days || (i.date && Date.now() - new Date(i.date) < days * 864e5);
   if (!arch && (!days || days > 7 || q || f.maker || f.kind === BEG || f.kind === LEARN)) needArch();   // older videos only when they can show up
@@ -1816,11 +1821,11 @@ function render() {
   $("#kinds").innerHTML = `<span class="lbl">${esc(L("kind"))}</span>` + KINDS.map((k) => { const s = slug(k); return `<button class="chip ${f.kind === s && !com ? "on" : ""}" data-kind="${s}">${esc(N(k))}<span>${kc[s] || 0}</span></button>`; }).join("");
   // the menu at the top: Creative · Make · Community · AI News · My feed (Favorites is the heart); the heading above the stories says where you are
   const part = q && preQ ? "" : com ? "community" : f.kind === BEG || f.kind === LEARN ? "make" : fav ? "" : f.scope === MINE ? MINE : f.scope === ALL ? ALL : "creative";
-  document.querySelectorAll("#nav a").forEach((a) => { const on = a.dataset.nav ? a.dataset.nav === part : a.getAttribute("href") === "/community/" ? part === "community" : part === "make"; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
+  document.querySelectorAll("#nav a").forEach((a) => { const on = hx ? a.getAttribute("href") === "/community/" : a.dataset.nav ? a.dataset.nav === part : a.getAttribute("href") === "/community/" ? part === "community" : part === "make"; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
   // "Creaitive": in English an extra orange i next to the a, so you read AI in it (like the orange I in the logo; Rodney's idea). Screen readers and other languages get the plain word
-  { const c = L("sCreative"), a = $("#navCr"); a.setAttribute("aria-label", c); if (a.dataset.c !== c) { a.dataset.c = c; a.innerHTML = c === "Creative" ? 'Crea<span class="ci" aria-hidden="true">i</span>tive' : esc(c); } }
+  { const c = HOMEX ? "News" : L("sCreative"), a = $("#navCr"); a.setAttribute("aria-label", c); if (a.dataset.c !== c) { a.dataset.c = c; a.innerHTML = c === "Creative" ? 'Crea<span class="ci" aria-hidden="true">i</span>tive' : esc(c); } }
   $("#favBtn").classList.toggle("on", fav); $("#favBtn").setAttribute("aria-pressed", fav);
-  const fhT = q && preQ ? L("searchH", { q: $("#q").value.trim() }) : f.kind === BEG && !fav && f.scope !== MINE ? L("mkLearn", { name: begSty() ? L("sty_" + begSty()) : N(CRAFTS.find((x) => slug(x) === begCraft()) || "") }) : part === ALL ? L("navNews") : part === MINE ? L("sMine") : fav ? L("sFav") : part === "creative" ? L("fhCreative") : "";
+  const fhT = q && preQ ? L("searchH", { q: $("#q").value.trim() }) : f.kind === BEG && !fav && f.scope !== MINE ? L("mkLearn", { name: begSty() ? L("sty_" + begSty()) : N(CRAFTS.find((x) => slug(x) === begCraft()) || "") }) : part === ALL ? L("navNews") : part === MINE ? L("sMine") : fav ? L("sFav") : hx === "a" ? "Latest news & tutorials" : part === "creative" ? L("fhCreative") : "";
   $("#fhT").textContent = ownPage && $("#seoIntro") && f.kind !== BEG ? "" : fhT;
   const fhP = ownPage && $("#seoIntro") ? "" : part === ALL && !q ? L("fhNews") : "";
   $("#fhP").textContent = fhP; $("#fhP").hidden = !fhP;
@@ -1898,7 +1903,7 @@ function render() {
   // Community: the best first (this week or ever), the rest by date
   const rateOn = f.maker === "*" && !fav, rb = $("#rateBox"); rb.hidden = !rateOn;
   comGroups = null;
-  paintComHero(rateOn && f.scope !== MINE); paintNewMk(rateOn && f.scope !== MINE);
+  paintComHero((rateOn && f.scope !== MINE) || !!hx); paintNewMk((rateOn && f.scope !== MINE) || !!hx);
   if (rateOn) {
     loadTop();
     const sc = topList && comSort !== "new" ? topList[comSort] || {} : null, score = (i) => (sc && sc[ytId(i.link)]) || 0, who = (i) => (i.m || i.source).toLowerCase();
@@ -1942,10 +1947,10 @@ function render() {
   if (mf) { const h = mineHTML(); if (mb.dataset.h !== h) { mb.innerHTML = h; mb.dataset.h = h; } }
   $("#strip").innerHTML = rel.map((i) => { const t = toolsOf(i).find((x) => !GENERAL.includes(x)) || toolsOf(i)[0] || i.source.replace(/ · (?:YouTube|Vimeo)$/, ""); return `<a class="rc" href="${esc(linkOf(i))}" target="_blank" rel="noopener"><span class="top"><span class="badge k-new">${esc(tx("b:", "New"))}</span><b>${esc(t)}</b></span><span class="rt" data-tt="${esc(tk(i))}">${esc(T(i))}</span><span class="rm">${esc(i.source)} · ${ago(i.date)}</span></a>`; }).join("");
 
-  const items = all.slice(0, shown);
+  const items = all.slice(0, hx === "a" ? 6 : shown);
   $("#list").className = view;
   document.querySelectorAll(".view button").forEach((b) => b.classList.toggle("on", b.dataset.v === view));
-  $("#list").innerHTML = items.length ? items.map(card).join("") + (all.length > shown ? `<div class="end"><button id="moreBtn">${esc(L("loadMore", { n: all.length - shown }))}</button></div>` : "")
+  $("#list").innerHTML = items.length ? items.map(card).join("") + (hx === "a" ? `<div class="end"><button id="homeAllBtn">All news & tutorials →</button></div>` : all.length > shown ? `<div class="end"><button id="moreBtn">${esc(L("loadMore", { n: all.length - shown }))}</button></div>` : "")
     : `<div class="end">${fav && !favs.length && !ghosts.length ? `<span class="empty">${HEART}</span>${esc(L("noFavs"))}`
       : mf && !mine.items.length ? esc(L("chooseAbove"))
       : mineHide && !q ? `✓ ${esc(L("caughtUp"))} <button id="hideMine" class="lnk">${esc(L("showOpened"))}</button>`
@@ -1980,6 +1985,10 @@ function comPlay(link) {
   return [it, ...own, ...lastList.filter((i) => i !== it && (i.m || i.source).toLowerCase() !== k)];
 }
 const reset = () => { shown = 48; render(); window.scrollTo(0, 0); };
+if (HOMEX) {   // preview: Community first in the menu, Creative is called News
+  const c = document.querySelector('#nav a[href="/community/"]'); if (c) $("#nav").prepend(c);
+  document.addEventListener("click", (e) => { if (e.target.closest("#homeAllBtn")) { homeAll = true; render(); $("#fh").scrollIntoView(); } else if (e.target.closest("#navCr")) homeAll = true; }, true);
+}
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-play],[data-cluster],[data-pk],[data-fav],[data-addmine],[data-mine],[data-scope],[data-nav],[data-kind],[data-begs],[data-stepplay],[data-pick],[data-begc],[data-tech],[data-step],[data-steptech],#hideSeen,#filtTog,[data-rate],[data-csort],[data-craft],[data-topic],[data-tool],#moreTools,#mineEditBtn,#mineDone,#moreBtn,#clearBtn");
   if (!b) return;
