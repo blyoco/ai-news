@@ -75,13 +75,22 @@
     d.addEventListener("close", () => d.remove());
     document.body.append(d); d.showModal(); b.focus();
   };
+  // "Already sent in your work? Find your page": the makers on the site are in the page itself (data-mk), nothing is sent anywhere
+  const fy = document.querySelector(".fy[data-mk]"); let mks = []; try { mks = JSON.parse(fy?.dataset.mk || "[]"); } catch {}
+  $("fyQ")?.addEventListener("input", (e) => {
+    const q = e.target.value.trim().toLowerCase().replace(/^@/, ""), r = $("fyR"); if (!r) return; r.replaceChildren();
+    if (q.length < 2) return;
+    const hits = mks.filter(([m, n]) => typeof m === "string" && /^[\w][\w.-]{1,59}$/.test(m) && (String(n).toLowerCase().includes(q) || m.toLowerCase().includes(q))).slice(0, 6);
+    if (!hits.length) { r.append(el("p", t("fyNo", "Not here yet. Your page appears after your work is approved."))); return; }
+    for (const [m, n] of hits) { const a = el("a", String(n) + " "), s2 = el("span", "→"), sm = el("small", "ainevia.com/@" + m); a.href = "/@" + encodeURIComponent(m); a.append(s2, sm); r.append(a); }
+  });
   $("sub").addEventListener("submit", async (e) => {
     e.preventDefault();
     const go = $("subGo"); go.disabled = true; say(t("sjWait", "One moment…"));
     try {
       const r = await fetch("/api/submit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ link: $("subLink").value.trim(), craft: $("subCraft").value, via: $("subVia").value, own: $("subOwn").checked, tools: [...document.querySelectorAll("input[name=subTool]:checked")].map((x) => x.value).slice(0, 8), whole: document.querySelector("input[name=subWhole]:checked")?.value === "all" }) });
       const j = await r.json().catch(() => ({}));
-      if (j.result === "ok") { say(""); done(j.page, j.what === "list"); } else say(M(MSG[j.result] ? j.result : MSG[r.status] ? r.status : MSG[j.error] ? j.error : "fail"));
+      if (j.result === "ok") { say(""); done(j.page, j.what === "list"); if (typeof j.page === "string") { try { localStorage.setItem("myPage", JSON.stringify({ p: j.page, at: Date.now() })); localStorage.removeItem("myPageX"); } catch {} } }   // this browser remembers the maker's page, so the site can tell them when it is live else say(M(MSG[j.result] ? j.result : MSG[r.status] ? r.status : MSG[j.error] ? j.error : "fail"));
       if (["ok", "known", "listed", "waiting", "banned"].includes(j.result)) $("sub").reset();
     } catch { say(M("fail")); }
     go.disabled = false;

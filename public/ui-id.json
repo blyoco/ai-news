@@ -857,5 +857,12 @@
  "homeP": "Ainevia adalah rumah gratis bagi siapa saja yang berkarya dengan AI: lihat karya para kreator, belajar membuatnya sendiri, dan temukan yang baru.",
  "fyH": "Kamu kreator di sini? Temukan halamanmu",
  "fyPh": "Nama atau kanalmu",
- "fyNo": "Belum ada. Halamanmu muncul setelah karyamu disetujui."
+ "fyNo": "Belum ada. Halamanmu muncul setelah karyamu disetujui.",
+ "mpLive": "🎉 Halamanmu di Ainevia sudah tayang: {url}",
+ "mpOpen": "Lihat halamanmu",
+ "mpHere": "🎉 Ini halamanmu sendiri. Bagikan ke penontonmu.",
+ "mpShare": "Cara membagikan",
+ "mpWait": "⏳ Terima kasih sudah mengirim karyamu! Karyamu sedang menunggu persetujuan. Halamanmu nanti {url}",
+ "pvBr2": "Jika kamu mengirim karya dari browser ini, browser juga mengingat nama halamanmu agar bisa memberi tahu saat halamanmu tayang.",
+ "sjFind": "Sudah mengirim karya? Temukan halamanmu"
 }

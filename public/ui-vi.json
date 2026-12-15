@@ -857,5 +857,12 @@
  "homeP": "Ainevia là ngôi nhà miễn phí cho mọi người sáng tạo với AI: xem các nhà sáng tạo làm gì, tự học cách làm và khám phá điều mới.",
  "fyH": "Bạn là nhà sáng tạo ở đây? Tìm trang của bạn",
  "fyPh": "Tên hoặc kênh của bạn",
- "fyNo": "Chưa có. Trang của bạn xuất hiện sau khi tác phẩm được duyệt."
+ "fyNo": "Chưa có. Trang của bạn xuất hiện sau khi tác phẩm được duyệt.",
+ "mpLive": "🎉 Trang của bạn trên Ainevia đã hoạt động: {url}",
+ "mpOpen": "Xem trang của bạn",
+ "mpHere": "🎉 Đây là trang của riêng bạn. Hãy chia sẻ với người xem.",
+ "mpShare": "Cách chia sẻ",
+ "mpWait": "⏳ Cảm ơn bạn đã gửi tác phẩm! Tác phẩm đang chờ duyệt. Trang của bạn sẽ là {url}",
+ "pvBr2": "Nếu bạn gửi tác phẩm từ trình duyệt này, nó cũng nhớ tên trang của bạn để báo khi trang hoạt động.",
+ "sjFind": "Đã gửi tác phẩm? Tìm trang của bạn"
 }

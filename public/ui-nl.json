@@ -868,5 +868,12 @@
  "homeP": "Ainevia is een gratis thuis voor iedereen die met AI maakt: bekijk wat makers maken, leer het zelf en zie wat er nieuw is.",
  "fyH": "Ben je hier maker? Vind je pagina",
  "fyPh": "Je naam of kanaal",
- "fyNo": "Nog niet hier. Je pagina verschijnt zodra je werk is goedgekeurd."
+ "fyNo": "Nog niet hier. Je pagina verschijnt zodra je werk is goedgekeurd.",
+ "mpLive": "🎉 Je pagina op Ainevia staat live: {url}",
+ "mpOpen": "Bekijk je pagina",
+ "mpHere": "🎉 Dit is je eigen pagina. Deel hem met je kijkers.",
+ "mpShare": "Zo deel je hem",
+ "mpWait": "⏳ Bedankt voor het insturen van je werk! Het wacht op goedkeuring. Je pagina wordt {url}",
+ "pvBr2": "Heb je vanuit deze browser je werk ingestuurd, dan onthoudt hij ook de naam van je pagina, zodat hij je kan laten weten wanneer die live staat.",
+ "sjFind": "Al werk ingestuurd? Vind je pagina"
 }

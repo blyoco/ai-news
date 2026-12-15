@@ -868,5 +868,12 @@
  "homeP": "Ainevia ist ein kostenloses Zuhause für alle, die mit KI kreativ sind: Sieh dir an, was Macher erschaffen, lerne es selbst und entdecke, was neu ist.",
  "fyH": "Bist du hier Macher? Finde deine Seite",
  "fyPh": "Dein Name oder Kanal",
- "fyNo": "Noch nicht hier. Deine Seite erscheint, sobald dein Werk freigegeben ist."
+ "fyNo": "Noch nicht hier. Deine Seite erscheint, sobald dein Werk freigegeben ist.",
+ "mpLive": "🎉 Deine Seite auf Ainevia ist online: {url}",
+ "mpOpen": "Zu deiner Seite",
+ "mpHere": "🎉 Das ist deine eigene Seite. Teile sie mit deinen Zuschauern.",
+ "mpShare": "So teilst du sie",
+ "mpWait": "⏳ Danke, dass du dein Werk eingereicht hast! Es wartet auf Freigabe. Deine Seite wird {url}",
+ "pvBr2": "Wenn du dein Werk mit diesem Browser eingereicht hast, merkt er sich auch den Namen deiner Seite, um dir zu zeigen, wann sie online ist.",
+ "sjFind": "Schon eingereicht? Finde deine Seite"
 }

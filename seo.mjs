@@ -395,8 +395,15 @@ function sentIn(items) {
 // the AI tools a maker can tick on /submit/ ("Made with"), grouped like the tool guide
 const subTools = (tools) => `<details class="subtools">${X("summary", "sbToolsQ", `Which AI tools do you use? <span>(optional)</span>`)}<p class="tip" data-i="sbToolsTip">Tick up to 8. They appear with your work as “Made with”, so people who use the same tools find you.</p>${TOOL_CATS.map(([c, h]) => { const l = Object.entries(tools).filter(([, v]) => (v[2] || "Assistants") === c).map(([n]) => n).sort((a, b) => a.localeCompare(b)); return l.length ? `<fieldset><legend>${catName(c, h)}</legend>${l.map((n) => `<label><input type="checkbox" name="subTool" value="${esc(n)}"> ${esc(n)}</label>`).join("")}</fieldset>` : ""; }).join("")}</details>`;
 const opt = (v, k, t) => `<option value="${esc(v)}" data-i="${k}">${esc(t)}</option>`;
+// "Already sent in your work? Find your page" (15 December 2026): the makers on the site as data (names come from YouTube or Vimeo, escaped), submit.js filters them as you type
+const findBox = (items) => {
+  const seen = new Set(), list = [];
+  for (const i of items || []) { const k = String(i.m || "").toLowerCase(); if (!k || seen.has(k)) continue; seen.add(k); list.push([i.m, String(i.source || "").replace(/ · (?:YouTube|Vimeo)$/, "")]); }
+  return `<div class="fy" data-mk="${esc(JSON.stringify(list))}"><label for="fyQ" data-i="sjFind">Already sent in your work? Find your page</label><input id="fyQ" type="search" autocomplete="off" data-ip="fyPh" placeholder="Your name or channel"><div id="fyR" aria-live="polite"></div></div>`;
+};
 const SUBMIT = (items, tools) => `<div class="subtop"><div><h1 data-i="sbH">Submit your AI work</h1>
 <p class="lead" data-i="sbLead2">Did you make a music video, song, short film or animation with AI? Show it in the Community. What should appear on Ainevia?</p>
+${findBox(items)}
 <div class="pick2"><div><b data-i="sbAllH">My whole channel</b><p data-i="sbAllP">Everything on it is my own AI work.</p><span class="eg">youtube.com/@YourName</span><span class="eg">vimeo.com/YourName</span><p class="ex" data-i="sbAllEx">Paste your channel. All your videos appear, and new ones come along by themselves.</p></div>
 <div><b data-i="sbPlH">Only some videos, or one film</b><p data-i="sbPlP">My channel also has other work.</p><span class="eg">youtube.com/playlist?list=…</span><span class="eg">vimeo.com/showcase/…</span><p class="ex" data-i="sbPlEx">Make a playlist with only your AI work, even if it is one film, and paste that. Only that list appears, nothing else from your channel. New videos you add to it come along by themselves.</p></div></div>
 <p class="vmline" data-i="sbVimeo">On Vimeo? Paste your profile (vimeo.com/YourName) or one of your videos, and your whole profile appears. Only some videos? Put them in a showcase and paste its link (vimeo.com/showcase/…).</p>
@@ -422,6 +429,7 @@ ${sentIn(items)}<div class="cards"><section><h2 data-i="sbWelH">What is welcome<
 const PRIVACY = `<h1 data-i="pvH">Privacy</h1>
 ${X("p", "pvP", `Short version: no cookies, no tracking, no analytics, no ads and no account. Ainevia is run by Rodney Balai, who is responsible for the data described here. Contact: <span>info (at) bassfactor (dot) com</span>.`)}
 <h2 data-i="pvBrH">In your own browser</h2><p data-i="pvBr">Your view, light or dark choice, language, My feed, favorites, last filters and the videos you rated are stored only in your own browser. Clear the site data in your browser to delete them.</p>
+<p data-i="pvBr2">If you sent in your work from this browser, it also remembers the name of your page, so it can tell you when your page is live.</p>
 <h2 data-i="pvSvH">On the server, only if you use it</h2>
 <ul>${X("li", "pvSync", `<b>Sync:</b> your favorite stories, My feed choices, the beginner steps you checked and short codes of the stories you opened (not the links themselves), under your sync code, without name, e-mail or internet address. Anyone with the code can see and change the list. You can delete it in Favorites at any time; a list that is not used for a year is deleted automatically.`)}
 ${X("li", "pvAlerts", `<b>Alerts:</b> the address your browser gives for notifications and your My feed choices, until you turn alerts off.`)}
@@ -498,6 +506,10 @@ ${theme}
 .subDone button { width:100%; border:0; border-radius:999px; padding:15px 20px; background:#e96b22; color:#fff; font:inherit; font-size:17px; font-weight:600; cursor:pointer; } .subDone button:hover { background:#d75c16; }
   .subDone a { display:inline-block; margin-top:14px; font-size:15px; color:inherit; }
   .subHelp { margin:4px 0 0; font-size:14px; color:var(--muted, #5b6170); } .subHelp a { color:inherit; }
+  .fy { margin:0 0 22px; max-width:420px; } .fy label { display:block; font-size:15px; font-weight:600; margin:0 0 6px; }
+  .fy input { width:100%; box-sizing:border-box; font:inherit; font-size:16px; padding:10px 16px; border-radius:999px; border:1px solid #d8d8dc; background:#fff; color:#111; } .fy input:focus { outline:2px solid #e96b22; outline-offset:1px; }
+  #fyR a { display:block; padding:8px 4px; border-bottom:1px solid #e4e4e8; color:inherit; font-weight:600; text-decoration:none; } #fyR a:hover { color:#e96b22; } #fyR a span { color:#e96b22; }
+  #fyR small { display:block; font-weight:400; opacity:.7; font-size:13px; } #fyR p { font-size:14px; opacity:.75; margin:8px 4px; }
   @media (min-width:1000px) { .subtop { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:clamp(40px, 5vw, 96px); align-items:start; } .subp h1 { font-size:clamp(40px, 3.6vw, 64px); line-height:1.05; letter-spacing:-.02em; margin:0 0 18px; } .lead { font-size:20px; line-height:1.5; max-width:34em; margin-bottom:22px; } .ticks { font-size:17px; gap:12px; max-width:38em; }
     .subp .sub { margin:0; padding:30px 32px 32px; border-radius:16px; gap:8px; } .sent { margin-top:44px; } .sent ul { grid-template-columns:repeat(6, minmax(0, 1fr)); gap:18px; } .cards { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:18px; margin-top:40px; } .cards section { padding:22px 26px; border:1px solid var(--line); border-radius:14px; background:var(--card); } .cards h2:first-child { margin-top:0; } .cards ul { margin:8px 0 0; } .cards li + li { margin-top:6px; } }
   .subprev { margin:6px 0 8px; padding:12px; border-radius:10px; background:var(--bg); border:1px solid var(--line); font-size:14px; } .subprev p { margin:0 0 8px; } .subprev .tip { margin:10px 0 0; color:var(--mute); font-size:13.5px; }

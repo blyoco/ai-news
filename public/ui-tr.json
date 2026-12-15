@@ -868,5 +868,12 @@
  "homeP": "Ainevia, yapay zekâyla üreten herkes için ücretsiz bir yuva: üreticilerin yaptıklarını izle, kendin yapmayı öğren ve yenilikleri gör.",
  "fyH": "Burada üretici misin? Sayfanı bul",
  "fyPh": "Adın veya kanalın",
- "fyNo": "Henüz burada değil. Sayfan, çalışman onaylandıktan sonra görünür."
+ "fyNo": "Henüz burada değil. Sayfan, çalışman onaylandıktan sonra görünür.",
+ "mpLive": "🎉 Ainevia'daki sayfan yayında: {url}",
+ "mpOpen": "Sayfanı gör",
+ "mpHere": "🎉 Bu senin kendi sayfan. İzleyicilerinle paylaş.",
+ "mpShare": "Nasıl paylaşılır",
+ "mpWait": "⏳ Çalışmanı gönderdiğin için teşekkürler! Onay bekliyor. Sayfan {url} olacak",
+ "pvBr2": "Çalışmanı bu tarayıcıdan gönderdiysen, sayfan yayına girdiğinde haber verebilmek için sayfanın adını da hatırlar.",
+ "sjFind": "Çalışmanı gönderdin mi? Sayfanı bul"
 }

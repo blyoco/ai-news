@@ -876,5 +876,12 @@
  "homeP": "Ainevia é uma casa gratuita para quem cria com IA: veja o que os criadores fazem, aprenda a fazer você mesmo e descubra as novidades.",
  "fyH": "Você é criador aqui? Encontre sua página",
  "fyPh": "Seu nome ou canal",
- "fyNo": "Ainda não está aqui. Sua página aparece depois que seu trabalho for aprovado."
+ "fyNo": "Ainda não está aqui. Sua página aparece depois que seu trabalho for aprovado.",
+ "mpLive": "🎉 Sua página no Ainevia está no ar: {url}",
+ "mpOpen": "Ver sua página",
+ "mpHere": "🎉 Esta é a sua página. Compartilhe com seu público.",
+ "mpShare": "Como compartilhar",
+ "mpWait": "⏳ Obrigado por enviar seu trabalho! Ele está aguardando aprovação. Sua página será {url}",
+ "pvBr2": "Se você enviou seu trabalho por este navegador, ele também guarda o nome da sua página para avisar quando ela estiver no ar.",
+ "sjFind": "Já enviou seu trabalho? Encontre sua página"
 }

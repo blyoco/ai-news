@@ -890,5 +890,12 @@
  "homeP": "Ainevia to darmowe miejsce dla wszystkich, którzy tworzą z AI: zobacz, co robią twórcy, naucz się robić to sam i sprawdź, co nowego.",
  "fyH": "Jesteś tu twórcą? Znajdź swoją stronę",
  "fyPh": "Twoja nazwa lub kanał",
- "fyNo": "Jeszcze cię tu nie ma. Strona pojawi się po zatwierdzeniu twojej pracy."
+ "fyNo": "Jeszcze cię tu nie ma. Strona pojawi się po zatwierdzeniu twojej pracy.",
+ "mpLive": "🎉 Twoja strona na Ainevia jest już online: {url}",
+ "mpOpen": "Zobacz swoją stronę",
+ "mpHere": "🎉 To twoja własna strona. Udostępnij ją widzom.",
+ "mpShare": "Jak udostępnić",
+ "mpWait": "⏳ Dziękujemy za przesłanie pracy! Czeka na zatwierdzenie. Twoja strona będzie pod adresem {url}",
+ "pvBr2": "Jeśli wysłałeś pracę z tej przeglądarki, zapamiętuje ona też nazwę twojej strony, aby dać znać, kiedy będzie online.",
+ "sjFind": "Już wysłałeś pracę? Znajdź swoją stronę"
 }
