@@ -356,6 +356,8 @@ export class Translations extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS sess (k TEXT PRIMARY KEY, until INTEGER NOT NULL)");
     // ratings: per video, a scrambled code of the browser (never an address), its weight and when
     this.sql.exec("CREATE TABLE IF NOT EXISTS rates (vid TEXT NOT NULL, who TEXT NOT NULL, w REAL NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (vid, who))");
+    // visits to a maker's page from outside Ainevia (15 December 2026): only totals per page, per week and per kind of site. No address, no cookie, no code of the visitor
+    this.sql.exec("CREATE TABLE IF NOT EXISTS visits (m TEXT NOT NULL, wk TEXT NOT NULL, src TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (m, wk, src))");
     for (const c of ["via", "handle", "pl", "tools", "img"]) try { this.sql.exec("ALTER TABLE vids ADD COLUMN " + c + " TEXT NOT NULL DEFAULT ''"); } catch {}   // added later; fails when it is already there
   }
   // may this visitor write once more today (kind: new code, update, alert sign-up)? Counted right away.
@@ -487,6 +489,24 @@ export class Translations extends DurableObject {
     return "ok";
   }
   // the best: this week (the ratings of the last 7 days) and ever (older ratings count less and less: half after RATE_HALF)
+  // one visit per page per internet connection per day (the address only as today's scrambled code, forgotten tomorrow); kept 10 weeks
+  async visit(m, src, ip) {
+    const h = await fingerprint(this.dayStart(new Date().toISOString().slice(0, 10), Date.now()) + "|" + ip);
+    if (!this.once("v|" + m + "|" + src + "|" + h, 864e5) || (src !== "play" && !this.once("v|" + m + "|" + h, 864e5))) return "had";
+    if (!(await this.allow("visit", ip, 200, 100000))) return "full";
+    this.sql.exec("INSERT INTO visits (m, wk, src, n) VALUES (?, ?, ?, 1) ON CONFLICT(m, wk, src) DO UPDATE SET n = n + 1", m, weekOf(0), src);
+    this.sql.exec("DELETE FROM visits WHERE wk < ?", weekOf(10));
+    return "ok";
+  }
+  visits(m) {
+    const out = { week: {}, last: 0, lastPlay: 0 };
+    for (const r of this.sql.exec("SELECT wk, src, n FROM visits WHERE m = ? AND wk >= ?", m, weekOf(1))) if (r.wk === weekOf(0)) out.week[r.src] = r.n; else if (r.src === "play") out.lastPlay += r.n; else out.last += r.n;
+    return out;
+  }
+  // for the review page: the maker pages with the most visits from outside this week
+  visitTop() {
+    return this.sql.exec("SELECT m, SUM(n) AS n FROM visits WHERE wk = ? AND src != 'play' GROUP BY m ORDER BY n DESC LIMIT 15", weekOf(0)).toArray().map((r) => ({ m: r.m, n: r.n }));
+  }
   rateTop() {
     const now = Date.now(), week = {}, all = {};
     this.sql.exec("DELETE FROM rates WHERE at < ?", now - RATE_KEEP);
@@ -1004,6 +1024,32 @@ async function healthGet(request, env) {
   return json(h ? { day: h.day, at: h.at, ok: h.ok, bad: h.bad } : { day: null });
 }
 // only from a page of this site itself: not from another website in someone's browser
+// the Monday (UTC) of this week, or of `back` weeks ago, as 2026-12-14
+const weekOf = (back) => { const d = new Date(); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) - 7 * back); return d.toISOString().slice(0, 10); };
+// where a visitor came from: only the kind of site, from the name of the site the browser itself reports (never the page or the link)
+const VISIT_SRC = [["yt", /(^|\.)(youtube\.com|youtu\.be)$/], ["ig", /(^|\.)instagram\.com$/], ["tt", /(^|\.)tiktok\.com$/], ["fb", /(^|\.)(facebook\.com|fb\.com|threads\.net|threads\.com)$/], ["x", /(^|\.)(x\.com|twitter\.com|t\.co)$/],
+  ["ai", /(^|\.)(chatgpt\.com|openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com)$/], ["se", /(^|\.)(google\.[a-z.]+|bing\.com|duckduckgo\.com|yahoo\.[a-z.]+|ecosia\.org|naver\.com|baidu\.com|yandex\.[a-z.]+|brave\.com|qwant\.com)$/]];
+const visitSrc = (host) => (!host ? "di" : VISIT_SRC.find(([, re]) => re.test(host))?.[0] || "ot");
+const MAKER_KEY = /^[\w][\w.-]{1,59}$/;
+async function visits(request, env, url) {
+  if (!env.TR) return json({ error: "not set up" }, 503);
+  if (url.pathname === "/api/visits") {
+    const m = String(url.searchParams.get("m") || "").toLowerCase(); if (!MAKER_KEY.test(m)) throw new BadRequest("bad");
+    const cache = caches.default, key = new Request(url.origin + "/api/visits?m=" + encodeURIComponent(m));
+    let r = await cache.match(key); if (r) return r;
+    r = new Response(JSON.stringify(await trStore(env).visits(m)), { headers: { "content-type": "application/json", "cache-control": "public, max-age=300", "x-content-type-options": "nosniff" } });
+    await cache.put(key, r.clone()); return r;
+  }
+  if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
+  if (!sameSite(request, url) || !/^application\/json\b/i.test(request.headers.get("content-type") || "")) return json({ error: "not allowed" }, 403);
+  let j; try { j = JSON.parse(await readText(request, 300)); } catch (e) { if (e instanceof TooBig) throw e; throw new BadRequest("no json"); }
+  const m = String(j?.m || "").toLowerCase(), host = String(j?.r || "").toLowerCase();
+  if (!MAKER_KEY.test(m) || (host && !/^[a-z0-9.-]{1,100}$/.test(host)) || (j?.play !== true && /(^|\.)ainevia\.com$|workers\.dev$/.test(host))) throw new BadRequest("bad");
+  // only real maker pages
+  if (!env.ASSETS || !(await env.ASSETS.fetch(new Request(url.origin + "/maker/" + m + "/", { method: "HEAD" }))).ok) return json({ result: "no page" });
+  // a play of one of their videos in the player on Ainevia counts apart (once per maker per connection per day)
+  return json({ result: await trStore(env).visit(m, j?.play === true ? "play" : visitSrc(host), ipOf(request)) });
+}
 const sameSite = (request, url) => request.headers.get("origin") === url.origin;
 
 async function submit(request, env, url) {
@@ -1195,6 +1241,7 @@ async function review(request, env, url) {
   }
   if (request.method !== "GET") return new Response(null, { status: 405, headers: head });
   const watchNow = env.FAVS ? await env.FAVS.get("watch:now", { type: "json" }) : null;
+  const vtop = await store.visitTop().catch(() => []);
   const trN = await store.trUsed(), { wait, live, no, ban, via } = await store.subList(), subW = env.FAVS && request.method === "GET" ? (await watchSubs(env, wait, 3).catch(() => ({ subs: {} }))).subs : {}, rates = await store.rateRecent(), rated = rates.filter((r) => !r.vid.startsWith("upd_")), useful = rates.filter((r) => r.vid.startsWith("upd_"));
   // two tabs: Inzendingen (what waits for you) and Historie (on the site, refused, kept out, ratings). ask: the check before taking a maker away
   const tab = url.searchParams.get("tab") === "historie" ? "historie" : "", ask = live.find((i) => i.vid === url.searchParams.get("ask"));
@@ -1239,6 +1286,7 @@ async function review(request, env, url) {
   const inbox = `${holdBox}${watchBox}<p class="m">Bekijk het kanaal even. Goedkeuren = het hele kanaal (of bij een afspeellijst alleen die lijst) komt binnen ongeveer 20 minuten op de site, bij Community, en nieuwe video's komen er vanzelf bij. Afwijzen = het komt niet op de site; na 90 dagen mag het kanaal het opnieuw proberen.</p>
 ${part("Wacht op jou", wait, "Er zijn geen nieuwe inzendingen. Alles is bijgewerkt.", (i) => btn(i, "ok", "Goedkeuren", "ok") + btn(i, "no", "Afwijzen"))}
 ${tellBox}
+${vtop.length ? `<h2>Bezoek van buiten deze week</h2><p class="m">Zoveel mensen kwamen deze week via een link van buiten Ainevia (YouTube, Instagram, zoekmachines ...) op de pagina van een maker. Eén per internetaansluiting per dag, alleen totalen.</p><ul>${vtop.map((v) => `<li><a href="https://ainevia.com/@${esc(v.m)}" target="_blank" rel="noopener">@${esc(v.m)}</a>: ${v.n}</li>`).join("")}</ul>` : ""}
 ${via.length ? `<h2>Zo vonden makers je site</h2><p>${via.filter((v) => SUB_VIA[v.via]).map((v) => `${SUB_VIA[v.via]} (${v.n})`).join(" · ")}</p>` : ""}`;
   const history = `${ask ? `<section class="ask" id="ask"><h2>Weet je het zeker?</h2><p><b dir="auto">${what(ask)}</b> verdwijnt binnen ongeveer 20 minuten helemaal van Ainevia: uit Community, Showcases en van de eigen pagina${ask.handle ? " ainevia.com/@" + esc(ask.handle) : ""}. Daarna kan deze maker zich niet opnieuw aanmelden. (Vergist? Dan kun je hem onder "Voor altijd geweerd" weer toelaten.)</p><div class="b">${btn(ask, "ban", "Ja, van de site halen", "bad")}<a class="btn" href="/api/review?tab=historie">Nee, laat staan</a></div></section>` : ""}
 ${part("Staat op de site", live, "Nog niets goedgekeurd.", (i) => `<a class="btn" href="/api/review?tab=historie&amp;ask=${esc(i.vid)}#ask">Maker van de site halen…</a>`, "Iedere regel is één maker. Alleen nodig als er iets mis is, bijvoorbeeld als er ander werk dan AI op hun kanaal komt; opruimen hoeft niet.")}
@@ -1284,7 +1332,7 @@ export default {
       : e instanceof TooMany ? json({ error: "daily limit reached, try again tomorrow" }, 429) : json({ error: "busy, try again later" }, 503));
     // schrijven (sync, meldingen) hooguit 30 keer per minuut per bezoeker, tegen volspammen (binding LIMIT in wrangler.jsonc);
     // het IP-adres wordt alleen hiervoor even geteld, niet bewaard
-    if (request.method !== "GET" && (p.startsWith("/api/sync") || p.startsWith("/api/push/") || p === "/api/submit" || p === "/api/rate" || p === "/api/preview") && env.LIMIT) {
+    if (request.method !== "GET" && (p.startsWith("/api/sync") || p.startsWith("/api/push/") || p === "/api/submit" || p === "/api/rate" || p === "/api/visit" || p === "/api/preview") && env.LIMIT) {
       try { if (!(await env.LIMIT.limit({ key: ipOf(request) })).success) return json({ error: "too many requests, try again in a minute" }, 429); } catch {}
     }
     // een synccode opvragen ook hooguit ~30 keer per minuut per bezoeker (binding READS): een rem tegen het gokken van duizenden codes,
@@ -1300,6 +1348,7 @@ export default {
     if (p.startsWith("/api/push/")) { try { return await push(request, env, p); } catch (e) { return fail(e); } }
     if (p === "/api/submit") { try { return await submit(request, env, url); } catch (e) { return fail(e); } }
     if (p === "/api/preview") { try { return await preview(request, env, url); } catch (e) { const r = fail(e); if (r.status !== 503) return r; return json({ error: "busy, try again later", why: String(e?.message || "").replace(/[^\w .:-]/g, "").slice(0, 40) }, 503); } }
+    if (p === "/api/visit" || p === "/api/visits") { try { return await visits(request, env, url); } catch (e) { return fail(e); } }
     if (p === "/api/rate" || p === "/api/top") { try { return await rate(request, env, url); } catch (e) { return fail(e); } }
     if (p === "/api/health") { try { return await healthGet(request, env); } catch (e) { return fail(e); } }
     if (p === "/api/approved") { try { return await approved(request, env); } catch (e) { return fail(e); } }

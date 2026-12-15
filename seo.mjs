@@ -112,7 +112,7 @@ function shareCard(p) {
   const url = "https://ainevia.com/" + p.path, short = "ainevia.com/" + p.path;
   // the lines to copy are in the visitor's language too (index.html: paintUI fills them, the Copy button copies what is shown)
   const line = (t, k, v) => `<div class="shc"${k ? tAttr(k, v) : ""}>${esc(t)}</div><button class="shb" data-copy="${esc(t)}" data-i="shCopy">Copy</button>`;
-  return `<section class="share"><h2 data-i="shH">🎉 You're on Ainevia!</h2><p data-i="shP">Let your viewers know. Pick where you want to share it:</p>
+  return `<section class="share"><h2 data-i="shH">🎉 You're on Ainevia!</h2><p data-i="shP">Let your viewers know. Pick where you want to share it:</p><p class="shme"><button type="button" id="mkMe" data-i="vsMine">📊 Is this your page? See your numbers</button></p>
 <div class="shtabs" role="tablist"><button class="on" data-sh="yt" aria-selected="true">YouTube</button><button data-sh="ig" aria-selected="false">Instagram</button><button data-sh="web" aria-selected="false" data-i="shWebsite">Website</button></div>
 <div data-shp="yt"><p data-i="shYt">Put this line in the description of your videos:</p>${line(`🎬 More of my AI work on Ainevia: ${url}`, "shLineYt", { url })}</div>
 <div data-shp="ig" hidden><p data-i="shIg">Put this line in your bio:</p>${line(`✨ My AI work on Ainevia: ${short}`, "shLineIg", { url: short })}</div>
@@ -427,7 +427,7 @@ ${sentIn(items)}<div class="cards"><section><h2 data-i="sbWelH">What is welcome<
 <p data-i="sbRep">Is this your work and do you want it removed, or is something wrong with a video? Send its link and what is wrong by e-mail. It will be looked at as soon as possible.</p>
 <h2 id="contact" data-i="bContact">Contact</h2>${X("p", "sbContact", `Rodney Balai, maker of Ainevia: <span class="mail">info (at) bassfactor (dot) com</span>`)}</section></div>${faqHtml(FAQ_SUBMIT, "submit")}`;
 const PRIVACY = `<h1 data-i="pvH">Privacy</h1>
-${X("p", "pvP", `Short version: no cookies, no tracking, no analytics, no ads and no account. Ainevia is run by Rodney Balai, who is responsible for the data described here. Contact: <span>info (at) bassfactor (dot) com</span>.`)}
+${X("p", "pvP", `Short version: no cookies, no tracking, no analytics, no ads and no account. Ainevia is run by Rodney Balai, who is responsible for the data described here. Contact: <span>info (at) bassfactor (dot) com</span>. We only count totals for makers' pages, see "How we count".`)}
 <h2 data-i="pvBrH">In your own browser</h2><p data-i="pvBr">Your view, light or dark choice, language, My feed, favorites, last filters and the videos you rated are stored only in your own browser. Clear the site data in your browser to delete them.</p>
 <p data-i="pvBr2">If you sent in your work from this browser, it also remembers the name of your page, so it can tell you when your page is live.</p>
 <h2 data-i="pvSvH">On the server, only if you use it</h2>
@@ -437,6 +437,7 @@ ${X("li", "pvSearch", `<b>Search online:</b> your search words go to this site's
 ${X("li", "pvSubmit", `<b>Submit your work:</b> the YouTube link, the category you chose, the AI tools you ticked (if any), where you found the site (if you tell us), the date, and the title and channel name that YouTube gives. Not who sent it. The preview while you type sends the link to the server only to look it up at YouTube; nothing of it is kept. Refused videos are deleted after 90 days. Channels removed for breaking the rules are kept, so they cannot be sent in again.`)}
 ${X("li", "pvRate", `<b>Rate the work:</b> when you tap ✦ Great work (or 👍 Useful under an update), the video (or update) and a scrambled code of your browser (so it counts only once), and the date. Not who you are and not your internet address. Ratings older than three years are deleted.`)}
 ${X("li", "pvTr", `<b>Translations and summaries:</b> made by Cloudflare's AI from public headlines only. It gets nothing about you.`)}</ul>
+<h2 id="count" data-i="pvCountH">How we count</h2><p data-i="pvCount">For each maker's page we count only two totals per week: how often their videos were played on Ainevia, and how many visits came from outside Ainevia, with only the kind of site (such as YouTube, Instagram or a search engine), not the page or the link. No cookies, no code of the visitor. To count each visit only once a day, the internet address is used as a scrambled code that is forgotten the next day. The totals are deleted after 10 weeks. Makers see their numbers on their own page.</p>
 <h2 data-i="pvMisH">Against misuse</h2><p data-i="pvMis">To keep the site free and working, the server counts per day how often each internet address searches, translates, syncs, turns on alerts, submits a video or rates one. It uses a scrambled code that is deleted the next day.</p>
 <h2 data-i="pvOthH">Other companies</h2>
 <ul>${X("li", "pvCf", `<b>Cloudflare</b> hosts the site. Like every host, it handles your internet address to send you the page and to stop attacks.`)}
