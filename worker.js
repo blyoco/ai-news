@@ -841,7 +841,9 @@ const WATCH_YEL = [
   [/\b(slideshow|photos? of|photo dump|compilation)\b/i, "fotoreeks of compilatie"],
   [/\b(vlogs?|reactions?|react(?:ing)?|unboxing|gameplay|let'?s play|walkthrough|livestream|live stream|stream highlights|podcast|interview)\b/i, "vlog, reactie of gameplay, geen AI-werk"],
   [/\b(type beat|merch\w*|giveaway|promo code|discount|link in bio|sponsored|ad\b|advertisement)\b/i, "reclame of verkoop"],
-  [/#(?:fails?|prank\w*|comedia|humor|memes?)\b|\b(fails? compilation|pranks?)\b/i, "grappen of fails, geen AI-werk"]];
+  [/#(?:fails?|prank\w*|comedia|humor|memes?)\b|\b(fails? compilation|pranks?)\b/i, "grappen of fails, geen AI-werk"],
+  // zakelijk en geld verdienen (15 december 2026, aanleiding een test met GaryVee): praten over business is geen eigen AI-werk
+  [/\b(monetiz\w*|monetis\w*|business(?:es)?|entrepreneur\w*|side hustles?|passive income|make money|making money|dropshipping|marketing|affiliate|ecommerce|e-commerce|startups?|mindset|millionaires?)\b/i, "zakelijk of geld verdienen, geen AI-werk"]];
 const WATCH_DAY = 8;   // hooguit zoveel mailtjes van de wachter per dag
 const watchKey = (m, t) => String(m).toLowerCase() + "\n" + String(t).slice(0, 200);
 // per maker: rood/geel, de redenen en de opvallende titels (nieuwste eerst). ok: Set van watchKey's die Rodney "in orde" vond
@@ -903,13 +905,15 @@ async function subTitles(i) {
 async function watchSubs(env, wait, max) {
   const was = (await env.FAVS.get("watch:sub", { type: "json" })) || {}, now = {}, fresh = [];
   for (const i of wait) {
-    if (was[i.vid]) { now[i.vid] = was[i.vid]; continue; }
-    if (max-- <= 0) continue;
+    const old = was[i.vid];
+    if (old?.v === 2) { now[i.vid] = old; continue; }   // v2: met de regel "zakelijk"; oudere uitkomsten worden één keer opnieuw nagekeken
+    if (max-- <= 0) { if (old) now[i.vid] = old; continue; }
     const titles = await subTitles(i).catch(() => null);
-    if (!titles) continue;   // YouTube gaf niets: volgende ronde opnieuw
-    const f = watchFlags([i.title, ...titles].map((t) => ({ m: i.handle || i.vid, title: t, source: i.author, date: "" })))[0];
-    now[i.vid] = f ? { red: f.red, why: f.why, titles: f.titles.slice(0, 8), n: f.titles.length } : { red: false, why: [], titles: [], n: 0 };
-    if (f) fresh.push({ ...f, name: i.author, sub: true });
+    if (!titles) { if (old) now[i.vid] = old; continue; }   // YouTube gaf niets: volgende ronde opnieuw
+    const all = [i.title, ...titles], m = i.handle || i.vid;
+    const f = watchFlags(all.map((t) => ({ m, title: t, source: i.author, date: "" })))[0];
+    now[i.vid] = f ? { v: 2, red: f.red, why: f.why, titles: f.titles.slice(0, 8), n: f.titles.length } : { v: 2, red: false, why: [], titles: [], n: 0 };
+    if (f && !old?.why?.length) fresh.push({ ...f, name: i.author, sub: true });
   }
   await env.FAVS.put("watch:sub", JSON.stringify(now));
   return { subs: now, fresh };
