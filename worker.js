@@ -912,7 +912,7 @@ async function watchSubs(env, wait, max) {
     if (!titles) { if (old) now[i.vid] = old; continue; }   // YouTube gaf niets: volgende ronde opnieuw
     const all = [i.title, ...titles], m = i.handle || i.vid;
     const f = watchFlags(all.map((t) => ({ m, title: t, source: i.author, date: "" })))[0];
-    now[i.vid] = f ? { v: 2, red: f.red, why: f.why, titles: f.titles.slice(0, 8), n: f.titles.length } : { v: 2, red: false, why: [], titles: [], n: 0 };
+    now[i.vid] = f ? { v: 2, red: f.red, why: f.why, titles: f.titles.slice(0, 60), n: f.titles.length } : { v: 2, red: false, why: [], titles: [], n: 0 };
     if (f && !old?.why?.length) fresh.push({ ...f, name: i.author, sub: true });
   }
   await env.FAVS.put("watch:sub", JSON.stringify(now));
@@ -1158,6 +1158,11 @@ async function review(request, env, url) {
     const okId = VID.test(id) || VM_VID.test(id);
     if (okId && (st === "ok" || st === "no" || st === "ban")) await store.subSet(id, st);
     if (okId && st === "reset") await store.rateReset(id);
+    // goedgekeurd terwijl de controle geel gaf (15 december 2026, ÆRIA: een eigen tv-interview): die titels tellen dan als in orde, anders meldt de wachter ze straks opnieuw
+    if (okId && st === "ok" && env.FAVS) {
+      const w = ((await env.FAVS.get("watch:sub", { type: "json" })) || {})[id], l = await store.subList(), i = [...l.live, ...l.wait].find((x) => x.vid === id);
+      if (w?.titles?.length && i) await env.FAVS.put("watch:ok", JSON.stringify([...new Set([...(await watchOk(env)), ...w.titles.map((t) => watchKey(i.handle || i.vid, t))])].slice(-5000)));
+    }
     // wachter: "Is in orde" onthoudt de titels die nu opvallen bij deze maker, zodat ze niet opnieuw melden (nieuwe titels wel)
     const wm = q.get("m") || "";
     if (st === "watchok" && /^[\w.-]{1,100}$/.test(wm) && env.FAVS) {
