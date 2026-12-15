@@ -276,6 +276,24 @@
   .pinfo { display:flex; gap:14px; justify-content:space-between; align-items:flex-start; }
   .pt { display:grid; gap:3px; min-width:0; } .pt b { font-size:17px; line-height:1.3; } .pt span { font-size:13px; color:#9aa0ad; } #pMk { font-size:14px; color:#ff9a4d; font-weight:600; text-decoration:none; justify-self:start; } #pMk:hover { text-decoration:underline; }
   .pbtns { display:flex; gap:6px; flex:none; align-items:center; }
+  #pRate:empty { display:none; } #pRate .rate { background:#1d2027; color:#eef0f4; border:1px solid #383c48; border-radius:8px; padding:7px 11px; font-size:14px; } #pRate .rate.on { color:#ffb27a; border-color:#e96b22; }
+  /* PREVIEW (15 December 2026): a calmer player on a computer, without the list; the phone keeps the player it has. A = over the page (the page stays faintly visible), B = full screen */
+  @media (min-width:901px) {
+    .player.pva, .player.pvb { overflow-y:auto; }
+    .player.pva { background:rgba(10,11,14,.8); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+    .player.pva .pwrap, .player.pvb .pwrap { display:block; height:auto; min-height:100%; padding:clamp(18px, 5vh, 56px) 96px 40px; }
+    .player.pva .pwrap { max-width:min(1180px, 150vh); } .player.pvb .pwrap { max-width:min(1500px, 175vh); }
+    .player.pva .pmain, .player.pvb .pmain { overflow:visible; } .player.pva .pframe, .player.pvb .pframe { max-width:none; border-radius:16px; box-shadow:0 30px 80px rgba(0,0,0,.6); }
+    .player.pva .plist, .player.pvb .plist { display:none; }
+    .player.pva .pt b, .player.pvb .pt b { font-size:21px; } .player.pva #pMk, .player.pvb #pMk { font-size:16px; }
+    .player.pva #pPrev, .player.pva #pNext, .player.pvb #pPrev, .player.pvb #pNext { position:fixed; top:calc(50% - 32px); width:60px; height:60px; padding:0; border-radius:50%; font-size:0; background:rgba(255,255,255,.12); border:0; color:#fff; cursor:pointer; }
+    .player.pva #pPrev::before, .player.pvb #pPrev::before { content:"‹"; font-size:40px; line-height:1; } .player.pva #pNext::before, .player.pvb #pNext::before { content:"›"; font-size:40px; line-height:1; }
+    .player.pva #pPrev, .player.pvb #pPrev { left:22px; } .player.pva #pNext, .player.pvb #pNext { right:22px; }
+    .player.pva #pPrev:hover, .player.pva #pNext:hover, .player.pvb #pPrev:hover, .player.pvb #pNext:hover { background:#e96b22; }
+    .player.pva #pPrev:disabled, .player.pva #pNext:disabled, .player.pvb #pPrev:disabled, .player.pvb #pNext:disabled { opacity:.25; cursor:default; background:rgba(255,255,255,.12); }
+    .player.pva #pClose, .player.pvb #pClose { position:fixed; top:18px; right:22px; width:48px; height:48px; padding:0; border-radius:50%; font-size:20px; background:rgba(255,255,255,.12); border:0; z-index:2; } .player.pva #pClose:hover, .player.pvb #pClose:hover { background:#e96b22; }
+  }
+  @media (max-width:900px) { #pRate { display:none; } }
   #pFav { display:grid; place-items:center; } #pFav svg { fill:none; stroke:currentColor; stroke-width:2.2; } #pFav.on { color:#ff4d6d; border-color:#ff4d6d88; } #pFav.on svg { fill:currentColor; }   /* save the video you are watching */
   .pbtns button, .pbtns a { background:#1d2027; color:#eef0f4; border:1px solid #383c48; border-radius:8px; padding:7px 11px; font-size:14px; text-decoration:none; }
   /* computer: the video stays in view, the guide under it scrolls on its own */
@@ -677,7 +695,7 @@
     <div class="pmain">
       <div class="pframe"><div id="pFrame"></div></div>
       <div class="pinfo"><div class="pt"><b id="pTitle"></b><span id="pSrc"></span><a id="pMk" hidden></a></div>
-        <div class="pbtns"><button id="pPrev" aria-label="Previous video" data-ia="prevVideo">⏮</button><button id="pNext" aria-label="Next video" data-ia="nextVideo">⏭</button><button id="pFav" aria-pressed="false"></button><a id="pOpen" target="_blank" rel="noopener">YouTube ↗</a><button id="pClose" aria-label="Close the player" data-ia="closePlayer">✕</button></div></div>
+        <div class="pbtns"><button id="pPrev" aria-label="Previous video" data-ia="prevVideo">⏮</button><button id="pNext" aria-label="Next video" data-ia="nextVideo">⏭</button><span id="pRate"></span><button id="pFav" aria-pressed="false"></button><a id="pOpen" target="_blank" rel="noopener">YouTube ↗</a><button id="pClose" aria-label="Close the player" data-ia="closePlayer">✕</button></div></div>
       <section id="pGuide" class="pguide" hidden></section>
     </div>
     <ol id="pList" class="plist"></ol>
@@ -1412,10 +1430,13 @@ function loadYT() {
     setTimeout(() => rej(new Error("timeout")), 8000);
   }).catch((e) => { ytApi = null; throw e; }));
 }
+// PREVIEW of the new player on a computer: ?player=a or ?player=b (kept for this visit), ?player=0 back to the old one
+const PV = (() => { try { const q = new URLSearchParams(location.search).get("player"); if (q) sessionStorage.setItem("pv", q); return { a: "pva", b: "pvb" }[sessionStorage.getItem("pv")] || ""; } catch { return ""; } })();
+function paintPRate() { const it = pl.list[pl.k], r = $("#pRate"); if (r) r.innerHTML = it && it.m ? rateBtn(it) : ""; }
 function openPlayer(list, start) {
   pl.list = list.filter(playable); if (!pl.list.length) return;
   pl.k = Math.max(0, pl.list.findIndex((i) => i.link === start));
-  $("#player").hidden = false; document.body.classList.add("noscroll"); pushLayer();
+  $("#player").hidden = false; if (PV) $("#player").classList.add(PV); document.body.classList.add("noscroll"); pushLayer();
   playAt(pl.k);
 }
 async function playAt(k) {
@@ -1427,7 +1448,8 @@ async function playAt(k) {
   $("#pList").innerHTML = pl.list.map((i, n) => `<li class="${n === k ? "on" : ""}"><button data-pk="${n}"><img src="${esc(i.img || `https://i.ytimg.com/vi/${vidOf(i.link)}/mqdefault.jpg`)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span><b data-tt="${esc(tk(i))}">${esc(T(i))}</b><small>${esc(i.source.replace(/ · (?:YouTube|Vimeo)$/, ""))} · ${ago(i.date)}</small></span></button></li>`).join("");
   // computer: the list has its own scroll bar, keep the playing one in view. Phone: the list is under the video, so do not jump to it, go back up to the video (Rodney's wish)
   if (matchMedia("(min-width: 901px)").matches) $("#pList .on")?.scrollIntoView({ block: "nearest" }); else $("#player .pwrap")?.scrollTo({ top: 0 });
-  paintPFav();
+  paintPFav(); markSeen(it.link); paintPRate();
+  $("#pPrev").disabled = k === 0; $("#pNext").disabled = k === pl.list.length - 1;
   showGuide(it);
   if (vm) {   // Vimeo: its own player in a frame (no script of Vimeo on the site); the next video does not start by itself
     try { pl.player?.destroy?.(); } catch {} pl.player = null;
@@ -1666,7 +1688,7 @@ async function toggleRate(link, m) {
   if (!rated.has(v) && !seen.has(hid(link))) return toast(esc(L("rateFirst")));
   const on = !rated.has(v); on ? rated.add(v) : rated.delete(v);
   try { localStorage.setItem("rated", JSON.stringify([...rated].slice(-2000))); } catch {}
-  render();
+  render(); if (!$("#player").hidden) paintPRate();
   try { await fetch("/api/rate", { method: on ? "POST" : "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ vid: v, k: rateKey(), fan: !!fanOf && fanOf === String(m).toLowerCase() }) }); } catch {}
 }
 function mixMakers(list) {
