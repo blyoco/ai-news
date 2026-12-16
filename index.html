@@ -276,7 +276,8 @@
   .pinfo { display:flex; gap:14px; justify-content:space-between; align-items:flex-start; }
   .pt { display:grid; gap:3px; min-width:0; } .pt b { font-size:17px; line-height:1.3; } .pt span { font-size:13px; color:#9aa0ad; } #pMk { font-size:14px; color:#ff9a4d; font-weight:600; text-decoration:none; justify-self:start; } #pMk:hover { text-decoration:underline; }
   .pbtns { display:flex; gap:6px; flex:none; align-items:center; }
-  #pRate:empty { display:none; } #pRate .rate { background:#1d2027; color:#eef0f4; border:1px solid #383c48; border-radius:8px; padding:7px 11px; font-size:14px; } #pRate .rate.on { color:#ffb27a; border-color:#e96b22; }
+  .pbtns #pRate { display:flex; } .pbtns > *, .pbtns #pRate button { height:36px; box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; line-height:1; }   /* Great work, the heart and YouTube on one line, all as high (16 December 2026) */
+  #pRate:empty { display:none; } #pRate .rate { margin:0; align-self:center; background:#1d2027; color:#eef0f4; border:1px solid #383c48; border-radius:8px; padding:7px 11px; font-size:14px; } #pRate .rate.on { color:#ffb27a; border-color:#e96b22; }
   .ppeek { display:none; }   /* only on a computer (below); the phone keeps its player */
   /* computer (15 December 2026, Rodney's choice "A"): the video floats over the page, which stays visible and blurred behind it; no list, but the previous and next video peek in at the sides like a carousel. The phone keeps the player it has. */
   @media (min-width:901px) {
