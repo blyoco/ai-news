@@ -896,7 +896,7 @@
  "swS3": "Je pagina gaat hier live, met je video's en je naam",
  "swS4": "Nieuwe video's komen er vanzelf bij",
  "swBackH": "Kom hier terug",
- "swBack": "Kijk over een of twee dagen weer op deze pagina. Staat hij live, dan staan je video's hier. De balk bovenaan Ainevia laat het je ook weten.",
+ "swBack": "Bewaar deze pagina en kijk over een of twee dagen weer. Hier zie je of je werk wel of niet is goedgekeurd: is het goedgekeurd, dan staan je video's hier. De balk bovenaan Ainevia laat het je ook weten.",
  "swShH": "Deel hem alvast",
  "swSh": "Zet dit adres in je YouTube-beschrijving of je bio. Hij laat je pagina zien zodra je bent goedgekeurd.",
  "swVid": "Een welkom van Rodney",
@@ -933,5 +933,6 @@
  "swSoon": "Binnenkort",
  "swNotYet": "Is dit jouw kanaal en heb je je werk nog niet ingestuurd?",
  "swAsk": "Vragen? Mail me gerust:",
- "mpNo": "Bedankt voor het insturen van je werk. Deze keer is het niet toegevoegd aan Ainevia: we tonen alleen werk dat met AI is gemaakt, en elk kanaal wordt met de hand bekeken. Vragen? Mail me gerust:"
+ "mpNo": "Bedankt voor het insturen van je werk. Deze keer is het niet toegevoegd aan Ainevia: we tonen alleen werk dat met AI is gemaakt, en elk kanaal wordt met de hand bekeken. Vragen? Mail me gerust:",
+ "mpNoH": "Je werk is deze keer niet toegevoegd"
 }

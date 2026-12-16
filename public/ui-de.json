@@ -896,7 +896,7 @@
  "swS3": "Deine Seite geht hier online, mit deinen Videos und deinem Namen",
  "swS4": "Neue Videos kommen von selbst dazu",
  "swBackH": "Komm hierher zurück",
- "swBack": "Schau in ein oder zwei Tagen wieder auf diese Seite. Wenn sie online ist, sind deine Videos hier. Der Balken oben auf Ainevia sagt es dir auch.",
+ "swBack": "Speichere diese Seite als Lesezeichen und schau in ein oder zwei Tagen wieder vorbei. Hier siehst du, ob deine Arbeit angenommen wurde oder nicht: Wenn ja, sind deine Videos hier. Der Balken oben auf Ainevia sagt es dir auch.",
  "swShH": "Teile sie schon jetzt",
  "swSh": "Setze diese Adresse in deine YouTube-Beschreibung oder deine Bio. Sie zeigt deine Seite, sobald du freigegeben bist.",
  "swVid": "Ein Willkommen von Rodney",
@@ -933,5 +933,6 @@
  "swSoon": "Bald",
  "swNotYet": "Ist das dein Kanal und hast du dein Werk noch nicht eingereicht?",
  "swAsk": "Fragen? Schreib mir einfach:",
- "mpNo": "Danke, dass du deine Arbeit eingesendet hast. Diesmal wurde sie nicht zu Ainevia hinzugefügt: Wir zeigen nur Arbeiten, die mit KI gemacht sind, und jeder Kanal wird von Hand geprüft. Fragen? Schreib mir einfach:"
+ "mpNo": "Danke, dass du deine Arbeit eingesendet hast. Diesmal wurde sie nicht zu Ainevia hinzugefügt: Wir zeigen nur Arbeiten, die mit KI gemacht sind, und jeder Kanal wird von Hand geprüft. Fragen? Schreib mir einfach:",
+ "mpNoH": "Deine Arbeit wurde diesmal nicht hinzugefügt"
 }

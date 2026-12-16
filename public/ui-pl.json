@@ -918,7 +918,7 @@
  "swS3": "Twoja strona pojawi się tutaj, z twoimi filmami i nazwą",
  "swS4": "Nowe filmy dodają się same",
  "swBackH": "Wróć tutaj",
- "swBack": "Zajrzyj na tę stronę za dzień lub dwa. Gdy będzie online, twoje filmy będą tutaj. Pasek na górze Ainevia też ci powie.",
+ "swBack": "Dodaj tę stronę do zakładek i zajrzyj tu za dzień lub dwa. Tutaj zobaczysz, czy twoja praca została zatwierdzona, czy nie: jeśli tak, twoje filmy będą tutaj. Pasek na górze Ainevia też ci to powie.",
  "swShH": "Udostępnij już teraz",
  "swSh": "Wstaw ten adres do opisu na YouTube lub do bio. Pokaże twoją stronę, gdy tylko zostaniesz zatwierdzony.",
  "swVid": "Powitanie od Rodneya",
@@ -955,5 +955,6 @@
  "swSoon": "Już wkrótce",
  "swNotYet": "To twój kanał i jeszcze nie wysłałeś swojej pracy?",
  "swAsk": "Pytania? Napisz do mnie:",
- "mpNo": "Dziękuję za przesłanie swojej pracy. Tym razem nie została dodana do Ainevia: pokazujemy tylko prace stworzone z AI, a każdy kanał jest sprawdzany ręcznie. Pytania? Napisz do mnie:"
+ "mpNo": "Dziękuję za przesłanie swojej pracy. Tym razem nie została dodana do Ainevia: pokazujemy tylko prace stworzone z AI, a każdy kanał jest sprawdzany ręcznie. Pytania? Napisz do mnie:",
+ "mpNoH": "Tym razem twoja praca nie została dodana"
 }

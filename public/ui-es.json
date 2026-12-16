@@ -904,7 +904,7 @@
  "swS3": "Tu página se publica aquí, con tus videos y tu nombre",
  "swS4": "Los videos nuevos se añaden solos",
  "swBackH": "Vuelve aquí",
- "swBack": "Mira esta página otra vez en uno o dos días. Cuando esté publicada, tus videos estarán aquí. La barra de arriba en Ainevia también te avisará.",
+ "swBack": "Guarda esta página en marcadores y vuelve en uno o dos días. Aquí verás si tu trabajo ha sido aprobado o no: si lo es, tus vídeos aparecerán aquí. La barra de arriba en Ainevia también te lo dirá.",
  "swShH": "Compártela ya",
  "swSh": "Pon esta dirección en la descripción de YouTube o en tu bio. Mostrará tu página en cuanto te aprueben.",
  "swVid": "Una bienvenida de Rodney",
@@ -941,5 +941,6 @@
  "swSoon": "Muy pronto",
  "swNotYet": "¿Es tu canal y aún no enviaste tu trabajo?",
  "swAsk": "¿Preguntas? Escríbeme:",
- "mpNo": "Gracias por enviar tu trabajo. Esta vez no se ha añadido a Ainevia: solo mostramos trabajos hechos con IA, y cada canal se revisa a mano. ¿Preguntas? Escríbeme:"
+ "mpNo": "Gracias por enviar tu trabajo. Esta vez no se ha añadido a Ainevia: solo mostramos trabajos hechos con IA, y cada canal se revisa a mano. ¿Preguntas? Escríbeme:",
+ "mpNoH": "Esta vez tu trabajo no se ha añadido"
 }

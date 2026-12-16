@@ -896,7 +896,7 @@
  "swS3": "Sayfan burada videoların ve adınla yayına girer",
  "swS4": "Yeni videolar kendiliğinden eklenir",
  "swBackH": "Buraya geri gel",
- "swBack": "Bir iki gün sonra bu sayfaya tekrar bak. Yayına girince videoların burada olur. Ainevia'nın üstündeki çubuk da sana haber verir.",
+ "swBack": "Bu sayfayı yer imlerine ekle ve bir iki gün sonra tekrar bak. Çalışmanın onaylanıp onaylanmadığını burada göreceksin: onaylanırsa videoların burada olur. Ainevia'nın üstündeki çubuk da sana haber verir.",
  "swShH": "Şimdiden paylaş",
  "swSh": "Bu adresi YouTube açıklamana veya biyografine ekle. Onaylandığın anda sayfanı gösterir.",
  "swVid": "Rodney'den bir hoş geldin",
@@ -933,5 +933,6 @@
  "swSoon": "Çok yakında",
  "swNotYet": "Bu senin kanalın ve çalışmanı henüz göndermedin mi?",
  "swAsk": "Sorun mu var? Bana e-posta at:",
- "mpNo": "Çalışmanı gönderdiğin için teşekkürler. Bu sefer Ainevia'ya eklenmedi: yalnızca yapay zekâ ile yapılmış işleri gösteriyoruz ve her kanal elle kontrol ediliyor. Sorun mu var? Bana e-posta at:"
+ "mpNo": "Çalışmanı gönderdiğin için teşekkürler. Bu sefer Ainevia'ya eklenmedi: yalnızca yapay zekâ ile yapılmış işleri gösteriyoruz ve her kanal elle kontrol ediliyor. Sorun mu var? Bana e-posta at:",
+ "mpNoH": "Çalışman bu sefer eklenmedi"
 }

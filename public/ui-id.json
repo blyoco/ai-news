@@ -885,7 +885,7 @@
  "swS3": "Halamanmu tayang di sini, dengan video dan namamu",
  "swS4": "Video baru ikut masuk sendiri",
  "swBackH": "Kembali ke sini",
- "swBack": "Lihat halaman ini lagi dalam satu atau dua hari. Saat tayang, videomu ada di sini. Bilah di atas Ainevia juga akan memberi tahu.",
+ "swBack": "Simpan halaman ini sebagai bookmark dan lihat lagi dalam satu atau dua hari. Di sini kamu akan tahu apakah karyamu disetujui atau tidak: jika ya, videomu ada di sini. Bilah di bagian atas Ainevia juga akan memberi tahu.",
  "swShH": "Bagikan sekarang",
  "swSh": "Taruh alamat ini di deskripsi YouTube atau bio-mu. Halamanmu tampil begitu kamu disetujui.",
  "swVid": "Sambutan dari Rodney",
@@ -922,5 +922,6 @@
  "swSoon": "Segera hadir",
  "swNotYet": "Ini kanalmu dan kamu belum mengirim karyamu?",
  "swAsk": "Ada pertanyaan? Kirim email ke saya:",
- "mpNo": "Terima kasih sudah mengirim karyamu. Kali ini karyamu belum ditambahkan ke Ainevia: kami hanya menampilkan karya yang dibuat dengan AI, dan setiap kanal diperiksa secara manual. Ada pertanyaan? Kirim email saja ke saya:"
+ "mpNo": "Terima kasih sudah mengirim karyamu. Kali ini karyamu belum ditambahkan ke Ainevia: kami hanya menampilkan karya yang dibuat dengan AI, dan setiap kanal diperiksa secara manual. Ada pertanyaan? Kirim email saja ke saya:",
+ "mpNoH": "Kali ini karyamu belum ditambahkan"
 }

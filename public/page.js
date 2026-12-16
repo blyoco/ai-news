@@ -106,4 +106,15 @@
     bs.append(y, n); box.append(p, bs);
     const main = document.querySelector("main"); if (main) main.prepend(box);
   }
+  // ainevia.com/@name that was sent in and not added: the browser that sent it in reads a kind message here instead of "page not found" (16 December 2026, Rodney's wish)
+  function notAdded() {
+    const h = document.querySelector("#loH, [data-i=\"loH\"]"), m = location.pathname.match(/^\/(?:@|%40)([\w][\w.-]{1,59})\/?$/); if (!h || !m) return;
+    let mp = null; try { mp = JSON.parse(localStorage.getItem("myPage") || "null"); } catch {}
+    if (!mp || typeof mp.p !== "string" || mp.p.toLowerCase() !== m[1].toLowerCase()) return;
+    h.id = "loH"; h.removeAttribute("data-i"); h.textContent = aiT("mpNoH", "Your work was not added this time");
+    const p = document.createElement("p"), a = document.createElement("a"), ad = ["info", "bassfactor.com"].join("@");
+    a.href = "mailto:" + ad; a.textContent = ad; p.append(aiT("mpNo", "Thank you for sending in your work. This time it was not added to Ainevia: we only show work that is made with AI, and every channel is checked by hand. Questions? Just mail me:") + " ", a);
+    const old = h.nextElementSibling; if (old && old.tagName === "P") old.replaceWith(p); else h.after(p);
+  }
+  notAdded(); document.addEventListener("ainevia:words", notAdded);
 })();

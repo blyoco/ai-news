@@ -464,7 +464,7 @@ ${welcomeVid()}<section class="swlk"><h2 data-i="swLkH">Link to your page: it he
 </div></div>
 <div class="swgrid">
 <section><h2 data-i="swHowH">How it goes</h2><ol class="swsteps"><li class="done" data-i="swS1">You sent in your work</li><li class="now" data-i="swS2">We check it by hand, usually within a day or two</li><li data-i="swS3">Your page goes live here, with your videos and your name</li><li data-i="swS4">New videos come along by themselves</li></ol></section>
-<section><h2 data-i="swBackH">Come back here</h2><p data-i="swBack">Look at this page again in a day or two. When it is live, your videos are here. The bar at the top of Ainevia tells you too.</p></section>
+<section><h2 data-i="swBackH">Come back here</h2><p data-i="swBack">Bookmark this page and look again in a day or two. Here you see if your work is approved or not: if it is, your videos are here. The bar at the top of Ainevia tells you too.</p></section>
 <section><h2 data-i="swShH">Share it already</h2><p data-i="swSh">Put this address in your YouTube description or your bio. It shows your page as soon as you are approved.</p></section>
 </div>
 <h2 class="swexh" data-i="swExH">Get to know Ainevia</h2>
