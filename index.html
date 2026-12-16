@@ -646,6 +646,12 @@
   .mkh .mkfacts { margin:12px 0 18px; color:var(--mute); font-size:16px; line-height:1.5; } .mkh .mkfacts b { color:var(--body); font-weight:600; }
   .mkh button.mkgo { font:inherit; font-weight:600; border:0; cursor:pointer; }
   .mkpg #seoIntro > h1 { display:none; }   /* the big top shows the name */
+  @media (min-width:901px) {   /* computer: the text on the left, "You're on Ainevia!" on the right next to it (16 December 2026, Rodney's wish) */
+    .mkpg #seoIntro { display:grid; grid-template-columns:minmax(0, 1fr) minmax(340px, 460px); grid-template-rows:repeat(6, auto) 1fr; column-gap:clamp(24px, 3vw, 48px); align-items:start; }
+    .mkpg #seoIntro > * { grid-column:1; } .mkpg #seoIntro > .share { grid-column:2; grid-row:1 / -1; margin:0; max-width:none; }
+    .mkh.one { grid-template-columns:minmax(0, .8fr) minmax(0, 2.5fr); }   /* one video: it takes the place of the small ones too */
+    .mkh.one .mkst { display:none; } .mkh.one .mkpic img { aspect-ratio:16/9; }
+  }
   @media (max-width:900px) { .mkh .mkhn { font-size:clamp(26px, 8vw, 38px); } }
   .hxn { display:flex; gap:8px; margin:6px 0 2px; } .hxn button { font:inherit; font-size:15px; font-weight:600; padding:8px 16px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; } .hxn button.on { background:var(--ink); color:var(--bg); border-color:var(--ink); }
 </style>
@@ -1865,7 +1871,7 @@ function paintMkHero(show) {
   const si = $("#seoIntro"); if (si && si.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) si.before(el);   // the big top first, the text and the share card under it
   const cc = {}; for (const i of all) for (const c of craftsOf(i)) cc[c] = (cc[c] || 0) + 1;
   const crafts = Object.keys(cc).sort((a, b) => cc[b] - cc[a]).slice(0, 3).map(N);
-  el.innerHTML = `<div class="mkh"><div class="mkt"><h2 class="mkhn">${esc(who)}</h2>
+  el.innerHTML = `<div class="mkh${mkList.length < 2 ? " one" : ""}"><div class="mkt"><h2 class="mkhn">${esc(who)}</h2>
     <p class="mkfacts">${crafts.length ? `${esc(L("mfMakes"))} <b>${esc(crafts.join(", "))}</b> · ` : ""}${esc(L("mfWorks", { n: all.length }))}</p>
     <button class="mkgo" id="mkAll">${esc(L("watch", { n: all.length }))}</button>
     <p class="mkl"><a href="/community/">${esc(L("spotAll"))} →</a></p></div>
