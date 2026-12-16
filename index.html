@@ -1526,15 +1526,24 @@ function openPlayer(list, start) {
   $("#player").hidden = false; document.body.classList.add("noscroll"); pushLayer();
   playAt(pl.k);
 }
-async function playAt(k) {
+// phone: a video picked from the list under the player keeps the list where it was (16 December 2026, Rodney's wish; the video itself stays on top, it is sticky)
+let pAnchor = null;
+function keepList() {
+  if (!pAnchor || Date.now() - pAnchor.at > 4000) return;
+  const w = $("#player .pwrap"), li = $("#pList .on"); if (!w || !li) return;
+  w.scrollTop += li.getBoundingClientRect().top - w.getBoundingClientRect().top - pAnchor.y;
+}
+async function playAt(k, fromList) {
   if (k < 0 || k >= pl.list.length) return;
+  pAnchor = null;
+  if (fromList && !matchMedia("(min-width: 901px)").matches) { const w = $("#player .pwrap"), b = $(`#pList [data-pk="${k}"]`); if (w && b) pAnchor = { y: b.getBoundingClientRect().top - w.getBoundingClientRect().top, at: Date.now() }; }
   pl.k = k; const it = pl.list[k], id = vidOf(it.link), vm = vmOf(it.link);
   $("#pTitle").textContent = T(it); $("#pSrc").textContent = `${it.source.replace(/ · (?:YouTube|Vimeo)$/, "")} · ${ago(it.date)} · ${L("ofN", { k: k + 1, n: pl.list.length })}`; $("#pOpen").href = it.link;
   // the maker's own page, from every video of a maker (Rodney's wish, 15 December 2026: always a way to all their work)
   const mk = $("#pMk"); mk.hidden = !it.m; if (it.m) { mk.href = `/@${encodeURIComponent(it.m)}`; mk.textContent = `${L("gMaker")}: ${it.source.replace(/ · (?:YouTube|Vimeo)$/, "")} →`; }
   $("#pList").innerHTML = pl.list.map((i, n) => `<li class="${n === k ? "on" : ""}"><button data-pk="${n}"><img src="${esc(i.img || `https://i.ytimg.com/vi/${vidOf(i.link)}/mqdefault.jpg`)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span><b data-tt="${esc(tk(i))}">${esc(T(i))}</b><small>${esc(i.source.replace(/ · (?:YouTube|Vimeo)$/, ""))} · ${ago(i.date)}</small></span></button></li>`).join("");
   // computer: the list has its own scroll bar, keep the playing one in view. Phone: the list is under the video, so do not jump to it, go back up to the video (Rodney's wish)
-  if (matchMedia("(min-width: 901px)").matches) $("#pList .on")?.scrollIntoView({ block: "nearest" }); else $("#player .pwrap")?.scrollTo({ top: 0 });
+  if (matchMedia("(min-width: 901px)").matches) $("#pList .on")?.scrollIntoView({ block: "nearest" }); else if (pAnchor) keepList(); else $("#player .pwrap")?.scrollTo({ top: 0 });
   paintPFav(); markSeen(it.link); paintPRate(); if (it.m && !played.has(it.m.toLowerCase())) { played.add(it.m.toLowerCase()); visitPing(it.m, true); }
   $("#pPrev").disabled = k === 0; $("#pNext").disabled = k === pl.list.length - 1;
   const thumb = (i) => (i ? `<img src="${esc(i.img || `https://i.ytimg.com/vi/${vidOf(i.link)}/mqdefault.jpg`)}" alt="" referrerpolicy="no-referrer">` : "");
@@ -1565,7 +1574,7 @@ const wordLink = (w, crafts = []) => { const [, , wc = [], tech] = gloss?.[w] ||
   return `<a href="/beginners/#beginners,${cr}${tech ? "," + tech : ""}">${esc(w)}</a>`; };
 async function showGuide(it) {
   const box = $("#pGuide"), id = vidOf(it.link); clearInterval(guideT);
-  box.hidden = true; box.innerHTML = "";
+  box.hidden = true; box.innerHTML = ""; keepList();
   const [st, gl] = await Promise.all([it.st ? (stepsOf.has(id) ? stepsOf.get(id) : getJSON(`/steps/${id}.json`)) : null, gloss || getJSON("/glossary.json")]);
   if (pl.list[pl.k] !== it || $("#player").hidden) return;
   if (it.st) stepsOf.set(id, st);
@@ -1579,13 +1588,13 @@ async function showGuide(it) {
     it.m ? `<a href="/@${encodeURIComponent(it.m)}">${esc(L("gMaker"))} →</a>` : "",
     c.includes("video") && (it.learn || kindOf(it) === "Tutorials") ? `<a href="/learn-ai-video/">${esc(L("gLearn"))} →</a>` : "",
     begLink(it)].filter(Boolean);
-  if (!tools.length && !stepItems.length && !words.length) return;
+  if (!tools.length && !stepItems.length && !words.length) return keepList();
   const need = tools.length ? `<div class="gpart" data-gp="need"><h3>${esc(L("gNeed"))}</h3><div class="pneed">${tools.map((t) => `<a href="/${slug(t)}/"><b>${esc(t)}</b><small>${esc(tx("t:", t) === t ? TOOL_INFO[t][0] : tx("t:", t))}</small>${TOOL_INFO[t][3] ? `<em title="${esc(L("openTitle"))}">${esc(L("openTag"))}</em>` : ""}</a>`).join("")}</div></div>` : "",
     steps = stepItems.length ? `<div class="gpart" data-gp="steps"><h3>${esc(L("gSteps"))}<small>${esc(L("gStepsHint"))}</small></h3><ol class="psteps">${stepItems.map((i) => `<li><button data-seek="${i.s}"><span class="tm">${mmss(i.s)}</span><span data-tt="${esc(tk(i))}">${esc(T(i))}</span></button></li>`).join("")}</ol></div>` : "",
     wordsH = words.length ? `<div class="gpart" data-gp="words"><h3>${esc(L("gWords"))}</h3><dl class="pwords">${words.map((g) => `<dt>${wordLink(g.link.slice(6), c)}</dt><dd data-tt="${esc(tk(g))}">${esc(T(g))}</dd>`).join("")}</dl></div>` : "",
     tail = `${links.length ? `<p class="plinks">${links.join("")}</p>` : ""}${stepItems.length ? `<p class="pfrom">${esc(L("gFrom"))}</p>` : ""}`;
   box.innerHTML = `<p class="gh">${esc(L("gTitle"))}${stepItems.length ? `<small>${esc(L("gStepsN", { n: stepItems.length }))}</small>` : ""}</p>${need}${steps}${wordsH}${tail}`;
-  box.hidden = false; queueTr();
+  box.hidden = false; queueTr(); keepList();
   // the step you are watching now
   if (stepItems.length) guideT = setInterval(() => { const t = pl.player?.getCurrentTime?.(); if (typeof t !== "number") return;
     const k = stepItems.findLastIndex((i) => i.s <= t + 0.5); box.querySelectorAll(".psteps li").forEach((li, n) => li.classList.toggle("now", n === k)); }, 1000);
@@ -2239,7 +2248,7 @@ document.addEventListener("click", (e) => {
   // a video picture: play it here (with Ctrl, Cmd or Shift it still opens YouTube)
   if (b.dataset.play) { markSeen(b.dataset.play); b.closest(".item")?.classList.add("seen"); if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); return openPlayer(comPlay(b.dataset.play) || lastList, b.dataset.play); }
   if (b.dataset.cluster) return openSheet(b.dataset.cluster);
-  if (b.dataset.pk) return playAt(+b.dataset.pk);
+  if (b.dataset.pk) return playAt(+b.dataset.pk, true);
   if (b.dataset.pick) { const v = PICKS[b.dataset.pick]; markSeen(v.link); if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); return openPlayer([{ ...v, yt: true }], v.link); }
   if (b.dataset.stepplay) { markSeen(b.dataset.stepplay); if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); return openPlayer(stepPics, b.dataset.stepplay); }
   if (b.dataset.fav) return toggleFav(b.dataset.fav);
