@@ -1038,7 +1038,7 @@ async function syncNow() {
   syncBusy = true;
   try {
     const got = await api("GET", "/" + sync.code);
-    if (!got) { syncMsg = L("syncGone"); sync = null; saveSync(); return; }
+    if (!got) { syncMsg = L("syncGone"); sync = null; saveSync(); unkeep(); return; }
     takeMine(got.mine); takeDone(got.done); takePage(got.page);
     const srv = new Set(Array.isArray(got.seen) ? got.seen : []), seenNew = [...seen].some((x) => !srv.has(x)); addSeen([...srv]);
     const merged = mergeFavs(favAll, got.items), mineNewer = (mine.at || "") > (got.mine?.at || ""), doneNewer = (done.at || "") > (got.done?.at || "");
@@ -1065,7 +1065,7 @@ async function connect(raw) {
   syncMsg = L("connecting"); render();
   try {
     if (!(await api("GET", "/" + code))) { syncMsg = L("codeNotFound"); return render(); }
-    sync = { code, at: Date.now() }; saveSync(); syncMsg = "";
+    sync = { code, at: Date.now() }; saveSync(); syncMsg = ""; rekeep();
     await syncNow();
     toast(esc(L("connected", { n: favs.length })));
   } catch { syncMsg = L("syncTryLater"); render(); }
@@ -1331,8 +1331,12 @@ document.addEventListener("click", async (e) => {
   } catch { keepMsg = L("kpErr"); }
   keepBusy = false; render();
 });
+// the cookie always follows the sync code: stop or delete = cookie gone, another code = the cookie gets the new one
+function unkeep() { if (!keptHere()) return; try { localStorage.removeItem("kept"); } catch {} fetch("/api/keep", { method: "DELETE" }).catch(() => {}); }
+function rekeep() { if (keptHere() && sync) fetch("/api/keep", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: sync.code }) }).catch(() => {}); }
 // Safari wiped this browser, but the cookie is still there: the sync code comes back by itself (no question: the visitor asked for it on this device)
 async function keepRestore() {
+  try { if (sessionStorage.getItem("keepAsked")) return; sessionStorage.setItem("keepAsked", "1"); } catch {}
   try { const j = await (await fetch("/api/keep")).json(); if (typeof j.code === "string" && /^[23456789A-HJKMNP-Z]{10}$/.test(j.code) && !sync) { try { localStorage.setItem("kept", "1"); } catch {} await connect(j.code); } } catch {}
 }
 document.addEventListener("click", async (e) => {
@@ -2437,10 +2441,10 @@ document.addEventListener("click", async (e) => {
   if (b.id === "syncLess") { syncOpen = false; syncMsg = ""; return render(); }
   if (b.id === "syncNew") return createCode();
   if (b.id === "syncGo") return connect($("#syncIn").value);
-  if (b.id === "syncStop") { sync = null; saveSync(); syncMsg = L("syncStopped"); return render(); }
+  if (b.id === "syncStop") { sync = null; saveSync(); unkeep(); syncMsg = L("syncStopped"); return render(); }
   if (b.id === "syncDel") {
     if (!confirm(L("confirmDelete"))) return;
-    try { await api("DELETE", "/" + sync.code); sync = null; saveSync(); syncMsg = L("deleted"); }
+    try { await api("DELETE", "/" + sync.code); sync = null; saveSync(); unkeep(); syncMsg = L("deleted"); }
     catch { syncMsg = L("syncTryLater"); }
     return render();
   }

@@ -151,7 +151,12 @@ async function sync(request, env, path) {
 const KEEP_COOKIE = (v, age) => `ainevia_keep=${v}; Path=/api/keep; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`;
 async function keep(request, env) {
   const ck = (request.headers.get("cookie") || "").split(/;\s*/).find((c) => c.startsWith("ainevia_keep="))?.slice(13).toUpperCase() || "";
-  if (request.method === "GET") { const r = json(CODE.test(ck) ? { code: ck } : {}); if (CODE.test(ck)) r.headers.append("set-cookie", KEEP_COOKIE(ck, 365 * 86400)); return r; }
+  if (request.method === "GET") {
+    if (!CODE.test(ck)) return json({});
+    // a code that was deleted elsewhere: the cookie goes too
+    const ok = !env.FAVS || (await env.FAVS.get("fav:" + ck)) !== null, r = json(ok ? { code: ck } : {});
+    r.headers.append("set-cookie", ok ? KEEP_COOKIE(ck, 365 * 86400) : KEEP_COOKIE("", 0)); return r;
+  }
   if (request.method === "DELETE") { const r = json({ ok: true }); r.headers.append("set-cookie", KEEP_COOKIE("", 0)); return r; }
   if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
   let j; try { j = JSON.parse(await readText(request, 200)); } catch { throw new BadRequest("no json"); }

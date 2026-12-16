@@ -1,6 +1,6 @@
 # Ainevia
 
-> Ainevia (ainevia.com) is a free website about the creative side of AI: the latest news about AI tools for video, images, music and 3D, free tutorials, step-by-step help for beginners, and a community where makers share music, music videos, short films and animations they made with AI. No account, no ads, no cookies, no tracking. Updated every 15 minutes.
+> Ainevia (ainevia.com) is a free website about the creative side of AI: the latest news about AI tools for video, images, music and 3D, free tutorials, step-by-step help for beginners, and a community where makers share music, music videos, short films and animations they made with AI. No account, no ads, no tracking, and no cookies unless a visitor asks for one (an optional cookie on My page for Safari and iPhone that holds only their sync code). Updated every 15 minutes.
 
 Ainevia is non-commercial and made by Rodney Balai. It collects headlines from public feeds of AI companies, trade press, newsletters and YouTube channels of AI creators, sorts them by craft (video, animation, image, audio and music, 3D, design), kind (new models, tutorials, tips, showcases, news) and tool, and always links to the original source. The site is in English and can be read in 18 languages.
 
