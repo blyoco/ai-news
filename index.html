@@ -561,7 +561,7 @@
   .laskW { max-width:1760px; margin:0 auto; padding:0 20px; }
   @media (max-width:400px) { .icons { gap:6px; } }
   /* Rodney's paper background behind every page, light mode only (16 December 2026, his choice "A: hele pagina"); it stands still while the page scrolls (a fixed layer, works on iPhone too) */
-  :root:not([data-theme="dark"]) body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; background:url(/bg/paper.webp) center / cover no-repeat; }
+  :root:not([data-theme="dark"]) body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; background:url(/bg/paper.webp) center / cover no-repeat; opacity:.45; }   /* softer: it should only break the white (Rodney) */
   /* /MENU */
   /* the heading above the stories, with the Filters button; the crafts (and on AI News the topics) as plain words */
   .hello .hsmall, .known .hsmall { display:none; }
