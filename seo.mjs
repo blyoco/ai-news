@@ -652,7 +652,7 @@ export function buildSeo(html, news, tools, general, guides = [], hl = {}, ui = 
     let h = between(html, "<!--SEO-->", "<!--/SEO-->", () => "\n" + headBlock(p) + "\n");
     if (p.hl) h = h.replace('<html lang="en">', () => `<html lang="${p.hl.hreflang}">`);
     h = between(h, "<!--INTRO-->", "<!--/INTRO-->", () => p.hl ? `<h1 class="vh">${esc(p.h)}</h1>` : p.path
-      ? `<div id="seoIntro" class="intro">${introText(p, nSrc)}${p.group === "maker" ? factsBlock(p, made) + madeWith(p, made) + likeBlock(p) + shareCard(p) : p.path === "community" ? makerBlock(made) : p.group === "learn" ? guideBlock(guides) : p.group === "topic" && p.name === "Open source" ? openBlock(made, tools) : ""}${["maker", "community", "learn", "beginners"].includes(p.group) ? "" : alsoBlock(p, made)}</div>`
+      ? `<div id="seoIntro" class="intro">${p.group === "maker" ? `<div class="mkinfo">${introText(p, nSrc)}${factsBlock(p, made) + madeWith(p, made) + likeBlock(p)}</div>` : introText(p, nSrc)}${p.group === "maker" ? shareCard(p) : p.path === "community" ? makerBlock(made) : p.group === "learn" ? guideBlock(guides) : p.group === "topic" && p.name === "Open source" ? openBlock(made, tools) : ""}${["maker", "community", "learn", "beginners"].includes(p.group) ? "" : alsoBlock(p, made)}</div>`
       : html.slice(html.indexOf("<!--INTRO-->") + 12, html.indexOf("<!--/INTRO-->")));   // the home page keeps its welcome (What's new · Make it · Show it, index.html)
     h = between(h, "<!--LIST-->", "<!--/LIST-->", () => listBlock(p.items, p.hl?.l, p.group === "maker" ? 120 : LIST_N));
     // on a maker's page the maker comes first: the long text about the site becomes one line with a link to /about/

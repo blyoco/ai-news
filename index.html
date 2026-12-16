@@ -646,10 +646,19 @@
   .mkh .mkhn { margin:0; color:var(--text); font-size:clamp(32px, 3.6vw, 54px); line-height:1.04; letter-spacing:-.025em; overflow-wrap:anywhere; }
   .mkh .mkfacts { margin:12px 0 18px; color:var(--mute); font-size:16px; line-height:1.5; } .mkh .mkfacts b { color:var(--body); font-weight:600; }
   .mkh button.mkgo { font:inherit; font-weight:600; border:0; cursor:pointer; }
-  .mkpg #seoIntro > h1 { display:none; }   /* the big top shows the name */
-  @media (min-width:901px) {   /* computer: the text on the left, "You're on Ainevia!" on the right next to it (16 December 2026, Rodney's wish) */
-    .mkpg #seoIntro { display:grid; grid-template-columns:minmax(0, 1fr) minmax(340px, 460px); grid-template-rows:repeat(6, auto) 1fr; column-gap:clamp(24px, 3vw, 48px); align-items:start; }
-    .mkpg #seoIntro > * { grid-column:1; } .mkpg #seoIntro > .share { grid-column:2; grid-row:1 / -1; margin:0; max-width:none; }
+  .mkpg #seoIntro h1 { display:none; }   /* the big top shows the name */
+  /* maker page: the text in a card with the links as small buttons, "You're on Ainevia!" next to it (16 December 2026, Rodney's choice "B") */
+  .mkinfo { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px 24px; }
+  .mkinfo > p:first-of-type { font-size:15.5px; line-height:1.6; margin:0 0 12px; max-width:none; }
+  .intro .mkinfo .also { margin:0; padding:6px 0; font-size:0; line-height:1.4; max-width:none; display:flex; flex-wrap:wrap; align-items:center; }   /* font-size 0 hides the " · " between the buttons */
+  .mkinfo .also > * { font-size:13.5px; } .mkinfo .also > span:first-child { font-size:14px; font-weight:600; color:var(--body); flex-basis:100%; margin:4px 0 6px; }
+  .mkinfo .also > span:not(:first-child) { color:var(--mute); margin:0 10px 0 2px; } .mkinfo [data-i="mfNew"]::after { content:":"; }
+  .intro .mkinfo .also a { display:inline-block; margin:3px 6px 3px 0; padding:4px 11px; border:1px solid var(--line); border-radius:999px; background:var(--bg); color:var(--body); text-decoration:none; }
+  .intro .mkinfo .also a:hover { border-color:#e96b22; color:#e96b22; }
+  @media (min-width:901px) {   /* computer: lined up with the big top above: the card under the name and the big video, the share card under the small ones */
+    .mkpg #seoIntro { display:grid; grid-template-columns:minmax(0, .8fr) minmax(0, 1.5fr) minmax(0, 1fr); column-gap:clamp(20px, 2vw, 36px); align-items:stretch; padding-top:22px; }
+    .mkpg #seoIntro > .mkinfo { grid-column:1 / 3; } .mkpg #seoIntro > .share { grid-column:3; margin:0; max-width:none; }
+    .mkinfo .also { position:relative; padding-left:150px !important; } .mkinfo .also > span:first-child { position:absolute; left:0; top:10px; margin:0; flex-basis:auto; }
     .mkh.one { grid-template-columns:minmax(0, .8fr) minmax(0, 2.5fr); }   /* one video: it takes the place of the small ones too */
     .mkh.one .mkst { display:none; } .mkh.one .mkpic img { aspect-ratio:16/9; }
   }
