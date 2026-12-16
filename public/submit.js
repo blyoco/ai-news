@@ -95,7 +95,7 @@
     try {
       const r = await fetch("/api/submit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ link: $("subLink").value.trim(), craft: $("subCraft").value, via: $("subVia").value, own: $("subOwn").checked, tools: [...document.querySelectorAll("input[name=subTool]:checked")].map((x) => x.value).slice(0, 8), whole: document.querySelector("input[name=subWhole]:checked")?.value === "all" }) });
       const j = await r.json().catch(() => ({}));
-      if (j.result === "ok") { say(""); done(j.page, j.what === "list"); if (typeof j.page === "string") { try { localStorage.setItem("myPage", JSON.stringify({ p: j.page, at: Date.now() })); localStorage.removeItem("myPageX"); } catch {} } }   // this browser remembers the maker's page, so the site can tell them when it is live else say(M(MSG[j.result] ? j.result : MSG[r.status] ? r.status : MSG[j.error] ? j.error : "fail"));
+      if (j.result === "ok") { say(""); done(j.page, j.what === "list"); if (typeof j.page === "string") { try { localStorage.setItem("myPage", JSON.stringify({ p: j.page, at: Date.now() })); localStorage.removeItem("myPageX"); localStorage.removeItem("myPageOff"); } catch {} } }   // this browser remembers the maker's page, so the site can tell them when it is live else say(M(MSG[j.result] ? j.result : MSG[r.status] ? r.status : MSG[j.error] ? j.error : "fail"));
       if (j.result === "declined") { say(M("declined")); declined($("subMsg")); }
       if (["ok", "known", "listed", "waiting", "banned", "declined"].includes(j.result)) $("sub").reset();
     } catch { say(M("fail")); }

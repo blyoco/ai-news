@@ -36,7 +36,7 @@
     const my = $("#swMy"), claim = $("#swClaim");
     if (my && claim) {
       const show = () => { my.hidden = !mine; claim.hidden = !!mine; };
-      claim.addEventListener("click", () => { try { mine = { p: name, at: Date.now() }; localStorage.setItem("myPage", JSON.stringify(mine)); localStorage.removeItem("myPageX"); } catch {} show(); paint(); });
+      claim.addEventListener("click", () => { try { mine = { p: name, at: Date.now() }; localStorage.setItem("myPage", JSON.stringify(mine)); localStorage.removeItem("myPageX"); localStorage.removeItem("myPageOff"); } catch {} show(); paint(); });
       show();
     }
     const u = navigator.userAgent, apple = /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) || (/AppleWebKit/.test(u) && /Safari\//.test(u) && !/Chrome|Chromium|CriOS|FxiOS|Edg|OPR|Android/.test(u));
