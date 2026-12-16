@@ -1290,7 +1290,7 @@ async function myPageBar() {
   const name = mp && typeof mp.p === "string" && /^[\w][\w.-]{1,59}$/.test(mp.p) ? mp.p : ""; if (!name) return;
   let live = data.items.some((i) => i.m?.toLowerCase() === name.toLowerCase());
   if (!live) { try { const r = await fetch(`/@${encodeURIComponent(name)}`, { method: "HEAD" }); live = r.ok;
-    if (r.headers.get("x-ainevia-page") === "none") return myPageNo();   // turned down: one kind message, only for the browser that sent it in
+    if (r.headers.get("x-ainevia-page") === "none") return shut === "no" ? undefined : myPageNo();   // turned down: one kind message, only for the browser that sent it in
   } catch {} }
   myPageLive = live; if (f.scope === FAV) render();
   if (shut === "l" || (!live && (shut === "w" || Date.now() - (+mp.at || 0) > 60 * 864e5))) return;
@@ -1312,7 +1312,8 @@ function myPageNo() {
   const w = document.createElement("div"), box = document.createElement("div"), p = document.createElement("p"), bs = document.createElement("span"), x = document.createElement("button"), m = document.createElement("a"), ad = ["info", "bassfactor.com"].join("@");
   w.className = "laskW"; box.className = "lask"; x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", L("close"));
   m.href = "mailto:" + ad; m.textContent = ad; m.className = "mplink"; p.append(L("mpNo") + " ", m);
-  x.addEventListener("click", () => { w.remove(); try { localStorage.removeItem("myPage"); localStorage.removeItem("myPageX"); } catch {} });
+  // closed: remembered as "no" (not by removing myPage: the sync code would bring the page back, and the bar with it)
+  x.addEventListener("click", () => { w.remove(); try { localStorage.setItem("myPageX", "no"); } catch {} });
   bs.append(x); box.append(p, bs); w.append(box); $("header").after(w);
 }
 // the globe at the top: the list of languages (the same list as under Filters)
