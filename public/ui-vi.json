@@ -938,5 +938,11 @@
  "myFollow": "★ Theo dõi trong Trang của tôi →",
  "myClaim": "★ Đây là trang của tôi: thêm vào Trang của tôi",
  "mySafeW": "Nên biết: Ainevia không có tài khoản và không cần đăng nhập. Chúng tôi không lưu bạn là ai, nên chỉ trình duyệt này nhớ đây là trang của bạn. Safari và iPhone sẽ quên sau 7 ngày không truy cập. Vì vậy hãy đánh dấu trang này, hoặc thêm Ainevia vào Màn hình chính hay Dock. Địa chỉ này luôn hoạt động.",
- "swExP": "Nơi riêng của bạn: theo dõi trang, giữ mục yêu thích và mã đồng bộ."
+ "swExP": "Nơi riêng của bạn: theo dõi trang, giữ mục yêu thích và mã đồng bộ.",
+ "mpHiH": "Nơi riêng của bạn trên Ainevia",
+ "mpHiMk": "Chào @{name}, đây là nơi của bạn",
+ "mpHiP": "Mục yêu thích, tin tức của bạn và, khi bạn chia sẻ tác phẩm, trang nhà sáng tạo của riêng bạn. Tất cả trong trình duyệt này, không cần tài khoản.",
+ "mpHiPw": "Trang của bạn đang được xem xét bằng tay. Ở đây bạn thấy tiến trình, và ngay khi được duyệt, tác phẩm của bạn sẽ xuất hiện ở đây.",
+ "mpHiPl": "Trang của bạn đã lên sóng. Hãy chia sẻ để mọi người tìm thấy toàn bộ tác phẩm của bạn ở một nơi.",
+ "mpGoSub": "Giới thiệu tác phẩm"
 }

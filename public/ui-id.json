@@ -938,5 +938,11 @@
  "myFollow": "★ Ikuti di Halaman saya →",
  "myClaim": "★ Ini halamanku: tambahkan ke Halaman saya",
  "mySafeW": "Perlu diketahui: Ainevia tidak punya akun dan tidak ada login. Kami tidak mencatat siapa kamu, jadi hanya browser ini yang ingat bahwa ini halamanmu. Safari dan iPhone melupakannya setelah 7 hari tanpa kunjungan. Jadi simpan halaman ini sebagai bookmark, atau tambahkan Ainevia ke Layar Utama atau Dock. Alamat ini selalu berfungsi.",
- "swExP": "Tempatmu sendiri: ikuti halamanmu, simpan favorit dan kode sinkronisasimu."
+ "swExP": "Tempatmu sendiri: ikuti halamanmu, simpan favorit dan kode sinkronisasimu.",
+ "mpHiH": "Tempatmu sendiri di Ainevia",
+ "mpHiMk": "Hai @{name}, ini tempatmu",
+ "mpHiP": "Favoritmu, beritamu, dan kalau kamu membagikan karyamu, halaman kreatormu sendiri. Semua di browser ini, tanpa akun.",
+ "mpHiPw": "Halamanmu sedang diperiksa secara manual. Di sini kamu lihat prosesnya, dan begitu disetujui, karyamu muncul di sini.",
+ "mpHiPl": "Halamanmu sudah tayang. Bagikan agar orang menemukan semua karyamu di satu tempat.",
+ "mpGoSub": "Tunjukkan karyamu"
 }

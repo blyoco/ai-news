@@ -971,5 +971,11 @@
  "myFollow": "★ Śledź to w Mojej stronie →",
  "myClaim": "★ To moja strona: dodaj do Mojej strony",
  "mySafeW": "Warto wiedzieć: Ainevia nie ma kont ani logowania. Nie zapisujemy, kim jesteś, więc tylko ta przeglądarka pamięta, że to twoja strona. Safari i iPhone zapominają to po 7 dniach bez wizyty. Dlatego dodaj tę stronę do zakładek albo dodaj Ainevia do ekranu początkowego lub Docka. Ten adres działa zawsze.",
- "swExP": "Twoje własne miejsce: śledź swoją stronę, zachowaj ulubione i kod synchronizacji."
+ "swExP": "Twoje własne miejsce: śledź swoją stronę, zachowaj ulubione i kod synchronizacji.",
+ "mpHiH": "Twoje własne miejsce na Ainevia",
+ "mpHiMk": "Cześć @{name}, to twoje miejsce",
+ "mpHiP": "Twoje ulubione, twoje wiadomości i, gdy dzielisz się pracą, twoja własna strona twórcy. Wszystko w tej przeglądarce, bez konta.",
+ "mpHiPw": "Twoja strona jest sprawdzana ręcznie. Tutaj widzisz, jak idzie, a gdy zostanie zatwierdzona, twoja praca pojawi się tutaj.",
+ "mpHiPl": "Twoja strona jest online. Udostępnij ją, żeby ludzie znaleźli całą twoją pracę w jednym miejscu.",
+ "mpGoSub": "Pokaż swoją pracę"
 }

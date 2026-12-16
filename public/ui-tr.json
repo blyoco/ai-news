@@ -949,5 +949,11 @@
  "myFollow": "★ Sayfam'da takip et →",
  "myClaim": "★ Bu benim sayfam: Sayfam'a ekle",
  "mySafeW": "Bilmekte fayda var: Ainevia'da hesap ve giriş yok. Kim olduğunu kaydetmiyoruz, bu yüzden bunun senin sayfan olduğunu yalnızca bu tarayıcı hatırlar. Safari ve iPhone, 7 gün ziyaret edilmezse bunu unutur. Bu yüzden bu sayfayı yer imlerine ekle ya da Ainevia'yı ana ekranına veya Dock'a ekle. Bu adres her zaman çalışır.",
- "swExP": "Kendi alanın: sayfanı takip et, favorilerini ve eşitleme kodunu sakla."
+ "swExP": "Kendi alanın: sayfanı takip et, favorilerini ve eşitleme kodunu sakla.",
+ "mpHiH": "Ainevia'daki kendi yerin",
+ "mpHiMk": "Merhaba @{name}, burası senin yerin",
+ "mpHiP": "Favorilerin, haberlerin ve işini paylaştığında kendi üretici sayfan. Hepsi bu tarayıcıda, hesap gerekmez.",
+ "mpHiPw": "Sayfan elle inceleniyor. Nasıl gittiğini burada görürsün, onaylanır onaylanmaz işin burada görünür.",
+ "mpHiPl": "Sayfan yayında. Paylaş, böylece insanlar tüm işini tek bir yerde bulsun.",
+ "mpGoSub": "İşini göster"
 }

@@ -957,5 +957,11 @@
  "myFollow": "★ Acompanhe em Minha página →",
  "myClaim": "★ Esta é minha página: adicionar a Minha página",
  "mySafeW": "Bom saber: o Ainevia não tem contas nem logins. Não guardamos quem você é, então só este navegador lembra que esta é a sua página. O Safari e o iPhone esquecem isso após 7 dias sem visita. Por isso, salve esta página nos favoritos ou adicione o Ainevia à Tela de Início ou ao Dock. Este endereço sempre funciona.",
- "swExP": "Seu próprio lugar: acompanhe sua página e guarde seus favoritos e seu código de sincronização."
+ "swExP": "Seu próprio lugar: acompanhe sua página e guarde seus favoritos e seu código de sincronização.",
+ "mpHiH": "Seu próprio lugar no Ainevia",
+ "mpHiMk": "Oi @{name}, este é o seu lugar",
+ "mpHiP": "Seus favoritos, suas notícias e, se você compartilhar seu trabalho, sua própria página de criador. Tudo neste navegador, sem conta.",
+ "mpHiPw": "Sua página está sendo analisada à mão. Aqui você vê como está indo, e assim que for aprovada, seu trabalho aparece aqui.",
+ "mpHiPl": "Sua página está no ar. Compartilhe para que as pessoas encontrem todo o seu trabalho em um só lugar.",
+ "mpGoSub": "Mostre seu trabalho"
 }

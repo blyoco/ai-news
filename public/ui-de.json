@@ -949,5 +949,11 @@
  "myFollow": "★ Verfolge es unter Meine Seite →",
  "myClaim": "★ Das ist meine Seite: zu Meine Seite hinzufügen",
  "mySafeW": "Gut zu wissen: Ainevia hat keine Konten und keine Logins. Wir speichern nicht, wer du bist, deshalb merkt sich nur dieser Browser, dass dies deine Seite ist. Safari und iPhone vergessen das nach 7 Tagen ohne Besuch. Setz dir deshalb ein Lesezeichen oder leg Ainevia auf deinen Home-Bildschirm oder ins Dock. Diese Adresse funktioniert immer.",
- "swExP": "Dein eigener Ort: verfolge deine Seite, behalte deine Favoriten und deinen Sync-Code."
+ "swExP": "Dein eigener Ort: verfolge deine Seite, behalte deine Favoriten und deinen Sync-Code.",
+ "mpHiH": "Dein eigener Ort auf Ainevia",
+ "mpHiMk": "Hallo @{name}, das ist dein Ort",
+ "mpHiP": "Deine Favoriten, deine News und, wenn du deine Arbeit teilst, deine eigene Maker-Seite. Alles in diesem Browser, ohne Konto.",
+ "mpHiPw": "Deine Seite wird von Hand geprüft. Hier siehst du, wie es läuft, und sobald sie freigegeben ist, erscheint deine Arbeit hier.",
+ "mpHiPl": "Deine Seite ist online. Teil sie, damit man all deine Arbeiten an einem Ort findet.",
+ "mpGoSub": "Zeig deine Arbeit"
 }

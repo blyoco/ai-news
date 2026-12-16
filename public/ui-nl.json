@@ -949,5 +949,11 @@
  "myFollow": "★ Volg het in Mijn pagina →",
  "myClaim": "★ Dit is mijn pagina: zet hem in Mijn pagina",
  "mySafeW": "Goed om te weten: Ainevia heeft geen accounts en geen logins. We houden niet bij wie je bent, dus alleen deze browser onthoudt dat dit jouw pagina is. Safari en iPhone vergeten dat na 7 dagen zonder bezoek. Zet deze pagina daarom in je bladwijzers, of zet Ainevia op je beginscherm of in je Dock. Dit adres werkt altijd.",
- "swExP": "Je eigen plek: volg je pagina, bewaar je favorieten en je synccode."
+ "swExP": "Je eigen plek: volg je pagina, bewaar je favorieten en je synccode.",
+ "mpHiH": "Je eigen plek op Ainevia",
+ "mpHiMk": "Hoi @{name}, dit is jouw plek",
+ "mpHiP": "Je favorieten, je nieuws en, als je je werk deelt, je eigen makerpagina. Alles in deze browser, zonder account.",
+ "mpHiPw": "Je pagina wordt met de hand bekeken. Hier zie je hoe het gaat, en zodra hij is goedgekeurd, staat je werk hier.",
+ "mpHiPl": "Je pagina staat live. Deel hem, zodat mensen al je werk op één plek vinden.",
+ "mpGoSub": "Laat je werk zien"
 }
