@@ -934,5 +934,6 @@
  "swNotYet": "Bu senin kanalın ve çalışmanı henüz göndermedin mi?",
  "swAsk": "Sorun mu var? Bana e-posta at:",
  "mpNo": "Çalışmanı gönderdiğin için teşekkürler. Bu sefer Ainevia'ya eklenmedi: yalnızca yapay zekâ ile yapılmış işleri gösteriyoruz ve her kanal elle kontrol ediliyor. Sorun mu var? Bana e-posta at:",
- "mpNoH": "Çalışman bu sefer eklenmedi"
+ "mpNoH": "Çalışman bu sefer eklenmedi",
+ "sj:declined": "Bu kanal daha önce gönderildi ve Ainevia'ya eklenmedi: yalnızca yapay zekâ ile yapılmış işleri gösteriyoruz. Tekrar göndermek bunu değiştirmez. Sorun mu var? Bana e-posta at:"
 }

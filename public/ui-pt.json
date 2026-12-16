@@ -942,5 +942,6 @@
  "swNotYet": "Este é o seu canal e você ainda não enviou seu trabalho?",
  "swAsk": "Dúvidas? É só me mandar um e-mail:",
  "mpNo": "Obrigado por enviar o seu trabalho. Desta vez ele não foi adicionado ao Ainevia: mostramos apenas trabalhos feitos com IA, e cada canal é verificado à mão. Dúvidas? É só me mandar um e-mail:",
- "mpNoH": "Desta vez o seu trabalho não foi adicionado"
+ "mpNoH": "Desta vez o seu trabalho não foi adicionado",
+ "sj:declined": "Este canal já foi enviado antes e não foi adicionado ao Ainevia: mostramos apenas trabalhos feitos com IA. Enviar de novo não muda isso. Dúvidas? É só me mandar um e-mail:"
 }

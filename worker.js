@@ -449,7 +449,7 @@ export class Translations extends DurableObject {
   subAdd(vid, title, author, craft, via, handle, pl = "", tools = "", img = "") {
     // one channel, one place: approved = the whole channel is on the site (server.mjs); waiting or turned down = not again.
     // One maker may have several playlists on the site (14 December 2026, Rodney's wish): another playlist of the same channel is a new submission, under the same maker
-    if (handle) { const st = this.subState(handle, pl); if (st) return { ok: "listed", new: "waiting", ban: "banned", no: "known" }[st]; }
+    if (handle) { const st = this.subState(handle, pl); if (st) return { ok: "listed", new: "waiting", ban: "banned", no: "declined" }[st]; }
     const before = this.subCheck(vid); if (before) return before;
     this.sql.exec("INSERT INTO vids (vid, title, author, craft, via, handle, pl, tools, img, at, st, done) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', 0)", vid, title, author, craft, via, handle, pl, tools, img, Date.now());
     return "ok";

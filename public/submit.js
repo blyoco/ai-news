@@ -7,6 +7,7 @@
     ok: "Thank you! Your channel is in. It will be checked by hand first.", known: "This video or channel was already submitted. Thank you!",
     listed: "Your channel is already on Ainevia. Your new videos appear by themselves, so there is no need to send them.",
     banned: "This channel was removed from Ainevia because it showed other work than AI. It cannot be sent in again.",
+    declined: "This channel was sent in before and was not added to Ainevia: we only show work that is made with AI. Sending it in again does not change that. Questions? Just mail me:",
     waiting: "Your channel is already waiting to be checked. Once it is approved, all your videos come along.",
     full: "There are too many submissions waiting right now. Please try again in a few days.",
     link: "This is not a link to a YouTube channel, playlist or video, or to a Vimeo profile, showcase or video. Example: https://www.youtube.com/@YourName or https://vimeo.com/YourName",
@@ -20,6 +21,9 @@
   // the words in the visitor's language (page.js, public/ui-*.json); without them the English here
   const t = (k, en, p = {}) => (window.aiT ? window.aiT(k, en, p) : en.replace(/\{(\w+)\}/g, (m, x) => (x in p ? String(p[x]) : m)));
   const M = (k) => t("sj:" + k, MSG[k] ?? MSG.fail);
+  // turned down before: the message with Rodney's address as a link (16 December 2026, Rodney's wish)
+  const mailTo = () => { const a = document.createElement("a"), m = ["info", "bassfactor.com"].join("@"); a.href = "mailto:" + m; a.textContent = m; return a; };
+  const declined = (p) => { p.append(" ", mailTo()); return p; };
   // a preview while you type: which videos will appear on Ainevia (worker.js /api/preview). Titles come from YouTube, so only as plain text.
   const box = $("subPrev"), el = (tag, text, cls) => { const x = document.createElement(tag); if (text) x.textContent = text; if (cls) x.className = cls; return x; };
   let timer = 0, asked = "";
@@ -33,7 +37,7 @@
     // only a real problem with the link is shown as a warning; when YouTube does not answer, the preview just stays away (sending still works)
     if (!j.items) { const bad = ["link", "playlist", "channel", "empty", "video"].includes(j.error); box.replaceChildren(bad ? el("p", M(j.error), "warn") : el("p", M("noPrev"))); return; }
     const parts = [];
-    if (j.state === "ok") parts.push(el("p", M("listed"), "warn")); else if (j.state === "new") parts.push(el("p", M("waiting"), "warn")); else if (j.state === "ban") parts.push(el("p", M("banned"), "warn"));
+    if (j.state === "ok") parts.push(el("p", M("listed"), "warn")); else if (j.state === "new") parts.push(el("p", M("waiting"), "warn")); else if (j.state === "ban") parts.push(el("p", M("banned"), "warn")); else if (j.state === "no") parts.push(declined(el("p", M("declined"), "warn")));
     if (j.kind === "playlist") {   // a playlist: ask what the maker wants, only this list or the whole channel
       const fs = el("fieldset"), choice = (value, text, on) => { const l = el("label"), r = el("input"); r.type = "radio"; r.name = "subWhole"; r.value = value; r.checked = on; l.append(r, el("span", text)); return l; };
       fs.append(el("legend", t("sjWhat", "What should appear on Ainevia?")), choice("list", j.name ? t("sjOnlyBy", "Only this playlist by {name}. The rest of my channel stays off Ainevia.", { name: j.name }) : t("sjOnly", "Only this playlist. The rest of my channel stays off Ainevia."), true), choice("all", t("sjAll", "My whole channel. Everything on it is my own AI work."), false));
@@ -92,7 +96,8 @@
       const r = await fetch("/api/submit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ link: $("subLink").value.trim(), craft: $("subCraft").value, via: $("subVia").value, own: $("subOwn").checked, tools: [...document.querySelectorAll("input[name=subTool]:checked")].map((x) => x.value).slice(0, 8), whole: document.querySelector("input[name=subWhole]:checked")?.value === "all" }) });
       const j = await r.json().catch(() => ({}));
       if (j.result === "ok") { say(""); done(j.page, j.what === "list"); if (typeof j.page === "string") { try { localStorage.setItem("myPage", JSON.stringify({ p: j.page, at: Date.now() })); localStorage.removeItem("myPageX"); } catch {} } }   // this browser remembers the maker's page, so the site can tell them when it is live else say(M(MSG[j.result] ? j.result : MSG[r.status] ? r.status : MSG[j.error] ? j.error : "fail"));
-      if (["ok", "known", "listed", "waiting", "banned"].includes(j.result)) $("sub").reset();
+      if (j.result === "declined") { say(M("declined")); declined($("subMsg")); }
+      if (["ok", "known", "listed", "waiting", "banned", "declined"].includes(j.result)) $("sub").reset();
     } catch { say(M("fail")); }
     go.disabled = false;
   });

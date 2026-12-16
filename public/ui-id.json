@@ -923,5 +923,6 @@
  "swNotYet": "Ini kanalmu dan kamu belum mengirim karyamu?",
  "swAsk": "Ada pertanyaan? Kirim email ke saya:",
  "mpNo": "Terima kasih sudah mengirim karyamu. Kali ini karyamu belum ditambahkan ke Ainevia: kami hanya menampilkan karya yang dibuat dengan AI, dan setiap kanal diperiksa secara manual. Ada pertanyaan? Kirim email saja ke saya:",
- "mpNoH": "Kali ini karyamu belum ditambahkan"
+ "mpNoH": "Kali ini karyamu belum ditambahkan",
+ "sj:declined": "Kanal ini sudah pernah dikirim dan tidak ditambahkan ke Ainevia: kami hanya menampilkan karya yang dibuat dengan AI. Mengirimnya lagi tidak mengubah hal itu. Ada pertanyaan? Kirim email saja ke saya:"
 }

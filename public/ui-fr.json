@@ -942,5 +942,6 @@
  "swNotYet": "C'est votre chaîne et vous n'avez pas encore envoyé votre travail ?",
  "swAsk": "Des questions ? Écrivez-moi :",
  "mpNo": "Merci d'avoir envoyé ton travail. Cette fois, il n'a pas été ajouté à Ainevia : nous ne montrons que des œuvres faites avec l'IA, et chaque chaîne est vérifiée à la main. Des questions ? Écris-moi :",
- "mpNoH": "Ton travail n'a pas été ajouté cette fois"
+ "mpNoH": "Ton travail n'a pas été ajouté cette fois",
+ "sj:declined": "Cette chaîne a déjà été envoyée et n'a pas été ajoutée à Ainevia : nous ne montrons que des œuvres faites avec l'IA. La renvoyer n'y change rien. Des questions ? Écris-moi :"
 }

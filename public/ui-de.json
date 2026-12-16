@@ -934,5 +934,6 @@
  "swNotYet": "Ist das dein Kanal und hast du dein Werk noch nicht eingereicht?",
  "swAsk": "Fragen? Schreib mir einfach:",
  "mpNo": "Danke, dass du deine Arbeit eingesendet hast. Diesmal wurde sie nicht zu Ainevia hinzugefügt: Wir zeigen nur Arbeiten, die mit KI gemacht sind, und jeder Kanal wird von Hand geprüft. Fragen? Schreib mir einfach:",
- "mpNoH": "Deine Arbeit wurde diesmal nicht hinzugefügt"
+ "mpNoH": "Deine Arbeit wurde diesmal nicht hinzugefügt",
+ "sj:declined": "Dieser Kanal wurde schon einmal eingesendet und nicht zu Ainevia hinzugefügt: Wir zeigen nur Arbeiten, die mit KI gemacht sind. Erneutes Einsenden ändert daran nichts. Fragen? Schreib mir einfach:"
 }

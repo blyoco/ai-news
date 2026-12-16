@@ -956,5 +956,6 @@
  "swNotYet": "To twój kanał i jeszcze nie wysłałeś swojej pracy?",
  "swAsk": "Pytania? Napisz do mnie:",
  "mpNo": "Dziękuję za przesłanie swojej pracy. Tym razem nie została dodana do Ainevia: pokazujemy tylko prace stworzone z AI, a każdy kanał jest sprawdzany ręcznie. Pytania? Napisz do mnie:",
- "mpNoH": "Tym razem twoja praca nie została dodana"
+ "mpNoH": "Tym razem twoja praca nie została dodana",
+ "sj:declined": "Ten kanał został już wcześniej przesłany i nie został dodany do Ainevia: pokazujemy tylko prace stworzone z AI. Ponowne przesłanie tego nie zmieni. Pytania? Napisz do mnie:"
 }
