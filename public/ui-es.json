@@ -940,5 +940,6 @@
  "swWel": "¡Bienvenido, @{name}! Esta será tu página",
  "swSoon": "Muy pronto",
  "swNotYet": "¿Es tu canal y aún no enviaste tu trabajo?",
- "swAsk": "¿Preguntas? Escríbeme:"
+ "swAsk": "¿Preguntas? Escríbeme:",
+ "mpNo": "Gracias por enviar tu trabajo. Esta vez no se ha añadido a Ainevia: solo mostramos trabajos hechos con IA, y cada canal se revisa a mano. ¿Preguntas? Escríbeme:"
 }

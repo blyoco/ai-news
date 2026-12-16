@@ -932,5 +932,6 @@
  "swWel": "Hoş geldin, @{name}! Burası senin sayfan olacak",
  "swSoon": "Çok yakında",
  "swNotYet": "Bu senin kanalın ve çalışmanı henüz göndermedin mi?",
- "swAsk": "Sorun mu var? Bana e-posta at:"
+ "swAsk": "Sorun mu var? Bana e-posta at:",
+ "mpNo": "Çalışmanı gönderdiğin için teşekkürler. Bu sefer Ainevia'ya eklenmedi: yalnızca yapay zekâ ile yapılmış işleri gösteriyoruz ve her kanal elle kontrol ediliyor. Sorun mu var? Bana e-posta at:"
 }
