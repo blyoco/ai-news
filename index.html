@@ -1289,7 +1289,9 @@ async function myPageBar() {
   let mp = null, shut = ""; try { mp = JSON.parse(localStorage.getItem("myPage") || "null"); shut = localStorage.getItem("myPageX") || ""; } catch {}
   const name = mp && typeof mp.p === "string" && /^[\w][\w.-]{1,59}$/.test(mp.p) ? mp.p : ""; if (!name) return;
   let live = data.items.some((i) => i.m?.toLowerCase() === name.toLowerCase());
-  if (!live) { try { live = (await fetch(`/@${encodeURIComponent(name)}`, { method: "HEAD" })).ok; } catch {} }
+  if (!live) { try { const r = await fetch(`/@${encodeURIComponent(name)}`, { method: "HEAD" }); live = r.ok;
+    if (r.headers.get("x-ainevia-page") === "none") { localStorage.removeItem("myPage"); localStorage.removeItem("myPageX"); myPageLive = false; return; }   // turned down: no bar and no "your page" any more
+  } catch {} }
   myPageLive = live; if (f.scope === FAV) render();
   if (shut === "l" || (!live && (shut === "w" || Date.now() - (+mp.at || 0) > 60 * 864e5))) return;
   const here = live && f.maker === name.toLowerCase(), url = "ainevia.com/@" + name;

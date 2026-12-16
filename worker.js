@@ -1330,6 +1330,9 @@ export default {
       const name = p.match(/^\/(?:@|%40)(\w[\w.-]{2,59})\/?$/)?.[1].toLowerCase() || "-";
       const res = await env.ASSETS.fetch(new Request(new URL("/maker/" + name + "/", url), request));
       if (res.status !== 404 || name === "-") return res;
+      // sent in and turned down (or kept out for good): the normal "page not found", not the welcome page (16 December 2026, Rodney's wish)
+      let gone = false; try { gone = ["no", "ban"].includes(await trStore(env).subState(name)); } catch {}
+      if (gone) { const h = new Headers(res.headers); h.set("x-ainevia-page", "none"); return new Response(res.body, { status: 404, headers: h }); }
       // no page (yet): the friendly "not live yet" page for makers who just sent in their work, still a 404 for search engines
       const soon = await env.ASSETS.fetch(new Request(new URL("/maker-soon/", url), request));
       return soon.ok ? new Response(soon.body, { status: 404, headers: soon.headers }) : res;
