@@ -1064,7 +1064,7 @@ async function connect(raw) {
   if (sync && !confirm(L("switchCode", { a: fmtCode(sync.code), b: fmtCode(code) }))) return;
   syncMsg = L("connecting"); render();
   try {
-    if (!(await api("GET", "/" + code))) { syncMsg = L("codeNotFound"); return render(); }
+    if (!(await api("GET", "/" + code))) { syncMsg = L("codeNotFound"); if (!sync) unkeep(); return render(); }
     sync = { code, at: Date.now() }; saveSync(); syncMsg = ""; rekeep();
     await syncNow();
     toast(esc(L("connected", { n: favs.length })));
