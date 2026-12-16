@@ -396,7 +396,7 @@
   .browse a { display:inline-block; padding:4px 0; color:var(--mute); text-decoration:none; }   /* tall enough to tap (24px+) */ .browse a:hover { color:var(--link); text-decoration:underline; }
   /* a page per topic: its heading and intro, and the headlines as plain links until the cards are drawn */
   .share { margin:14px 0 6px; padding:16px; border-radius:14px; border:1px solid #4a2a14; background:linear-gradient(135deg, #e96b2229, var(--card) 60%); max-width:560px; }
-  .shme { margin:0 0 10px !important; } #mkMe { font:inherit; font-size:13.5px; font-weight:600; padding:6px 12px; border-radius:999px; border:1px solid #e96b22; background:transparent; color:#c4520f; cursor:pointer; } [data-theme="dark"] #mkMe { color:#ff9a4d; }
+  .shme { margin:0 0 10px !important; }
   .share h2 { font-size:19px; margin:0 0 4px; } .share p { color:var(--mute); font-size:14.5px; margin:0 0 8px; }
   .shtabs { display:flex; gap:6px; margin:6px 0 10px; } .shtabs button { font:inherit; font-size:13px; padding:5px 12px; border-radius:999px; border:1px solid var(--line); background:none; color:var(--mute); }
   .shtabs button.on { background:var(--text); color:var(--bg); border-color:var(--text); }
@@ -1954,8 +1954,7 @@ function visitPing(m, play) {
 }
 // the maker's own numbers, only on their own page (the browser that sent in, or that said "this is my page")
 async function paintVisits() {
-  const mine = myPageGet(), own = !!mine && mine.p.toLowerCase() === f.maker, me = document.querySelector("#mkMe");
-  if (me) me.hidden = own;
+  const mine = myPageGet(), own = !!mine && mine.p.toLowerCase() === f.maker;
   let box = $("#mkVis"); if (!own) { if (box) box.hidden = true; return; }
   if (!box) { box = document.createElement("section"); box.id = "mkVis"; box.className = "mkvis"; $("#mkHero").after(box); }
   box.hidden = false; const key = f.maker + "|" + lang; if (visKey === key) return; visKey = key;
@@ -1966,9 +1965,6 @@ async function paintVisits() {
   box.innerHTML = `<h2>📊 ${esc(L("vsH"))}</h2><div class="vsn"><div><b>▶ ${play}</b><span>${esc(L("vsPlay"))}</span></div><div><b>↗ ${link}</b><span>${esc(L("vsLink"))}</span>${parts ? `<small>${parts}</small>` : `<small>${esc(L("vsTip"))}</small>`}</div></div>
     <p class="vsl">${esc(L("vsLast", { a: v.lastPlay || 0, b: v.last || 0 }))}</p><p class="vsl">${esc(L("vsNote"))} <a href="/privacy/#count">${esc(L("vsHow"))}</a></p>`;
 }
-document.addEventListener("click", (e) => { if (!e.target.closest("#mkMe") || !f.maker || f.maker === "*") return;
-  const it = data.items.find((i) => i.m?.toLowerCase() === f.maker); try { localStorage.setItem("myPage", JSON.stringify({ p: it?.m || f.maker, at: Date.now() })); localStorage.setItem("myPageX", "l"); localStorage.removeItem("myPageOff"); } catch {}
-  syncSoon(); visKey = ""; paintVisits().then(() => $("#mkVis")?.scrollIntoView({ behavior: "smooth", block: "center" })); });
 function paintMkHero(show) {
   const el = $("#mkHero"); if (!el) return; el.hidden = !show; document.body.classList.toggle("mkpg", show); if (!show) { const vb = $("#mkVis"); if (vb) vb.hidden = true; return; }
   if (START_MK && !visitDone) { visitDone = true; visitPing(f.maker); }

@@ -32,13 +32,8 @@
       try { await navigator.clipboard.writeText(url); cp.textContent = t("shCopied", "Copied ✓"); } catch { say(url); }
       setTimeout(() => { cp.textContent = t("sjCopyL", "Copy link"); }, 2500);
     });
-    // My page: the browser that sent it in follows it there; on another device (or after Safari forgot it) one tap brings it back (16 December 2026, Rodney's wish)
-    const my = $("#swMy"), claim = $("#swClaim");
-    if (my && claim) {
-      const show = () => { my.hidden = !mine; claim.hidden = !!mine; };
-      claim.addEventListener("click", () => { try { mine = { p: name, at: Date.now() }; localStorage.setItem("myPage", JSON.stringify(mine)); localStorage.removeItem("myPageX"); localStorage.removeItem("myPageOff"); } catch {} show(); paint(); });
-      show();
-    }
+    // My page: only the browser that sent it in follows it there; nobody else can say "this is my page" (17 December 2026, Rodney's wish: the numbers are only for the maker)
+    const my = $("#swMy"); if (my) my.hidden = !mine;
     const u = navigator.userAgent, apple = /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) || (/AppleWebKit/.test(u) && /Safari\//.test(u) && !/Chrome|Chromium|CriOS|FxiOS|Edg|OPR|Android/.test(u));
     const alone = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
     if ($("#swSafe") && apple && !alone) $("#swSafe").hidden = false;

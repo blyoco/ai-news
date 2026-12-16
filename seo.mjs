@@ -112,7 +112,7 @@ function shareCard(p) {
   const url = "https://ainevia.com/" + p.path, short = "ainevia.com/" + p.path;
   // the lines to copy are in the visitor's language too (index.html: paintUI fills them, the Copy button copies what is shown)
   const line = (t, k, v) => `<div class="shc"${k ? tAttr(k, v) : ""}>${esc(t)}</div><button class="shb" data-copy="${esc(t)}" data-i="shCopy">Copy</button>`;
-  return `<section class="share"><h2 data-i="shH">🎉 You're on Ainevia!</h2><p data-i="shP">Let your viewers know. Pick where you want to share it:</p><p class="shme"><button type="button" id="mkMe" data-i="vsMine">📊 Is this your page? See your numbers</button></p>
+  return `<section class="share"><h2 data-i="shH">🎉 You're on Ainevia!</h2><p data-i="shP">Let your viewers know. Pick where you want to share it:</p>
 <div class="shtabs" role="tablist"><button class="on" data-sh="yt" aria-selected="true">YouTube</button><button data-sh="ig" aria-selected="false">Instagram</button><button data-sh="web" aria-selected="false" data-i="shWebsite">Website</button></div>
 <div data-shp="yt"><p data-i="shYt">Put this line in the description of your videos:</p>${line(`🎬 More of my AI work on Ainevia: ${url}`, "shLineYt", { url })}</div>
 <div data-shp="ig" hidden><p data-i="shIg">Put this line in your bio:</p>${line(`✨ My AI work on Ainevia: ${short}`, "shLineIg", { url: short })}</div>
@@ -461,7 +461,7 @@ const SOON = `<div class="sw">
 <div class="swaddr"><span class="swl" data-i="swAddr">Your address on Ainevia</span><b id="swU">ainevia.com</b>
 <div class="swb"><button type="button" id="swBm" class="pri" data-i="swBm">☆ Bookmark this page</button><button type="button" id="swCp" data-i="sjCopyL">Copy link</button><button type="button" id="swSh" hidden data-i="shareLink">Share link</button></div>
 <p class="swtip" id="swTip" hidden></p>
-<p class="swmy"><a href="/#my-page" id="swMy" hidden data-i="myFollow">★ Follow it in My page →</a><button type="button" id="swClaim" hidden data-i="myClaim">★ This is my page: add it to My page</button></p>
+<p class="swmy"><a href="/#my-page" id="swMy" hidden data-i="myFollow">★ Follow it in My page →</a></p>
 <p class="swsafe" id="swSafe" hidden data-i="mySafeW">Good to know: Ainevia has no accounts and no logins. We don't keep track of who you are, so only this browser remembers that this is your page. Safari and iPhone forget that after 7 days without a visit. So bookmark this page, or add Ainevia to your Home Screen or Dock. This address always works.</p></div>
 ${welcomeVid()}<section class="swlk"><h2 data-i="swLkH">Link to your page: it helps you grow</h2><ul class="ticks"><li data-i="swLk1">Every visitor who clicks your link sees all your work in one place, and can watch it, rate it and find your newest videos.</li><li data-i="swLk2">Links from your channel help search engines find your page, so new people can find you through Ainevia too.</li><li data-i="swLk3">When your page is live, it has a free "Featured on Ainevia" badge for your website. The more makers link, the more people come to see all of you.</li></ul></section>
 </div></div>
