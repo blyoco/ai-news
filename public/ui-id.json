@@ -924,5 +924,19 @@
  "swAsk": "Ada pertanyaan? Kirim email ke saya:",
  "mpNo": "Terima kasih sudah mengirim karyamu. Kali ini karyamu belum ditambahkan ke Ainevia: kami hanya menampilkan karya yang dibuat dengan AI, dan setiap kanal diperiksa secara manual. Ada pertanyaan? Kirim email saja ke saya:",
  "mpNoH": "Kali ini karyamu belum ditambahkan",
- "sj:declined": "Kanal ini sudah pernah dikirim dan tidak ditambahkan ke Ainevia: kami hanya menampilkan karya yang dibuat dengan AI. Mengirimnya lagi tidak mengubah hal itu. Ada pertanyaan? Kirim email saja ke saya:"
+ "sj:declined": "Kanal ini sudah pernah dikirim dan tidak ditambahkan ke Ainevia: kami hanya menampilkan karya yang dibuat dengan AI. Mengirimnya lagi tidak mengubah hal itu. Ada pertanyaan? Kirim email saja ke saya:",
+ "sMyPage": "Halaman saya",
+ "myInvite": "Membuat karya dengan AI? Tampilkan karyamu di Ainevia dan dapatkan halamanmu sendiri.",
+ "myWaitH": "Halamanmu sedang diperiksa",
+ "myWaitP": "Dikirim pada {date}. Kami memeriksa setiap kanal secara manual, biasanya dalam satu atau dua hari. Begitu disetujui, karyamu muncul di alamatmu, dan kamu melihatnya di sini.",
+ "myLiveH": "Halamanmu sudah tayang! 🎉",
+ "myLiveP": "Taruh alamatmu di deskripsi YouTube atau bio-mu, agar orang menemukan semua karyamu di satu tempat.",
+ "myView": "Lihat halamanmu",
+ "myCopy": "Salin tautan",
+ "myNoH": "Karyamu kali ini tidak ditambahkan",
+ "mySafe": "<b>Perlu diketahui:</b> Ainevia tidak punya akun dan tidak ada login. Kami tidak mencatat siapa kamu, jadi halamanmu hanya diingat di browser ini. Safari dan iPhone melupakannya setelah 7 hari tanpa kunjungan. Jadi tambahkan Ainevia ke Layar Utama (Bagikan, lalu Tambah ke Layar Utama) atau di Mac ke Dock (File, lalu Tambahkan ke Dock), simpan alamatmu, atau simpan kode sinkronisasi di bawah. Dengan begitu kamu selalu bisa kembali.",
+ "myFollow": "★ Ikuti di Halaman saya →",
+ "myClaim": "★ Ini halamanku: tambahkan ke Halaman saya",
+ "mySafeW": "Perlu diketahui: Ainevia tidak punya akun dan tidak ada login. Kami tidak mencatat siapa kamu, jadi hanya browser ini yang ingat bahwa ini halamanmu. Safari dan iPhone melupakannya setelah 7 hari tanpa kunjungan. Jadi simpan halaman ini sebagai bookmark, atau tambahkan Ainevia ke Layar Utama atau Dock. Alamat ini selalu berfungsi.",
+ "swExP": "Tempatmu sendiri: ikuti halamanmu, simpan favorit dan kode sinkronisasimu."
 }

@@ -935,5 +935,19 @@
  "swAsk": "Fragen? Schreib mir einfach:",
  "mpNo": "Danke, dass du deine Arbeit eingesendet hast. Diesmal wurde sie nicht zu Ainevia hinzugefügt: Wir zeigen nur Arbeiten, die mit KI gemacht sind, und jeder Kanal wird von Hand geprüft. Fragen? Schreib mir einfach:",
  "mpNoH": "Deine Arbeit wurde diesmal nicht hinzugefügt",
- "sj:declined": "Dieser Kanal wurde schon einmal eingesendet und nicht zu Ainevia hinzugefügt: Wir zeigen nur Arbeiten, die mit KI gemacht sind. Erneutes Einsenden ändert daran nichts. Fragen? Schreib mir einfach:"
+ "sj:declined": "Dieser Kanal wurde schon einmal eingesendet und nicht zu Ainevia hinzugefügt: Wir zeigen nur Arbeiten, die mit KI gemacht sind. Erneutes Einsenden ändert daran nichts. Fragen? Schreib mir einfach:",
+ "sMyPage": "Meine Seite",
+ "myInvite": "Machst du Dinge mit KI? Zeig deine Arbeit auf Ainevia und bekomm deine eigene Seite.",
+ "myWaitH": "Deine Seite wird geprüft",
+ "myWaitP": "Eingereicht am {date}. Wir prüfen jeden Kanal von Hand, meist innerhalb von ein, zwei Tagen. Sobald er freigegeben ist, steht deine Arbeit unter deiner Adresse, und du siehst es hier.",
+ "myLiveH": "Deine Seite ist online! 🎉",
+ "myLiveP": "Setz deine Adresse in deine YouTube-Beschreibung oder deine Bio, damit man all deine Arbeiten an einem Ort findet.",
+ "myView": "Deine Seite ansehen",
+ "myCopy": "Link kopieren",
+ "myNoH": "Deine Arbeit wurde diesmal nicht aufgenommen",
+ "mySafe": "<b>Gut zu wissen:</b> Ainevia hat keine Konten und keine Logins. Wir speichern nicht, wer du bist, deshalb merkt sich nur dieser Browser deine Seite. Safari und iPhone vergessen das nach 7 Tagen ohne Besuch. Leg Ainevia deshalb auf deinen Home-Bildschirm (Teilen, dann Zum Home-Bildschirm) oder am Mac ins Dock (Ablage, dann Zum Dock hinzufügen), heb deine Adresse auf oder speichere unten einen Sync-Code. Dann kommst du immer zurück.",
+ "myFollow": "★ Verfolge es unter Meine Seite →",
+ "myClaim": "★ Das ist meine Seite: zu Meine Seite hinzufügen",
+ "mySafeW": "Gut zu wissen: Ainevia hat keine Konten und keine Logins. Wir speichern nicht, wer du bist, deshalb merkt sich nur dieser Browser, dass dies deine Seite ist. Safari und iPhone vergessen das nach 7 Tagen ohne Besuch. Setz dir deshalb ein Lesezeichen oder leg Ainevia auf deinen Home-Bildschirm oder ins Dock. Diese Adresse funktioniert immer.",
+ "swExP": "Dein eigener Ort: verfolge deine Seite, behalte deine Favoriten und deinen Sync-Code."
 }

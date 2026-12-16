@@ -459,7 +459,9 @@ const SOON = `<div class="sw">
 </div><div class="swside">
 <div class="swaddr"><span class="swl" data-i="swAddr">Your address on Ainevia</span><b id="swU">ainevia.com</b>
 <div class="swb"><button type="button" id="swBm" class="pri" data-i="swBm">☆ Bookmark this page</button><button type="button" id="swCp" data-i="sjCopyL">Copy link</button><button type="button" id="swSh" hidden data-i="shareLink">Share link</button></div>
-<p class="swtip" id="swTip" hidden></p></div>
+<p class="swtip" id="swTip" hidden></p>
+<p class="swmy"><a href="/#my-page" id="swMy" hidden data-i="myFollow">★ Follow it in My page →</a><button type="button" id="swClaim" hidden data-i="myClaim">★ This is my page: add it to My page</button></p>
+<p class="swsafe" id="swSafe" hidden data-i="mySafeW">Good to know: Ainevia has no accounts and no logins. We don't keep track of who you are, so only this browser remembers that this is your page. Safari and iPhone forget that after 7 days without a visit. So bookmark this page, or add Ainevia to your Home Screen or Dock. This address always works.</p></div>
 ${welcomeVid()}<section class="swlk"><h2 data-i="swLkH">Link to your page: it helps you grow</h2><ul class="ticks"><li data-i="swLk1">Every visitor who clicks your link sees all your work in one place, and can watch it, rate it and find your newest videos.</li><li data-i="swLk2">Links from your channel help search engines find your page, so new people can find you through Ainevia too.</li><li data-i="swLk3">When your page is live, it has a free "Featured on Ainevia" badge for your website. The more makers link, the more people come to see all of you.</li></ul></section>
 </div></div>
 <div class="swgrid">
@@ -471,7 +473,7 @@ ${welcomeVid()}<section class="swlk"><h2 data-i="swLkH">Link to your page: it he
 <div class="swex"><a href="/"><b data-i="community">Community</b><span data-i="swExC">Work by AI makers from all over the world. Watch it and give ✦ Great work to what you like.</span></a>
 <a href="/beginners/"><b data-i="navMake">Make</b><span data-i="swExM">Learn to make video, music and images with AI, step by step, with free tutorials.</span></a>
 <a href="/whats-new/"><b data-i="inNew">What's new</b><span data-i="swExW">New AI tools, models and updates for creators, every day.</span></a>
-<a href="/#my-feed"><b data-i="sMine">My feed</b><span data-i="swExF">Choose what you make and which tools you use, and see only that. Save favorites with ♡.</span></a></div>
+<a href="/#my-page"><b data-i="sMyPage">My page</b><span data-i="swExP">Your own place: follow your page, keep your favorites and your sync code.</span></a></div>
 <p id="swNew" hidden class="swmore"><span id="swNewT">Is this your channel and did you not send in your work yet?</span> <a href="/submit/" data-i="swSend">Send in your work</a></p>
 ${X("p", "soMore", `Meanwhile, see what other makers made in the <a href="/">Community</a>, or <a href="/beginners/">learn something new</a>.`, ' class="swmore"')}
 </div>`;
@@ -542,7 +544,9 @@ ${theme}
   .swlet { margin:20px 0 6px; padding:22px 24px; border-radius:20px; background:var(--card); border:1px solid var(--line); border-left:5px solid #e96b22; font-size:17px; line-height:1.6; } .swlet p { margin:0 0 10px; } #swHey { font-weight:700; color:var(--text); } .swsig { display:flex; align-items:center; gap:14px; margin:16px 0 0; } .swsig img { width:64px; height:64px; border-radius:50%; object-fit:cover; flex:none; border:2px solid #e96b22; } .swsig b { display:block; color:var(--text); } .swsig span { font-size:15px; } .swsig a { color:var(--link); overflow-wrap:anywhere; }
   .swaddr { margin:22px 0 8px; padding:20px; border-radius:20px; background:var(--card); border:1px solid var(--line); } .swl { display:block; font-size:13.5px; font-weight:600; color:var(--mute); } #swU { display:block; font-size:clamp(20px, 3vw, 28px); color:var(--text); margin:2px 0 14px; overflow-wrap:anywhere; }
   .swb { display:flex; flex-wrap:wrap; gap:8px; } .swb button, .swgo { font:inherit; font-weight:600; font-size:15px; padding:11px 18px; border-radius:999px; border:1px solid var(--line); background:var(--raise); color:var(--text); cursor:pointer; text-decoration:none; display:inline-block; }
-  .swb button.pri, .swgo { background:#e96b22; border-color:#e96b22; color:#fff; } .swb button.pri:hover, .swgo:hover { background:#d75c16; } .swtip { margin:12px 0 0; font-size:14.5px; color:var(--text); }
+  .swb button.pri, .swgo { background:#e96b22; border-color:#e96b22; color:#fff; } .swb button.pri:hover, .swgo:hover { background:#d75c16; } .swmy { margin:14px 0 0; } .swmy a { color:#c4520f; font-weight:700; text-decoration:none; } .swmy a:hover { text-decoration:underline; } .swmy button { font:inherit; font-size:15px; font-weight:600; padding:9px 16px; border-radius:999px; border:1px solid #e96b22; background:transparent; color:#c4520f; cursor:pointer; }
+  [data-theme="dark"] .swmy a, [data-theme="dark"] .swmy button { color:#ff9a4d; } .swsafe { margin:14px 0 0; padding-top:12px; border-top:1px solid var(--line); font-size:14px; line-height:1.55; color:var(--mute); }
+ .swtip { margin:12px 0 0; font-size:14.5px; color:var(--text); }
   .swlk { margin:14px 0 18px; padding:20px; border-radius:18px; background:#fff4ec; border:1px solid #ffd8bf; } :root[data-theme="dark"] .swlk { background:rgba(233,107,34,.1); border-color:rgba(233,107,34,.3); } .swlk h2 { margin:0 0 10px; font-size:19px; }
   .swexh { margin:26px 0 10px !important; } .swex { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin:0 0 20px; } .swex a { display:grid; align-content:start; gap:4px; padding:16px; border-radius:16px; background:var(--card); border:1px solid var(--line); text-decoration:none; color:var(--body); font-size:14.5px; line-height:1.45; }
   .swex a b { font-size:17px; color:var(--text); } .swex a b::after { content:" →"; color:#e96b22; } .swex a:hover { border-color:#e96b22; } @media (max-width:800px) { .swex { grid-template-columns:repeat(2, minmax(0, 1fr)); } } @media (max-width:430px) { .swex { grid-template-columns:1fr; } }

@@ -943,5 +943,19 @@
  "swAsk": "Des questions ? Écrivez-moi :",
  "mpNo": "Merci d'avoir envoyé ton travail. Cette fois, il n'a pas été ajouté à Ainevia : nous ne montrons que des œuvres faites avec l'IA, et chaque chaîne est vérifiée à la main. Des questions ? Écris-moi :",
  "mpNoH": "Ton travail n'a pas été ajouté cette fois",
- "sj:declined": "Cette chaîne a déjà été envoyée et n'a pas été ajoutée à Ainevia : nous ne montrons que des œuvres faites avec l'IA. La renvoyer n'y change rien. Des questions ? Écris-moi :"
+ "sj:declined": "Cette chaîne a déjà été envoyée et n'a pas été ajoutée à Ainevia : nous ne montrons que des œuvres faites avec l'IA. La renvoyer n'y change rien. Des questions ? Écris-moi :",
+ "sMyPage": "Ma page",
+ "myInvite": "Tu crées avec l'IA ? Montre ton travail sur Ainevia et obtiens ta propre page.",
+ "myWaitH": "Ta page est en cours de vérification",
+ "myWaitP": "Envoyé le {date}. Nous vérifions chaque chaîne à la main, en général en un ou deux jours. Dès qu'elle est approuvée, ton travail apparaît à ton adresse, et tu le vois ici.",
+ "myLiveH": "Ta page est en ligne ! 🎉",
+ "myLiveP": "Mets ton adresse dans ta description YouTube ou ta bio, pour que l'on trouve tout ton travail au même endroit.",
+ "myView": "Voir ta page",
+ "myCopy": "Copier le lien",
+ "myNoH": "Ton travail n'a pas été ajouté cette fois",
+ "mySafe": "<b>Bon à savoir :</b> Ainevia n'a ni comptes ni connexions. Nous ne gardons pas qui tu es, donc ta page n'est mémorisée que dans ce navigateur. Safari et l'iPhone l'oublient après 7 jours sans visite. Ajoute donc Ainevia à ton écran d'accueil (Partager, puis Sur l'écran d'accueil) ou sur Mac au Dock (Fichier, puis Ajouter au Dock), garde ton adresse ou enregistre ci-dessous un code de synchronisation. Tu pourras toujours revenir.",
+ "myFollow": "★ Suis-la dans Ma page →",
+ "myClaim": "★ C'est ma page : l'ajouter à Ma page",
+ "mySafeW": "Bon à savoir : Ainevia n'a ni comptes ni connexions. Nous ne gardons pas qui tu es, donc seul ce navigateur se souvient que c'est ta page. Safari et l'iPhone l'oublient après 7 jours sans visite. Ajoute donc cette page à tes favoris, ou ajoute Ainevia à ton écran d'accueil ou au Dock. Cette adresse fonctionne toujours.",
+ "swExP": "Ton propre espace : suis ta page, garde tes favoris et ton code de synchronisation."
 }

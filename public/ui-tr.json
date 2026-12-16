@@ -935,5 +935,19 @@
  "swAsk": "Sorun mu var? Bana e-posta at:",
  "mpNo": "Çalışmanı gönderdiğin için teşekkürler. Bu sefer Ainevia'ya eklenmedi: yalnızca yapay zekâ ile yapılmış işleri gösteriyoruz ve her kanal elle kontrol ediliyor. Sorun mu var? Bana e-posta at:",
  "mpNoH": "Çalışman bu sefer eklenmedi",
- "sj:declined": "Bu kanal daha önce gönderildi ve Ainevia'ya eklenmedi: yalnızca yapay zekâ ile yapılmış işleri gösteriyoruz. Tekrar göndermek bunu değiştirmez. Sorun mu var? Bana e-posta at:"
+ "sj:declined": "Bu kanal daha önce gönderildi ve Ainevia'ya eklenmedi: yalnızca yapay zekâ ile yapılmış işleri gösteriyoruz. Tekrar göndermek bunu değiştirmez. Sorun mu var? Bana e-posta at:",
+ "sMyPage": "Sayfam",
+ "myInvite": "Yapay zekâ ile bir şeyler mi üretiyorsun? İşini Ainevia'da göster ve kendi sayfanı al.",
+ "myWaitH": "Sayfan inceleniyor",
+ "myWaitP": "{date} tarihinde gönderildi. Her kanalı elle inceliyoruz, genellikle bir iki gün içinde. Onaylanır onaylanmaz işin adresinde görünür ve bunu burada görürsün.",
+ "myLiveH": "Sayfan yayında! 🎉",
+ "myLiveP": "Adresini YouTube açıklamana veya biyografine ekle, böylece insanlar tüm işini tek bir yerde bulur.",
+ "myView": "Sayfanı gör",
+ "myCopy": "Bağlantıyı kopyala",
+ "myNoH": "İşin bu sefer eklenmedi",
+ "mySafe": "<b>Bilmekte fayda var:</b> Ainevia'da hesap ve giriş yok. Kim olduğunu kaydetmiyoruz, bu yüzden sayfan yalnızca bu tarayıcıda hatırlanır. Safari ve iPhone, 7 gün ziyaret edilmezse bunu unutur. Bu yüzden Ainevia'yı ana ekranına (Paylaş, sonra Ana Ekrana Ekle) veya Mac'te Dock'a (Dosya, sonra Dock'a Ekle) ekle, adresini sakla ya da aşağıda bir eşitleme kodu kaydet. Böylece her zaman geri dönebilirsin.",
+ "myFollow": "★ Sayfam'da takip et →",
+ "myClaim": "★ Bu benim sayfam: Sayfam'a ekle",
+ "mySafeW": "Bilmekte fayda var: Ainevia'da hesap ve giriş yok. Kim olduğunu kaydetmiyoruz, bu yüzden bunun senin sayfan olduğunu yalnızca bu tarayıcı hatırlar. Safari ve iPhone, 7 gün ziyaret edilmezse bunu unutur. Bu yüzden bu sayfayı yer imlerine ekle ya da Ainevia'yı ana ekranına veya Dock'a ekle. Bu adres her zaman çalışır.",
+ "swExP": "Kendi alanın: sayfanı takip et, favorilerini ve eşitleme kodunu sakla."
 }

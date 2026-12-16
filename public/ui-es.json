@@ -943,5 +943,19 @@
  "swAsk": "¿Preguntas? Escríbeme:",
  "mpNo": "Gracias por enviar tu trabajo. Esta vez no se ha añadido a Ainevia: solo mostramos trabajos hechos con IA, y cada canal se revisa a mano. ¿Preguntas? Escríbeme:",
  "mpNoH": "Esta vez tu trabajo no se ha añadido",
- "sj:declined": "Este canal ya se envió antes y no se añadió a Ainevia: solo mostramos trabajos hechos con IA. Enviarlo de nuevo no cambia eso. ¿Preguntas? Escríbeme:"
+ "sj:declined": "Este canal ya se envió antes y no se añadió a Ainevia: solo mostramos trabajos hechos con IA. Enviarlo de nuevo no cambia eso. ¿Preguntas? Escríbeme:",
+ "sMyPage": "Mi página",
+ "myInvite": "¿Haces cosas con IA? Muestra tu trabajo en Ainevia y consigue tu propia página.",
+ "myWaitH": "Estamos revisando tu página",
+ "myWaitP": "Enviado el {date}. Revisamos cada canal a mano, normalmente en uno o dos días. En cuanto se apruebe, tu trabajo aparecerá en tu dirección y lo verás aquí.",
+ "myLiveH": "¡Tu página ya está publicada! 🎉",
+ "myLiveP": "Pon tu dirección en la descripción de YouTube o en tu bio, para que la gente encuentre todo tu trabajo en un solo lugar.",
+ "myView": "Ver tu página",
+ "myCopy": "Copiar enlace",
+ "myNoH": "Esta vez tu trabajo no se ha añadido",
+ "mySafe": "<b>Conviene saber:</b> Ainevia no tiene cuentas ni inicios de sesión. No guardamos quién eres, así que tu página solo se recuerda en este navegador. Safari y el iPhone la olvidan tras 7 días sin visitas. Por eso, añade Ainevia a tu pantalla de inicio (Compartir y luego Añadir a pantalla de inicio) o en un Mac al Dock (Archivo y luego Añadir al Dock), guarda tu dirección o guarda abajo un código de sincronización. Así siempre podrás volver.",
+ "myFollow": "★ Síguelo en Mi página →",
+ "myClaim": "★ Esta es mi página: añadirla a Mi página",
+ "mySafeW": "Conviene saber: Ainevia no tiene cuentas ni inicios de sesión. No guardamos quién eres, así que solo este navegador recuerda que esta es tu página. Safari y el iPhone lo olvidan tras 7 días sin visitas. Por eso, guarda esta página en marcadores o añade Ainevia a tu pantalla de inicio o al Dock. Esta dirección siempre funciona.",
+ "swExP": "Tu propio lugar: sigue tu página y guarda tus favoritos y tu código de sincronización."
 }

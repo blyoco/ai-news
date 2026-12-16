@@ -935,5 +935,19 @@
  "swAsk": "Vragen? Mail me gerust:",
  "mpNo": "Bedankt voor het insturen van je werk. Deze keer is het niet toegevoegd aan Ainevia: we tonen alleen werk dat met AI is gemaakt, en elk kanaal wordt met de hand bekeken. Vragen? Mail me gerust:",
  "mpNoH": "Je werk is deze keer niet toegevoegd",
- "sj:declined": "Dit kanaal is al eerder ingestuurd en niet toegevoegd aan Ainevia: we tonen alleen werk dat met AI is gemaakt. Opnieuw insturen verandert dat niet. Vragen? Mail me gerust:"
+ "sj:declined": "Dit kanaal is al eerder ingestuurd en niet toegevoegd aan Ainevia: we tonen alleen werk dat met AI is gemaakt. Opnieuw insturen verandert dat niet. Vragen? Mail me gerust:",
+ "sMyPage": "Mijn pagina",
+ "myInvite": "Maak je dingen met AI? Laat je werk zien op Ainevia en krijg je eigen pagina.",
+ "myWaitH": "Je pagina wordt bekeken",
+ "myWaitP": "Ingestuurd op {date}. We bekijken elk kanaal met de hand, meestal binnen een dag of twee. Zodra het is goedgekeurd, staat je werk op je adres en zie je het hier.",
+ "myLiveH": "Je pagina staat live! 🎉",
+ "myLiveP": "Zet je adres in je YouTube-beschrijving of je bio, zodat mensen al je werk op één plek vinden.",
+ "myView": "Bekijk je pagina",
+ "myCopy": "Link kopiëren",
+ "myNoH": "Je werk is deze keer niet toegevoegd",
+ "mySafe": "<b>Goed om te weten:</b> Ainevia heeft geen accounts en geen logins. We houden niet bij wie je bent, dus je pagina wordt alleen in deze browser onthouden. Safari en iPhone vergeten dat na 7 dagen zonder bezoek. Zet Ainevia daarom op je beginscherm (Deel, dan Zet op beginscherm) of op een Mac in je Dock (Archief, dan Voeg toe aan Dock), bewaar je adres, of bewaar hieronder een synccode. Dan kun je altijd terug.",
+ "myFollow": "★ Volg het in Mijn pagina →",
+ "myClaim": "★ Dit is mijn pagina: zet hem in Mijn pagina",
+ "mySafeW": "Goed om te weten: Ainevia heeft geen accounts en geen logins. We houden niet bij wie je bent, dus alleen deze browser onthoudt dat dit jouw pagina is. Safari en iPhone vergeten dat na 7 dagen zonder bezoek. Zet deze pagina daarom in je bladwijzers, of zet Ainevia op je beginscherm of in je Dock. Dit adres werkt altijd.",
+ "swExP": "Je eigen plek: volg je pagina, bewaar je favorieten en je synccode."
 }

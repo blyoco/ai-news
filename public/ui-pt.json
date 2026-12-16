@@ -943,5 +943,19 @@
  "swAsk": "Dúvidas? É só me mandar um e-mail:",
  "mpNo": "Obrigado por enviar o seu trabalho. Desta vez ele não foi adicionado ao Ainevia: mostramos apenas trabalhos feitos com IA, e cada canal é verificado à mão. Dúvidas? É só me mandar um e-mail:",
  "mpNoH": "Desta vez o seu trabalho não foi adicionado",
- "sj:declined": "Este canal já foi enviado antes e não foi adicionado ao Ainevia: mostramos apenas trabalhos feitos com IA. Enviar de novo não muda isso. Dúvidas? É só me mandar um e-mail:"
+ "sj:declined": "Este canal já foi enviado antes e não foi adicionado ao Ainevia: mostramos apenas trabalhos feitos com IA. Enviar de novo não muda isso. Dúvidas? É só me mandar um e-mail:",
+ "sMyPage": "Minha página",
+ "myInvite": "Você cria com IA? Mostre seu trabalho no Ainevia e ganhe sua própria página.",
+ "myWaitH": "Sua página está sendo analisada",
+ "myWaitP": "Enviado em {date}. Analisamos cada canal à mão, geralmente em um ou dois dias. Assim que for aprovado, seu trabalho aparece no seu endereço e você vê aqui.",
+ "myLiveH": "Sua página está no ar! 🎉",
+ "myLiveP": "Coloque seu endereço na descrição do YouTube ou na sua bio, para que as pessoas encontrem todo o seu trabalho em um só lugar.",
+ "myView": "Ver sua página",
+ "myCopy": "Copiar link",
+ "myNoH": "Desta vez seu trabalho não foi adicionado",
+ "mySafe": "<b>Bom saber:</b> o Ainevia não tem contas nem logins. Não guardamos quem você é, então sua página só fica lembrada neste navegador. O Safari e o iPhone esquecem isso após 7 dias sem visita. Por isso, adicione o Ainevia à Tela de Início (Compartilhar e depois Adicionar à Tela de Início) ou, no Mac, ao Dock (Arquivo e depois Adicionar ao Dock), guarde seu endereço ou salve abaixo um código de sincronização. Assim você sempre pode voltar.",
+ "myFollow": "★ Acompanhe em Minha página →",
+ "myClaim": "★ Esta é minha página: adicionar a Minha página",
+ "mySafeW": "Bom saber: o Ainevia não tem contas nem logins. Não guardamos quem você é, então só este navegador lembra que esta é a sua página. O Safari e o iPhone esquecem isso após 7 dias sem visita. Por isso, salve esta página nos favoritos ou adicione o Ainevia à Tela de Início ou ao Dock. Este endereço sempre funciona.",
+ "swExP": "Seu próprio lugar: acompanhe sua página e guarde seus favoritos e seu código de sincronização."
 }

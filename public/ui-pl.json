@@ -957,5 +957,19 @@
  "swAsk": "Pytania? Napisz do mnie:",
  "mpNo": "Dziękuję za przesłanie swojej pracy. Tym razem nie została dodana do Ainevia: pokazujemy tylko prace stworzone z AI, a każdy kanał jest sprawdzany ręcznie. Pytania? Napisz do mnie:",
  "mpNoH": "Tym razem twoja praca nie została dodana",
- "sj:declined": "Ten kanał został już wcześniej przesłany i nie został dodany do Ainevia: pokazujemy tylko prace stworzone z AI. Ponowne przesłanie tego nie zmieni. Pytania? Napisz do mnie:"
+ "sj:declined": "Ten kanał został już wcześniej przesłany i nie został dodany do Ainevia: pokazujemy tylko prace stworzone z AI. Ponowne przesłanie tego nie zmieni. Pytania? Napisz do mnie:",
+ "sMyPage": "Moja strona",
+ "myInvite": "Tworzysz z AI? Pokaż swoją pracę na Ainevia i zdobądź własną stronę.",
+ "myWaitH": "Sprawdzamy twoją stronę",
+ "myWaitP": "Wysłano {date}. Każdy kanał sprawdzamy ręcznie, zwykle w ciągu jednego, dwóch dni. Gdy zostanie zatwierdzony, twoja praca pojawi się pod twoim adresem, a zobaczysz to tutaj.",
+ "myLiveH": "Twoja strona jest już online! 🎉",
+ "myLiveP": "Wstaw swój adres do opisu na YouTube lub do bio, żeby ludzie znaleźli całą twoją pracę w jednym miejscu.",
+ "myView": "Zobacz swoją stronę",
+ "myCopy": "Kopiuj link",
+ "myNoH": "Tym razem twoja praca nie została dodana",
+ "mySafe": "<b>Warto wiedzieć:</b> Ainevia nie ma kont ani logowania. Nie zapisujemy, kim jesteś, więc twoja strona jest zapamiętana tylko w tej przeglądarce. Safari i iPhone zapominają ją po 7 dniach bez wizyty. Dlatego dodaj Ainevia do ekranu początkowego (Udostępnij, potem Do ekranu początkowego) lub na Macu do Docka (Plik, potem Dodaj do Docka), zachowaj swój adres albo zapisz poniżej kod synchronizacji. Wtedy zawsze możesz wrócić.",
+ "myFollow": "★ Śledź to w Mojej stronie →",
+ "myClaim": "★ To moja strona: dodaj do Mojej strony",
+ "mySafeW": "Warto wiedzieć: Ainevia nie ma kont ani logowania. Nie zapisujemy, kim jesteś, więc tylko ta przeglądarka pamięta, że to twoja strona. Safari i iPhone zapominają to po 7 dniach bez wizyty. Dlatego dodaj tę stronę do zakładek albo dodaj Ainevia do ekranu początkowego lub Docka. Ten adres działa zawsze.",
+ "swExP": "Twoje własne miejsce: śledź swoją stronę, zachowaj ulubione i kod synchronizacji."
 }
