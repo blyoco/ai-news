@@ -145,6 +145,21 @@ async function sync(request, env, path) {
   return json({ error: "method not allowed" }, 405);
 }
 
+// "Remember me on this device" (16 December 2026, Rodney's wish): only when a visitor asks for it themselves on My page (offered to Safari and iPhone,
+// which wipe what a page stores after 7 days without a visit). One cookie, ainevia_keep: only their sync code, only sent to /api/keep, scripts cannot read it,
+// one year. GET gives the code back (and renews the year), POST sets it (only for a code that exists), DELETE removes it.
+const KEEP_COOKIE = (v, age) => `ainevia_keep=${v}; Path=/api/keep; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`;
+async function keep(request, env) {
+  const ck = (request.headers.get("cookie") || "").split(/;\s*/).find((c) => c.startsWith("ainevia_keep="))?.slice(13).toUpperCase() || "";
+  if (request.method === "GET") { const r = json(CODE.test(ck) ? { code: ck } : {}); if (CODE.test(ck)) r.headers.append("set-cookie", KEEP_COOKIE(ck, 365 * 86400)); return r; }
+  if (request.method === "DELETE") { const r = json({ ok: true }); r.headers.append("set-cookie", KEEP_COOKIE("", 0)); return r; }
+  if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
+  let j; try { j = JSON.parse(await readText(request, 200)); } catch { throw new BadRequest("no json"); }
+  const code = String(j?.code || "").toUpperCase();
+  if (!CODE.test(code) || !env.FAVS || (await env.FAVS.get("fav:" + code)) === null) return json({ error: "unknown code" }, 404);
+  const r = json({ ok: true }); r.headers.append("set-cookie", KEEP_COOKIE(code, 365 * 86400)); return r;
+}
+
 // ---- IndexNow: adressen uit de sitemap doorgeven aan Bing en andere zoekmachines (Google doet niet mee, die leest de sitemap zelf) ----
 // Elke cron (15 minuten): nieuwe adressen (een nieuwe makerpagina /@Naam, een nieuwe toolpagina) meteen; één keer per dag alles.
 // De bekende adressen staan in KV ("ix:known"); er wordt alleen geschreven als er iets nieuws is.
@@ -1341,7 +1356,7 @@ export default {
       : e instanceof TooMany ? json({ error: "daily limit reached, try again tomorrow" }, 429) : json({ error: "busy, try again later" }, 503));
     // schrijven (sync, meldingen) hooguit 30 keer per minuut per bezoeker, tegen volspammen (binding LIMIT in wrangler.jsonc);
     // het IP-adres wordt alleen hiervoor even geteld, niet bewaard
-    if (request.method !== "GET" && (p.startsWith("/api/sync") || p.startsWith("/api/push/") || p === "/api/submit" || p === "/api/rate" || p === "/api/visit" || p === "/api/preview") && env.LIMIT) {
+    if (request.method !== "GET" && (p.startsWith("/api/sync") || p.startsWith("/api/push/") || p === "/api/submit" || p === "/api/rate" || p === "/api/visit" || p === "/api/preview" || p === "/api/keep") && env.LIMIT) {
       try { if (!(await env.LIMIT.limit({ key: ipOf(request) })).success) return json({ error: "too many requests, try again in a minute" }, 429); } catch {}
     }
     // een synccode opvragen ook hooguit ~30 keer per minuut per bezoeker (binding READS): een rem tegen het gokken van duizenden codes,
@@ -1351,6 +1366,7 @@ export default {
       try { if (!(await env.READS.limit({ key: ipOf(request) })).success) return json({ error: "too many requests, try again in a minute" }, 429); } catch {}
     }
     if (p === "/api/sync" || p.startsWith("/api/sync/")) { try { return await sync(request, env, p); } catch (e) { return fail(e); } }
+    if (p === "/api/keep") { try { return await keep(request, env); } catch (e) { return fail(e); } }
     if (p === "/api/briefing") { try { return await briefing(env, url); } catch (e) { return fail(e); } }
     if (p === "/api/translate") { try { return await translate(request, env); } catch (e) { return fail(e); } }
     if (p === "/api/find") { try { return await find(request, env, url); } catch (e) { return fail(e); } }

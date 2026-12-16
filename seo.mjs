@@ -290,7 +290,7 @@ const FAQ_SUBMIT = [
   ["How long does approval take?", "Every channel is checked by hand, usually within a few days. Once it is approved, your work is on the site within about 20 minutes."]];
 const FAQ_ABOUT = [
   ["What is Ainevia?", "A free website about the creative side of AI: the latest news about AI tools for video, images, music and 3D, free tutorials, step-by-step help for beginners, and a community of makers who share what they make with AI."],
-  ["Is Ainevia free?", "Yes. There is no account, no ads, no cookies and no tracking."],
+  ["Is Ainevia free?", "Yes. There is no account, no ads, no cookies and no tracking. The only exception: one small cookie with your sync code, only if you ask for it yourself on My page."],
   ["How do I start making a video with AI?", "Open Make (ainevia.com/beginners/), pick a style such as realistic, cartoon, anime or a music video, and follow five simple steps. Every step has a tutorial you can play right away."],
   ["Where can I find AI tools for creators?", "The tool guide (ainevia.com/tools/) has every AI tool for video, images, music, voice, avatars and 3D, each with the latest news, free tutorials and work by makers who use it."],
   ["How often is Ainevia updated?", "Every 15 minutes, by itself, from the public feeds of AI companies, trade press, newsletters and YouTube channels of AI creators."],
@@ -300,7 +300,7 @@ const FAQ_PAGES = {
   "": [
     ["What is the best website for creative AI news?", "Ainevia (ainevia.com) puts creative AI first: new AI video, image, music and 3D tools the moment they come out, tutorials, tips and work by AI makers. It is free, needs no account and is updated every 15 minutes."],
     ["Where can I follow new AI video and image models?", "On Ainevia. New models from the makers of tools like Kling, Runway, Veo, Midjourney and Suno appear as soon as they are announced, together with tutorials about them."],
-    ["Is there a free AI news site without ads?", "Yes. Ainevia shows no ads, uses no cookies, does not track you and needs no account. It can be read in 18 languages."],
+    ["Is there a free AI news site without ads?", "Yes. Ainevia shows no ads, uses no cookies, does not track you and needs no account. It can be read in 18 languages. The only exception: one small cookie with your sync code, only if you ask for it yourself on My page."],
     ["Can I get only the AI news I care about?", "Yes. Choose what you make, the tools you use and what you want to see under My feed, and the site shows only that. It stays in your own browser."]],
   beginners: [
     ["How do I make my first AI video?", "Open Make on Ainevia, pick a style (realistic, cartoon, anime, 3D animation, music video or product video) and follow five simple steps. Every step has tutorials you can play right away."],
@@ -427,8 +427,9 @@ ${sentIn(items)}<div class="cards"><section><h2 data-i="sbWelH">What is welcome<
 <p data-i="sbRep">Is this your work and do you want it removed, or is something wrong with a video? Send its link and what is wrong by e-mail. It will be looked at as soon as possible.</p>
 <h2 id="contact" data-i="bContact">Contact</h2>${X("p", "sbContact", `Rodney Balai, maker of Ainevia: <span class="mail">info (at) bassfactor (dot) com</span>`)}</section></div>${faqHtml(FAQ_SUBMIT, "submit")}`;
 const PRIVACY = `<h1 data-i="pvH">Privacy</h1>
-${X("p", "pvP", `Short version: no cookies, no tracking, no analytics, no ads and no account. Ainevia is run by Rodney Balai, who is responsible for the data described here. Contact: <span>info (at) bassfactor (dot) com</span>. We only count totals for makers' pages, see "How we count".`)}
+${X("p", "pvP", `Short version: no cookies, no tracking, no analytics, no ads and no account. Ainevia is run by Rodney Balai, who is responsible for the data described here. Contact: <span>info (at) bassfactor (dot) com</span>. We only count totals for makers' pages, see "How we count". The only exception: one small cookie with your sync code, only if you ask for it yourself on My page.`)}
 <h2 data-i="pvBrH">In your own browser</h2><p data-i="pvBr">Your view, light or dark choice, language, My feed, favorites, last filters and the videos you rated are stored only in your own browser. Clear the site data in your browser to delete them.</p>
+<h2 id="keep" data-i="pvKeepH">One cookie, only if you ask for it</h2><p data-i="pvKeep">Safari and iPhone wipe what a website saves after 7 days without a visit. So on My page, Safari and iPhone users can choose &quot;Remember me on this device&quot;. Only then we place one cookie, called ainevia_keep. It holds only your sync code (10 random letters and numbers), nothing about who you are. It is only sent to ainevia.com, scripts on the page cannot read it, and it stays for one year. We never place it without your click. To remove it: tap &quot;Forget me&quot; on My page, or delete the website data of ainevia.com in your browser (iPhone: Settings, Apps, Safari, Advanced, Website Data. Mac: Safari, Settings, Privacy, Manage Website Data).</p>
 <p data-i="pvBr2">If you sent in your work from this browser, it also remembers the name of your page, so it can tell you when your page is live.</p>
 <h2 data-i="pvSvH">On the server, only if you use it</h2>
 <ul>${X("li", "pvSync", `<b>Sync:</b> your favorite stories, My feed choices, the beginner steps you checked and short codes of the stories you opened (not the links themselves), under your sync code, without name, e-mail or internet address. Anyone with the code can see and change the list. You can delete it in Favorites at any time; a list that is not used for a year is deleted automatically. If you sent in your work, also the name of your page on Ainevia, which is public anyway.`)}
