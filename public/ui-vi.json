@@ -103,7 +103,7 @@
  "shareLink": "Chia sẻ liên kết",
  "copyLink": "Sao chép liên kết",
  "stopSync": "Dừng đồng bộ",
- "syncHow": "Trên điện thoại hoặc máy tính khác: mở trang này, chạm <b>♥ Yêu thích</b> và nhập mã này, hoặc mở liên kết ở đó. Mục yêu thích và Feed của tôi sẽ giống nhau ở mọi nơi. Hãy giữ mã cho riêng mình: ai có mã đều có thể xem và thay đổi danh sách này.",
+ "syncHow": "Trên điện thoại hoặc máy tính khác: mở trang này, chạm <b>♥ Trang của tôi</b> và nhập mã này, hoặc mở liên kết ở đó. Mục yêu thích và Feed của tôi sẽ giống nhau ở mọi nơi. Hãy giữ mã cho riêng mình: ai có mã đều có thể xem và thay đổi danh sách này.",
  "lastSynced": "Đồng bộ lần cuối {when}.",
  "justNow": "vừa xong",
  "deleteSynced": "Xóa danh sách đã đồng bộ khỏi máy chủ",

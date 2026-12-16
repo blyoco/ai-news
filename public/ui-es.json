@@ -103,7 +103,7 @@
  "shareLink": "Compartir enlace",
  "copyLink": "Copiar enlace",
  "stopSync": "Dejar de sincronizar",
- "syncHow": "En tu otro móvil u ordenador: abre este sitio, toca <b>♥ Favoritos</b> e introduce este código, o abre allí el enlace. Así tus favoritos y Mi feed serán iguales en todas partes. No compartas el código: cualquiera que lo tenga puede ver y cambiar esta lista.",
+ "syncHow": "En tu otro móvil u ordenador: abre este sitio, toca <b>♥ Mi página</b> e introduce este código, o abre allí el enlace. Así tus favoritos y Mi feed serán iguales en todas partes. No compartas el código: cualquiera que lo tenga puede ver y cambiar esta lista.",
  "lastSynced": "Última sincronización: {when}.",
  "justNow": "ahora mismo",
  "deleteSynced": "Eliminar la lista sincronizada del servidor",

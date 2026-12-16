@@ -103,7 +103,7 @@
  "shareLink": "Udostępnij link",
  "copyLink": "Kopiuj link",
  "stopSync": "Zatrzymaj synchronizację",
- "syncHow": "Na innym telefonie lub komputerze: otwórz tę stronę, kliknij <b>♥ Ulubione</b> i wpisz ten kod albo otwórz tam link. Twoje ulubione i Mój feed będą wtedy wszędzie takie same. Zachowaj kod dla siebie: każdy, kto go ma, może zobaczyć i zmienić tę listę.",
+ "syncHow": "Na innym telefonie lub komputerze: otwórz tę stronę, kliknij <b>♥ Moja strona</b> i wpisz ten kod albo otwórz tam link. Twoje ulubione i Mój feed będą wtedy wszędzie takie same. Zachowaj kod dla siebie: każdy, kto go ma, może zobaczyć i zmienić tę listę.",
  "lastSynced": "Ostatnia synchronizacja: {when}.",
  "justNow": "przed chwilą",
  "deleteSynced": "Usuń zsynchronizowaną listę z serwera",

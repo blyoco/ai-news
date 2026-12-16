@@ -103,7 +103,7 @@
  "shareLink": "Partager le lien",
  "copyLink": "Copier le lien",
  "stopSync": "Arrêter la synchronisation",
- "syncHow": "Sur votre autre téléphone ou ordinateur : ouvrez ce site, appuyez sur <b>♥ Favoris</b> et saisissez ce code, ou ouvrez le lien sur cet appareil. Vos favoris et Mon fil seront alors identiques partout. Gardez ce code pour vous : toute personne qui le possède peut voir et modifier cette liste.",
+ "syncHow": "Sur votre autre téléphone ou ordinateur : ouvrez ce site, appuyez sur <b>♥ Ma page</b> et saisissez ce code, ou ouvrez le lien sur cet appareil. Vos favoris et Mon fil seront alors identiques partout. Gardez ce code pour vous : toute personne qui le possède peut voir et modifier cette liste.",
  "lastSynced": "Dernière synchronisation {when}.",
  "justNow": "à l'instant",
  "deleteSynced": "Supprimer la liste synchronisée du serveur",

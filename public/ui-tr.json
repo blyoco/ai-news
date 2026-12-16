@@ -103,7 +103,7 @@
  "shareLink": "Bağlantıyı paylaş",
  "copyLink": "Bağlantıyı kopyala",
  "stopSync": "Senkronizasyonu durdur",
- "syncHow": "Diğer telefonunda ya da bilgisayarında bu siteyi aç, <b>♥ Favoriler</b>'e dokun ve bu kodu gir ya da bağlantıyı orada aç. Böylece favorilerin ve Akışım her yerde aynı kalır. Kodu kimseyle paylaşma: koda sahip olan herkes bu listeyi görebilir ve değiştirebilir.",
+ "syncHow": "Diğer telefonunda ya da bilgisayarında bu siteyi aç, <b>♥ Sayfam</b>'e dokun ve bu kodu gir ya da bağlantıyı orada aç. Böylece favorilerin ve Akışım her yerde aynı kalır. Kodu kimseyle paylaşma: koda sahip olan herkes bu listeyi görebilir ve değiştirebilir.",
  "lastSynced": "Son senkronizasyon: {when}.",
  "justNow": "az önce",
  "deleteSynced": "Senkronize listeyi sunucudan sil",

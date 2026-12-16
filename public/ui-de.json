@@ -103,7 +103,7 @@
  "shareLink": "Link teilen",
  "copyLink": "Link kopieren",
  "stopSync": "Synchronisierung beenden",
- "syncHow": "Auf deinem anderen Handy oder Computer: Öffne diese Seite, tippe auf <b>♥ Favoriten</b> und gib diesen Code ein, oder öffne dort den Link. Deine Favoriten und Mein Feed sind dann überall gleich. Behalte den Code für dich: Wer ihn hat, kann diese Liste sehen und ändern.",
+ "syncHow": "Auf deinem anderen Handy oder Computer: Öffne diese Seite, tippe auf <b>♥ Meine Seite</b> und gib diesen Code ein, oder öffne dort den Link. Deine Favoriten und Mein Feed sind dann überall gleich. Behalte den Code für dich: Wer ihn hat, kann diese Liste sehen und ändern.",
  "lastSynced": "Zuletzt synchronisiert {when}.",
  "justNow": "gerade eben",
  "deleteSynced": "Synchronisierte Liste vom Server löschen",
