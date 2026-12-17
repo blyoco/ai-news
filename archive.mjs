@@ -39,7 +39,7 @@ export function mergeArchive(prev, current, keep, now) {
     if (i.feed === "Submitted") { r.sub = 1; if (old?.g) r.g = old.g; }
     by.set(r.id, r);
   }
-  const out = [...by.values()].filter((r) => Date.parse(r.date) >= from && ((r.g || 0) < 2 || r.sub) && keep(r));
+  const out = [...by.values()].filter((r) => Date.parse(r.date) >= from && ((r.g || 0) < 2 || r.sub || r.m) && keep(r));
   out.sort((a, b) => b.date.localeCompare(a.date));
   return out.slice(0, ARCH_MAX);
 }
@@ -53,6 +53,8 @@ export function toCheck(items, currentIds, n, now) {
 
 // res: id -> "ok" | "gone" | "?" (no clear answer: nothing changes). Gone on two different runs (hours or days apart, see due) and it leaves.
 // Gone once (g = 1): it stays in the archive, but the site no longer shows it (server.mjs); an "ok" later brings it back.
+// Work of makers (m, sub) never leaves this way: private is their choice, so it is only out for a while and comes back when it is public
+// again (17 December 2026, Rodney's wish). It leaves only when Rodney takes the maker off the site, or after a year.
 // When most of a batch looks gone, something else is wrong (YouTube blocking the build, say): then nothing counts.
 export function applyChecks(items, res, now) {
   const vals = Object.values(res), gone = vals.filter((x) => x === "gone").length;
@@ -61,7 +63,7 @@ export function applyChecks(items, res, now) {
   for (const r of items) {
     const x = res[r.id];
     if (x === "ok") { r.ck = now; delete r.g; }
-    else if (x === "gone") { r.g = Math.min((r.g || 0) + 1, 2); r.ck = now; if (r.g >= 2 && !r.sub) continue; }
+    else if (x === "gone") { r.g = Math.min((r.g || 0) + 1, 2); r.ck = now; if (r.g >= 2 && !r.sub && !r.m) continue; }
     out.push(r);
   }
   return { items: out, gone, skipped: false };

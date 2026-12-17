@@ -1222,7 +1222,7 @@ async function goneHTML(env) {
   let list = []; try { list = ((await asset(env, "/gone.json")).items || []).filter((x) => x && typeof x.m === "string"); } catch {}
   if (!list.length) return "";
   const by = new Map(); for (const x of list) by.set(x.m, (by.get(x.m) || 0) + 1);
-  return `<section class="ask"><h2>⚠️ Niet meer te zien op YouTube (${list.length})</h2><p class="m">Deze makers hebben video's privé gezet of verwijderd. De site toont ze al niet meer en haalt ze na een tweede controle uit het archief. Komt een video terug, dan staat hij vanzelf weer op de site. Wil je de maker helemaal weg, kies dan bij Historie "Haal weg".</p><ul>${[...by].map(([m, n]) => `<li><a href="https://www.youtube.com/@${esc(m)}" target="_blank" rel="noopener noreferrer">@${esc(m)}</a>: ${n} video${n === 1 ? "" : "'s"}</li>`).join("")}</ul></section>`;
+  return `<section class="ask"><h2>⚠️ Niet meer te zien op YouTube (${list.length})</h2><p class="m">Deze makers hebben video's privé gezet of verwijderd. Dat is hun keuze: de site laat ze tijdelijk niet zien, maar bewaart alles. Zetten ze het weer openbaar, dan staat het binnen ongeveer 6 uur vanzelf terug. Zijn al hun video's weg, dan is ook hun pagina tijdelijk uit de lucht. Wil je de maker voorgoed weg, kies dan bij Historie "Haal weg".</p><ul>${[...by].map(([m, n]) => `<li><a href="https://www.youtube.com/@${esc(m)}" target="_blank" rel="noopener noreferrer">@${esc(m)}</a>: ${n} video${n === 1 ? "" : "'s"}</li>`).join("")}</ul></section>`;
 }
 const mkBox = async (env) => { const on = await mkOn(env);
   return `<h2>Makergroet op mijn apparaten: ${on ? "aan" : "uit"}</h2><p class="m">${on ? "Je apparaten doen nu alsof jij de maker bent als je werk instuurt, zodat je kunt zien wat makers zien. Zet hem daarna weer uit." : "Stuur je werk van een ander in, dan begroet de site je niet als die maker. Op apparaten waar je hier bent ingelogd verdwijnt zo'n groet vanzelf, ook als de sync hem meebrengt."}</p><form method="post" action="/api/review"><button name="st" value="${on ? "mkoff" : "mkon"}">${on ? "Zet uit" : "Zet aan (om te testen)"}</button></form>`; };
@@ -1371,6 +1371,9 @@ export default {
       // sent in and turned down (or kept out for good): the normal "page not found", not the welcome page (16 December 2026, Rodney's wish)
       let gone = false; try { gone = ["no", "ban"].includes(await trStore(env).subState(name)); } catch {}
       if (gone) { const h = new Headers(res.headers); h.set("x-ainevia-page", "none"); return new Response(res.body, { status: 404, headers: h }); }
+      // all their videos private or deleted for now (gone.json, server.mjs): the page is out for a while, so the normal "page not found", not "your page is coming"
+      let away = false; try { away = ((await asset(env, "/gone.json")).items || []).some((x) => String(x?.m || "").toLowerCase() === name); } catch {}
+      if (away) return res;
       // no page (yet): the friendly "not live yet" page for makers who just sent in their work, still a 404 for search engines
       const soon = await env.ASSETS.fetch(new Request(new URL("/maker-soon/", url), request));
       return soon.ok ? new Response(soon.body, { status: 404, headers: soon.headers }) : res;
