@@ -619,7 +619,8 @@ async function buildArchive(items) {
   try { makers = new Set(JSON.parse(await get(SUBMITTED)).items.map((i) => makerKey(i.handle, String(i.author)))); } catch { console.error("archief: makerslijst niet gelezen, makers blijven staan"); }
   const keep = (r) => ytSrc.has(r.source) || (!!r.m && (!makers || makers.has(r.m)));
   const now = Date.now(), merged = mergeArchive(prev.items, items, keep, now);
-  const cur = new Set(items.filter((i) => i.yt || i.vm).map((i) => slim(i)?.id).filter(Boolean)), res = {}, ask = toCheck(merged, cur, ARCH_CHECK, now);
+  // in a feed now = public on YouTube; work sent in by makers is not, it comes from the list of approved work (TinySongCrew, 17 December 2026)
+  const cur = new Set(items.filter((i) => (i.yt || i.vm) && i.feed !== "Submitted").map((i) => slim(i)?.id).filter(Boolean)), res = {}, ask = toCheck(merged, cur, ARCH_CHECK, now);
   for (let n = 0; n < ask.length; n += 6) await Promise.all(ask.slice(n, n + 6).map(async (r) => { res[r.id] = await ytState(r.id); }));
   const checked = applyChecks(merged, res, now);
   if (tooSmall(prev.items.length, checked.items.length)) {
@@ -634,8 +635,13 @@ async function buildArchive(items) {
 if (process.argv.includes("--build")) {
   await refresh();
   const arch = await buildArchive(cache.items);
+  // weg of privé volgens YouTube (één keer is genoeg om niet meer te tonen; bij "ok" komt hij terug): niet op de site, niet als ingestuurd werk in news.json
+  const gone = new Set(arch.items.filter((r) => r.g).map((r) => r.id));
+  if (gone.size) { const n = cache.items.length; cache.items = cache.items.filter((i) => !gone.has(slim(i)?.id)); console.log(`weg of privé: ${gone.size} video's niet op de site (${n - cache.items.length} uit het nieuws)`); }
+  // voor de keurpagina: welke makers video's hebben die niet meer te zien zijn (alleen wat al openbaar op de site stond)
+  const goneMk = arch.items.filter((r) => r.g && r.m).map((r) => ({ id: r.id, m: r.m, t: r.title.slice(0, 100) }));
   // tijdelijk opzij: niet op de site, wel in het archief van cache.json (zodat terugzetten niets kwijtraakt)
-  const pubArch = arch.items.filter((i) => !held(i));
+  const pubArch = arch.items.filter((i) => !held(i) && !i.g);
   if (HOLD.size) { const n = cache.items.length; cache.items = cache.items.filter((i) => !held(i)); console.log(`opzij: ${HOLD.size} maker(s), ${n - cache.items.length} berichten en ${arch.items.length - pubArch.length} archiefvideo's niet op de site`); }
   // de bronnenlijst blijft van ons: bij elk bericht staan de naam en de link van de maker, maar de lijst met feeds gaat niet mee naar de site
   cache.items = cache.items.map(({ feed, ...i }) => (feed === "Submitted" ? { ...i, feed } : i));
@@ -652,6 +658,7 @@ if (process.argv.includes("--build")) {
   const { status, hold: _hold, ...pub } = cache;
   fs.writeFileSync(path.join(out, "news.json"), JSON.stringify({ ...pub, ar: arch.items.length, v: pageVersion() }));
   fs.writeFileSync(path.join(out, "archive.json"), JSON.stringify({ at: arch.at, items: pubArch }));
+  fs.writeFileSync(path.join(out, "gone.json"), JSON.stringify({ items: goneMk }));
   fs.writeFileSync(CACHE_FILE, JSON.stringify({ ...cache, hold: [...HOLD], arch: arch.items, archAt: arch.at }));
   fs.writeFileSync(path.join(out, "today.json"), JSON.stringify(todayFile()));
   fs.writeFileSync(path.join(out, "launches.json"), JSON.stringify(launchesFile()));

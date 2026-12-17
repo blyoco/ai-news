@@ -34,19 +34,25 @@ export function mergeArchive(prev, current, keep, now) {
     if (!i.yt && !i.vm) continue;
     const r = slim(i); if (!r) continue;
     const old = by.get(r.id); if (old?.ck) r.ck = old.ck;   // in a feed now: it exists, so an earlier "gone" (g) is forgotten
+    // but work that makers sent in comes from Rodney's list, not from YouTube: that says nothing about the video still being there (17 December 2026, TinySongCrew went private)
+    // (sub: it stays in the archive as "gone" instead of leaving, or the list of approved work would bring it back every time)
+    if (i.feed === "Submitted") { r.sub = 1; if (old?.g) r.g = old.g; }
     by.set(r.id, r);
   }
-  const out = [...by.values()].filter((r) => Date.parse(r.date) >= from && (r.g || 0) < 2 && keep(r));
+  const out = [...by.values()].filter((r) => Date.parse(r.date) >= from && ((r.g || 0) < 2 || r.sub) && keep(r));
   out.sort((a, b) => b.date.localeCompare(a.date));
   return out.slice(0, ARCH_MAX);
 }
 
-// which videos to ask YouTube about this time: not the ones still in a feed, not more than once in two days, never asked first
+// which videos to ask YouTube about this time: not the ones still in a feed, not more than once in two days, never asked first.
+// Work of makers (m) is asked every 6 hours and first: a maker who makes a channel private should not leave broken videos for days
+export const due = (r, now) => now - (r.ck || 0) > (r.m ? 6 * 36e5 : 2 * 864e5);
 export function toCheck(items, currentIds, n, now) {
-  return items.filter((r) => !currentIds.has(r.id) && now - (r.ck || 0) > 2 * 864e5).sort((a, b) => (a.ck || 0) - (b.ck || 0)).slice(0, n);
+  return items.filter((r) => !currentIds.has(r.id) && due(r, now)).sort((a, b) => (b.m ? 1 : 0) - (a.m ? 1 : 0) || (a.ck || 0) - (b.ck || 0)).slice(0, n);
 }
 
-// res: id -> "ok" | "gone" | "?" (no clear answer: nothing changes). Gone on two different runs (at least two days apart) and it leaves.
+// res: id -> "ok" | "gone" | "?" (no clear answer: nothing changes). Gone on two different runs (hours or days apart, see due) and it leaves.
+// Gone once (g = 1): it stays in the archive, but the site no longer shows it (server.mjs); an "ok" later brings it back.
 // When most of a batch looks gone, something else is wrong (YouTube blocking the build, say): then nothing counts.
 export function applyChecks(items, res, now) {
   const vals = Object.values(res), gone = vals.filter((x) => x === "gone").length;
@@ -55,7 +61,7 @@ export function applyChecks(items, res, now) {
   for (const r of items) {
     const x = res[r.id];
     if (x === "ok") { r.ck = now; delete r.g; }
-    else if (x === "gone") { r.g = (r.g || 0) + 1; r.ck = now; if (r.g >= 2) continue; }
+    else if (x === "gone") { r.g = Math.min((r.g || 0) + 1, 2); r.ck = now; if (r.g >= 2 && !r.sub) continue; }
     out.push(r);
   }
   return { items: out, gone, skipped: false };
