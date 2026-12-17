@@ -1078,6 +1078,7 @@ async function visits(request, env, url) {
 const sameSite = (request, url) => request.headers.get("origin") === url.origin;
 
 async function submit(request, env, url) {
+  const mine = async () => (await isOwner(request, env)) && !(await mkOn(env));   // Rodney sends in someone else's work: no page for his browser to remember
   if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
   if (!env.TR) return json({ error: "not set up" }, 503);
   if (!sameSite(request, url) || !/^application\/json\b/i.test(request.headers.get("content-type") || "")) return json({ error: "not allowed" }, 403);
@@ -1094,7 +1095,7 @@ async function submit(request, env, url) {
     if (!n) return json({ error: vm.vid ? "video" : vm.sc ? "playlist" : "channel" }, 422);
     if (!n.vid) return json({ error: "empty" }, 422);
     const res = await trStore(env).subAdd(n.vid, n.title, n.name, craft, via, n.handle, n.pl, tools, n.img);
-    return json({ result: res, what: n.pl ? "list" : "all", ...(res === "ok" ? { page: n.handle } : {}) }, res === "full" ? 503 : 200);
+    return json({ result: res, what: n.pl ? "list" : "all", ...(res === "ok" && !(await mine()) ? { page: n.handle } : {}) }, res === "full" ? 503 : 200);
   }
   if (chan || pl) {   // a channel or a playlist: its newest video stands for it on the review page
     const n = await newestOf(chan, pl);
@@ -1103,7 +1104,7 @@ async function submit(request, env, url) {
     // a playlist link, but the maker chose "my whole channel" on the form: then the channel feed is used, not the list
     const only = pl && j.whole !== true ? pl : "", res = await trStore(env).subAdd(n.vid, n.title, n.author, craft, via, n.handle, only, tools);
     // what: only this playlist, or the whole channel; the thank-you window says which (public/submit.js)
-    return json({ result: res, what: only ? "list" : "all", ...(res === "ok" && n.handle ? { page: n.handle } : {}) }, res === "full" ? 503 : 200);   // page: their own address ainevia.com/@Name (from YouTube), shown in the thank-you window
+    return json({ result: res, what: only ? "list" : "all", ...(res === "ok" && n.handle && !(await mine()) ? { page: n.handle } : {}) }, res === "full" ? 503 : 200);   // page: their own address ainevia.com/@Name (from YouTube), shown in the thank-you window
   }
   const store = trStore(env), before = await store.subCheck(vid);
   if (before) return json({ result: before }, before === "full" ? 503 : 200);
@@ -1114,7 +1115,7 @@ async function submit(request, env, url) {
   const o = JSON.parse((await r.text()).slice(0, 20000)), title = tidy(o?.title, 200), author = tidy(o?.author_name, 100);
   if (!title || !author) return json({ error: "video" }, 422);
   const handle = await handleOf(o.author_url), res = await store.subAdd(vid, title, author, craft, via, handle, "", tools);
-  return json({ result: res, what: "all", ...(res === "ok" && handle ? { page: handle } : {}) });
+  return json({ result: res, what: "all", ...(res === "ok" && handle && !(await mine()) ? { page: handle } : {}) });
 }
 
 // Rate the work: "Great work" on a maker's video (index.html). POST gives a rating, DELETE takes it back; the page sends it only after the video was watched.
@@ -1214,6 +1215,11 @@ async function ownerLogin(request, env, url, deny) {
   h.append("set-cookie", setCookie("__Host-review", key, OWN_DAYS * 86400)); h.append("set-cookie", setCookie("__Host-state", "", 0));
   return new Response(null, { status: 302, headers: h });
 }
+// "Makergroet op mijn apparaten" op de keurpagina (17 december 2026, Rodney's wens): staat hij uit (zo begint hij), dan doet een apparaat waar Rodney
+// is ingelogd nooit alsof hij een maker is: werk dat hij voor een ander instuurt maakt hem geen maker, en een makerpagina die de sync meebrengt wordt vergeten
+const mkBox = async (env) => { const on = await mkOn(env);
+  return `<h2>Makergroet op mijn apparaten: ${on ? "aan" : "uit"}</h2><p class="m">${on ? "Je apparaten doen nu alsof jij de maker bent als je werk instuurt, zodat je kunt zien wat makers zien. Zet hem daarna weer uit." : "Stuur je werk van een ander in, dan begroet de site je niet als die maker. Op apparaten waar je hier bent ingelogd verdwijnt zo'n groet vanzelf, ook als de sync hem meebrengt."}</p><form method="post" action="/api/review"><button name="st" value="${on ? "mkoff" : "mkon"}">${on ? "Zet uit" : "Zet aan (om te testen)"}</button></form>`; };
+const mkOn = async (env) => (await env.FAVS?.get("own:mk")) === "on";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
 async function review(request, env, url) {
   const head = { "cache-control": "no-store", "x-content-type-options": "nosniff", "x-robots-tag": "noindex", "referrer-policy": "same-origin", "content-type": "text/html; charset=utf-8",
@@ -1221,6 +1227,8 @@ async function review(request, env, url) {
   // closed: only the logo, no words (it tells nobody what is behind it); for the owner the logo is the way to the login
   const deny = (status) => new Response(`<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ainevia</title><style>body { margin:0; min-height:100vh; display:grid; place-items:center; background:#0b0c0f; } a { display:block; border-radius:22px; } svg { display:block; width:120px; height:120px; }</style><a href="/api/review/login" aria-label="Ainevia"><svg viewBox="0 0 1000 1000" aria-hidden="true"><g transform="translate(500 500) scale(1.38) translate(-390 -344)"><path fill="#fff" d="M220 227H285L345 327 310 386 249 283 136 461H61ZM319 227H401L360 296ZM436 227H496L356 461H291ZM525 227H587L719 461H651L554.5 287.4 452 461H383Z"/><path fill="#e96b22" d="M250 352 281 396 235 461H171Z"/></g></svg></a>`, { status, headers: head });
   if (url.origin !== env.SITE || !env.GH_LOGIN_ID || !env.GH_LOGIN_SECRET) return deny(403);
+  // the site asks this only in a browser that remembers a maker page (index.html, ownerCheck); for everyone else it says no, without reading anything
+  if (url.pathname === "/api/review/me") return request.method !== "GET" ? deny(405) : (await isOwner(request, env)) ? json({ o: 1, mk: await mkOn(env) }) : json({ o: 0 });
   if (url.pathname !== "/api/review") return ownerLogin(request, env, url, deny);
   if (!(await isOwner(request, env))) return deny(403);
   const store = trStore(env);
@@ -1228,6 +1236,7 @@ async function review(request, env, url) {
     if (!sameSite(request, url)) return new Response("Niet toegestaan", { status: 403, headers: head });
     const q = new URLSearchParams(await readText(request, 500)), id = q.get("id") || "", st = q.get("st"), back = q.get("back") === "historie" ? "?tab=historie" : "";
     if (st === "out") await store.sessEnd();
+    if ((st === "mkon" || st === "mkoff") && env.FAVS) await env.FAVS.put("own:mk", st === "mkon" ? "on" : "off");
     const okId = VID.test(id) || VM_VID.test(id);
     if (okId && (st === "ok" || st === "no" || st === "ban")) await store.subSet(id, st);
     if (okId && st === "reset") await store.rateReset(id);
@@ -1334,6 +1343,7 @@ nav { display:flex; gap:6px; border-bottom:1px solid #8886; margin-bottom:8px; }
 .lab { display:inline-block; padding:2px 10px; border-radius:999px; font-size:13px; font-weight:700; color:#fff; } .lab.red { background:#b42318; } .lab.yel { background:#a86f00; }
 </style></head><body><h1>Ainevia · makers</h1><nav><a href="/api/review" class="${tab ? "" : "on"}">Inzendingen (${wait.length})${flags.length || held.length ? " ⚠️" : ""}</a><a href="/api/review?tab=historie" class="${tab ? "on" : ""}">Historie</a></nav>
 ${tab ? history : inbox}
+${await mkBox(env)}
 <h2>Klaar?</h2><form method="post" action="/api/review"><button name="st" value="out">Uitloggen op al je apparaten</button></form>
 </body></html>`, { headers: head });
 }

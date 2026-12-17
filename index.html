@@ -1355,12 +1355,23 @@ document.addEventListener("click", async (e) => {
 if (location.hash === "#not-my-page") { try { const m = JSON.parse(localStorage.getItem("myPage") || "null"); if (m && typeof m.p === "string") localStorage.setItem("myPageOff", m.p.toLowerCase()); ["myPage", "myPageX", "myPageSeen"].forEach((k) => localStorage.removeItem(k)); } catch {} history.replaceState(null, "", "/#my-page"); }
 const pageOff = (p) => { try { return (localStorage.getItem("myPageOff") || "") === String(p).toLowerCase(); } catch { return false; } };
 const myPageGet = () => { try { const m = JSON.parse(localStorage.getItem("myPage") || "null"); return m && typeof m.p === "string" && /^[\w][\w.-]{1,59}$/.test(m.p) && !pageOff(m.p) ? m : null; } catch { return null; } };
+// Rodney's own devices (logged in to the review page, "Makergroet op mijn apparaten" off): forget a maker page that came from sending in
+// someone else's work, or from the sync. Asked only in a browser that remembers a page; for every other visitor nothing happens
+async function ownerCheck() {
+  const m = myPageGet(); if (!m) return;
+  try {
+    const r = await fetch("/api/review/me", { cache: "no-store" }), j = r.ok ? await r.json() : null;
+    if (j?.o !== 1 || j.mk) return;
+    localStorage.setItem("myPageOff", m.p.toLowerCase()); ["myPage", "myPageX", "myPageSeen"].forEach((k) => localStorage.removeItem(k));
+    myPageState = null; myPageLive = null; mpKey = ""; document.querySelector(".lask .mplink")?.closest(".laskW")?.remove(); navGlow(); render();
+  } catch {}
+}
 const myPageSync = () => { const m = myPageGet(); return m ? { p: m.p, at: new Date(+m.at || 0).toISOString() } : null; };
 function takePage(pg) {
   if (!pg || typeof pg.p !== "string" || !/^[\w][\w.-]{1,59}$/.test(pg.p) || pageOff(pg.p)) return;
   const cur = myPageSync(); if (cur && (cur.at >= (pg.at || "") || cur.p === pg.p)) return;
   try { localStorage.setItem("myPage", JSON.stringify({ p: pg.p, at: Date.parse(pg.at) || Date.now() })); localStorage.removeItem("myPageX"); } catch {}
-  myPageDone = false; myPageBar();
+  myPageDone = false; ownerCheck().then(myPageBar);
 }
 async function myPageBar() {
   if (myPageDone || !data) return; myPageDone = true;
@@ -1835,7 +1846,7 @@ async function load(q = "") {
     if (done !== data.v) { try { sessionStorage.setItem("reloadedFor", data.v); } catch {} location.reload(); return; }
   }
   mergeArch();
-  render(); myPageBar();
+  render(); ownerCheck().then(myPageBar);
   if (ownTerms().length) refreshOwn();
   if (data.busy) load("?wait");          // local server is fetching new stories: update when done
 }
