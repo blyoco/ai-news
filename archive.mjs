@@ -4,7 +4,8 @@
 // de video en het plaatje komen altijd van YouTube zelf. Weg gaat een video als hij ouder is dan een jaar, als zijn kanaal niet meer
 // op de site staat (regel uit de bronnenlijst gehaald, of maker weggehaald), of als YouTube twee keer zegt dat hij weg of privé is.
 // Hier alleen rekenwerk, zonder internet of bestanden (te testen met jsc); ophalen en wegschrijven staat in server.mjs.
-export const ARCH_DAYS = 365, ARCH_MAX = 30000, ARCH_TEXT = 160, ARCH_CHECK = 30;
+// ARCH_CHECK: videos asked at YouTube per build (every 15 minutes, 6 at a time): 60 is enough for every maker video every 6 hours and the rest every 2 days
+export const ARCH_DAYS = 365, ARCH_MAX = 30000, ARCH_TEXT = 160, ARCH_CHECK = 60;
 // a YouTube code (11 signs), or a Vimeo video "vm:<number>" (14 December 2026); a Vimeo picture cannot be made from its number, so it is kept (img)
 const ID = /^([\w-]{11}|vm:\d{5,12})$/, VM_IMG = /^https:\/\/i\.vimeocdn\.com\/video\/[\w.?=&%-]{5,300}$/;
 const idOf = (link) => String(link || "").match(/^https:\/\/www\.youtube\.com\/(?:watch\?v=|shorts\/)([\w-]{11})$/)?.[1] || (String(link || "").match(/^https:\/\/vimeo\.com\/(\d{5,12})$/) ? "vm:" + link.slice(18) : "");
