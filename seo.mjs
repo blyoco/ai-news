@@ -634,10 +634,12 @@ export function buildSeo(html, news, tools, general, guides = [], hl = {}, ui = 
   const withOld = [...items, ...older].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const made = [...candidates(tools, general), ...makerPages(withOld)].map((c) => ({ ...c, items: (c.group === "maker" ? withOld : items).filter((i) => c.match(i) && (!i.ol || c.name === "Asia")) }));
   for (const p of made) if (p.group === "maker") makerFacts(p, made);
-  for (const p of made) p.thin = p.items.length < MIN_ITEMS;
+  // a maker page counts with one video already: nobody else has their work in one place, and people search for the name (17 December 2026, Rodney's yes)
+  const thinOf = (p) => p.items.length < (p.group === "maker" ? 1 : MIN_ITEMS);
+  for (const p of made) p.thin = thinOf(p);
   linkMakers(made);
   for (const p of made) {
-    p.thin = p.items.length < MIN_ITEMS;
+    p.thin = thinOf(p);
     p.title = p.t ? `${p.t} · ${BRAND}` : fit(TITLE_MAX, `${p.h}: latest releases, tutorials and tips · ${BRAND}`, `${p.h}: releases, tutorials and tips · ${BRAND}`, `${p.h}: releases and tutorials · ${BRAND}`, `${p.h} · ${BRAND}`);
     if (p.f) { p.title = `${p.f.t} · ${BRAND}`; p.desc = p.f.desc; continue; }
     p.desc = fit(DESC_MAX, `${cap(p.about)} Updated every 15 minutes, free, no account needed.`, `${cap(p.about)} Updated every 15 minutes, free.`, `${cap(p.about)} Updated all day.`, cap(p.about));
