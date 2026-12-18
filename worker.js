@@ -376,6 +376,7 @@ export class Translations extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS sess (k TEXT PRIMARY KEY, until INTEGER NOT NULL)");
     // ratings: per video, a scrambled code of the browser (never an address), its weight and when
     this.sql.exec("CREATE TABLE IF NOT EXISTS rates (vid TEXT NOT NULL, who TEXT NOT NULL, w REAL NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (vid, who))");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS motw (wk TEXT PRIMARY KEY, vid TEXT NOT NULL, at INTEGER NOT NULL)");
     // visits to a maker's page from outside Ainevia (15 December 2026): only totals per page, per week and per kind of site. No address, no cookie, no code of the visitor
     this.sql.exec("CREATE TABLE IF NOT EXISTS visits (m TEXT NOT NULL, wk TEXT NOT NULL, src TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (m, wk, src))");
     for (const c of ["via", "handle", "pl", "tools", "img"]) try { this.sql.exec("ALTER TABLE vids ADD COLUMN " + c + " TEXT NOT NULL DEFAULT ''"); } catch {}   // added later; fails when it is already there
@@ -528,18 +529,32 @@ export class Translations extends DurableObject {
     return this.sql.exec("SELECT m, SUM(n) AS n FROM visits WHERE wk = ? AND src != 'play' GROUP BY m ORDER BY n DESC LIMIT 15", weekOf(0)).toArray().map((r) => ({ m: r.m, n: r.n }));
   }
   rateTop() {
-    const now = Date.now(), week = {}, all = {};
+    const now = Date.now(), week = {}, all = {}, last = {}, w0 = Date.parse(weekOf(0)), w1 = Date.parse(weekOf(1));
     this.sql.exec("DELETE FROM rates WHERE at < ?", now - RATE_KEEP);
     for (const r of this.sql.exec("SELECT vid, w, at FROM rates")) {
       all[r.vid] = (all[r.vid] || 0) + r.w * 0.5 ** ((now - r.at) / RATE_HALF);
       if (now - r.at < 7 * 864e5) week[r.vid] = (week[r.vid] || 0) + r.w;
+      if (r.at >= w1 && r.at < w0) last[r.vid] = (last[r.vid] || 0) + r.w;
     }
     const best = (o) => Object.fromEntries(Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, RATE_TOP).map(([v, n]) => [v, Math.round(n * 100) / 100]));
-    return { week: best(week), all: best(all) };
+    return { week: best(week), all: best(all), motw: this.motw(week, last) };
+  }
+  // Maker of the week: one winner per calendar week, Monday to Sunday in UTC (18 December 2026, Rodney's choice "één winnaar per kalenderweek").
+  // On Monday: the video with the most "Great work" of the week before (at least 2); it is kept, so the same maker stays the whole week (and the list of winners stays).
+  // The very first time (no winner kept yet): the best of the last 7 days, so the maker on the site then stays until Sunday. No winner: no poster that week.
+  motw(week, last) {
+    const wk = weekOf(0), had = this.sql.exec("SELECT vid FROM motw WHERE wk = ?", wk).toArray()[0];
+    if (had) return { wk, vid: had.vid };
+    const first = !this.sql.exec("SELECT 1 FROM motw LIMIT 1").toArray().length;
+    const top = Object.entries(first ? week : last).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1])[0];
+    if (!top) return null;
+    this.sql.exec("INSERT INTO motw (wk, vid, at) VALUES (?, ?, ?)", wk, top[0], Date.now());
+    return { wk, vid: top[0] };
   }
   // for the review page: the videos with the most ratings in the last day (a sudden pile-up shows here first)
   rateRecent() { const day = Date.now() - 864e5; return this.sql.exec("SELECT vid, COUNT(*) AS n, SUM(CASE WHEN at > ? THEN 1 ELSE 0 END) AS d FROM rates GROUP BY vid ORDER BY d DESC, n DESC LIMIT 15", day).toArray(); }
-  rateReset(vid) { this.sql.exec("DELETE FROM rates WHERE vid = ?", vid); }
+  // set to zero on the review page (cheating): also no longer maker of the week; the site then picks the next one
+  rateReset(vid) { this.sql.exec("DELETE FROM rates WHERE vid = ?", vid); this.sql.exec("DELETE FROM motw WHERE wk = ? AND vid = ?", weekOf(0), vid); }
   save(lang, rows) {
     const now = Date.now();
     for (const [k, t, x] of rows.slice(0, TR_ASK)) this.sql.exec("INSERT OR REPLACE INTO tr (lang, k, t, x, at) VALUES (?, ?, ?, ?, ?)", lang, k, t, x, now);
@@ -1337,7 +1352,7 @@ ${part("Afgewezen", no, "Niets. Wat hier staat, wordt na 90 dagen gewist; daarna
 ${part("Voor altijd geweerd", ban, "Niemand.", (i) => btn(i, "ok", "Toch weer toelaten"), "Makers die je van de site hebt gehaald. Ze kunnen zich niet opnieuw aanmelden.")}
 <h2>Vertalingen vandaag</h2><p>${trN} van ${TR_DAY} nieuwe vertalingen gebruikt${trN >= TR_DAY ? " · <b>vol: tot 01:00 Nederlandse tijd (00:00 UTC) komen er geen nieuwe bij</b>" : ""}. Per internetaansluiting hooguit ${TR_IP} per dag. Vertalingen die al bestaan blijven altijd zichtbaar.</p>
 ${useful.length ? `<h2>Updates (👍 Useful)</h2><ul>${useful.map((r) => `<li>${esc(r.vid)}: ${r.n} keer handig${r.d ? ` (${r.d} vandaag)` : ""}</li>`).join("")}</ul>` : ""}
-<h2>Waardering (✦ Great work)</h2><p class="m">Video's met de meeste stemmen. Komen er bij één video ineens heel veel stemmen bij in een dag, dan probeert iemand misschien vals te spelen: zet ze dan op nul.</p>
+<h2>Waardering (✦ Great work)</h2><p class="m">Video's met de meeste stemmen. Komen er bij één video ineens heel veel stemmen bij in een dag, dan probeert iemand misschien vals te spelen: zet ze dan op nul. Was die video maker van de week, dan kiest de site meteen de volgende.</p>
 ${rated.length ? `<ul>${rated.map((r) => `<li>${pic(r)}<div><b>${r.n} ${r.n === 1 ? "stem" : "stemmen"}</b><p>waarvan ${r.d} in de afgelopen 24 uur</p><div class="b">${btn(r, "reset", "Stemmen op nul")}</div></div></li>`).join("")}</ul>` : "<p>Nog geen stemmen.</p>"}`;
   return new Response(`<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${tab ? "Historie" : "Inzendingen"} · Ainevia</title><style>
 :root { color-scheme:light dark; } body { font:16px/1.5 system-ui, sans-serif; max-width:760px; margin:0 auto; padding:16px; } h1 { font-size:24px; margin:0 0 12px; } h2 { font-size:18px; margin:28px 0 8px; } p { margin:0 0 4px; } .m { opacity:.8; margin-bottom:8px; }
