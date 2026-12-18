@@ -38,6 +38,7 @@ jobs:
       - run: node server.mjs --build
         env:
           FEEDS_KEY: ${{ secrets.FEEDS_KEY }}
+          APPROVED_KEY: ${{ secrets.APPROVED_KEY }}
       # vaste versie van Wrangler: een nieuwe (mogelijk gehackte) versie krijgt nooit zomaar de Cloudflare-sleutel; bijwerken = dit nummer aanpassen
       - run: npx --yes wrangler@4.170.0 deploy
         env:

@@ -974,7 +974,7 @@ async function watchItems(env) {
   return [...(news?.items || []), ...(arch?.items || [])].filter((i) => i && i.m);
 }
 // Tijdelijk opzij (15 december 2026, Rodneys wens: "liever gelijk opzij, dan kan ik het terugzetten"): rood bij een goedgekeurde maker zet die maker
-// vanzelf opzij. /api/approved noemt hem dan in "hold" en de bouw laat zijn werk weg uit wat op de site staat (het archief blijft bewaard in cache.json).
+// vanzelf opzij. /api/approved (alleen voor de bouw) noemt hem dan in "hold" en de bouw laat zijn werk weg uit wat op de site staat (het archief blijft bewaard in cache.json).
 // Alleen Rodney zet terug (dan tellen deze titels voortaan als "in orde") of haalt weg voor altijd. KV watch:hold: { maker (kleine letters): { m, name, at, why, titles, keys } }
 const watchHold = async (env) => (env.FAVS ? (await env.FAVS.get("watch:hold", { type: "json" })) || {} : {});
 const watchOk = async (env) => new Set(((await env.FAVS.get("watch:ok", { type: "json" })) || []).filter((k) => typeof k === "string"));
@@ -1234,8 +1234,12 @@ async function preview(request, env, url) {
   return json({ via: VIA, kind: pl ? "playlist" : "channel", name: tidy(o?.author_name || unxml(xml.match(/<author>\s*<name>([^<]*)<\/name>/)?.[1] || ""), 100), n: entries.length, items, state, page: state === "ok" && HANDLE.test(handle) ? handle : "" });
 }
 
+// Only for the build (18 December 2026, from Fable's report): with the secret APPROVED_KEY (a Worker secret, and the same value as a GitHub secret for the build) nobody else
+// can read who is temporarily out (hold), or compare this list with the site. Without that secret (the local test, or before Rodney set it) it stays open as before.
+const sameKey = async (a, b) => { const e = new TextEncoder(), [x, y] = await Promise.all([crypto.subtle.digest("SHA-256", e.encode(a)), crypto.subtle.digest("SHA-256", e.encode(b))]); return crypto.subtle.timingSafeEqual(x, y); };
 async function approved(request, env) {
   if (request.method !== "GET") return json({ error: "method not allowed" }, 405);
+  if (env.APPROVED_KEY && !(await sameKey(request.headers.get("x-approved-key") || "", String(env.APPROVED_KEY)))) return json({ error: "not found" }, 404);
   return json({ items: await trStore(env).subLive(), hold: Object.keys(await watchHold(env)) });
 }
 

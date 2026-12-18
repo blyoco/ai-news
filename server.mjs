@@ -295,8 +295,8 @@ const launchesFile = () => ({ updated: cache.updated, items: cache.items.filter(
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const UA ="Mozilla/5.0 (ai-news-reader/1.0)";   // eerlijke naam, geen browser nadoen
-async function get(url) {
-  const r = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/rss+xml, application/xml, text/xml, */*" }, signal: AbortSignal.timeout(12000) });
+async function get(url, extra = {}) {
+  const r = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/rss+xml, application/xml, text/xml, */*", ...extra }, signal: AbortSignal.timeout(12000) });
   if (!r.ok) throw new Error("HTTP " + r.status);
   return r.text();
 }
@@ -384,7 +384,8 @@ let APPROVED = null, APPROVED_ERR = null, MK_N = null, MK_LOW = null;
 async function approved() {
   if (APPROVED) return APPROVED; if (APPROVED_ERR) throw APPROVED_ERR;
   try {
-    const text = await get(SUBMITTED), j = JSON.parse(text);
+    // the list is only for the build: the secret APPROVED_KEY (GitHub secret, the same as the Worker secret) goes along; never in a log
+    const text = await get(SUBMITTED, process.env.APPROVED_KEY ? { "x-approved-key": process.env.APPROVED_KEY } : {}), j = JSON.parse(text);
     if (!Array.isArray(j?.items)) throw new Error("makerslijst zonder items");
     const n = new Set(j.items.map((i) => makerKey(i.handle, String(i.author)))).size, was = +cache?.mkN || 0, low = +cache?.mkLow || 0;
     if (was >= 10 && n < was * 0.8 && was - n > 3 && low < 4) { MK_LOW = low + 1; throw new Error(`makerslijst ineens van ${was} naar ${n} makers; deze ronde blijft de vorige lijst staan (${low + 1} van 4)`); }
@@ -686,6 +687,17 @@ if (process.argv.includes("--build")) {
         return { wk: x.wk, id: x.vid, m: i.m, name: String(i.src || i.m).replace(/ · (?:YouTube|Vimeo)$/, ""), t: String(i.t || "").slice(0, 160), img: i.img || (/^[\w-]{11}$/.test(x.vid) ? `https://i.ytimg.com/vi/${x.vid}/hqdefault.jpg` : "") }; });
       console.log(`makers van de week: ${cache.fame.length}`);
     }
+    // Newcomer of the week, fixed for the week (18 December 2026, Rodney: "de nieuwkomer vastleggen"; Fable's report: it could move to another maker during the week).
+    // Chosen once per calendar week (from Monday, UTC) and kept in cache.json (news.json ncw). The same rule as before: a maker who joined at most 30 days before last week began (mj),
+    // with the best-rated video of last week (at least 1 vote); no votes last week: the last 7 days. Not the maker of the week. Nobody yet, or the video is gone: tried again next build.
+    const w0 = new Date(); w0.setUTCHours(0, 0, 0, 0); w0.setUTCDate(w0.getUTCDate() - ((w0.getUTCDay() + 6) % 7));
+    const wk = w0.toISOString().slice(0, 10), idOf = (i) => slim(i)?.id || "", onSite = new Map(cache.items.filter((i) => i.m && idOf(i)).map((i) => [idOf(i), i]));
+    if (!(cache.ncw?.wk === wk && onSite.has(cache.ncw.id))) {
+      const star = onSite.get(t.motw?.vid)?.m, nl = t.last && Object.keys(t.last).length ? t.last : t.week || {};
+      const nc = [...onSite.values()].filter((i) => i.m !== star && i.mj && Date.parse(i.mj) > w0.getTime() - 37 * 864e5 && (nl[idOf(i)] || 0) >= 1).sort((a, b) => nl[idOf(b)] - nl[idOf(a)])[0];
+      cache.ncw = { wk, id: nc ? idOf(nc) : "" };
+    }
+    console.log(`nieuwkomer van de week: ${cache.ncw.id ? "gekozen" : "nog niemand"}`);
   } catch (e) { console.error("makers van de week niet gelezen, de vorige lijst blijft:", e.message); }
   const { status, hold: _hold, mkN: _mkN, mkLow: _mkLow, ...pub } = cache;
   fs.writeFileSync(path.join(out, "news.json"), JSON.stringify({ ...pub, ar: arch.items.length, v: pageVersion() }));

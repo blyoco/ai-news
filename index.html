@@ -1690,7 +1690,7 @@ async function playAt(k, fromList) {
   $("#pTitle").textContent = T(it); $("#pSrc").textContent = `${it.source.replace(/ · (?:YouTube|Vimeo)$/, "")} · ${ago(it.date)} · ${L("ofN", { k: k + 1, n: pl.list.length })}`; $("#pOpen").href = it.link; $("#pOpen").textContent = (vm ? "Vimeo" : "YouTube") + " ↗";
   // the maker's own page, from every video of a maker (Rodney's wish, 15 December 2026: always a way to all their work)
   const mk = $("#pMk"); mk.hidden = !it.m; if (it.m) { mk.href = `/@${encodeURIComponent(it.m)}`; mk.textContent = `${L("gMaker")}: ${it.source.replace(/ · (?:YouTube|Vimeo)$/, "")} →`; }
-  paintWin(); if (!topList) loadTopQuiet();
+  paintWin(); if (!topList && data?.ncw?.wk !== weekNow()) loadTopQuiet();
   const wins = data?.fame || [], ncV = ytId(pickNewcomer()?.link || "");
   $("#pList").innerHTML = pl.list.map((i, n) => `<li class="${n === k ? "on" : ""}"><button data-pk="${n}"><img src="${esc(i.img || `https://i.ytimg.com/vi/${vidOf(i.link)}/mqdefault.jpg`)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span><b data-tt="${esc(tk(i))}">${esc(T(i))}</b><small>${wins.some((x) => x.id && x.id === ytId(i.link)) ? `<em class="plw">✦ ${esc(L("motw"))}</em>` : ""}${ncV && ncV === ytId(i.link) ? `<em class="plw nc">🌱 ${esc(L("newW"))}</em>` : ""}${esc(i.source.replace(/ · (?:YouTube|Vimeo)$/, ""))} · ${ago(i.date)}</small></span></button></li>`).join("");
   // computer: the list has its own scroll bar, keep the playing one in view. Phone: the list is under the video, so do not jump to it, go back up to the video (Rodney's wish)
@@ -1950,8 +1950,12 @@ function paintWin() {
 }
 // Newcomer of the week (18 December 2026, Rodney's yes): a maker who joined at most 30 days before last week began (mj), with the best-rated video of last week (at least 1);
 // no votes last week at all: the last 7 days. Not the maker of the week. Their scores come from /api/top (last, week)
+const weekNow = () => { const d = new Date(); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
 function pickNewcomer() {
-  if (!topList || !data?.items) return null;
+  if (!data?.items) return null;
+  // fixed by the build for the whole week (news.json ncw, server.mjs; 18 December 2026); only when that is missing or from another week, the site picks itself
+  if (data.ncw?.wk === weekNow()) return data.ncw.id ? data.items.find((i) => i.m && ytId(i.link) === data.ncw.id && playable(i)) || null : null;
+  if (!topList) return null;
   const mv = topList.motw?.vid, star = mv ? data.items.find((i) => i.m && ytId(i.link) === mv) : null;
   const nl = topList.last && Object.keys(topList.last).length ? topList.last : topList.week || {}, w0 = (() => { const d = new Date(); d.setUTCHours(0, 0, 0, 0); return d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); })();
   return data.items.filter((i) => i.m && i.m !== star?.m && i.mj && Date.parse(i.mj) > w0 - 37 * 864e5 && (nl[ytId(i.link)] || 0) >= 1 && playable(i)).sort((a, b) => nl[ytId(b.link)] - nl[ytId(a.link)])[0] || null;
