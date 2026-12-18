@@ -565,9 +565,15 @@ export class Translations extends DurableObject {
     for (const r of this.sql.exec("SELECT wk, src, n FROM visits WHERE m = ? AND wk >= ?", m, weekOf(1))) if (r.wk === weekOf(0)) out.week[r.src] = r.n; else if (r.src === "play") out.lastPlay += r.n; else out.last += r.n;
     return out;
   }
-  // for the review page: the maker pages with the most visits from outside this week
-  visitTop() {
-    return this.sql.exec("SELECT m, SUM(n) AS n FROM visits WHERE wk = ? AND src != 'play' GROUP BY m ORDER BY n DESC LIMIT 15", weekOf(0)).toArray().map((r) => ({ m: r.m, n: r.n }));
+  // for the review page (Cijfers): the visits from outside per kind of site, this week and last week, and the maker pages with the most this week (with their kinds)
+  visitSrcs() {
+    const w0 = weekOf(0), week = {}, last = {}, by = new Map();
+    for (const r of this.sql.exec("SELECT m, wk, src, n FROM visits WHERE wk >= ? AND src != 'play'", weekOf(1))) {
+      if (r.wk !== w0) { last[r.src] = (last[r.src] || 0) + r.n; continue; }
+      week[r.src] = (week[r.src] || 0) + r.n;
+      const x = by.get(r.m) || { m: r.m, n: 0, by: {} }; x.n += r.n; x.by[r.src] = (x.by[r.src] || 0) + r.n; by.set(r.m, x);
+    }
+    return { wk: w0, week, last, pages: by.size, top: [...by.values()].sort((a, b) => b.n - a.n).slice(0, 15) };
   }
   rateTop() {
     const now = Date.now(), week = {}, all = {}, last = {}, w0 = Date.parse(weekOf(0)), w1 = Date.parse(weekOf(1));
@@ -1291,6 +1297,8 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeA
 const REV_TABS = [["", "Te doen", "Werk"], ["laten", "Makers laten weten", "Werk"], ["site", "Op de site", "Makers"], ["eruit", "Tijdelijk eruit", "Makers"], ["af", "Afgewezen", "Makers"], ["geweerd", "Geweerd", "Makers"],
   ["groei", "Groei", "Groei"], ["gezond", "Gezondheid", "Site"], ["meld", "Meldingen", "Site"], ["log", "Logboek", "Site"], ["cijfers", "Cijfers", "Site"], ["inst", "Instellingen", "Instellingen"]];
 const REV_KEYS = new Set(REV_TABS.map((t) => t[0]));
+// the kinds of site a visit can come from (VISIT_SRC), as Rodney sees them on the review page
+const VS_NAME = { di: "Direct", yt: "YouTube", ig: "Instagram", tt: "TikTok", fb: "Facebook, Threads", x: "X", se: "Zoekmachine", ai: "AI-chat", ot: "Andere site" };
 const LOG_ACT = { ok: "Goedgekeurd", okafter: "Toch goedgekeurd", no: "Afgewezen", ban: "Van de site gehaald", unban: "Weer toegelaten", hold: "Tijdelijk eruit gehaald", "hold-auto": "Tijdelijk eruit gezet door de wachter",
   unhold: "Teruggezet", why: "Reden aangepast", reset: "Stemmen op nul gezet", told: "Bericht verstuurd", untold: "Terug in Makers laten weten", watchok: "In orde gevonden", mkon: "Makergroet aangezet", mkoff: "Makergroet uitgezet" };
 // a reason Rodney writes himself: one line, at most 300 characters (only he sees it, and it is always escaped when shown)
@@ -1393,6 +1401,7 @@ textarea { width:100%; font:inherit; font-size:15px; border:1px solid #c9cdd6; b
 .hl b { font-weight:600; } .hl .s { font-weight:700; font-size:14px; text-align:right; } .hl .s.l0 { color:var(--okt); } .hl .s.l1 { color:var(--yelt); } .hl .s.l2 { color:var(--badt); } .hl .p { grid-column:1 / -1; color:var(--mute); font-size:14px; }
 .tiles { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin-bottom:8px; } .tile { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; } .tile b { display:block; font-size:28px; letter-spacing:-.02em; line-height:1.2; } .tile span { color:var(--mute); font-size:14px; }
 .bars li { display:grid; grid-template-columns:110px minmax(0, 1fr) 70px; gap:10px; align-items:center; padding:5px 0; font-size:14px; } .bars i { display:block; height:12px; border-radius:6px; background:var(--or); } .bars i.g { background:var(--ok); margin-top:3px; } .bars em { font-style:normal; color:var(--mute); text-align:right; }
+.bars.src li { grid-template-columns:150px minmax(0, 1fr) 50px; } .bars.src li:first-child { margin-top:10px; }
 .list li { padding:10px 0; border-top:1px solid var(--line); display:flex; gap:12px; align-items:baseline; flex-wrap:wrap; } .list li:first-child { border-top:0; padding-top:0; } .list li:last-child { padding-bottom:0; } .list time { color:var(--mute); font-size:13.5px; min-width:130px; }
 .empty { color:var(--mute); }
 .flt { display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 0; } .flt a { padding:6px 14px; border-radius:999px; border:1px solid var(--line); text-decoration:none; font-weight:600; font-size:14.5px; color:var(--body); } .flt a.on { background:var(--orbg); border-color:var(--or); color:var(--text); }
@@ -1416,7 +1425,7 @@ textarea { width:100%; font:inherit; font-size:15px; border:1px solid #c9cdd6; b
   .snav .in { gap:4px; padding-top:8px; padding-bottom:8px; } .snav a { padding:6px 12px; }
   .gch { grid-template-rows:170px auto; }
   .wrap { padding:16px 14px 40px; } .sub, .mrow { grid-template-columns:1fr; gap:12px; } .mrow img { max-width:220px; }
-  .tiles { grid-template-columns:1fr 1fr; gap:10px; } .tile b { font-size:24px; } .bars li { grid-template-columns:88px minmax(0, 1fr) 54px; } .list time { min-width:0; width:100%; }
+  .tiles { grid-template-columns:1fr 1fr; gap:10px; } .tile b { font-size:24px; } .bars li { grid-template-columns:88px minmax(0, 1fr) 54px; } .bars.src li { grid-template-columns:118px minmax(0, 1fr) 40px; } .list time { min-width:0; width:100%; }
 }
 @media (max-width:400px) {   /* a phone of 360 wide (like a Samsung S24): the five groups still fit on one line, also with a count of two digits */
   .gnav a { padding:11px 5px 10px; gap:5px; font-size:15px; }
@@ -1624,12 +1633,18 @@ async function review(request, env, url) {
     body += H("Logboek", "wat er gebeurde, de nieuwste bovenaan") + `<p class="m">Wat jij deed op deze pagina en wat de site zelf deed (zoals de wachter). Een jaar bewaard.</p>`;
     body += lg.length ? `<div class="card"><ul class="list">${lg.map((x) => `<li><time>${day(x.at)}</time><b>${esc(LOG_ACT[x.act] || x.act)}</b>${x.who ? `<span dir="auto">${esc(x.who)}</span>` : ""}${x.note ? `<span class="meta" dir="auto">"${esc(x.note)}"</span>` : ""}</li>`).join("")}</ul></div>` : empty("Nog niets. Vanaf nu komt alles wat je hier doet in het logboek.");
   } else if (tab === "cijfers") {
-    const vtop = await store.visitTop().catch(() => []), rates = await store.rateRecent(), rated = rates.filter((r) => !r.vid.startsWith("upd_")), useful = rates.filter((r) => r.vid.startsWith("upd_")), trN = await store.trUsed(), wk = await store.subStats().catch(() => []);
-    const vsum = vtop.reduce((s, v) => s + (+v.n || 0), 0), wkThis = wk[wk.length - 1] || { sub: 0, ok: 0 };
-    body += H("Cijfers") + `<div class="tiles"><div class="tile"><b>${makers.length}</b><span>makers op de site</span></div><div class="tile"><b>${wkThis.sub}</b><span>inzendingen deze week</span></div><div class="tile"><b>${vsum}</b><span>bezoekers van buiten deze week</span></div><div class="tile"><b>${site?.ar ?? "–"}</b><span>video's in het archief</span></div></div>`;
+    const vs = await store.visitSrcs().catch(() => ({ wk: weekOf(0), week: {}, last: {}, pages: 0, top: [] })), rates = await store.rateRecent(), rated = rates.filter((r) => !r.vid.startsWith("upd_")), useful = rates.filter((r) => r.vid.startsWith("upd_")), trN = await store.trUsed(), wk = await store.subStats().catch(() => []);
+    const vsum = Object.values(vs.week).reduce((a, b) => a + b, 0), vlast = Object.values(vs.last).reduce((a, b) => a + b, 0), wkThis = wk[wk.length - 1] || { sub: 0, ok: 0 };
+    body += H("Cijfers") + `<div class="tiles"><div class="tile"><b>${makers.length}</b><span>makers op de site</span></div><div class="tile"><b>${wkThis.sub}</b><span>inzendingen deze week</span></div><div class="tile"><b>${vsum}</b><span>bezoeken van buiten deze week</span></div><div class="tile"><b>${site?.ar ?? "–"}</b><span>video's in het archief</span></div></div>`;
     if (wk.length) { const mx = Math.max(1, ...wk.map((w) => w.sub));
       body += H("Inzendingen per week", "oranje: ingestuurd · groen: goedgekeurd") + `<div class="card"><ul class="bars">${wk.map((w) => `<li><span>${new Date(w.wk + "T12:00:00Z").toLocaleDateString("nl-NL", { day: "numeric", month: "short" })}</span><span><i style="width:${w.sub ? Math.max(2, Math.round((w.sub / mx) * 100)) : 0}%"></i><i class="g" style="width:${w.ok ? Math.max(2, Math.round((w.ok / mx) * 100)) : 0}%"></i></span><em>${w.sub} · ${w.ok}</em></li>`).join("")}</ul></div>`; }
-    body += H("Bezoek van buiten deze week") + `<p class="m">Zoveel mensen kwamen deze week via een link van buiten Ainevia (YouTube, Instagram, zoekmachines ...) op de pagina van een maker. Eén per internetaansluiting per dag, alleen totalen.</p>` + (vtop.length ? `<div class="card"><ul class="list">${vtop.map((v) => `<li>${page(v.m)}<b style="margin-left:auto">${v.n}</b></li>`).join("")}</ul></div>` : empty("Nog geen bezoek van buiten deze week."));
+    // where the visits from outside come from (18 December 2026, Rodney: "Kunnen wij ook zien waar het vandaan komt?"): only the kind of site, never the page or the link
+    const vrows = Object.keys(VS_NAME).map((k) => [k, vs.week[k] || 0, vs.last[k] || 0]).filter((r) => r[1] || r[2]).sort((a, b) => b[1] - a[1] || b[2] - a[2]), vmx = Math.max(1, ...vrows.map((r) => r[1]));
+    const vsince = new Date(vs.wk + "T12:00:00Z").toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+    body += H("Bezoek van buiten deze week", "sinds " + vsince) + `<p class="m">Bezoek aan de pagina van een maker dat niet van Ainevia zelf kwam. Je ziet alleen het soort site, nooit welke pagina, welke video of welk bericht. Eén per internetaansluiting per pagina per dag, alleen totalen.</p>`;
+    body += vsum || vlast ? `<div class="card"><p><b>${vsum}</b> ${vsum === 1 ? "bezoek" : "bezoeken"} op ${vs.pages} ${vs.pages === 1 ? "makerpagina" : "makerpagina's"}${vlast ? ` · vorige week ${vlast}` : ""}</p><ul class="bars src">${vrows.map(([k, n, l]) => `<li title="${VS_NAME[k]}: ${n} deze week, ${l} vorige week"><span>${VS_NAME[k]}</span><span>${n ? `<i style="width:${Math.max(2, Math.round((n / vmx) * 100))}%"></i>` : ""}</span><em>${n}</em></li>`).join("")}</ul>`
+      + `<p class="meta" style="margin-top:10px"><b>Direct</b> betekent: de browser zei niet waar het bezoek vandaan kwam. Dat gebeurt bij een link in een app (de YouTube-app, Instagram, WhatsApp, een mail-app), bij een getypt adres of een bladwijzer, en als een maker zijn eigen pagina opent. Komt iemand via een website, dan zegt de browser dat meestal wel, en telt het bij die site.</p></div>` : empty("Nog geen bezoek van buiten deze week.");
+    if (vs.top.length) body += H("Per maker", vs.pages > vs.top.length ? `de ${vs.top.length} met het meeste bezoek van buiten` : "") + `<div class="card"><ul class="list">${vs.top.map((v) => `<li>${page(v.m)}<span class="chips" style="margin-top:0">${Object.entries(v.by).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<span class="chip">${VS_NAME[k] || "?"} ${n}</span>`).join("")}</span><b style="margin-left:auto">${v.n}</b></li>`).join("")}</ul></div>`;
     if (via.length) body += H("Zo vonden makers je site") + `<div class="card"><ul class="list">${via.filter((v) => SUB_VIA[v.via]).map((v) => `<li><span>${SUB_VIA[v.via]}</span><b style="margin-left:auto">${v.n}</b></li>`).join("")}</ul></div>`;
     body += H("Waardering (✦ Great work)") + `<p class="m">Video's met de meeste stemmen. Komen er bij één video ineens heel veel stemmen bij in een dag, dan probeert iemand misschien vals te spelen: zet ze dan op nul. Was die video maker van de week, dan kiest de site meteen de volgende.</p>`;
     body += rated.length ? `<ul>${rated.map((r) => `<li class="card mrow">${pic(r)}<div><b>${r.n} ${r.n === 1 ? "stem" : "stemmen"}</b><p class="meta">waarvan ${r.d} in de afgelopen 24 uur</p><div class="b">${btn(r, "reset", "Stemmen op nul")}</div></div></li>`).join("")}</ul>` : empty("Nog geen stemmen.");
