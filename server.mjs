@@ -700,8 +700,16 @@ if (process.argv.includes("--build")) {
     }
     console.log(`nieuwkomer van de week: ${cache.ncw.id ? "gekozen" : "nog niemand"}`);
   } catch (e) { console.error("makers van de week niet gelezen, de vorige lijst blijft:", e.message); }
+  // Older work as much of a chance on the Community as new work (18 December 2026, Rodney: "iedereen moet ongeacht oud of nieuw voorbij komen"):
+  // per maker one of their works that is only in the archive (another one every build) and how many there are (an). index.html (pickWork) gives it that many lots,
+  // so the page can choose fairly without waiting for archive.json. In news.json (aps) and as data on / and /community/ (seo.mjs ap0); not in cache.json.
+  const newsIds = new Set(cache.items.map((i) => slim(i)?.id).filter(Boolean)), apBy = new Map();
+  for (const r of pubArch) if (r.m && !newsIds.has(r.id) && (!r.id.startsWith("vm:") || r.img)) (apBy.get(r.m) || apBy.set(r.m, []).get(r.m)).push(r);
+  const apLot = (r) => crypto.createHash("sha256").update(String(cache.updated) + r.id).digest().readUInt32BE(0);
+  const aps = [...apBy.values()].map((l) => ({ ...l.reduce((b, r) => (apLot(r) < apLot(b) ? r : b)), an: l.length }));
+  console.log(`ouder werk op de Community: ${aps.length} makers, ${aps.reduce((n, r) => n + r.an, 0)} werken alleen in het archief`);
   const { status, hold: _hold, mkN: _mkN, mkLow: _mkLow, ...pub } = cache;
-  fs.writeFileSync(path.join(out, "news.json"), JSON.stringify({ ...pub, ar: arch.items.length, v: pageVersion() }));
+  fs.writeFileSync(path.join(out, "news.json"), JSON.stringify({ ...pub, aps, ar: arch.items.length, v: pageVersion() }));
   fs.writeFileSync(path.join(out, "archive.json"), JSON.stringify({ at: arch.at, items: pubArch }));
   fs.writeFileSync(path.join(out, "gone.json"), JSON.stringify({ items: goneMk }));
   // for the admin page (Gezondheid, 18 December 2026): only counts and times. Never names, addresses or errors of sources: the source list stays private
@@ -730,7 +738,7 @@ if (process.argv.includes("--build")) {
     const guides = JSON.parse(fs.readFileSync(path.join(ROOT, "guides.json"), "utf8"));   // gratis officiële uitleg per tool, voor /learn-ai-video/
     // the words of the pages in another language (/ko/, /ja/ ...), so those pages are in that language in the HTML too
     const uiOf = {}; for (const l of ["ja", "ko", "zh-CN", "es", "pt", "de", "fr", "hi"]) uiOf[l] = JSON.parse(fs.readFileSync(path.join(ROOT, "public", `ui-${l}.json`), "utf8"));
-    const seo = buildSeo(html, cache, tools, [...GENERAL], guides, await hlTrans(cache.items), uiOf, pubArch);
+    const seo = buildSeo(html, { ...cache, aps }, tools, [...GENERAL], guides, await hlTrans(cache.items), uiOf, pubArch);
     uiPages = seo.pages.map((p) => p.html);
     for (const p of seo.pages) {
       if (!p.path || p.file) { fs.writeFileSync(path.join(out, p.file || "index.html"), p.html); continue; }

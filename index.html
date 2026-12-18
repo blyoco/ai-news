@@ -1923,6 +1923,7 @@ async function load(q = "") {
     let done = ""; try { done = sessionStorage.getItem("reloadedFor") || ""; } catch {}
     if (done !== data.v) { try { sessionStorage.setItem("reloadedFor", data.v); } catch {} location.reload(); return; }
   }
+  addPicks(data);   // the older work per maker (pickWork), the same as before this load
   mergeArch();
   render(); ownerCheck().then(myPageBar);
   if (ownTerms().length) refreshOwn();
@@ -1950,6 +1951,28 @@ const themeOf = (m) => {
 };
 const comSeed = String(Math.random()).slice(2, 10);   // a new pick of each maker's work on every visit
 const hashStr = (t) => { let h = 2166136261; for (let n = 0; n < t.length; n++) h = Math.imul(h ^ t.charCodeAt(n), 16777619); return h >>> 0; };
+// Which work of a maker you see (the Community and the big picture): every work the same chance, old or new (18 December 2026, Rodney: "iedereen moet ongeacht oud
+// of nieuw voorbij komen"). The build sends per maker one work that is only in the archive (aps; another one every build) and how many there are (an).
+// Each work in the news gets one lot for this visit, that older work counts as an lots (one draw, as the lowest of an), and the lowest wins: fair odds without
+// waiting for archive.json. The older work first seen stays for the whole visit (apPin): the page, a news.json of a build earlier and the one 10 minutes later differ.
+const lot = (t) => { let h = hashStr(t); h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+const apPin = new Map();
+function addPicks(d, aps = d?.aps) {
+  if (!d || !Array.isArray(d.items)) return;
+  const now = Array.isArray(aps) ? aps.filter((a) => a && typeof a.m === "string" && typeof a.id === "string" && /^([\w-]{11}|vm:\d{5,12})$/.test(a.id) && typeof a.title === "string" && typeof a.date === "string") : null;
+  for (const a of now || []) if (!apPin.has(a.m)) apPin.set(a.m, { ...archItem(a), an: Math.max(1, Math.min(1e5, Math.floor(+a.an) || 1)) });
+  // a maker no longer in the list (put aside, or no older work left) loses it; data without the list (from before this existed) keeps them all
+  const keep = now ? new Set(now.map((a) => a.m)) : null, have = new Set(d.items.map((i) => ytId(i.link)));
+  const add = [...apPin].filter(([m, i]) => (!keep || keep.has(m)) && !have.has(ytId(i.link))).map(([, i]) => i);
+  if (add.length) d.items = d.items.concat(add).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+}
+function pickWork(l) {
+  const m = l.find((i) => i.m)?.m, ap = m && apPin.get(m), a = ap && l.find((i) => ytId(i.link) === ytId(ap.link));
+  const nl = l.filter((i) => !i.fromAr && i !== a), wi = nl.filter((i) => i.img), ls = (wi.length ? wi : nl).map((i) => [lot(i.link + comSeed), i]);
+  if (a) ls.push([1 - Math.pow(1 - lot(a.link + comSeed), 1 / ap.an), a]);
+  if (!ls.length) { const wl = l.filter((i) => i.img); for (const i of wl.length ? wl : l) ls.push([lot(i.link + comSeed), i]); }   // only older work, none of it sent by the build: as before
+  return ls.reduce((b, x) => (x[0] < b[0] ? x : b))[1];
+}
 let comMore = {}, comGroups = null, topList = null, topAt = 0, comSort = "week", motwItem = null, ncItem = null; try { comSort = ["week", "all", "new"].find((x) => x === localStorage.getItem("comSort")) || "week"; } catch {}
 let fanOf = ""; try { fanOf = sessionStorage.getItem("fan") || ""; } catch {}   // came in through a maker's own page: a rating for that maker counts half
 const rateKey = () => { let k = ""; try { k = localStorage.getItem("rk") || ""; } catch {} if (!/^[0-9a-f]{32}$/.test(k)) { k = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join(""); try { localStorage.setItem("rk", k); } catch {} } return k; };
@@ -2023,11 +2046,11 @@ function card(i, n) {
 let heroList = [], heroK = 0, heroKey = "";
 function paintComHero(show) {
   const el = $("#comHero"); el.hidden = !show; if (!show) return;
-  // picked from the makers' work in the news, not the older videos of the archive, and drawn again only when the pick itself changes: so the big picture
-  // stays the same while the page loads (18 December 2026; before, it changed once news.json and again once archive.json came in)
+  // picked from the makers' work in the news and the one older work per maker that the build sent (pickWork: old and new the same chance), not from the rest
+  // of the archive, and drawn again only when the pick itself changes: so the big picture stays the same while the page loads (18 December 2026)
   const by = new Map();
-  for (const i of data.items) if (i.m && !i.fromAr && playable(i) && (vidOf(i.link) || /^https:\/\//.test(i.img || ""))) (by.get(i.m) || by.set(i.m, []).get(i.m)).push(i);
-  const list = [...by].map(([k, l]) => [hashStr(k + comSeed + "h"), l[hashStr(k + comSeed) % l.length]]).sort((a, b) => a[0] - b[0]).map(([, i]) => i).slice(0, 7);
+  for (const i of data.items) if (i.m && (!i.fromAr || apPin.get(i.m)?.link === i.link) && playable(i) && (vidOf(i.link) || /^https:\/\//.test(i.img || ""))) (by.get(i.m) || by.set(i.m, []).get(i.m)).push(i);
+  const list = [...by].map(([k, l]) => [hashStr(k + comSeed + "h"), pickWork(l)]).sort((a, b) => a[0] - b[0]).map(([, i]) => i).slice(0, 7);
   const key = list.map((i) => i.link).join(" ") + "|" + lang + "|" + heroK + "|" + homeView;
   if (heroKey === key) return; heroKey = key; heroList = list;
   if (!heroList.length) { el.innerHTML = ""; return; }
@@ -2395,10 +2418,10 @@ function render() {
     // equal makers keep the order of their newest work in the news, so a newer work in the archive does not move them up when it comes in
     const ord = new Map(); for (const i of all) if (!i.fromAr) { const k = who(i); if (!ord.has(k)) ord.set(k, ord.size); }
     all = [...groups].map(([k, l], n) => {
-      // from their work in the news when there is any, like the big picture: then the pick stays the same when the archive comes in (18 December 2026)
-      const nl = l.filter((i) => !i.fromAr), base = nl.length ? nl : l, pool = base.filter((i) => i.img).length ? base.filter((i) => i.img) : base;
-      // each work gets its own lot for this visit and the lowest wins: one new work only changes the pick when it wins itself (the page and news.json can be one build apart)
-      return [pool.reduce((b, i) => (hashStr(i.link + comSeed) < hashStr(b.link + comSeed) ? i : b)), ord.has(k) ? ord.get(k) : 1e6 + n, sc ? Math.max(...l.map(score)) : Math.max(...base.map(nw))];   // newest: also from the news, so the order holds too
+      // the work you see: pickWork, like the big picture (old and new the same chance; the same while the page loads and when the archive comes in, 18 December 2026)
+      // newest: from their work in the news (or the older work the build sent), so the order holds too when the archive comes in
+      const nl = l.filter((i) => !i.fromAr), apL = apPin.get(l.find((i) => i.m)?.m)?.link, al = l.filter((i) => i.link === apL), base = nl.length ? nl : al.length ? al : l;
+      return [pickWork(l), ord.has(k) ? ord.get(k) : 1e6 + n, sc ? Math.max(...l.map(score)) : Math.max(...base.map(nw))];
     }).sort((a, b) => b[2] - a[2] || a[1] - b[1]).map((x) => x[0]);
     const h = `<p><b><span class="st">✦</span> ${esc(L("rateH"))}</b> ${esc(L("rateP"))}</p><div class="rseg">${[["week", "sortWeek"], ["all", "sortAll"], ["new", "sortNew"]].map(([k, t]) => `<button data-csort="${k}" class="${comSort === k ? "on" : ""}" aria-pressed="${comSort === k}">${esc(L(t))}</button>`).join("")}</div>${extra}`;
     if (rb.dataset.h !== h) { rb.innerHTML = h; rb.dataset.h = h; }
@@ -2723,6 +2746,9 @@ let PD = null; try { PD = JSON.parse($("#pd")?.textContent || "null"); } catch {
 let MK0 = null; try { MK0 = JSON.parse($("#mk0")?.textContent || "null"); } catch {}
 const add0 = [...(Array.isArray(PD) ? PD : []), ...(Array.isArray(MK0) ? MK0 : [])];
 if (FIRST && add0.length) { const have = new Set(FIRST.items.map((i) => i.link)); FIRST.items = FIRST.items.concat(add0.filter((i) => i && i.link && !have.has(i.link) && have.add(i.link))).sort((a, b) => (b.date || "").localeCompare(a.date || "")); }
+// and on / and /community/ the older work per maker (ap0, seo.mjs): the first pick is already fair (pickWork)
+let AP0 = null; try { AP0 = JSON.parse($("#ap0")?.textContent || "null"); } catch {}
+if (FIRST && Array.isArray(AP0)) addPicks(FIRST, AP0);
 // news.json (every story, about 1 MB) and the archive: on the home page they wait until the big picture is in (or the whole page), you do something, or 6 seconds,
 // so on a phone the pictures get the connection first. Everywhere else they load at once, as before.
 const wait0 = !!(FIRST && Array.isArray(MK0) && MK0.length && homeHx());

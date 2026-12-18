@@ -681,7 +681,9 @@ export function buildSeo(html, news, tools, general, guides = [], hl = {}, ui = 
       // the home page opens on the Community: all makers' work as data too, so it is complete at once and does not wait for news.json
       // (18 December 2026, Rodney: "binnen 0.5 sec laden zonder de pagina kapot te maken"; index.html MK0). The same fields as news.json, so cards and translations match.
       const mk0 = !p.path ? `<script type="application/json" id="mk0">${JSON.stringify((news.items || []).filter((i) => i.m)).replace(/</g, "\\u003c")}</script>` : "";
-      if (!p.path) return mk0;
+      // per maker one older work and how many there are (server.mjs aps, index.html pickWork): the pages that open on the Community choose fairly at once
+      const ap0 = !p.path || p.path === "community" ? `<script type="application/json" id="ap0">${JSON.stringify(Array.isArray(news.aps) ? news.aps : []).replace(/</g, "\\u003c")}</script>` : "";
+      if (!p.path) return mk0 + ap0;
       // a page in another language: its translations as data, so the cards are in that language at once (index.html, loadTr)
       if (p.hl) return `<script type="application/json" id="hl" data-l="${p.hl.l}">${JSON.stringify(Object.entries(p.tr)).replace(/</g, "\\u003c")}</script>`;
       const now = Date.parse(news.updated) || Date.now(), last = (days) => p.items.filter((i) => !days || Date.parse(i.date) >= now - days * 864e5);
@@ -690,7 +692,7 @@ export function buildSeo(html, news, tools, general, guides = [], hl = {}, ui = 
       // a tool page also shows its latest launch, however old
       const launch = p.group === "tool" && items.find((i) => i.kind === "New models" && (i.tools || []).includes(p.name));
       if (launch && !pd.includes(launch)) pd.push(launch);
-      return `<script type="application/json" id="pd" data-w="${view}">${JSON.stringify(pd).replace(/</g, "\\u003c")}</script>`;
+      return `<script type="application/json" id="pd" data-w="${view}">${JSON.stringify(pd).replace(/</g, "\\u003c")}</script>` + ap0;
     });
     if (p.hl) h = inLang(h, ui[p.hl.l]);
     // safety net: the scripts must stay exactly those of the home page (the CSP knows only their fingerprints)
