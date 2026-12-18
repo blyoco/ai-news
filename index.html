@@ -361,7 +361,9 @@
   .plist li.on button { background:#1d2027; border-color:#383c48; }
   .plist img { width:112px; aspect-ratio:16/9; object-fit:cover; border-radius:6px; flex:none; background:#14161b; }
   .plist span { display:grid; gap:3px; min-width:0; } .plist b { font-size:13px; line-height:1.3; font-weight:600; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-  .plist small { font-size:11.5px; color:#9aa0ad; }
+  .plist small { font-size:11.5px; color:#9aa0ad; } .plist .plw { font-style:normal; color:#f7d978; font-weight:700; margin-right:6px; }
+  #pWin { justify-self:start; margin:3px 0 1px; padding:4px 12px; border-radius:999px; background:linear-gradient(100deg, #f7d978 0%, #fff3c4 45%, #f7d978 60%) 100% 0 / 220% 100%; color:#5a3d00; font-weight:700; font-size:13px; text-decoration:none; animation:motwShine 4s ease-in-out infinite; }
+  @media (prefers-reduced-motion:reduce) { #pWin { animation:none; } }
 
   /* the same story at other sources */
   .sheet { position:fixed; inset:0; z-index:35; background:rgba(5,6,8,.55); display:flex; align-items:center; justify-content:center; padding:20px; }
@@ -783,7 +785,7 @@
   <div class="pwrap">
     <div class="pmain">
       <div class="pframe"><div id="pFrame"></div></div>
-      <div class="pinfo"><div class="pt"><b id="pTitle"></b><span id="pSrc"></span><a id="pMk" hidden></a></div>
+      <div class="pinfo"><div class="pt"><b id="pTitle"></b><span id="pSrc"></span><a id="pWin" href="/makers/" hidden></a><a id="pMk" hidden></a></div>
         <div class="pbtns"><button id="pPrev" aria-label="Previous video" data-ia="prevVideo">⏮</button><button id="pNext" aria-label="Next video" data-ia="nextVideo">⏭</button><span id="pRate"></span><button id="pFav" aria-pressed="false"></button><a id="pOpen" target="_blank" rel="noopener">YouTube ↗</a><button id="pClose" aria-label="Close the player" data-ia="closePlayer">✕</button></div></div>
       <section id="pGuide" class="pguide" hidden></section>
     </div>
@@ -1686,7 +1688,10 @@ async function playAt(k, fromList) {
   $("#pTitle").textContent = T(it); $("#pSrc").textContent = `${it.source.replace(/ · (?:YouTube|Vimeo)$/, "")} · ${ago(it.date)} · ${L("ofN", { k: k + 1, n: pl.list.length })}`; $("#pOpen").href = it.link; $("#pOpen").textContent = (vm ? "Vimeo" : "YouTube") + " ↗";
   // the maker's own page, from every video of a maker (Rodney's wish, 15 December 2026: always a way to all their work)
   const mk = $("#pMk"); mk.hidden = !it.m; if (it.m) { mk.href = `/@${encodeURIComponent(it.m)}`; mk.textContent = `${L("gMaker")}: ${it.source.replace(/ · (?:YouTube|Vimeo)$/, "")} →`; }
-  $("#pList").innerHTML = pl.list.map((i, n) => `<li class="${n === k ? "on" : ""}"><button data-pk="${n}"><img src="${esc(i.img || `https://i.ytimg.com/vi/${vidOf(i.link)}/mqdefault.jpg`)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span><b data-tt="${esc(tk(i))}">${esc(T(i))}</b><small>${esc(i.source.replace(/ · (?:YouTube|Vimeo)$/, ""))} · ${ago(i.date)}</small></span></button></li>`).join("");
+  // a video that won Maker of the week (18 December 2026, Rodney: "als je scrollt door de videos dat je dan ziet dat deze een prijs heeft gekregen"): a gold notice under the video, to the hall of fame on /makers/
+  const wins = data?.fame || [], won = wins.filter((x) => x.id && x.id === ytId(it.link)), pw = $("#pWin"); pw.hidden = !won.length;
+  if (won.length) pw.textContent = `✦ ${L("motw")} · ${won.map((x) => { const [n, y] = isoWeek(x.wk); return L("fameWk", { n, y }); }).join(" · ")}`;
+  $("#pList").innerHTML = pl.list.map((i, n) => `<li class="${n === k ? "on" : ""}"><button data-pk="${n}"><img src="${esc(i.img || `https://i.ytimg.com/vi/${vidOf(i.link)}/mqdefault.jpg`)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span><b data-tt="${esc(tk(i))}">${esc(T(i))}</b><small>${wins.some((x) => x.id && x.id === ytId(i.link)) ? `<em class="plw">✦ ${esc(L("motw"))}</em>` : ""}${esc(i.source.replace(/ · (?:YouTube|Vimeo)$/, ""))} · ${ago(i.date)}</small></span></button></li>`).join("");
   // computer: the list has its own scroll bar, keep the playing one in view. Phone: the list is under the video, so do not jump to it, go back up to the video (Rodney's wish)
   if (matchMedia("(min-width: 901px)").matches) $("#pList .on")?.scrollIntoView({ block: "nearest" }); else if (pAnchor) keepList(); else $("#player .pwrap")?.scrollTo({ top: 0 });
   paintPFav(); markSeen(it.link); paintPRate(); if (it.m && !played.has(it.m.toLowerCase())) { played.add(it.m.toLowerCase()); visitPing(it.m, true); }
