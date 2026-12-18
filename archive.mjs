@@ -35,7 +35,7 @@ export function mergeArchive(prev, current, keep, now) {
     if (!i.yt && !i.vm) continue;
     const r = slim(i); if (!r) continue;
     const old = by.get(r.id); if (old?.ck) r.ck = old.ck;   // in a feed now: it exists, so an earlier "gone" (g) is forgotten
-    // but work that makers sent in comes from Rodney's list, not from YouTube: that says nothing about the video still being there (17 December 2026, TinySongCrew went private)
+    // but work that makers sent in comes from Rodney's list, not from YouTube: that says nothing about the video still being there (17 December 2026, a maker went private)
     // (sub: it stays in the archive as "gone" instead of leaving, or the list of approved work would bring it back every time)
     if (i.feed === "Submitted") { r.sub = 1; if (old?.g) r.g = old.g; }
     by.set(r.id, r);

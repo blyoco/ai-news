@@ -135,8 +135,11 @@ const attr = (x, n, a) => x.match(new RegExp(`<${n}\\b[^>]*\\b${a}=["']([^"']+)[
 // links in a description are not clickable on the site, so they go: a line that is only a link or a call to one ("join here: …") goes as a whole
 const URLS = /(?:https?:\/\/|www\.)\S+/gi;
 const noUrl = (s = "") => s.replace(URLS, " ").replace(/\s+/g, " ").trim();
+// e-mail addresses of others never go on the site (18 December 2026, Fable's report: YouTube descriptions carry business addresses)
+const MAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+const noMail = (s = "") => (s.includes("@") ? s.replace(MAIL, " ").replace(/\s+/g, " ").trim() : s);
 const ytText = (d = "") => decode(decode(d)).split(/\r?\n/).map((l) => {
-  const s = strip(l), r = noUrl(s);
+  const s = noMail(strip(l)), r = noUrl(s);
   if (r === s) return s;
   return r.replace(/[^\p{L}\p{N}]/gu, "").length < 25 || /[:：→👉⬇]\s*\S{0,2}$/u.test(r) ? "" : r;
 }).filter(Boolean).join(" ").slice(0, 280);
@@ -332,7 +335,7 @@ async function hfTrending() {
 
 // een goedgekeurde maker: zijn hele kanaal komt erbij (de nieuwste video's uit de feed van YouTube), niet alleen de ingestuurde video.
 // De kanaalcode (UC...) staat op de kanaalpagina van zijn @naam; die wordt onthouden in cache.json, zodat hij maar één keer wordt opgezocht.
-const CHAN_MAX = 200, CHAN_ID = /^UC[\w-]{22}$/, PL_ID = /^PL[\w-]{10,64}$/, VM_HANDLE = /^vimeo\.([a-z0-9_]{2,50})$/, VM_SC = /^sc:\d{3,12}$/, VM_VID = /^vm:\d{5,12}$/;
+const CHAN_MAX = 2000, CHAN_PAR = 4, CHAN_ID = /^UC[\w-]{22}$/, PL_ID = /^PL[\w-]{10,64}$/, VM_HANDLE = /^vimeo\.([a-z0-9_]{2,50})$/, VM_SC = /^sc:\d{3,12}$/, VM_VID = /^vm:\d{5,12}$/;
 async function channelOf(handle, chans) {
   if (CHAN_ID.test(chans[handle] || "")) return chans[handle];
   const r = await fetch("https://www.youtube.com/@" + encodeURIComponent(handle), { headers: { "User-Agent": UA, "Accept-Language": "en" }, signal: AbortSignal.timeout(12000) });
@@ -352,8 +355,9 @@ async function channels(list, chans) {
   // per maker: the whole channel (an approved row without a playlist), or every playlist Rodney approved (one maker, several playlists: 14 December 2026)
   const by = new Map(), isPl = (i) => PL_ID.test(i.pl || "") || VM_SC.test(i.pl || "");
   for (const i of list) if (/^\w[\w.-]{2,59}$/.test(i.handle || "")) (by.get(i.handle) || by.set(i.handle, []).get(i.handle)).push(i);
-  const out = [], have = new Set();
-  for (const [handle, rows] of [...by].slice(0, CHAN_MAX)) {
+  const out = [], have = new Set(), todo = [...by].slice(0, CHAN_MAX);
+  // CHAN_PAR makers at a time (18 December 2026, from Fable's report: one by one, a few hundred makers no longer fit in the 10 minutes a build may take)
+  const one = async ([handle, rows]) => {
     const whole = rows.find((i) => !isPl(i));
     for (const i of whole ? [whole] : rows.filter((r, n) => rows.findIndex((x) => x.pl === r.pl) === n).slice(0, 8)) try {
       // a playlist: only that list (the maker's AI work), otherwise the whole channel. On Vimeo: a showcase, otherwise the whole profile (its own RSS)
@@ -368,11 +372,25 @@ async function channels(list, chans) {
       }).map(openTopic).filter((x) => !have.has(x.link) && have.add(x.link)));
       await wait(400);
     } catch {}
-  }
+  };
+  let next = 0; await Promise.all(Array.from({ length: CHAN_PAR }, async () => { while (next < todo.length) await one(todo[next++]); }));
   return out;
 }
 // werk dat makers zelf insturen (/submit/) en dat Rodney heeft goedgekeurd (worker.js, "Submit your AI work"): Showcases of Tutorials, en altijd Community; titels worden vertaald (sinds 14 december 2026)
 const SUBMITTED = process.env.SUBMITTED || "https://ainevia.com/api/approved";
+// read once per build (the build and the archive use the same list). A list that suddenly shrinks a lot (more than 20% and more than 3 makers fewer) counts as unreadable
+// for at most 4 rounds (an hour): a fault in the worker must never wipe makers from the site, while a real clean-up by Rodney goes through after that hour (18 December 2026, Fable's report)
+let APPROVED = null, APPROVED_ERR = null, MK_N = null, MK_LOW = null;
+async function approved() {
+  if (APPROVED) return APPROVED; if (APPROVED_ERR) throw APPROVED_ERR;
+  try {
+    const text = await get(SUBMITTED), j = JSON.parse(text);
+    if (!Array.isArray(j?.items)) throw new Error("makerslijst zonder items");
+    const n = new Set(j.items.map((i) => makerKey(i.handle, String(i.author)))).size, was = +cache?.mkN || 0, low = +cache?.mkLow || 0;
+    if (was >= 10 && n < was * 0.8 && was - n > 3 && low < 4) { MK_LOW = low + 1; throw new Error(`makerslijst ineens van ${was} naar ${n} makers; deze ronde blijft de vorige lijst staan (${low + 1} van 4)`); }
+    MK_N = n; MK_LOW = 0; return (APPROVED = { text, j });
+  } catch (e) { APPROVED_ERR = e; throw e; }
+}
 function submitted(text) {
   const list = JSON.parse(text).items, mts = makerTools(list);
   const vm = (i) => VM_VID.test(i.vid);   // a Vimeo video (vm:<number>), with the picture kept when it was sent in
@@ -391,7 +409,7 @@ const held = (i) => !!i?.m && HOLD.has(String(i.m).toLowerCase());
 const OLD_ARCH = Array.isArray(cache?.arch) ? { at: cache.archAt || "", items: cache.arch } : null;
 if (cache) { delete cache.arch; delete cache.archAt; }
 async function load() {
-  const t0 = Date.now(), status = [];
+  const t0 = Date.now(), status = []; APPROVED = APPROVED_ERR = MK_N = MK_LOW = null;
   // per site na elkaar (anders krijg je "te veel verzoeken"), verschillende sites tegelijk
   const one = async ([name, url, filter, max, meta]) => {
     for (let tries = 0; ; tries++) {
@@ -411,7 +429,7 @@ async function load() {
   try { const hf = await hfTrending(); news.push(...hf); status.push({ name: "Hugging Face trending", ok: true, n: hf.length }); }
   catch (e) { status.push({ name: "Hugging Face trending", ok: false, error: String(e.message || e) }); }   // een gewone video en een Short eindigen allebei op de videocode
   try {
-    const text = await get(SUBMITTED), own = submitted(text), chans = { ...(cache?.chans || {}) }, hj = JSON.parse(text);
+    const { text } = await approved(), own = submitted(text), chans = { ...(cache?.chans || {}) }, hj = JSON.parse(text);
     if (Array.isArray(hj.hold)) HOLD = new Set(hj.hold.map((h) => String(h).toLowerCase()));
     const fromCh = (await channels(JSON.parse(text).items, chans)).filter((i) => !have.has(vid(i)));
     for (const i of fromCh) have.add(vid(i));
@@ -437,11 +455,12 @@ async function load() {
     }
   }
   const items = [...seen.values()];
+  for (const it of items) if (it.text) it.text = noMail(it.text);
   for (const it of items) if (!it.img && imgs[it.link]) it.img = imgs[it.link];
   items.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
   cluster(items);
   if (items.length < 50 && cache) return cache;   // mislukte ronde: oude houden
-  cache = { updated: new Date().toISOString(), ms: Date.now() - t0, count: items.length, items, status, chans: chanIds || cache?.chans || {} }; cacheAt = Date.now();
+  cache = { updated: new Date().toISOString(), ms: Date.now() - t0, count: items.length, items, status, chans: chanIds || cache?.chans || {}, mkN: MK_N ?? cache?.mkN ?? 0, mkLow: MK_LOW ?? cache?.mkLow ?? 0 }; cacheAt = Date.now();
   console.log(`${items.length} berichten uit ${status.filter((s) => s.ok).length}/${FEEDS.length} bronnen (${cache.ms} ms)`);
   fs.writeFileSync(CACHE_FILE, JSON.stringify(cache));
   return cache;
@@ -616,10 +635,10 @@ async function buildArchive(items) {
   // which channels are still on the site: a YouTube line in the source list, or a maker Rodney approved (if that list can't be read, all makers stay)
   const ytSrc = new Set(FEEDS.filter((f) => f[0].startsWith("YT ")).map((f) => f[0].slice(3) + " · YouTube"));
   let makers = null;
-  try { makers = new Set(JSON.parse(await get(SUBMITTED)).items.map((i) => makerKey(i.handle, String(i.author)))); } catch { console.error("archief: makerslijst niet gelezen, makers blijven staan"); }
+  try { makers = new Set((await approved()).j.items.map((i) => makerKey(i.handle, String(i.author)))); } catch (e) { console.error("archief: makerslijst niet gelezen, makers blijven staan:", e.message); }
   const keep = (r) => ytSrc.has(r.source) || (!!r.m && (!makers || makers.has(r.m)));
   const now = Date.now(), merged = mergeArchive(prev.items, items, keep, now);
-  // in a feed now = public on YouTube; work sent in by makers is not, it comes from the list of approved work (TinySongCrew, 17 December 2026)
+  // in a feed now = public on YouTube; work sent in by makers is not, it comes from the list of approved work (17 December 2026, a maker who went private)
   const cur = new Set(items.filter((i) => (i.yt || i.vm) && i.feed !== "Submitted").map((i) => slim(i)?.id).filter(Boolean)), res = {}, ask = toCheck(merged, cur, ARCH_CHECK, now);
   for (let n = 0; n < ask.length; n += 6) await Promise.all(ask.slice(n, n + 6).map(async (r) => { res[r.id] = await ytState(r.id); }));
   const checked = applyChecks(merged, res, now);
@@ -641,6 +660,7 @@ if (process.argv.includes("--build")) {
   // voor de keurpagina: welke makers video's hebben die niet meer te zien zijn (alleen wat al openbaar op de site stond)
   const goneMk = arch.items.filter((r) => r.g && r.m).map((r) => ({ id: r.id, m: r.m, t: r.title.slice(0, 100) }));
   // tijdelijk opzij: niet op de site, wel in het archief van cache.json (zodat terugzetten niets kwijtraakt)
+  for (const i of arch.items) if (i.text) i.text = noMail(i.text);
   const pubArch = arch.items.filter((i) => !held(i) && !i.g);
   if (HOLD.size) { const n = cache.items.length; cache.items = cache.items.filter((i) => !held(i)); console.log(`opzij: ${HOLD.size} maker(s), ${n - cache.items.length} berichten en ${arch.items.length - pubArch.length} archiefvideo's niet op de site`); }
   // de bronnenlijst blijft van ons: bij elk bericht staan de naam en de link van de maker, maar de lijst met feeds gaat niet mee naar de site
@@ -667,13 +687,13 @@ if (process.argv.includes("--build")) {
       console.log(`makers van de week: ${cache.fame.length}`);
     }
   } catch (e) { console.error("makers van de week niet gelezen, de vorige lijst blijft:", e.message); }
-  const { status, hold: _hold, ...pub } = cache;
+  const { status, hold: _hold, mkN: _mkN, mkLow: _mkLow, ...pub } = cache;
   fs.writeFileSync(path.join(out, "news.json"), JSON.stringify({ ...pub, ar: arch.items.length, v: pageVersion() }));
   fs.writeFileSync(path.join(out, "archive.json"), JSON.stringify({ at: arch.at, items: pubArch }));
   fs.writeFileSync(path.join(out, "gone.json"), JSON.stringify({ items: goneMk }));
   // for the admin page (Gezondheid, 18 December 2026): only counts and times. Never names, addresses or errors of sources: the source list stays private
   { const st = Array.isArray(status) ? status : [], okN = st.filter((x) => x && x.ok).length;
-    fs.writeFileSync(path.join(out, "health.json"), JSON.stringify({ at: cache.updated, ms: cache.ms || 0, run: Math.round(process.uptime()), ok: okN, bad: st.length - okN, items: cache.items.length, ar: arch.items.length })); }
+    fs.writeFileSync(path.join(out, "health.json"), JSON.stringify({ at: cache.updated, ms: cache.ms || 0, run: Math.round(process.uptime()), ok: okN, bad: st.length - okN, items: cache.items.length, ar: arch.items.length, mk: MK_N ?? cache.mkN ?? 0, cm: CHAN_MAX })); }
   fs.writeFileSync(CACHE_FILE, JSON.stringify({ ...cache, hold: [...HOLD], arch: arch.items, archAt: arch.at }));
   fs.writeFileSync(path.join(out, "today.json"), JSON.stringify(todayFile()));
   fs.writeFileSync(path.join(out, "launches.json"), JSON.stringify(launchesFile()));
@@ -711,7 +731,7 @@ if (process.argv.includes("--build")) {
   uiCheck([html, ...uiPages]);
   favCheck(html);
   // de pagina zelf altijd even nagaan bij de server (dan zie je na een update meteen de nieuwe versie); het nieuws mag 5 minuten bewaard worden, de letters een week
-  fs.writeFileSync(path.join(out, "_headers"), securityHeaders(html) + "/news.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/health.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/steps/*\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/glossary.json\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/today.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/archive.json\n  Cache-Control: public, max-age=600\n  X-Robots-Tag: noindex\n/launches.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/tk.txt\n  X-Robots-Tag: noindex\n/\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/font-*\n  Cache-Control: public, max-age=604800\n/bg/*\n  Cache-Control: public, max-age=604800\n");
+  fs.writeFileSync(path.join(out, "_headers"), securityHeaders(html) + "/news.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/health.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/gone.json\n  X-Robots-Tag: noindex\n/steps/*\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/glossary.json\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/today.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/archive.json\n  Cache-Control: public, max-age=600\n  X-Robots-Tag: noindex\n/launches.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/tk.txt\n  X-Robots-Tag: noindex\n/\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/font-*\n  Cache-Control: public, max-age=604800\n/bg/*\n  Cache-Control: public, max-age=604800\n");
   console.log("dist/ klaar:", cache.count, "berichten"); process.exit(0);
 }
 

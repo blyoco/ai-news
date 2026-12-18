@@ -734,7 +734,7 @@ async function find(request, env, url) {
 // /api/review: the page where Rodney approves. Login with GitHub, only for the account OWNER_GH (wrangler.jsonc) and only on the address SITE.
 //   Without the Worker secrets GH_LOGIN_ID and GH_LOGIN_SECRET the page stays closed. No scripts on that page.
 const TOOL_NAME = /^[A-Za-z0-9][A-Za-z0-9 .-]{0,23}$/;
-const SUB_CRAFTS = ["Audio & Music", "Video", "Animation", "3D & VFX", "Design", "Image", "Tutorial"], SUB_WAIT = 200, SUB_LIVE = 300, SUB_KEEP = 90 * 864e5;
+const SUB_CRAFTS = ["Audio & Music", "Video", "Animation", "3D & VFX", "Design", "Image", "Tutorial"], SUB_WAIT = 200, SUB_LIVE = 3000, SUB_KEEP = 90 * 864e5;
 const SUB_VIA = { search: "Google of andere zoekmachine", youtube: "YouTube", social: "Social media", ai: "ChatGPT, Claude of andere AI", site: "Andere website", friend: "Vriend of andere maker", other: "Ergens anders" };   // where the maker found the site (optional, only from this list)
 const VID = /^[\w-]{11}$/;
 function vidOf(link) {
@@ -913,7 +913,7 @@ async function mailNew(env) {
     throw new Error("mail niet verstuurd: " + (e?.code || e?.name || "fout"));   // de melding van Cloudflare zelf kan het adres noemen
   }
 }
-// ---- Wachter op goedgekeurde makers (15 december 2026, Rodneys wens na Cassandra Lewis en Brazinolandia777) ----
+// ---- Wachter op goedgekeurde makers (15 december 2026, Rodneys wens na twee kanalen die nagekeken moesten worden) ----
 // Elke 15 minuten, met het startsein, kijkt de Worker naar de titels van al het werk van makers op de site (news.json en archive.json).
 // Valt een titel op, dan krijgt Rodney meteen een mailtje (rood en geel allebei: "het is een waarschuwing, dan wil ik het weten"),
 // en bovenaan de goedkeurpagina staat een rood vlak met de maker, de reden en de titels. Er gaat nooit iets vanzelf van de site:
@@ -941,7 +941,7 @@ const WATCH_YEL = [
   [/\b(vlogs?|reactions?|react(?:ing)?|unboxing|gameplay|let'?s play|walkthrough|livestream|live stream|stream highlights|podcast|interview)\b/i, "vlog, reactie of gameplay, geen AI-werk"],
   [/\b(type beat|merch\w*|giveaway|promo code|discount|link in bio|sponsored|ad\b|advertisement)\b/i, "reclame of verkoop"],
   [/#(?:fails?|prank\w*|comedia|humor|memes?)\b|\b(fails? compilation|pranks?)\b/i, "grappen of fails, geen AI-werk"],
-  // zakelijk en geld verdienen (15 december 2026, aanleiding een test met GaryVee): praten over business is geen eigen AI-werk
+  // zakelijk en geld verdienen (15 december 2026, aanleiding een test met een zakelijk kanaal): praten over business is geen eigen AI-werk
   [/\b(monetiz\w*|monetis\w*|business(?:es)?|entrepreneur\w*|side hustles?|passive income|make money|making money|dropshipping|marketing|affiliate|ecommerce|e-commerce|startups?|mindset|millionaires?)\b/i, "zakelijk of geld verdienen, geen AI-werk"]];
 const WATCH_DAY = 8;   // hooguit zoveel mailtjes van de wachter per dag
 const watchKey = (m, t) => String(m).toLowerCase() + "\n" + String(t).slice(0, 200);
@@ -1376,7 +1376,7 @@ async function review(request, env, url) {
     }
     if (okId && st === "why") { const r = await store.subWhy(id, why); if (r) await log("why", who(r), why); }
     if (okId && st === "reset") { await store.rateReset(id); await log("reset", id); }
-    // goedgekeurd terwijl de controle geel gaf (15 december 2026, ÆRIA: een eigen tv-interview): die titels tellen dan als in orde, anders meldt de wachter ze straks opnieuw
+    // goedgekeurd terwijl de controle geel gaf (15 december 2026, aanleiding een maker met een eigen tv-interview): die titels tellen dan als in orde, anders meldt de wachter ze straks opnieuw
     if (okId && st === "ok" && env.FAVS) {
       const w = ((await env.FAVS.get("watch:sub", { type: "json" })) || {})[id], l = await store.subList(), i = [...l.live, ...l.wait].find((x) => x.vid === id);
       if (w?.titles?.length && i) await env.FAVS.put("watch:ok", JSON.stringify([...new Set([...(await watchOk(env)), ...w.titles.map((t) => watchKey(i.handle || i.vid, t))])].slice(-5000)));
@@ -1444,7 +1444,9 @@ async function review(request, env, url) {
   const ageMin = site?.at ? (Date.now() - Date.parse(site.at)) / 6e4 : Infinity;
   const hlBad = hl?.bad?.length && Date.now() - Date.parse(hl.at) < 30 * 36e5 ? hl.bad.length : 0;
   // the dot at Gezondheid: red = something is broken, yellow = have a look, green = all fine
-  const level = ageMin > 120 || hlBad ? 2 : ageMin > 45 || err24.length || (site && site.bad > Math.max(5, site.ok * 0.15)) ? 1 : 0;
+  // growth (18 December 2026, Fable's report): the limits of the build (makers it fetches, rows of approved work) and the 10 minutes a build may take
+  const gMk = (+site?.mk || 0) / (+site?.cm || 2000), gRows = live.length / SUB_LIVE, gRun = +site?.run || 0, grow = gMk > 0.9 || gRows > 0.9 || gRun > 480 ? 2 : gMk > 0.7 || gRows > 0.7 || gRun > 360 ? 1 : 0;
+  const level = Math.max(grow, ageMin > 120 || hlBad ? 2 : ageMin > 45 || err24.length || (site && site.bad > Math.max(5, site.ok * 0.15)) ? 1 : 0);
   const cnt = { "": wait.length + flags.length + autoHeld.length, laten: tell.length, site: makers.length, eruit: held.length + goneBy.size, af: no.length, geweerd: bans.length, meld: err24.length + hlBad };
   const badge = (k) => (k === "gezond" ? `<span class="dot l${level}" aria-label="${["alles in orde", "even kijken", "er is iets mis"][level]}"></span>` : cnt[k] ? `<span class="cnt${k === "" || k === "meld" ? "" : " g"}">${cnt[k]}</span>` : "");
   const links = () => { let h = "", g = null; for (const [k, t, grp] of REV_TABS) { if (grp !== g) { h += grp === "-" ? "<hr>" : `<h4>${grp}</h4>`; g = grp; } h += `<a href="/api/review${k ? "?tab=" + k : ""}"${k === tab ? ' class="on" aria-current="page"' : ""}><span>${t}</span>${badge(k)}</a>`; } return h; };
@@ -1499,8 +1501,9 @@ async function review(request, env, url) {
     const qs = (url.searchParams.get("q") || "").trim().toLowerCase().slice(0, 60), shown = qs ? makers.filter((i) => (i.author + " " + i.handle).toLowerCase().includes(qs)) : makers;
     body += H("Op de site", `${makers.length} ${makers.length === 1 ? "maker" : "makers"}`) + `<p class="m">Eén regel per maker. Weghalen is alleen nodig als er iets mis is, bijvoorbeeld als er ander werk dan AI op het kanaal komt; opruimen hoeft niet.</p>`;
     body += `<form method="get" action="/api/review" style="margin:0 0 14px"><input type="hidden" name="tab" value="site"><input type="search" name="q" value="${esc(qs)}" placeholder="Zoek een maker" aria-label="Zoek een maker"></form>`;
-    body += shown.length ? `<ul>${shown.map((i) => { const k = String(i.handle || "").toLowerCase(), out = k && hold[k];
+    body += shown.length ? `<ul>${shown.slice(0, 150).map((i) => { const k = String(i.handle || "").toLowerCase(), out = k && hold[k];
       return `<li class="card mrow">${pic(i)}<div><b dir="auto">${esc(i.author)}</b>${i.handle ? ` · ${page(i.handle)}` : ""}<p class="meta">${esc(i.craft)}${+i.done ? " · goedgekeurd " + day(i.done) : ""}${i.lists.length > 1 || i.pl ? ` · ${i.lists.length === 1 ? "1 afspeellijst" : i.lists.length + " lijsten"}` : ""}${out ? " · <b>staat tijdelijk eruit</b>" : ""}</p><div class="b">${i.handle && !out ? `<a class="btn" href="/api/review?tab=site&amp;ask=${esc(i.vid)}&amp;do=hold#ask">Tijdelijk eruit…</a>` : ""}<a class="btn" href="/api/review?tab=site&amp;ask=${esc(i.vid)}#ask">Van de site halen…</a></div></div></li>`; }).join("")}</ul>` : empty(qs ? "Geen maker gevonden met die naam." : "Nog niets goedgekeurd.");
+    if (shown.length > 150) body += `<p class="m">En nog ${shown.length - 150} makers. Zoek een maker om de rest te zien.</p>`;
   } else if (tab === "eruit") {
     body += H("Tijdelijk eruit", held.length ? (held.length === 1 ? "1 maker" : held.length + " makers") : "") + `<p class="m">Staat niet op de site, maar er is niets weggehaald. Terugzetten zet alles binnen ongeveer 20 minuten weer terug.</p>`;
     body += held.length ? held.map((h) => { const li = liveOf(h.m), me = h.by === "jij";
@@ -1523,6 +1526,7 @@ async function review(request, env, url) {
     else R("Laatste uitrol (GitHub)", 1, "niet op te halen", "GitHub gaf nu geen antwoord. Probeer het over een paar minuten opnieuw.");
     if (site) R("Bronnen", site.bad > Math.max(5, site.ok * 0.15) ? 1 : 0, `${site.ok} werken`, site.bad ? `${site.bad} ${site.bad === 1 ? "gaf" : "gaven"} een fout bij de laatste ronde. Een bron die faalt slaat de site die ronde over; vaak is het de volgende keer weer goed.` : "Alle bronnen gaven antwoord.");
     if (site) R("Op de site", 0, `${site.items} berichten`, `${site.ar || 0} video's in het archief, ${makers.length} makers.`);
+    if (site) R("Groei", grow, `${+site.mk || makers.length} makers`, `De bouw haalt hooguit ${+site.cm || 2000} makers op en de lijst met goedgekeurd werk telt hooguit ${SUB_LIVE} regels (nu ${live.length}). De laatste bouw duurde ${String(Math.round(gRun / 6) / 10).replace(".", ",")} van de 10 minuten die mogen. Geel of rood: dan moet een grens omhoog.`);
     if (hl) R("Dagelijkse controle", hlBad ? 2 : 0, hlBad ? `✗ ${hlBad} probleem${hlBad === 1 ? "" : "en"}` : "✓ alles in orde", `Elke ochtend om 9 uur, laatst ${day(Date.parse(hl.at))}. ${hlBad ? "Wat niet werkte: " + esc(hl.bad.join("; ")) + "." : "Gecontroleerd: " + esc((hl.ok || []).join(", ")) + "."}`);
     R("De wachter", watchNow?.at && Date.now() - watchNow.at > 3 * 36e5 ? 1 : 0, watchNow?.at ? ago(watchNow.at) : "nog niet gedraaid", `Kijkt de titels van makers na. Nu ${flags.length === 1 ? "1 maker" : flags.length + " makers"} bij Let op, ${held.length} tijdelijk eruit.`);
     R("Video's van makers", goneBy.size ? 1 : 0, gone.length ? `${gone.length} niet te zien` : "✓ alles te zien", gone.length ? `${goneBy.size === 1 ? "1 maker heeft" : goneBy.size + " makers hebben"} video's privé gezet of verwijderd; ze staan tijdelijk uit (zie Tijdelijk eruit).` : "Geen video's privé gezet of verwijderd.");
