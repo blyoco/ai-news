@@ -1417,6 +1417,9 @@ textarea { width:100%; font:inherit; font-size:15px; border:1px solid #c9cdd6; b
   .gch { grid-template-rows:170px auto; }
   .wrap { padding:16px 14px 40px; } .sub, .mrow { grid-template-columns:1fr; gap:12px; } .mrow img { max-width:220px; }
   .tiles { grid-template-columns:1fr 1fr; gap:10px; } .tile b { font-size:24px; } .bars li { grid-template-columns:88px minmax(0, 1fr) 54px; } .list time { min-width:0; width:100%; }
+}
+@media (max-width:400px) {   /* a phone of 360 wide (like a Samsung S24): the five groups still fit on one line, also with a count of two digits */
+  .gnav a { padding:11px 5px 10px; gap:5px; font-size:15px; }
 }`;
 async function review(request, env, url) {
   const head = { "cache-control": "no-store", "x-content-type-options": "nosniff", "x-robots-tag": "noindex", "referrer-policy": "same-origin", "content-type": "text/html; charset=utf-8",
