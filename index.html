@@ -1664,7 +1664,7 @@ function keepList() {
   w.scrollTop += li.getBoundingClientRect().top - w.getBoundingClientRect().top - pAnchor.y;
 }
 async function playAt(k, fromList) {
-  if (k < 0 || k >= pl.list.length) return;
+  if (k < 0 || k >= pl.list.length || $("#player").hidden) return;   // a closed player never starts a video (a timer after an error or the end could do that)
   pAnchor = null;
   if (fromList && !matchMedia("(min-width: 901px)").matches) { const w = $("#player .pwrap"), b = $(`#pList [data-pk="${k}"]`); if (w && b) pAnchor = { y: b.getBoundingClientRect().top - w.getBoundingClientRect().top, at: Date.now() }; }
   pl.k = k; const it = pl.list[k], id = vidOf(it.link), vm = vmOf(it.link);
@@ -1691,6 +1691,8 @@ async function playAt(k, fromList) {
     else { if (!$("#pFrame")?.matches("div")) $(".pframe").innerHTML = '<div id="pFrame"></div>'; pl.player = new YT.Player("pFrame", { host: "https://www.youtube-nocookie.com", videoId: id, playerVars: { autoplay: 1, rel: 0, playsinline: 1 },
       events: { onStateChange: (e) => { if (e.data === 0) playAt(pl.k + 1); }, onError: () => setTimeout(() => playAt(pl.k + 1), 1200) } }); }
   } catch {   // without YouTube's player script: a plain embed (then the next video does not start by itself)
+    if ($("#player").hidden || pl.list[pl.k] !== it) return;   // closed or another video chosen in the meantime
+    try { pl.player?.destroy?.(); } catch {} pl.player = null;
     $(".pframe").innerHTML = `<iframe id="pFrame" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(L("video"))}"></iframe>`;
   }
 }
