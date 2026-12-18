@@ -406,7 +406,6 @@
   /* only cards on screen are laid out; the rest waits until you scroll near them (18 December 2026, speed: on a phone the first view came 0.3 to 0.45 s sooner).
      The space kept for a card is about its real height, and the browser remembers the real one once it has seen it (auto). */
   main .item { content-visibility:auto; contain-intrinsic-size:auto 440px; } main.list .item { contain-intrinsic-size:auto 170px; }
-  #newMk { content-visibility:auto; contain-intrinsic-size:auto 720px; } footer { content-visibility:auto; contain-intrinsic-size:auto 1800px; }   /* always below the first screen */
   main.grid .item { display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow:var(--shadow); min-width:0; }
   main.grid .pic { aspect-ratio:16/9; max-width:100%; }
   main.grid .txt { padding:12px 14px 14px; display:flex; flex-direction:column; flex:1; min-width:0; }
@@ -1911,6 +1910,8 @@ async function needArch() {
 // the first load of news.json, once (see the start at the bottom); load() itself also runs every 10 minutes
 let loadGo = false;
 function goLoad() { if (loadGo) return; loadGo = true; load(); if (data) render(); }
+// the bare home page: the Community, nothing chosen (render, and the start at the bottom)
+const homeHx = () => homeView && !HL_PAGE && f.maker === "*" && f.scope === "creative" && f.kind === "all" && !f.craft && !f.tool && !f.topic && !f.tech && !$("#q").value.trim();
 async function load(q = "") {
   try { data = await (await fetch("/news.json" + q, { cache: "no-cache" })).json(); } catch { if (!data) $("#info").textContent = L("loadFail"); return; }
   // a newer version of the site is out and this browser showed an old copy of the page: load the new one (once)
@@ -2243,7 +2244,7 @@ function render() {
   paintWnHero(wnOn);
   paintMpHero(f.scope === FAV && !$("#q").value.trim());
   paintMkHero(!!(f.maker && f.maker !== "*" && !$("#q").value.trim()));
-  const hx = homeView && !HL_PAGE && f.maker === "*" && f.scope === "creative" && f.kind === "all" && !f.craft && !f.tool && !f.topic && !f.tech && !$("#q").value.trim();   // the home page: the Community, with two short rows under New from makers
+  const hx = homeHx();   // the home page: the Community, with two short rows under New from makers
   $("#hello")?.toggleAttribute("hidden", !plain || !!hx); paintSpot(plain && !hx);
   const q = $("#q").value.trim().toLowerCase(), days = +$("#when").value, fav = f.scope === FAV;
   const okTime = (i) => !days || (i.date && Date.now() - new Date(i.date) < days * 864e5);
@@ -2388,8 +2389,9 @@ function render() {
     comGroups = groups;
     const nw = (i) => Math.max(Date.parse(i.date) || 0, Date.parse(i.mj || "") || 0);
     all = [...groups].map(([k, l], n) => {
-      const pool = l.filter((i) => i.img).length ? l.filter((i) => i.img) : l;
-      return [pool[hashStr(k + comSeed) % pool.length], n, sc ? Math.max(...l.map(score)) : Math.max(...l.map(nw))];
+      // from their work in the news when there is any, like the big picture: then the pick stays the same when the archive comes in (18 December 2026)
+      const nl = l.filter((i) => !i.fromAr), base = nl.length ? nl : l, pool = base.filter((i) => i.img).length ? base.filter((i) => i.img) : base;
+      return [pool[hashStr(k + comSeed) % pool.length], n, sc ? Math.max(...l.map(score)) : Math.max(...base.map(nw))];   // newest: also from the news, so the order holds too
     }).sort((a, b) => b[2] - a[2] || a[1] - b[1]).map((x) => x[0]);
     const h = `<p><b><span class="st">✦</span> ${esc(L("rateH"))}</b> ${esc(L("rateP"))}</p><div class="rseg">${[["week", "sortWeek"], ["all", "sortAll"], ["new", "sortNew"]].map(([k, t]) => `<button data-csort="${k}" class="${comSort === k ? "on" : ""}" aria-pressed="${comSort === k}">${esc(L(t))}</button>`).join("")}</div>${extra}`;
     if (rb.dataset.h !== h) { rb.innerHTML = h; rb.dataset.h = h; }
@@ -2714,16 +2716,17 @@ let PD = null; try { PD = JSON.parse($("#pd")?.textContent || "null"); } catch {
 let MK0 = null; try { MK0 = JSON.parse($("#mk0")?.textContent || "null"); } catch {}
 const add0 = [...(Array.isArray(PD) ? PD : []), ...(Array.isArray(MK0) ? MK0 : [])];
 if (FIRST && add0.length) { const have = new Set(FIRST.items.map((i) => i.link)); FIRST.items = FIRST.items.concat(add0.filter((i) => i && i.link && !have.has(i.link) && have.add(i.link))).sort((a, b) => (b.date || "").localeCompare(a.date || "")); }
-// news.json (every story, about 1 MB) and the archive: on a home page that opens on the Community they wait until its pictures are in, you do something, or 2.5 seconds,
+// news.json (every story, about 1 MB) and the archive: on the home page they wait until the big picture is in (or the whole page), you do something, or 6 seconds,
 // so on a phone the pictures get the connection first. Everywhere else they load at once, as before.
-const wait0 = !!(FIRST && Array.isArray(MK0) && MK0.length && f.maker === "*" && !$("#q").value.trim());
+const wait0 = !!(FIRST && Array.isArray(MK0) && MK0.length && homeHx());
 if (FIRST) data = FIRST;
 if (!wait0) { loadGo = true; load(); }   // as before: right away
 if (FIRST) render();
 if (wait0) {
   const go = () => goLoad();
+  const big = $("#comHero .mkpic img"); if (big && !big.complete) { big.addEventListener("load", () => setTimeout(go, 50), { once: true }); big.addEventListener("error", () => setTimeout(go, 50), { once: true }); } else setTimeout(go, 50);
   if (document.readyState === "complete") setTimeout(go, 50); else addEventListener("load", () => setTimeout(go, 50), { once: true });
-  setTimeout(go, 2500); for (const t of ["pointerdown", "keydown", "touchstart", "wheel"]) addEventListener(t, go, { once: true, passive: true });
+  setTimeout(go, 6000); for (const t of ["pointerdown", "keydown", "touchstart", "wheel"]) addEventListener(t, go, { once: true, passive: true });
 }
 if (linkCode) askConnect(linkCode); else if (!sync && wipesAfterWeek()) keepRestore(); else syncNow();
 setTimeout(suggestLang, 2500);
