@@ -43,7 +43,8 @@ Live: https://ainevia.com (oud adres, werkt nog: https://ainews.rodneybalai.work
 - Bouwen: `node server.mjs --build` schrijft `dist/` (haalt alle feeds op, duurt even).
 - Met de Worker erbij (sync, meldingen, vertalen, online zoeken): na de build `npx --yes wrangler@4.170.0 dev --config wrangler.dev.jsonc --port 8787 --ip 127.0.0.1`, dan http://localhost:8787. Daar staat `FAKE_AI=1`: vertalingen geven "[nl] ..." terug en er is geen AI-samenvatting. localhost en 127.0.0.1 gedragen zich als twee apparaten (handig voor de sync).
 - Op Windows in PowerShell `npx.cmd` gebruiken (`npx.ps1` is geblokkeerd).
-- Test je in een browser: sluit de videospeler meteen. De kijkmodus speelt anders geluid af op Rodneys computer.
+- Test je in een browser: sluit de videospeler meteen. De kijkmodus speelt anders geluid af op Rodneys computer. Ook de ingebouwde browser van de app speelt geluid af op zijn computer: sluit de speler na elke test en laat het tabblad op een lege pagina staan (18 december 2026: een vergeten test speelde door terwijl Rodney zelf keek, hij hoorde twee video's tegelijk).
+- Speler op een computer (18 december 2026, Rodneys wens): het muiswiel naast de video gaat naar de volgende of vorige video (`wheel` op `#player`, alleen op de hoogte van de video, één stap per draai); onder de video scrolt het wiel gewoon naar de stappen. De knop onder de video zegt "Vimeo ↗" of "YouTube ↗", naar waar de video staat.
 - Telefoon-screenshots met headless Chrome kloppen niet (het venster is minstens ~500px breed). Gebruik een echte mobiele viewport.
 
 ## Waar zit wat

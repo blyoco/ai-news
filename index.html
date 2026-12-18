@@ -1649,6 +1649,21 @@ function loadYT() {
   }).catch((e) => { ytApi = null; throw e; }));
 }
 $("#pPeekL")?.addEventListener("click", () => playAt(pl.k - 1)); $("#pPeekR")?.addEventListener("click", () => playAt(pl.k + 1));
+// computer: the mouse wheel next to the video goes to the next or previous video (18 December 2026, Rodney's wish). Under the video the wheel still scrolls to the steps;
+// on the video itself YouTube and Vimeo keep the wheel for themselves. One step per turn of the wheel or swipe, also with a touchpad that keeps rolling.
+let wheelSum = 0, wheelLock = false, wheelQuiet = 0;
+$("#player")?.addEventListener("wheel", (e) => {
+  if (!matchMedia("(min-width: 901px)").matches || e.ctrlKey || e.target.closest(".pinfo, #pGuide, #pList")) return;
+  const fr = $(".pframe")?.getBoundingClientRect(); if (!fr || e.clientY < fr.top || e.clientY > fr.bottom) return;
+  e.preventDefault();
+  clearTimeout(wheelQuiet); wheelQuiet = setTimeout(() => { wheelLock = false; wheelSum = 0; }, 250);
+  if (wheelLock) return;
+  const f = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1;
+  wheelSum += (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * f;
+  if (Math.abs(wheelSum) < 40) return;
+  const k = pl.k + (wheelSum > 0 ? 1 : -1); wheelLock = true; wheelSum = 0;
+  if (k >= 0 && k < pl.list.length) playAt(k);
+}, { passive: false });
 function paintPRate() { const it = pl.list[pl.k], r = $("#pRate"); if (r) r.innerHTML = it && it.m ? rateBtn(it) : ""; }
 function openPlayer(list, start) {
   pl.list = list.filter(playable); if (!pl.list.length) return;
@@ -1668,7 +1683,7 @@ async function playAt(k, fromList) {
   pAnchor = null;
   if (fromList && !matchMedia("(min-width: 901px)").matches) { const w = $("#player .pwrap"), b = $(`#pList [data-pk="${k}"]`); if (w && b) pAnchor = { y: b.getBoundingClientRect().top - w.getBoundingClientRect().top, at: Date.now() }; }
   pl.k = k; const it = pl.list[k], id = vidOf(it.link), vm = vmOf(it.link);
-  $("#pTitle").textContent = T(it); $("#pSrc").textContent = `${it.source.replace(/ · (?:YouTube|Vimeo)$/, "")} · ${ago(it.date)} · ${L("ofN", { k: k + 1, n: pl.list.length })}`; $("#pOpen").href = it.link;
+  $("#pTitle").textContent = T(it); $("#pSrc").textContent = `${it.source.replace(/ · (?:YouTube|Vimeo)$/, "")} · ${ago(it.date)} · ${L("ofN", { k: k + 1, n: pl.list.length })}`; $("#pOpen").href = it.link; $("#pOpen").textContent = (vm ? "Vimeo" : "YouTube") + " ↗";
   // the maker's own page, from every video of a maker (Rodney's wish, 15 December 2026: always a way to all their work)
   const mk = $("#pMk"); mk.hidden = !it.m; if (it.m) { mk.href = `/@${encodeURIComponent(it.m)}`; mk.textContent = `${L("gMaker")}: ${it.source.replace(/ · (?:YouTube|Vimeo)$/, "")} →`; }
   $("#pList").innerHTML = pl.list.map((i, n) => `<li class="${n === k ? "on" : ""}"><button data-pk="${n}"><img src="${esc(i.img || `https://i.ytimg.com/vi/${vidOf(i.link)}/mqdefault.jpg`)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span><b data-tt="${esc(tk(i))}">${esc(T(i))}</b><small>${esc(i.source.replace(/ · (?:YouTube|Vimeo)$/, ""))} · ${ago(i.date)}</small></span></button></li>`).join("");
