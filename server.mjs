@@ -655,6 +655,18 @@ if (process.argv.includes("--build")) {
     if (!i.orig) stepText.push(...ch.map(([, l]) => l));
     return { ...i, st: 1 };
   });
+  // Makers of the week (worker.js motw, 18 December 2026): every winner with their maker, title and picture, for the hall of fame on /makers/ and the badge on their page.
+  // Not readable now: the list of the previous build stays. A winner whose video is no longer on the site (gone, held, maker removed) is left out.
+  try {
+    const r = await fetch(SITE_URL + "/api/top", { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(20000) }), t = r.ok ? await r.json() : null;
+    if (Array.isArray(t?.fame)) {
+      const by = new Map(); for (const i of pubArch) if (i.m) by.set(i.id, { m: i.m, t: i.title, src: i.source, img: i.img });
+      for (const i of cache.items) { const id = i.m && slim(i)?.id; if (id) by.set(id, { m: i.m, t: i.title, src: i.source, img: i.img }); }
+      cache.fame = t.fame.filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x?.wk) && by.has(x.vid)).map((x) => { const i = by.get(x.vid);
+        return { wk: x.wk, id: x.vid, m: i.m, name: String(i.src || i.m).replace(/ · (?:YouTube|Vimeo)$/, ""), t: String(i.t || "").slice(0, 160), img: i.img || (/^[\w-]{11}$/.test(x.vid) ? `https://i.ytimg.com/vi/${x.vid}/hqdefault.jpg` : "") }; });
+      console.log(`makers van de week: ${cache.fame.length}`);
+    }
+  } catch (e) { console.error("makers van de week niet gelezen, de vorige lijst blijft:", e.message); }
   const { status, hold: _hold, ...pub } = cache;
   fs.writeFileSync(path.join(out, "news.json"), JSON.stringify({ ...pub, ar: arch.items.length, v: pageVersion() }));
   fs.writeFileSync(path.join(out, "archive.json"), JSON.stringify({ at: arch.at, items: pubArch }));

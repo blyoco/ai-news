@@ -537,7 +537,9 @@ export class Translations extends DurableObject {
       if (r.at >= w1 && r.at < w0) last[r.vid] = (last[r.vid] || 0) + r.w;
     }
     const best = (o) => Object.fromEntries(Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, RATE_TOP).map(([v, n]) => [v, Math.round(n * 100) / 100]));
-    return { week: best(week), all: best(all), motw: this.motw(week, last) };
+    // last: the scores of last week (Newcomer of the week, index.html); fame: every winner so far (hall of fame on /makers/ and the badge on their page, server.mjs)
+    const motw = this.motw(week, last), fame = this.sql.exec("SELECT wk, vid FROM motw ORDER BY wk DESC LIMIT 260").toArray().map((r) => ({ wk: r.wk, vid: r.vid }));
+    return { week: best(week), all: best(all), last: best(last), motw, fame };
   }
   // Maker of the week: one winner per calendar week, Monday to Sunday in UTC (18 December 2026, Rodney's choice "één winnaar per kalenderweek").
   // On Monday: the video with the most "Great work" of the week before (at least 2); it is kept, so the same maker stays the whole week (and the list of winners stays).

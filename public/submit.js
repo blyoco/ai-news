@@ -82,6 +82,10 @@
   };
   // "Already sent in your work? Find your page": the makers on the site are in the page itself (data-mk), nothing is sent anywhere
   const fy = document.querySelector(".fy[data-mk]"); let mks = []; try { mks = JSON.parse(fy?.dataset.mk || "[]"); } catch {}
+  // the list folds out over the page; it closes when you click next to it or press Esc, and opens again when you go back into the field
+  document.addEventListener("click", (e) => { const r = $("fyR"); if (r?.firstChild && !e.target.closest(".fy")) r.replaceChildren(); });
+  $("fyQ")?.addEventListener("keydown", (e) => { if (e.key === "Escape") $("fyR")?.replaceChildren(); });
+  $("fyQ")?.addEventListener("focus", (e) => { if (!$("fyR")?.firstChild) e.target.dispatchEvent(new Event("input")); });
   $("fyQ")?.addEventListener("input", (e) => {
     const q = e.target.value.trim().toLowerCase().replace(/^@/, ""), r = $("fyR"); if (!r) return; r.replaceChildren();
     if (q.length < 2) return;
