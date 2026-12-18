@@ -639,20 +639,22 @@ async function ytState(id) {
 // asked at the Worker (/api/chapters, with the build secret APPROVED_KEY; the YouTube key stays in the Worker), 50 videos per question.
 // No answer: nothing changes and the build goes on; next time again. Never the description itself in a log or a file, only the steps.
 const CHAPTERS = process.env.CHAPTERS || SITE_URL + "/api/chapters";
+let STEPS_RUN = [0, 0, 0, 0];   // for health.json: [asked, found, still to ask, answer of the Worker: 0 = good, an HTTP code, -1 no answer, -2 no key]
 async function archSteps(items, now) {
-  const ask = chToAsk(items, CH_ASK);
+  const ask = chToAsk(items, CH_ASK), left = items.filter((r) => /^[\w-]{11}$/.test(r.id) && !r.cq && !r.g).length;
   if (!ask.length) return;
-  if (!process.env.APPROVED_KEY) return console.log(`hoofdstukken: ${ask.length} archiefvideo's nog niet nagekeken (geen sleutel voor de Worker)`);
-  let asked = 0, found = 0, err = "";
+  if (!process.env.APPROVED_KEY) { STEPS_RUN = [0, 0, left, -2]; return console.log(`hoofdstukken: ${ask.length} archiefvideo's nog niet nagekeken (geen sleutel voor de Worker)`); }
+  let asked = 0, found = 0, err = "", code = 0;
   for (let n = 0; n < ask.length && !err; n += 50) {
     const part = ask.slice(n, n + 50);
     try {
       const r = await fetch(CHAPTERS + "?ids=" + part.map((x) => x.id).join(","), { headers: { "User-Agent": UA, "x-approved-key": process.env.APPROVED_KEY }, signal: AbortSignal.timeout(30000) });
       const d = r.ok ? await r.json() : null;
-      if (!d?.items || typeof d.items !== "object" || Array.isArray(d.items)) { err = "HTTP " + r.status; break; }
+      if (!d?.items || typeof d.items !== "object" || Array.isArray(d.items)) { err = "HTTP " + r.status; code = r.status || -1; break; }
       found += applySteps(part, d.items, (desc, x) => { const ch = chaptersOf(desc); return ch && { ch, ct: ctOf(ch, x.tools || []) }; }, now); asked += part.length;
-    } catch (e) { err = String(e.message || e).slice(0, 80); }
+    } catch (e) { err = String(e.message || e).slice(0, 80); code = -1; }
   }
+  STEPS_RUN = [asked, found, left - asked, code];
   console.log(`hoofdstukken: ${asked} van ${ask.length} archiefvideo's nagekeken, ${found} met stappen${err ? " (gestopt: " + err + ")" : ""}`);
 }
 async function buildArchive(items) {
@@ -697,22 +699,23 @@ if (process.argv.includes("--build")) {
   // the archive has steps too (18 December 2026): a video that is no longer among the 15 newest of its channel keeps its steps in the player
   const stepText = [], stepIds = new Set(), archCh = new Map(arch.items.filter((r) => r.ch).map((r) => [r.id, r]));
   const putSteps = (v, ch, ct, orig) => {
-    ch = ch.map(([t, l]) => [t, noMail(l)]);
+    ch = ch.map(([t, l]) => [t, noMail(l)]).filter(([, l]) => l);   // a step that was only an e-mail address goes
+    if (ch.length < 3) return false;
     fs.writeFileSync(path.join(out, "steps", v + ".json"), JSON.stringify({ ch, ...(ct?.length && { ct }) })); stepIds.add(v);
     if (!orig) stepText.push(...ch.map(([, l]) => l));
+    return true;
   };
   cache.items = cache.items.map(({ ch, ct, st: _st, ...i }) => {
     const v = i.yt ? i.link.slice(-11) : "";
     if (!/^[\w-]{11}$/.test(v)) return i;
     if (!ch && archCh.has(v)) ({ ch, ct } = archCh.get(v));   // sent in by a maker (that list has no description): the steps the archive got from YouTube
-    if (!ch) return i;
-    putSteps(v, ch, ct, i.orig);
+    if (!ch || !putSteps(v, ch, ct, i.orig)) return i;
     return { ...i, st: 1 };
   });
   // in archive.json (and everything made from it) only st: the steps are in their own file, and cq is only for the build
   pubArch = pubArch.map(({ ch, ct, cq, st, ...r }) => {
     if (!ch || !/^[\w-]{11}$/.test(r.id)) return r;
-    if (!stepIds.has(r.id)) putSteps(r.id, ch, ct, r.orig);
+    if (!stepIds.has(r.id) && !putSteps(r.id, ch, ct, r.orig)) return r;
     return { ...r, st: 1 };
   });
   console.log(`stappen: ${stepIds.size} video's, waarvan ${pubArch.filter((r) => r.st).length} in het archief`);
@@ -753,7 +756,7 @@ if (process.argv.includes("--build")) {
   fs.writeFileSync(path.join(out, "gone.json"), JSON.stringify({ items: goneMk }));
   // for the admin page (Gezondheid, 18 December 2026): only counts and times. Never names, addresses or errors of sources: the source list stays private
   { const st = Array.isArray(status) ? status : [], okN = st.filter((x) => x && x.ok).length;
-    fs.writeFileSync(path.join(out, "health.json"), JSON.stringify({ at: cache.updated, ms: cache.ms || 0, run: Math.round(process.uptime()), ok: okN, bad: st.length - okN, items: cache.items.length, ar: arch.items.length, mk: MK_N ?? cache.mkN ?? 0, ml: MK_N == null ? 0 : 1, cm: CHAN_MAX })); }
+    fs.writeFileSync(path.join(out, "health.json"), JSON.stringify({ at: cache.updated, ms: cache.ms || 0, run: Math.round(process.uptime()), ok: okN, bad: st.length - okN, items: cache.items.length, ar: arch.items.length, mk: MK_N ?? cache.mkN ?? 0, ml: MK_N == null ? 0 : 1, cm: CHAN_MAX, sr: STEPS_RUN })); }
   fs.writeFileSync(CACHE_FILE, JSON.stringify({ ...cache, hold: [...HOLD], arch: arch.items, archAt: arch.at }));
   fs.writeFileSync(path.join(out, "today.json"), JSON.stringify(todayFile()));
   fs.writeFileSync(path.join(out, "launches.json"), JSON.stringify(launchesFile()));

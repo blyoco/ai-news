@@ -1268,7 +1268,7 @@ async function chapters(request, env, url) {
   if (!env.APPROVED_KEY || !(await sameKey(request.headers.get("x-approved-key") || "", String(env.APPROVED_KEY)))) return json({ error: "not found" }, 404);
   const ids = [...new Set(String(url.searchParams.get("ids") || "").split(","))].filter((v) => /^[\w-]{11}$/.test(v));
   if (!ids.length || ids.length > 50) return json({ error: "1 to 50 video ids" }, 400);
-  const r = await ytApi("videos?part=snippet&maxResults=50&id=" + ids.join(","), {}), d = r?.ok ? await r.json().catch(() => null) : null;
+  const r = await ytApi("videos?part=snippet&id=" + ids.join(","), {}), d = r?.ok ? await r.json().catch(() => null) : null;
   if (!Array.isArray(d?.items)) return json({ error: "youtube did not answer" }, 503);
   const items = {};
   for (const v of d.items) { const id = String(v?.id || ""); if (ids.includes(id)) items[id] = String(v?.snippet?.description || "").slice(0, 6000); }
