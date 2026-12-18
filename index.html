@@ -1909,7 +1909,10 @@ async function needArch() {
 }
 // the first load of news.json, once (see the start at the bottom); load() itself also runs every 10 minutes
 let loadGo = false;
-function goLoad() { if (loadGo) return; loadGo = true; load(); if (data) render(); }
+// older videos are only needed when they can show up (render, and goLoad)
+const archWanted = () => { const days = +$("#when").value; return !days || days > 7 || !!$("#q").value.trim() || !!f.maker || f.kind === BEG || f.kind === LEARN; };
+// no new drawing here: when this runs on your first tap or click, the card under your finger must stay, or the click is lost (Fable, 18 December 2026)
+function goLoad() { if (loadGo) return; loadGo = true; load(); if (data && !arch && archWanted()) needArch(); }
 // the bare home page: the Community, nothing chosen (render, and the start at the bottom)
 const homeHx = () => homeView && !HL_PAGE && f.maker === "*" && f.scope === "creative" && f.kind === "all" && !f.craft && !f.tool && !f.topic && !f.tech && !$("#q").value.trim();
 async function load(q = "") {
@@ -2248,7 +2251,7 @@ function render() {
   $("#hello")?.toggleAttribute("hidden", !plain || !!hx); paintSpot(plain && !hx);
   const q = $("#q").value.trim().toLowerCase(), days = +$("#when").value, fav = f.scope === FAV;
   const okTime = (i) => !days || (i.date && Date.now() - new Date(i.date) < days * 864e5);
-  if (!arch && loadGo && (!days || days > 7 || q || f.maker || f.kind === BEG || f.kind === LEARN)) needArch();   // older videos only when they can show up
+  if (!arch && loadGo && archWanted()) needArch();   // older videos only when they can show up
   const words = q.split(/\s+/), hasAll = (t) => words.every((w) => t.includes(w));   // every word you type, in any order
   const okSrcQ = (i) => (!q || hasAll((i.title + " " + i.text + " " + (lang && trOf(i) ? T(i) + " " + X(i) + " " : "") + i.source + " " + toolsOf(i).join(" ") + " " + topicsOf(i).join(" ")).toLowerCase()));
   // favorites: everything you saved, however old (the time filter does not apply)
@@ -2729,7 +2732,8 @@ if (wait0) {
   const go = () => goLoad();
   const big = $("#comHero .mkpic img"); if (big && !big.complete) { big.addEventListener("load", () => setTimeout(go, 50), { once: true }); big.addEventListener("error", () => setTimeout(go, 50), { once: true }); } else setTimeout(go, 50);
   if (document.readyState === "complete") setTimeout(go, 50); else addEventListener("load", () => setTimeout(go, 50), { once: true });
-  setTimeout(go, 6000); for (const t of ["pointerdown", "keydown", "touchstart", "wheel"]) addEventListener(t, go, { once: true, passive: true });
+  // on letting go (not on pressing) or scrolling: if news.json came in while you still pressed, the list would be drawn anew under your finger and the click lost
+  setTimeout(go, 6000); for (const t of ["pointerup", "keydown", "scroll", "wheel"]) addEventListener(t, go, { once: true, passive: true });
 }
 if (linkCode) askConnect(linkCode); else if (!sync && wipesAfterWeek()) keepRestore(); else syncNow();
 setTimeout(suggestLang, 2500);
