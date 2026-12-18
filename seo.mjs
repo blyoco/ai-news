@@ -678,7 +678,10 @@ export function buildSeo(html, news, tools, general, guides = [], hl = {}, ui = 
     h = between(h, "<!--BROWSE-->", "<!--/BROWSE-->", () => (p.faq ? faqHtml(p.faq, p.path || "home") : "") + browse);
     // the page's own stories as data (type application/json is never run, so the CSP and the script check do not change)
     h = between(h, "<!--PD-->", "<!--/PD-->", () => {
-      if (!p.path) return "";
+      // the home page opens on the Community: all makers' work as data too, so it is complete at once and does not wait for news.json
+      // (18 December 2026, Rodney: "binnen 0.5 sec laden zonder de pagina kapot te maken"; index.html MK0). The same fields as news.json, so cards and translations match.
+      const mk0 = !p.path ? `<script type="application/json" id="mk0">${JSON.stringify((news.items || []).filter((i) => i.m)).replace(/</g, "\\u003c")}</script>` : "";
+      if (!p.path) return mk0;
       // a page in another language: its translations as data, so the cards are in that language at once (index.html, loadTr)
       if (p.hl) return `<script type="application/json" id="hl" data-l="${p.hl.l}">${JSON.stringify(Object.entries(p.tr)).replace(/</g, "\\u003c")}</script>`;
       const now = Date.parse(news.updated) || Date.now(), last = (days) => p.items.filter((i) => !days || Date.parse(i.date) >= now - days * 864e5);

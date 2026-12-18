@@ -548,7 +548,8 @@ const uiCheck = (pages) => {
 const page = () => {
   let c = 0;
   const firstItems = cache ? cache.items.filter((i, n) => (i.cr && c++ < 16) || n < 16) : [];
-  const first = cache ? JSON.stringify({ ...cache, items: firstItems, status: undefined, partial: true }).replace(/</g, "\\u003c") : "null";
+  const { status: _st, hold: _ho, mkN: _mn, mkLow: _ml, ...pubC } = cache || {};   // the same as news.json leaves out
+  const first = cache ? JSON.stringify({ ...pubC, items: firstItems, partial: true }).replace(/</g, "\\u003c") : "null";
   const tools = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, "public", "tools.json"), "utf8"))).replace(/</g, "\\u003c");
   // always replace with a function: with a plain string, JavaScript would treat $` $' $& in a headline as "paste a piece of the page here"
   const src = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), v = JSON.stringify(pageVersion());

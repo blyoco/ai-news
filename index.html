@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://i.ytimg.com">
 <!-- SEO: title, description, canonical, share tags and JSON-LD; the build (seo.mjs) writes them again for every page -->
 <!--SEO-->
 <title>Ainevia · AI makers community and creative AI news</title>
@@ -1204,7 +1205,7 @@ function bigImg(im) {
   const back = () => { if (im.src !== im.dataset.f) im.src = im.dataset.f; };
   im.addEventListener("error", back, { once: true });
   im.addEventListener("load", () => { if (im.naturalWidth && im.naturalWidth < 200) back(); }, { once: true });
-  if (im.complete && im.naturalWidth && im.naturalWidth < 200) back();
+  if (im.complete && im.naturalWidth < 200) back();
 }
 const L = (k, p = {}) => fill(word(k, p.n ?? 0), p, (x) => x);
 const H = (k, p = {}) => fill(esc(word(k, p.n ?? 0)).replace(/&lt;(\/?)b&gt;/g, "<$1b>"), p, esc);
@@ -1886,7 +1887,7 @@ const ms = (i) => (i.ol && f.topic !== "asia" && f.scope !== FAV ? false : f.sco
 // Loaded only when it can matter: further back than this week, a search, a maker, Community, Beginners or Learn AI video. Once loaded, it is
 // added to the news again after every load(); a failed fetch is not tried again in this visit.
 let arch = null, archLoading = false;
-const archItem = (a) => ({ ...a, ...(a.id.startsWith("vm:") ? { link: "https://vimeo.com/" + a.id.slice(3), img: /^https:\/\/i\.vimeocdn\.com\//.test(a.img || "") ? a.img : "", vm: true } : { link: "https://www.youtube.com/" + (a.s ? "shorts/" : "watch?v=") + a.id, img: `https://i.ytimg.com/vi/${a.id}/hqdefault.jpg`, yt: true }), text: typeof a.text === "string" ? a.text : "",
+const archItem = (a) => ({ ...a, fromAr: true, ...(a.id.startsWith("vm:") ? { link: "https://vimeo.com/" + a.id.slice(3), img: /^https:\/\/i\.vimeocdn\.com\//.test(a.img || "") ? a.img : "", vm: true } : { link: "https://www.youtube.com/" + (a.s ? "shorts/" : "watch?v=") + a.id, img: `https://i.ytimg.com/vi/${a.id}/hqdefault.jpg`, yt: true }), text: typeof a.text === "string" ? a.text : "",
   crafts: Array.isArray(a.crafts) ? a.crafts : [], tools: Array.isArray(a.tools) ? a.tools : [], topics: Array.isArray(a.topics) ? a.topics : [] });
 function mergeArch() {
   if (!arch?.length || !data || data.partial || data.arched) return;
@@ -1902,6 +1903,9 @@ async function needArch() {
   archLoading = false;
   if (arch.length) { mergeArch(); render(); }
 }
+// the first load of news.json, once (see the start at the bottom); load() itself also runs every 10 minutes
+let loadGo = false;
+function goLoad() { if (loadGo) return; loadGo = true; load(); if (data) render(); }
 async function load(q = "") {
   try { data = await (await fetch("/news.json" + q, { cache: "no-cache" })).json(); } catch { if (!data) $("#info").textContent = L("loadFail"); return; }
   // a newer version of the site is out and this browser showed an old copy of the page: load the new one (once)
@@ -2009,11 +2013,13 @@ function card(i, n) {
 let heroList = [], heroK = 0, heroKey = "";
 function paintComHero(show) {
   const el = $("#comHero"); el.hidden = !show; if (!show) return;
-  const key = (data.updated || "") + "|" + data.items.length + "|" + lang + "|" + heroK + "|" + homeView;
-  if (heroKey === key) return; heroKey = key;
+  // picked from the makers' work in the news, not the older videos of the archive, and drawn again only when the pick itself changes: so the big picture
+  // stays the same while the page loads (18 December 2026; before, it changed once news.json and again once archive.json came in)
   const by = new Map();
-  for (const i of data.items) if (i.m && playable(i) && (vidOf(i.link) || /^https:\/\//.test(i.img || ""))) (by.get(i.m) || by.set(i.m, []).get(i.m)).push(i);
-  heroList = [...by].map(([k, l]) => [hashStr(k + comSeed + "h"), l[hashStr(k + comSeed) % l.length]]).sort((a, b) => a[0] - b[0]).map(([, i]) => i).slice(0, 7);
+  for (const i of data.items) if (i.m && !i.fromAr && playable(i) && (vidOf(i.link) || /^https:\/\//.test(i.img || ""))) (by.get(i.m) || by.set(i.m, []).get(i.m)).push(i);
+  const list = [...by].map(([k, l]) => [hashStr(k + comSeed + "h"), l[hashStr(k + comSeed) % l.length]]).sort((a, b) => a[0] - b[0]).map(([, i]) => i).slice(0, 7);
+  const key = list.map((i) => i.link).join(" ") + "|" + lang + "|" + heroK + "|" + homeView;
+  if (heroKey === key) return; heroKey = key; heroList = list;
   if (!heroList.length) { el.innerHTML = ""; return; }
   heroK = Math.min(heroK, heroList.length - 1);
   const big = heroList[heroK], yt = (i, q) => (vmOf(i.link) ? esc(i.img) : `https://i.ytimg.com/vi/${vidOf(i.link)}/${q}.jpg`), who = (i) => String(i.source || "").replace(/ · (?:YouTube|Vimeo)$/, "");
@@ -2021,7 +2027,7 @@ function paintComHero(show) {
   el.innerHTML = `<div class="mkh"><div class="mkt"><h1>${ai(L("comH"))}</h1><p class="mkp">${esc(L(homeView ? "homeP" : "comP"))}</p><a class="mkgo" href="/submit/">${esc(L("spShare"))} →</a>
     <p class="mkl"><a href="/makers/">${esc(L("spotAll"))} →</a></p>
     <div class="fy"><label for="fyQ">${esc(L("fyH"))}</label><input id="fyQ" type="search" autocomplete="off" placeholder="${esc(L("fyPh"))}"><div id="fyR" aria-live="polite"></div></div></div>
-    <a class="mkpic chp" href="${esc(big.link)}" target="_blank" rel="noopener" data-hero="${esc(big.link)}"><img src="${yt(big, "maxresdefault")}" data-lo="${yt(big, "hqdefault")}" alt="" referrerpolicy="no-referrer"><i class="chplay" aria-hidden="true">▶</i><span><b data-tt="${esc(tk(big))}">${esc(T(big))}</b><small>${esc(L("spotBy", { name: who(big) }))}</small></span></a>
+    <a class="mkpic chp" href="${esc(big.link)}" target="_blank" rel="noopener" data-hero="${esc(big.link)}"><img src="${vmOf(big.link) ? esc(big.img) : `https://i.ytimg.com/vi_webp/${vidOf(big.link)}/maxresdefault.webp`}" data-lo="${yt(big, "hqdefault")}" fetchpriority="high" alt="" referrerpolicy="no-referrer"><i class="chplay" aria-hidden="true">▶</i><span><b data-tt="${esc(tk(big))}">${esc(T(big))}</b><small>${esc(L("spotBy", { name: who(big) }))}</small></span></a>
     <div class="mkst" role="group" aria-label="${esc(L("spotH"))}">${heroList.map((i, n) => n === heroK ? "" : `<button class="mks" data-herok="${n}"><img src="${yt(i, "mqdefault")}" alt="" loading="lazy" referrerpolicy="no-referrer"><span>${esc(who(i))}</span></button>`).join("")}</div></div>`;
   queueTr();
 }
@@ -2082,7 +2088,7 @@ function paintMkHero(show) {
   if (!all.length) { el.hidden = true; document.body.classList.remove("mkpg"); return; }
   mkList = all.slice(0, 7); mkK = Math.min(mkK, mkList.length - 1);
   const big = mkList[mkK], who = String(big.source || "").replace(/ · (?:YouTube|Vimeo)$/, "");
-  const pic = (i, q) => (vmOf(i.link) || (q !== "maxresdefault" && i.img) ? esc(i.img) : `https://i.ytimg.com/vi/${vidOf(i.link)}/${q}.jpg`);
+  const pic = (i, q) => (vmOf(i.link) || (q !== "maxresdefault" && i.img) ? esc(i.img) : q === "maxresdefault" ? `https://i.ytimg.com/vi_webp/${vidOf(i.link)}/maxresdefault.webp` : `https://i.ytimg.com/vi/${vidOf(i.link)}/${q}.jpg`);
   const si = $("#seoIntro"); if (si && si.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) si.before(el);   // the big top first, the text and the share card under it
   const cc = {}; for (const i of all) for (const c of craftsOf(i)) cc[c] = (cc[c] || 0) + 1;
   const crafts = Object.keys(cc).sort((a, b) => cc[b] - cc[a]).slice(0, 3).map(N);
@@ -2236,7 +2242,7 @@ function render() {
   $("#hello")?.toggleAttribute("hidden", !plain || !!hx); paintSpot(plain && !hx);
   const q = $("#q").value.trim().toLowerCase(), days = +$("#when").value, fav = f.scope === FAV;
   const okTime = (i) => !days || (i.date && Date.now() - new Date(i.date) < days * 864e5);
-  if (!arch && (!days || days > 7 || q || f.maker || f.kind === BEG || f.kind === LEARN)) needArch();   // older videos only when they can show up
+  if (!arch && loadGo && (!days || days > 7 || q || f.maker || f.kind === BEG || f.kind === LEARN)) needArch();   // older videos only when they can show up
   const words = q.split(/\s+/), hasAll = (t) => words.every((w) => t.includes(w));   // every word you type, in any order
   const okSrcQ = (i) => (!q || hasAll((i.title + " " + i.text + " " + (lang && trOf(i) ? T(i) + " " + X(i) + " " : "") + i.source + " " + toolsOf(i).join(" ") + " " + topicsOf(i).join(" ")).toLowerCase()));
   // favorites: everything you saved, however old (the time filter does not apply)
@@ -2356,10 +2362,10 @@ function render() {
     loadTop();
     const sc = topList && comSort !== "new" ? topList[comSort] || {} : null, score = (i) => (sc && sc[ytId(i.link)]) || 0, who = (i) => (i.m || i.source).toLowerCase();
     // Maker of the week: one winner per calendar week, kept by the Worker (/api/top motw: the best-rated video of last week, at least 2 votes). Theme of the month: makers' videos of this month with a theme word in the title (THEME)
-    const mv = topList?.motw?.vid, star = mv ? data.items.find((i) => i.m && ytId(i.link) === mv) : null;
+    const mv = topList ? topList.motw?.vid : (data.fame || []).find((x) => x.wk === weekNow())?.id, star = mv ? data.items.find((i) => i.m && ytId(i.link) === mv) : null;
     const TH = themeOf(new Date().toISOString().slice(0, 7)), thm = TH ? all.filter((i) => i.m && i.img && String(i.date).slice(0, 7) === TH.m && TH.re.test(i.title)).filter((i, n, l) => l.findIndex((x) => x.m === i.m) === n).slice(0, 4) : null;
-    // the poster: the big YouTube image (maxresdefault) when there is one, otherwise the normal one (bigImg)
-    const mh = star ? `<div class="motw"><a class="mwbg" href="${esc(linkOf(star))}" target="_blank" rel="noopener" data-mwp tabindex="-1" aria-hidden="true">${star.img ? `<img src="${esc(star.img.replace(/^(https:\/\/i\.ytimg\.com\/vi\/[\w-]{11})\/(?:hq|mq|sd)default\.jpg$/, "$1/maxresdefault.jpg"))}" data-f="${esc(star.img)}" alt="" referrerpolicy="no-referrer">` : ""}${playable(star) ? `<span class="mwpl">▶</span>` : ""}</a><span><small>✦ ${esc(L("motw"))}</small><b>${esc(star.source.replace(/ · (?:YouTube|Vimeo)$/, ""))}</b><span class="mt" dir="auto">${esc(T(star))}</span><i>${esc(L("motwWhy"))}</i><span class="mwb"><a class="go" href="${esc(linkOf(star))}" target="_blank" rel="noopener" data-mwp>▶ ${esc(L("playHere"))}</a><a class="go pg" href="/@${encodeURIComponent(star.m)}">${esc(L("motwGo"))}</a></span></span></div>` : "";
+    // the poster: the big YouTube image (maxresdefault, as WebP) when there is one, otherwise the normal one (bigImg)
+    const mh = star ? `<div class="motw"><a class="mwbg" href="${esc(linkOf(star))}" target="_blank" rel="noopener" data-mwp tabindex="-1" aria-hidden="true">${star.img ? `<img src="${esc(star.img.replace(/^https:\/\/i\.ytimg\.com\/vi\/([\w-]{11})\/(?:hq|mq|sd)default\.jpg$/, "https://i.ytimg.com/vi_webp/$1/maxresdefault.webp"))}" data-f="${esc(star.img)}" fetchpriority="high" alt="" referrerpolicy="no-referrer">` : ""}${playable(star) ? `<span class="mwpl">▶</span>` : ""}</a><span><small>✦ ${esc(L("motw"))}</small><b>${esc(star.source.replace(/ · (?:YouTube|Vimeo)$/, ""))}</b><span class="mt" dir="auto">${esc(T(star))}</span><i>${esc(L("motwWhy"))}</i><span class="mwb"><a class="go" href="${esc(linkOf(star))}" target="_blank" rel="noopener" data-mwp>▶ ${esc(L("playHere"))}</a><a class="go pg" href="/@${encodeURIComponent(star.m)}">${esc(L("motwGo"))}</a></span></span></div>` : "";
     const nc = pickNewcomer();   // Newcomer of the week: pickNewcomer (also used by the player)
     const ncH = nc ? `<div class="ncw"><a class="ncpic chp" href="${esc(linkOf(nc))}" target="_blank" rel="noopener" data-ncp tabindex="-1" aria-hidden="true">${nc.img ? `<img src="${esc(nc.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<i class="chplay">▶</i></a><div><small>🌱 ${esc(L("newW"))}</small><b>${esc(nc.source.replace(/ · (?:YouTube|Vimeo)$/, ""))}</b><span class="mt" dir="auto">${esc(T(nc))}</span><i>${esc(L("newWhy"))}</i><span class="mwb"><a class="go" href="${esc(linkOf(nc))}" target="_blank" rel="noopener" data-ncp>▶ ${esc(L("playHere"))}</a><a class="go pg" href="/@${encodeURIComponent(nc.m)}">${esc(L("motwGo"))}</a></span></div></div>` : "";
     motwItem = star || null; ncItem = nc || null;
@@ -2698,9 +2704,21 @@ if (linkCode) writeHash(); else save();   // a sync link: the code is taken out 
 
 const FIRST = /*FIRST*/null;
 let PD = null; try { PD = JSON.parse($("#pd")?.textContent || "null"); } catch {}
-if (FIRST && Array.isArray(PD)) { const have = new Set(FIRST.items.map((i) => i.link)); FIRST.items = FIRST.items.concat(PD.filter((i) => i && i.link && !have.has(i.link))).sort((a, b) => (b.date || "").localeCompare(a.date || "")); }
-if (FIRST) { data = FIRST; render(); }
-load();
+// a home page also carries all makers' work (mk0, seo.mjs): the Community is complete at once (18 December 2026, Rodney: "binnen 0.5 sec laden")
+let MK0 = null; try { MK0 = JSON.parse($("#mk0")?.textContent || "null"); } catch {}
+const add0 = [...(Array.isArray(PD) ? PD : []), ...(Array.isArray(MK0) ? MK0 : [])];
+if (FIRST && add0.length) { const have = new Set(FIRST.items.map((i) => i.link)); FIRST.items = FIRST.items.concat(add0.filter((i) => i && i.link && !have.has(i.link) && have.add(i.link))).sort((a, b) => (b.date || "").localeCompare(a.date || "")); }
+// news.json (every story, about 1 MB) and the archive: on a home page that opens on the Community they wait until its pictures are in, you do something, or 2.5 seconds,
+// so on a phone the pictures get the connection first. Everywhere else they load at once, as before.
+const wait0 = !!(FIRST && Array.isArray(MK0) && MK0.length && f.maker === "*" && !$("#q").value.trim());
+if (FIRST) data = FIRST;
+if (!wait0) { loadGo = true; load(); }   // as before: right away
+if (FIRST) render();
+if (wait0) {
+  const go = () => goLoad();
+  if (document.readyState === "complete") setTimeout(go, 50); else addEventListener("load", () => setTimeout(go, 50), { once: true });
+  setTimeout(go, 2500); for (const t of ["pointerdown", "keydown", "touchstart", "wheel"]) addEventListener(t, go, { once: true, passive: true });
+}
 if (linkCode) askConnect(linkCode); else if (!sync && wipesAfterWeek()) keepRestore(); else syncNow();
 setTimeout(suggestLang, 2500);
 setInterval(() => { load(); syncNow(); }, 10 * 60e3);
