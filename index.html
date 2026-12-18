@@ -35,6 +35,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://ainevia.com/#website","name":"Ainevia","alternateName":"Ainevia: the creative side of AI","url":"https://ainevia.com/","description":"The creative side of AI: new AI video, image, music and 3D models, tutorials and work by AI makers, plus all other AI news. Free, in 19 languages.","inLanguage":"en","publisher":{"@id":"https://ainevia.com/#org"}},{"@type":"Organization","@id":"https://ainevia.com/#org","name":"Ainevia","slogan":"The creative side of AI","url":"https://ainevia.com/","logo":{"@type":"ImageObject","url":"https://ainevia.com/icon-512.png","width":512,"height":512}}]}</script>
 <!--/SEO-->
 <link rel="preload" href="/font-familjen-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/font-familjen-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
 <script>try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; var h = localStorage.getItem("hello"); if (!h && localStorage.length) { h = "small"; localStorage.setItem("hello", h); } if (h === "small" || / Barcelona/.test(navigator.userAgent)) document.documentElement.classList.add("known"); else if (!sessionStorage.getItem("hello")) { sessionStorage.setItem("hello", "1"); localStorage.setItem("hello", h === "1" ? "small" : "1"); } } catch (e) {}</script>
 <style>
   /* studio look: a visual grid of cards, videos first, with tabs for the kind of story and chips for craft and tool */
@@ -405,6 +406,7 @@
   /* only cards on screen are laid out; the rest waits until you scroll near them (18 December 2026, speed: on a phone the first view came 0.3 to 0.45 s sooner).
      The space kept for a card is about its real height, and the browser remembers the real one once it has seen it (auto). */
   main .item { content-visibility:auto; contain-intrinsic-size:auto 440px; } main.list .item { contain-intrinsic-size:auto 170px; }
+  #newMk { content-visibility:auto; contain-intrinsic-size:auto 720px; } footer { content-visibility:auto; contain-intrinsic-size:auto 1800px; }   /* always below the first screen */
   main.grid .item { display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow:var(--shadow); min-width:0; }
   main.grid .pic { aspect-ratio:16/9; max-width:100%; }
   main.grid .txt { padding:12px 14px 14px; display:flex; flex-direction:column; flex:1; min-width:0; }
