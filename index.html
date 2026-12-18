@@ -1918,7 +1918,8 @@ const homeHx = () => homeView && !HL_PAGE && f.maker === "*" && f.scope === "cre
 async function load(q = "") {
   try { data = await (await fetch("/news.json" + q, { cache: "no-cache" })).json(); } catch { if (!data) $("#info").textContent = L("loadFail"); return; }
   // a newer version of the site is out and this browser showed an old copy of the page: load the new one (once)
-  if (data.v && PAGE_V && data.v !== PAGE_V) {
+  // but not when news.json is the older one (kept up to 5 minutes, so just after a new version the page can be newer): then reloading changes nothing
+  if (data.v && PAGE_V && data.v !== PAGE_V && !(FIRST?.updated && data.updated && data.updated < FIRST.updated)) {
     let done = ""; try { done = sessionStorage.getItem("reloadedFor") || ""; } catch {}
     if (done !== data.v) { try { sessionStorage.setItem("reloadedFor", data.v); } catch {} location.reload(); return; }
   }
