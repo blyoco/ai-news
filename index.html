@@ -2388,10 +2388,13 @@ function render() {
     for (const i of all) { const k = who(i); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); comMore[k] = (comMore[k] || 0) + 1; }
     comGroups = groups;
     const nw = (i) => Math.max(Date.parse(i.date) || 0, Date.parse(i.mj || "") || 0);
+    // equal makers keep the order of their newest work in the news, so a newer work in the archive does not move them up when it comes in
+    const ord = new Map(); for (const i of all) if (!i.fromAr) { const k = who(i); if (!ord.has(k)) ord.set(k, ord.size); }
     all = [...groups].map(([k, l], n) => {
       // from their work in the news when there is any, like the big picture: then the pick stays the same when the archive comes in (18 December 2026)
       const nl = l.filter((i) => !i.fromAr), base = nl.length ? nl : l, pool = base.filter((i) => i.img).length ? base.filter((i) => i.img) : base;
-      return [pool[hashStr(k + comSeed) % pool.length], n, sc ? Math.max(...l.map(score)) : Math.max(...base.map(nw))];   // newest: also from the news, so the order holds too
+      // each work gets its own lot for this visit and the lowest wins: one new work only changes the pick when it wins itself (the page and news.json can be one build apart)
+      return [pool.reduce((b, i) => (hashStr(i.link + comSeed) < hashStr(b.link + comSeed) ? i : b)), ord.has(k) ? ord.get(k) : 1e6 + n, sc ? Math.max(...l.map(score)) : Math.max(...base.map(nw))];   // newest: also from the news, so the order holds too
     }).sort((a, b) => b[2] - a[2] || a[1] - b[1]).map((x) => x[0]);
     const h = `<p><b><span class="st">✦</span> ${esc(L("rateH"))}</b> ${esc(L("rateP"))}</p><div class="rseg">${[["week", "sortWeek"], ["all", "sortAll"], ["new", "sortNew"]].map(([k, t]) => `<button data-csort="${k}" class="${comSort === k ? "on" : ""}" aria-pressed="${comSort === k}">${esc(L(t))}</button>`).join("")}</div>${extra}`;
     if (rb.dataset.h !== h) { rb.innerHTML = h; rb.dataset.h = h; }
