@@ -8,7 +8,7 @@ import crypto from "node:crypto";
 import path from "node:path";
 import { buildSeo, slug } from "./seo.mjs";
 import { AI, CR, GEN, T, loadFeeds } from "./feeds.mjs";
-import { ARCH_CHECK, mergeArchive, toCheck, applyChecks, tooSmall, slim } from "./archive.mjs";
+import { ARCH_CHECK, CH_ASK, mergeArchive, toCheck, applyChecks, chToAsk, applySteps, tooSmall, slim } from "./archive.mjs";
 
 const PORT = 3333, ROOT = import.meta.dirname, CACHE_MIN = 15;
 // de bronnen: versleuteld in feeds.enc, uitleg in feeds.mjs
@@ -171,6 +171,8 @@ function chaptersOf(desc) {
   }
   return out.length >= 3 && out[0][0] === 0 ? out : null;
 }
+// tools named in the steps but not in the title (shown with "What you need")
+const ctOf = (ch, tools) => TOOLS.filter(([n, re]) => !tools.includes(n) && ch.some(([, l]) => re.test(l))).map(([n]) => n);
 
 function parse(xml, source, filter = 0, max = 60, meta = {}) {
   const blocks = xml.match(/<item\b[\s\S]*?<\/item>|<entry\b[\s\S]*?<\/entry>/gi) ?? [];
@@ -234,7 +236,7 @@ function parse(xml, source, filter = 0, max = 60, meta = {}) {
     if (source === "Bing NL" || source === "Tweakers" || meta.nl) topics.push("Dutch");
     const kind = source.endsWith(" releases") ? "New models" : meta.music ? "Showcases" : (KINDS.find(([n, re]) => (n !== "Showcases" || source.startsWith("YT ")) && re.test(title)) ?? [source.startsWith("YT ") && !(filter & CR) && TEACH.test(title) ? "Tutorials" : meta.kind ?? "News"])[0];
     if (meta.teach && kind !== "Tutorials") continue;   // the own blog of a tool (teach: true): only its how-to articles; its lists and comparisons are advertising
-    out.push({ title, link, text, img: img.startsWith("http") ? img : "", source: src, feed: source, date: isNaN(date) ? null : date.toISOString(), kind, crafts, tools, topics, cr, yt: source.startsWith("YT "), ...(source.startsWith("VM ") && { vm: true }), ...(meta.music && { orig: true, m: makerKey(meta.handle, source) }), ...(cr && (source.startsWith("YT ") || meta.kind === "Tutorials") && isLearn(kind, crafts) && { learn: true }) , ...(ch && { ch, ct: TOOLS.filter(([n, re]) => !tools.includes(n) && ch.some(([, l]) => re.test(l))).map(([n]) => n) }) , ...(ol && { ol }) });
+    out.push({ title, link, text, img: img.startsWith("http") ? img : "", source: src, feed: source, date: isNaN(date) ? null : date.toISOString(), kind, crafts, tools, topics, cr, yt: source.startsWith("YT "), ...(source.startsWith("VM ") && { vm: true }), ...(meta.music && { orig: true, m: makerKey(meta.handle, source) }), ...(cr && (source.startsWith("YT ") || meta.kind === "Tutorials") && isLearn(kind, crafts) && { learn: true }) , ...(ch && { ch, ct: ctOf(ch, tools) }) , ...(ol && { ol }) });
   }
   // een voorproefje (Short) met dezelfde titel als het hele nummer overslaan
   return meta.music ? out.filter((i) => !isShort(i) || !out.some((o) => !isShort(o) && o.title === i.title)) : out;
@@ -612,10 +614,12 @@ async function prevArchive() {
   let live = null;
   try {
     const r = await fetch(SITE_URL + "/archive.json", { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(60000) });
-    if (r.ok) { const d = await r.json(); if (Array.isArray(d.items)) live = { at: String(d.at || ""), items: d.items }; }
+    if (r.ok) { const d = await r.json(); if (Array.isArray(d.items)) live = { at: String(d.at || ""), items: d.items.map(({ st, ...i }) => i) }; }
   } catch (e) { console.error("archief: live niet opgehaald:", e.message); }
   const best = [OLD_ARCH, live].filter(Boolean).sort((a, b) => b.at.localeCompare(a.at))[0];
   // tijdelijk opzij: de live archive.json mist die makers; haal hun video's dan uit cache.json, zodat er niets verloren gaat
+  // the live archive.json only says that a video has steps (st): the steps themselves (and when they were looked up, cq) come from cache.json
+  if (best && best === live && OLD_ARCH) { const by = new Map(OLD_ARCH.items.map((i) => [i.id, i])); for (const i of live.items) { const o = by.get(i.id); if (o?.ch && !i.ch) { i.ch = o.ch; if (o.ct) i.ct = o.ct; } if (o?.cq && !i.cq) i.cq = o.cq; } }
   if (best && best === live && OLD_ARCH && HOLD.size) { const have = new Set(live.items.map((i) => i.id)); best.items = [...live.items, ...OLD_ARCH.items.filter((i) => held(i) && !have.has(i.id))]; }
   if (best) return best;
   try {
@@ -631,6 +635,26 @@ async function ytState(id) {
     return r.ok ? "ok" : [401, 403, 404].includes(r.status) ? "gone" : "?";
   } catch { return "?"; }
 }
+// The steps of archive videos whose description the build never saw (18 December 2026, Rodney: "waarom doet het bij deze dan niet?"):
+// asked at the Worker (/api/chapters, with the build secret APPROVED_KEY; the YouTube key stays in the Worker), 50 videos per question.
+// No answer: nothing changes and the build goes on; next time again. Never the description itself in a log or a file, only the steps.
+const CHAPTERS = process.env.CHAPTERS || SITE_URL + "/api/chapters";
+async function archSteps(items, now) {
+  const ask = chToAsk(items, CH_ASK);
+  if (!ask.length) return;
+  if (!process.env.APPROVED_KEY) return console.log(`hoofdstukken: ${ask.length} archiefvideo's nog niet nagekeken (geen sleutel voor de Worker)`);
+  let asked = 0, found = 0, err = "";
+  for (let n = 0; n < ask.length && !err; n += 50) {
+    const part = ask.slice(n, n + 50);
+    try {
+      const r = await fetch(CHAPTERS + "?ids=" + part.map((x) => x.id).join(","), { headers: { "User-Agent": UA, "x-approved-key": process.env.APPROVED_KEY }, signal: AbortSignal.timeout(30000) });
+      const d = r.ok ? await r.json() : null;
+      if (!d?.items || typeof d.items !== "object" || Array.isArray(d.items)) { err = "HTTP " + r.status; break; }
+      found += applySteps(part, d.items, (desc, x) => { const ch = chaptersOf(desc); return ch && { ch, ct: ctOf(ch, x.tools || []) }; }, now); asked += part.length;
+    } catch (e) { err = String(e.message || e).slice(0, 80); }
+  }
+  console.log(`hoofdstukken: ${asked} van ${ask.length} archiefvideo's nagekeken, ${found} met stappen${err ? " (gestopt: " + err + ")" : ""}`);
+}
 async function buildArchive(items) {
   const prev = await prevArchive();
   if (!prev) throw new Error("archief: het vorige archief is niet te lezen; deze ronde gaat niet live, zodat er niets verloren gaat");
@@ -644,6 +668,7 @@ async function buildArchive(items) {
   const cur = new Set(items.filter((i) => (i.yt || i.vm) && i.feed !== "Submitted").map((i) => slim(i)?.id).filter(Boolean)), res = {}, ask = toCheck(merged, cur, ARCH_CHECK, now);
   for (let n = 0; n < ask.length; n += 6) await Promise.all(ask.slice(n, n + 6).map(async (r) => { res[r.id] = await ytState(r.id); }));
   const checked = applyChecks(merged, res, now);
+  await archSteps(checked.items, now);
   if (tooSmall(prev.items.length, checked.items.length)) {
     console.error(`archief: van ${prev.items.length} naar ${checked.items.length} video's is te veel ineens; het vorige archief blijft staan`);
     return { at: prev.at, items: prev.items };
@@ -663,20 +688,34 @@ if (process.argv.includes("--build")) {
   const goneMk = arch.items.filter((r) => r.g && r.m).map((r) => ({ id: r.id, m: r.m, t: r.title.slice(0, 100) }));
   // tijdelijk opzij: niet op de site, wel in het archief van cache.json (zodat terugzetten niets kwijtraakt)
   for (const i of arch.items) if (i.text) i.text = noMail(i.text);
-  const pubArch = arch.items.filter((i) => !held(i) && !i.g);
+  let pubArch = arch.items.filter((i) => !held(i) && !i.g);
   if (HOLD.size) { const n = cache.items.length; cache.items = cache.items.filter((i) => !held(i)); console.log(`opzij: ${HOLD.size} maker(s), ${n - cache.items.length} berichten en ${arch.items.length - pubArch.length} archiefvideo's niet op de site`); }
   // de bronnenlijst blijft van ons: bij elk bericht staan de naam en de link van de maker, maar de lijst met feeds gaat niet mee naar de site
   cache.items = cache.items.map(({ feed, ...i }) => (feed === "Submitted" ? { ...i, feed } : i));
   const out = path.join(ROOT, "dist"); fs.mkdirSync(path.join(out, "steps"), { recursive: true });
   // the steps of a video go in their own small file; news.json only says that there is one (st)
-  const stepText = [];
-  cache.items = cache.items.map(({ ch, ct, ...i }) => {
-    const v = i.yt && ch ? i.link.slice(-11) : "";
+  // the archive has steps too (18 December 2026): a video that is no longer among the 15 newest of its channel keeps its steps in the player
+  const stepText = [], stepIds = new Set(), archCh = new Map(arch.items.filter((r) => r.ch).map((r) => [r.id, r]));
+  const putSteps = (v, ch, ct, orig) => {
+    ch = ch.map(([t, l]) => [t, noMail(l)]);
+    fs.writeFileSync(path.join(out, "steps", v + ".json"), JSON.stringify({ ch, ...(ct?.length && { ct }) })); stepIds.add(v);
+    if (!orig) stepText.push(...ch.map(([, l]) => l));
+  };
+  cache.items = cache.items.map(({ ch, ct, st: _st, ...i }) => {
+    const v = i.yt ? i.link.slice(-11) : "";
     if (!/^[\w-]{11}$/.test(v)) return i;
-    fs.writeFileSync(path.join(out, "steps", v + ".json"), JSON.stringify({ ch, ...(ct?.length && { ct }) }));
-    if (!i.orig) stepText.push(...ch.map(([, l]) => l));
+    if (!ch && archCh.has(v)) ({ ch, ct } = archCh.get(v));   // sent in by a maker (that list has no description): the steps the archive got from YouTube
+    if (!ch) return i;
+    putSteps(v, ch, ct, i.orig);
     return { ...i, st: 1 };
   });
+  // in archive.json (and everything made from it) only st: the steps are in their own file, and cq is only for the build
+  pubArch = pubArch.map(({ ch, ct, cq, st, ...r }) => {
+    if (!ch || !/^[\w-]{11}$/.test(r.id)) return r;
+    if (!stepIds.has(r.id)) putSteps(r.id, ch, ct, r.orig);
+    return { ...r, st: 1 };
+  });
+  console.log(`stappen: ${stepIds.size} video's, waarvan ${pubArch.filter((r) => r.st).length} in het archief`);
   // Makers of the week (worker.js motw, 18 December 2026): every winner with their maker, title and picture, for the hall of fame on /makers/ and the badge on their page.
   // Not readable now: the list of the previous build stays. A winner whose video is no longer on the site (gone, held, maker removed) is left out.
   try {

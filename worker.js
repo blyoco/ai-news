@@ -369,6 +369,8 @@ export class Translations extends DurableObject {
     this.sql = ctx.storage.sql;
     this.sql.exec("CREATE TABLE IF NOT EXISTS tr (lang TEXT NOT NULL, k TEXT NOT NULL, t TEXT NOT NULL, x TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (lang, k))");
     this.sql.exec("CREATE TABLE IF NOT EXISTS used (day TEXT PRIMARY KEY, n INTEGER NOT NULL)");
+    // how often visitors asked for each language, per day (UTC day number): only counts, for Cijfers > Talen on the review page (19 December 2026)
+    this.sql.exec("CREATE TABLE IF NOT EXISTS trv (lang TEXT NOT NULL, d INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (lang, d))");
     // Search online: kept results per topic, fingerprints of the stories found (so they can be translated), and the counts per day
     this.sql.exec("CREATE TABLE IF NOT EXISTS find (q TEXT PRIMARY KEY, at INTEGER NOT NULL, data TEXT NOT NULL)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS ffp (k TEXT PRIMARY KEY, at INTEGER NOT NULL)");
@@ -449,8 +451,9 @@ export class Translations extends DurableObject {
   }
   // what is already translated, and how many new ones may be made now (counted against the daily maximum,
   // and with ip also against TR_IP per visitor, so one visitor cannot use up the whole day for everybody)
-  async begin(lang, keys, max, ip = "") {
+  async begin(lang, keys, max, ip = "", vis = false) {
     keys = keys.slice(0, TR_ASK);
+    if (vis) this.sql.exec("INSERT INTO trv (lang, d, n) VALUES (?, ?, 1) ON CONFLICT(lang, d) DO UPDATE SET n = n + 1", lang, Math.floor(Date.now() / 864e5));
     const h = ip ? await fingerprint(this.dayStart(new Date().toISOString().slice(0, 10), Date.now()) + "|" + ip) : "";
     // (read after the await: another request may have counted in between)
     const found = keys.length ? this.sql.exec(`SELECT k, t, x FROM tr WHERE lang = ? AND k IN (${keys.map(() => "?").join(",")})`, lang, ...keys).toArray().map((r) => [r.k, r.t, r.x]) : [];
@@ -461,6 +464,7 @@ export class Translations extends DurableObject {
     if (!row) {   // the first one of a new day: forget translations older than 60 days
       this.sql.exec("DELETE FROM used WHERE day < ?", day);
       this.sql.exec("DELETE FROM tr WHERE at < ?", Date.now() - TR_KEEP);
+      this.sql.exec("DELETE FROM trv WHERE d < ?", Math.floor(Date.now() / 864e5) - 60);
     }
     const mine = h ? this.sql.exec("SELECT n FROM wday WHERE day = ? AND kind = 'tr' AND h = ?", day, h).toArray()[0]?.n ?? 0 : 0;
     const used = row?.n || 0, allowed = Math.max(0, Math.min(want, TR_DAY - used, h ? TR_IP - mine : want));
@@ -565,10 +569,10 @@ export class Translations extends DurableObject {
     for (const r of this.sql.exec("SELECT wk, src, n FROM visits WHERE m = ? AND wk >= ?", m, weekOf(1))) if (r.wk === weekOf(0)) out.week[r.src] = r.n; else if (r.src === "play") out.lastPlay += r.n; else out.last += r.n;
     return out;
   }
-  // for the review page (Cijfers): per language and per day (UTC) how many new translations were made, the last 30 days.
-  // A translation is only made when a visitor reads in that language, so this shows roughly which languages are read. Only counts, no visitor is in it
+  // for the review page (Cijfers): per language and per day (UTC) how often visitors asked for a translation, the last 30 days.
+  // Not the translations in tr: the build makes those too, every hour, for the pages in other languages (19 December 2026). Only counts, no visitor is in it
   trLangs() {
-    return this.sql.exec("SELECT lang, CAST(at / 86400000 AS INTEGER) AS d, COUNT(*) AS n FROM tr WHERE at >= ? GROUP BY lang, d", Date.now() - 30 * 864e5).toArray().map((r) => ({ l: r.lang, d: +r.d, n: +r.n }));
+    return this.sql.exec("SELECT lang, d, n FROM trv WHERE d > ?", Math.floor(Date.now() / 864e5) - 30).toArray().map((r) => ({ l: r.lang, d: +r.d, n: +r.n }));
   }
   // for the review page (Cijfers): the visits from outside per kind of site, this week and last week, and the maker pages with the most this week (with their kinds)
   visitSrcs() {
@@ -649,7 +653,9 @@ async function translate(request, env) {
   const done = new Map();
   let wait = false;
   if (ask.length) {
-    const store = trStore(env), { found, allowed, full } = await store.begin(lang, ask, j?.only === true ? 0 : TR_MAKE, ipOf(request));   // only: what is already translated (the build of the pages in other languages)
+    // vis: a visitor, not the build (its pages in other languages) or a test of ours: only those count for Talen on the review page
+    const vis = !/ai-news-reader|ainews-/i.test(request.headers.get("user-agent") || "");
+    const store = trStore(env), { found, allowed, full } = await store.begin(lang, ask, j?.only === true ? 0 : TR_MAKE, ipOf(request), vis);   // only: what is already translated (the build of the pages in other languages)
     for (const [k, t, x] of found) done.set(k, [t, x]);
     wait = full;
     const todo = ask.filter((k) => !done.has(k)).slice(0, allowed);
@@ -1254,6 +1260,20 @@ async function preview(request, env, url) {
 // Only for the build (18 December 2026, from Fable's report): with the secret APPROVED_KEY (a Worker secret, and the same value as a GitHub secret for the build) nobody else
 // can read who is temporarily out (hold), or compare this list with the site. Without that secret (the local test, or before Rodney set it) it stays open as before.
 const sameKey = async (a, b) => { const e = new TextEncoder(), [x, y] = await Promise.all([crypto.subtle.digest("SHA-256", e.encode(a)), crypto.subtle.digest("SHA-256", e.encode(b))]); return crypto.subtle.timingSafeEqual(x, y); };
+// Also only for the build (18 December 2026, Rodney: a tutorial lost its steps once YouTube no longer sent it among the 15 newest of its channel):
+// the descriptions of at most 50 videos from the official YouTube API (one question, 1 unit), so the build can find the maker's own chapters.
+// Unlike /api/approved never open: without APPROVED_KEY, or with another key, it does not exist, so nobody else can use up the YouTube allowance of the site.
+async function chapters(request, env, url) {
+  if (request.method !== "GET") return json({ error: "method not allowed" }, 405);
+  if (!env.APPROVED_KEY || !(await sameKey(request.headers.get("x-approved-key") || "", String(env.APPROVED_KEY)))) return json({ error: "not found" }, 404);
+  const ids = [...new Set(String(url.searchParams.get("ids") || "").split(","))].filter((v) => /^[\w-]{11}$/.test(v));
+  if (!ids.length || ids.length > 50) return json({ error: "1 to 50 video ids" }, 400);
+  const r = await ytApi("videos?part=snippet&maxResults=50&id=" + ids.join(","), {}), d = r?.ok ? await r.json().catch(() => null) : null;
+  if (!Array.isArray(d?.items)) return json({ error: "youtube did not answer" }, 503);
+  const items = {};
+  for (const v of d.items) { const id = String(v?.id || ""); if (ids.includes(id)) items[id] = String(v?.snippet?.description || "").slice(0, 6000); }
+  return json({ items });
+}
 async function approved(request, env) {
   if (request.method !== "GET") return json({ error: "method not allowed" }, 405);
   if (env.APPROVED_KEY && !(await sameKey(request.headers.get("x-approved-key") || "", String(env.APPROVED_KEY)))) return json({ error: "not found" }, 404);
@@ -1657,9 +1677,9 @@ async function review(request, env, url) {
     const tl = await store.trLangs().catch(() => []), tday = Math.floor(Date.now() / 864e5), lg = new Map();
     for (const r of tl) { if (r.d <= tday - 30) continue; const x = lg.get(r.l) || { l: r.l, days: 0, wk: 0, n: 0 }; x.days++; x.n += r.n; if (r.d > tday - 7) x.wk++; lg.set(r.l, x); }
     const lrows = [...lg.values()].sort((a, b) => b.days - a.days || b.n - a.n), lname = (l) => TR_NL[l] || esc(l);
-    body += H("Talen", "de laatste 30 dagen") + `<p class="m">Kiest iemand een taal, dan vertaalt de site wat nog niet in die taal bestaat. Hier zie je per taal op hoeveel dagen dat gebeurde: een ruwe indruk van waar bezoekers vandaan komen. De site biedt bezoekers zelf de taal van hun browser aan. Een tekst wordt maar één keer per taal vertaald, Engels zie je niet (dat hoeft niet vertaald te worden) en een taal is geen land. Nederlands kan ook jij zelf zijn.</p>`
-      + (lrows.length ? `<div class="card"><ul class="bars src">${lrows.map((x) => `<li title="${lname(x.l)}: op ${x.days} van de 30 dagen, ${x.wk} van de laatste 7, ${x.n} teksten vertaald"><span>${lname(x.l)}</span><span><i style="width:${Math.max(2, Math.round((x.days / 30) * 100))}%"></i></span><em>${x.days}</em></li>`).join("")}</ul>`
-      + `<p class="meta" style="margin-top:10px">Het getal: op hoeveel van de laatste 30 dagen er in die taal gelezen werd.</p><details class="edit"><summary>Bekijk als tabel</summary><table class="gt" style="margin-top:8px"><thead><tr><th>Taal</th><th>Dagen van 30</th><th>Dagen van 7</th><th>Teksten</th></tr></thead><tbody>${lrows.map((x) => `<tr><td>${lname(x.l)}</td><td>${x.days}</td><td>${x.wk}</td><td>${x.n}</td></tr>`).join("")}</tbody></table></details></div>` : empty("De laatste 30 dagen is er niets vertaald."));
+    body += H("Talen", "de laatste 30 dagen") + `<p class="m">Leest een bezoeker de site in een andere taal, dan vraagt de pagina om vertalingen. Hier zie je per taal op hoeveel dagen dat gebeurde: een ruwe indruk van waar bezoekers vandaan komen. De site biedt bezoekers zelf de taal van hun browser aan. Engels zie je niet (dat hoeft niet vertaald te worden), een taal is geen land, en Nederlands kan ook jij zelf zijn. De vertalingen die de site zelf maakt voor de pagina's in andere talen tellen niet mee. Dit telt sinds 19 december 2026.</p>`
+      + (lrows.length ? `<div class="card"><ul class="bars src">${lrows.map((x) => `<li title="${lname(x.l)}: op ${x.days} van de 30 dagen, ${x.wk} van de laatste 7, ${x.n} keer om een vertaling gevraagd"><span>${lname(x.l)}</span><span><i style="width:${Math.max(2, Math.round((x.days / 30) * 100))}%"></i></span><em>${x.days}</em></li>`).join("")}</ul>`
+      + `<p class="meta" style="margin-top:10px">Het getal: op hoeveel van de laatste 30 dagen er in die taal gelezen werd.</p><details class="edit"><summary>Bekijk als tabel</summary><table class="gt" style="margin-top:8px"><thead><tr><th>Taal</th><th>Dagen van 30</th><th>Dagen van 7</th><th>Keer gevraagd</th></tr></thead><tbody>${lrows.map((x) => `<tr><td>${lname(x.l)}</td><td>${x.days}</td><td>${x.wk}</td><td>${x.n}</td></tr>`).join("")}</tbody></table></details></div>` : empty("Nog geen bezoeker die de site in een andere taal las."));
     if (via.length) body += H("Zo vonden makers je site") + `<div class="card"><ul class="list">${via.filter((v) => SUB_VIA[v.via]).map((v) => `<li><span>${SUB_VIA[v.via]}</span><b style="margin-left:auto">${v.n}</b></li>`).join("")}</ul></div>`;
     body += H("Waardering (✦ Great work)") + `<p class="m">Video's met de meeste stemmen. Komen er bij één video ineens heel veel stemmen bij in een dag, dan probeert iemand misschien vals te spelen: zet ze dan op nul. Was die video maker van de week, dan kiest de site meteen de volgende.</p>`;
     body += rated.length ? `<ul>${rated.map((r) => `<li class="card mrow">${pic(r)}<div><b>${r.n} ${r.n === 1 ? "stem" : "stemmen"}</b><p class="meta">waarvan ${r.d} in de afgelopen 24 uur</p><div class="b">${btn(r, "reset", "Stemmen op nul")}</div></div></li>`).join("")}</ul>` : empty("Nog geen stemmen.");
@@ -1725,6 +1745,7 @@ export default {
     if (p === "/api/rate" || p === "/api/top") { try { return await rate(request, env, url); } catch (e) { return fail(e); } }
     if (p === "/api/health") { try { return await healthGet(request, env); } catch (e) { return fail(e); } }
     if (p === "/api/approved") { try { return await approved(request, env); } catch (e) { return fail(e); } }
+    if (p === "/api/chapters") { try { return await chapters(request, env, url); } catch (e) { return fail(e); } }
     if (p === "/api/review" || p.startsWith("/api/review/")) { try { return await review(request, env, url); } catch (e) { return fail(e); } }
     return env.ASSETS.fetch(request);
   },

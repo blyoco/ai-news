@@ -10,6 +10,8 @@ export const ARCH_DAYS = 365, ARCH_MAX = 30000, ARCH_TEXT = 160, ARCH_CHECK = 60
 const ID = /^([\w-]{11}|vm:\d{5,12})$/, VM_IMG = /^https:\/\/i\.vimeocdn\.com\/video\/[\w.?=&%-]{5,300}$/;
 const idOf = (link) => String(link || "").match(/^https:\/\/www\.youtube\.com\/(?:watch\?v=|shorts\/)([\w-]{11})$/)?.[1] || (String(link || "").match(/^https:\/\/vimeo\.com\/(\d{5,12})$/) ? "vm:" + link.slice(18) : "");
 const strs = (a) => (Array.isArray(a) ? a.filter((x) => typeof x === "string").slice(0, 20) : []);
+// the steps of a video (the maker's own chapters, server.mjs chaptersOf): [seconds, text], at least 3
+const chOk = (a) => { const out = Array.isArray(a) ? a.filter((x) => Array.isArray(x) && Number.isInteger(x[0]) && x[0] >= 0 && typeof x[1] === "string" && x[1]).slice(0, 40).map(([t, l]) => [t, l.slice(0, 100)]) : []; return out.length >= 3 ? out : null; };
 
 // one video as the archive keeps it: the link and the picture are made again from the video code (id; s = a Short)
 export function slim(i) {
@@ -23,6 +25,9 @@ export function slim(i) {
   for (const k of ["cr", "learn", "orig"]) if (i[k]) r[k] = true;
   for (const k of ["m", "mj", "ol"]) if (typeof i[k] === "string" && i[k]) r[k] = i[k];
   if (Array.isArray(i.mt) && i.mt.length) r.mt = strs(i.mt);
+  // the steps stay with the video (18 December 2026, Rodney: a tutorial lost its steps once YouTube no longer sent it among the 15 newest).
+  // Only in cache.json: server.mjs writes them to dist/steps/<video>.json and archive.json only says that there are steps (st)
+  const ch = chOk(i.ch); if (ch) { r.ch = ch; const ct = strs(i.ct); if (ct.length) r.ct = ct; }
   return r;
 }
 
@@ -35,6 +40,10 @@ export function mergeArchive(prev, current, keep, now) {
     if (!i.yt && !i.vm) continue;
     const r = slim(i); if (!r) continue;
     const old = by.get(r.id); if (old?.ck) r.ck = old.ck;   // in a feed now: it exists, so an earlier "gone" (g) is forgotten
+    // steps: a YouTube feed has the whole description, so what it says counts (cq: when the build last saw the description);
+    // Rodney's list of approved work has no description, so what was known stays
+    if (i.yt && i.feed !== "Submitted") r.cq = now;
+    else { if (!r.ch && old?.ch) { r.ch = old.ch; if (old.ct) r.ct = old.ct; } if (old?.cq) r.cq = old.cq; }
     // but work that makers sent in comes from Rodney's list, not from YouTube: that says nothing about the video still being there (17 December 2026, a maker went private)
     // (sub: it stays in the archive as "gone" instead of leaving, or the list of approved work would bring it back every time)
     if (i.feed === "Submitted") { r.sub = 1; if (old?.g) r.g = old.g; }
@@ -68,6 +77,25 @@ export function applyChecks(items, res, now) {
     out.push(r);
   }
   return { items: out, gone, skipped: false };
+}
+
+// which archive videos to ask YouTube for their description (server.mjs, through the Worker): YouTube videos whose description the build never saw
+// (in the archive from before 18 December 2026, or only sent in by a maker). Tutorials first, then the work of makers, newest first; never what is gone.
+export const CH_ASK = 250;
+const chScore = (r) => (r.learn ? 4 : 0) + (r.kind === "Tutorials" ? 2 : 0) + (r.m ? 1 : 0);
+export function chToAsk(items, n) {
+  return items.filter((r) => /^[\w-]{11}$/.test(r.id) && !r.cq && !r.g).sort((a, b) => chScore(b) - chScore(a) || b.date.localeCompare(a.date)).slice(0, n);
+}
+// descs: id -> the description YouTube gave (a video YouTube did not give is private or gone: no steps). Only with a real answer from YouTube.
+// parse(desc, r) -> { ch, ct } or null. Every video asked gets cq, so it is asked only once.
+export function applySteps(asked, descs, parse, now) {
+  let n = 0;
+  for (const r of asked) {
+    r.cq = now; const s = typeof descs[r.id] === "string" ? parse(descs[r.id], r) : null, ch = chOk(s?.ch);
+    delete r.ch; delete r.ct;
+    if (ch) { r.ch = ch; const ct = strs(s.ct); if (ct.length) r.ct = ct; n++; }
+  }
+  return n;
 }
 
 // never shrink by accident: a drop of more than 15% (and more than 300 videos) in one go is not believed
