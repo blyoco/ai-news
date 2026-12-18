@@ -565,6 +565,11 @@ export class Translations extends DurableObject {
     for (const r of this.sql.exec("SELECT wk, src, n FROM visits WHERE m = ? AND wk >= ?", m, weekOf(1))) if (r.wk === weekOf(0)) out.week[r.src] = r.n; else if (r.src === "play") out.lastPlay += r.n; else out.last += r.n;
     return out;
   }
+  // for the review page (Cijfers): per language and per day (UTC) how many new translations were made, the last 30 days.
+  // A translation is only made when a visitor reads in that language, so this shows roughly which languages are read. Only counts, no visitor is in it
+  trLangs() {
+    return this.sql.exec("SELECT lang, CAST(at / 86400000 AS INTEGER) AS d, COUNT(*) AS n FROM tr WHERE at >= ? GROUP BY lang, d", Date.now() - 30 * 864e5).toArray().map((r) => ({ l: r.lang, d: +r.d, n: +r.n }));
+  }
   // for the review page (Cijfers): the visits from outside per kind of site, this week and last week, and the maker pages with the most this week (with their kinds)
   visitSrcs() {
     const w0 = weekOf(0), week = {}, last = {}, by = new Map();
@@ -1297,6 +1302,9 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeA
 const REV_TABS = [["", "Te doen", "Werk"], ["laten", "Makers laten weten", "Werk"], ["site", "Op de site", "Makers"], ["eruit", "Tijdelijk eruit", "Makers"], ["af", "Afgewezen", "Makers"], ["geweerd", "Geweerd", "Makers"],
   ["groei", "Groei", "Groei"], ["gezond", "Gezondheid", "Site"], ["meld", "Meldingen", "Site"], ["log", "Logboek", "Site"], ["cijfers", "Cijfers", "Site"], ["inst", "Instellingen", "Instellingen"]];
 const REV_KEYS = new Set(REV_TABS.map((t) => t[0]));
+// the languages of the site (TR_LANGS) in Dutch, for the review page
+const TR_NL = { nl: "Nederlands", fr: "Frans", de: "Duits", es: "Spaans", it: "Italiaans", pt: "Portugees", pl: "Pools", tr: "Turks", uk: "Oekraïens", ar: "Arabisch", hi: "Hindi", id: "Indonesisch",
+  ja: "Japans", ko: "Koreaans", "zh-CN": "Chinees (China)", "zh-TW": "Chinees (Taiwan)", vi: "Vietnamees", th: "Thai" };
 // the kinds of site a visit can come from (VISIT_SRC), as Rodney sees them on the review page
 const VS_NAME = { di: "Direct", yt: "YouTube", ig: "Instagram", tt: "TikTok", fb: "Facebook, Threads", x: "X", se: "Zoekmachine", ai: "AI-chat", ot: "Andere site" };
 const LOG_ACT = { ok: "Goedgekeurd", okafter: "Toch goedgekeurd", no: "Afgewezen", ban: "Van de site gehaald", unban: "Weer toegelaten", hold: "Tijdelijk eruit gehaald", "hold-auto": "Tijdelijk eruit gezet door de wachter",
@@ -1645,6 +1653,13 @@ async function review(request, env, url) {
     body += vsum || vlast ? `<div class="card"><p><b>${vsum}</b> ${vsum === 1 ? "bezoek" : "bezoeken"} op ${vs.pages} ${vs.pages === 1 ? "makerpagina" : "makerpagina's"}${vlast ? ` · vorige week ${vlast}` : ""}</p><ul class="bars src">${vrows.map(([k, n, l]) => `<li title="${VS_NAME[k]}: ${n} deze week, ${l} vorige week"><span>${VS_NAME[k]}</span><span>${n ? `<i style="width:${Math.max(2, Math.round((n / vmx) * 100))}%"></i>` : ""}</span><em>${n}</em></li>`).join("")}</ul>`
       + `<p class="meta" style="margin-top:10px"><b>Direct</b> betekent: de browser zei niet waar het bezoek vandaan kwam. Dat gebeurt bij een link in een app (de YouTube-app, Instagram, WhatsApp, een mail-app), bij een getypt adres of een bladwijzer, en als een maker zijn eigen pagina opent. Komt iemand via een website, dan zegt de browser dat meestal wel, en telt het bij die site.</p></div>` : empty("Nog geen bezoek van buiten deze week.");
     if (vs.top.length) body += H("Per maker", vs.pages > vs.top.length ? `de ${vs.top.length} met het meeste bezoek van buiten` : "") + `<div class="card"><ul class="list">${vs.top.map((v) => `<li>${page(v.m)}<span class="chips" style="margin-top:0">${Object.entries(v.by).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<span class="chip">${VS_NAME[k] || "?"} ${n}</span>`).join("")}</span><b style="margin-left:auto">${v.n}</b></li>`).join("")}</ul></div>`;
+    // which languages are read (18 December 2026, Rodney: "welke vertalingen zijn gebruikt zodat je kan zien waar evt iets vandaan komt ? hoeft niet te kloppen maar gaat om het idee")
+    const tl = await store.trLangs().catch(() => []), tday = Math.floor(Date.now() / 864e5), lg = new Map();
+    for (const r of tl) { if (r.d <= tday - 30) continue; const x = lg.get(r.l) || { l: r.l, days: 0, wk: 0, n: 0 }; x.days++; x.n += r.n; if (r.d > tday - 7) x.wk++; lg.set(r.l, x); }
+    const lrows = [...lg.values()].sort((a, b) => b.days - a.days || b.n - a.n), lname = (l) => TR_NL[l] || esc(l);
+    body += H("Talen", "de laatste 30 dagen") + `<p class="m">Kiest iemand een taal, dan vertaalt de site wat nog niet in die taal bestaat. Hier zie je per taal op hoeveel dagen dat gebeurde: een ruwe indruk van waar bezoekers vandaan komen. De site biedt bezoekers zelf de taal van hun browser aan. Een tekst wordt maar één keer per taal vertaald, Engels zie je niet (dat hoeft niet vertaald te worden) en een taal is geen land. Nederlands kan ook jij zelf zijn.</p>`
+      + (lrows.length ? `<div class="card"><ul class="bars src">${lrows.map((x) => `<li title="${lname(x.l)}: op ${x.days} van de 30 dagen, ${x.wk} van de laatste 7, ${x.n} teksten vertaald"><span>${lname(x.l)}</span><span><i style="width:${Math.max(2, Math.round((x.days / 30) * 100))}%"></i></span><em>${x.days}</em></li>`).join("")}</ul>`
+      + `<p class="meta" style="margin-top:10px">Het getal: op hoeveel van de laatste 30 dagen er in die taal gelezen werd.</p><details class="edit"><summary>Bekijk als tabel</summary><table class="gt" style="margin-top:8px"><thead><tr><th>Taal</th><th>Dagen van 30</th><th>Dagen van 7</th><th>Teksten</th></tr></thead><tbody>${lrows.map((x) => `<tr><td>${lname(x.l)}</td><td>${x.days}</td><td>${x.wk}</td><td>${x.n}</td></tr>`).join("")}</tbody></table></details></div>` : empty("De laatste 30 dagen is er niets vertaald."));
     if (via.length) body += H("Zo vonden makers je site") + `<div class="card"><ul class="list">${via.filter((v) => SUB_VIA[v.via]).map((v) => `<li><span>${SUB_VIA[v.via]}</span><b style="margin-left:auto">${v.n}</b></li>`).join("")}</ul></div>`;
     body += H("Waardering (✦ Great work)") + `<p class="m">Video's met de meeste stemmen. Komen er bij één video ineens heel veel stemmen bij in een dag, dan probeert iemand misschien vals te spelen: zet ze dan op nul. Was die video maker van de week, dan kiest de site meteen de volgende.</p>`;
     body += rated.length ? `<ul>${rated.map((r) => `<li class="card mrow">${pic(r)}<div><b>${r.n} ${r.n === 1 ? "stem" : "stemmen"}</b><p class="meta">waarvan ${r.d} in de afgelopen 24 uur</p><div class="b">${btn(r, "reset", "Stemmen op nul")}</div></div></li>`).join("")}</ul>` : empty("Nog geen stemmen.");
