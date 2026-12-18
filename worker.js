@@ -506,6 +506,12 @@ export class Translations extends DurableObject {
     else this.sql.exec("UPDATE vids SET why = ? WHERE vid = ?", String(why).slice(0, 300), vid);
     return { author: r.author, handle: r.handle };
   }
+  // Groei: per maker (same handle; without a handle one video) the time of the first submission, and of the first approval. Only times, no names
+  subFirsts() {
+    const k = "lower(CASE WHEN handle != '' THEN handle ELSE vid END)";
+    return { first: this.sql.exec(`SELECT MIN(at) AS t FROM vids GROUP BY ${k}`).toArray().map((r) => +r.t),
+      ok: this.sql.exec(`SELECT MIN(done) AS t FROM vids WHERE st = 'ok' AND done > 0 GROUP BY ${k}`).toArray().map((r) => +r.t) };
+  }
   // sent in and approved per week, the last 8 weeks (Cijfers)
   subStats() {
     const out = []; for (let k = 7; k >= 0; k--) { const a = Date.parse(weekOf(k)), b = k ? Date.parse(weekOf(k - 1)) : Number.MAX_SAFE_INTEGER;
@@ -1283,7 +1289,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeA
 // Everything about the site in one place: what waits for him, the makers (on the site, temporarily out, turned down, kept out, each with his own reason),
 // the health of the site, notices (errors, the daily check, the watcher, mails), a log of what happened, and the numbers. No scripts: links, forms and <details> only.
 const REV_TABS = [["", "Te doen", "Werk"], ["laten", "Makers laten weten", "Werk"], ["site", "Op de site", "Makers"], ["eruit", "Tijdelijk eruit", "Makers"], ["af", "Afgewezen", "Makers"], ["geweerd", "Geweerd", "Makers"],
-  ["gezond", "Gezondheid", "Site"], ["meld", "Meldingen", "Site"], ["log", "Logboek", "Site"], ["cijfers", "Cijfers", "Site"], ["inst", "Instellingen", "-"]];
+  ["groei", "Groei", "Groei"], ["gezond", "Gezondheid", "Site"], ["meld", "Meldingen", "Site"], ["log", "Logboek", "Site"], ["cijfers", "Cijfers", "Site"], ["inst", "Instellingen", "Instellingen"]];
 const REV_KEYS = new Set(REV_TABS.map((t) => t[0]));
 const LOG_ACT = { ok: "Goedgekeurd", okafter: "Toch goedgekeurd", no: "Afgewezen", ban: "Van de site gehaald", unban: "Weer toegelaten", hold: "Tijdelijk eruit gehaald", "hold-auto": "Tijdelijk eruit gezet door de wachter",
   unhold: "Teruggezet", why: "Reden aangepast", reset: "Stemmen op nul gezet", told: "Bericht verstuurd", untold: "Terug in Makers laten weten", watchok: "In orde gevonden", mkon: "Makergroet aangezet", mkoff: "Makergroet uitgezet" };
@@ -1304,24 +1310,63 @@ async function ghRuns(env) {
     return runs;
   } catch { return null; }
 }
+// Groei (18 December 2026, Rodney: "een grafiek met de mensen die zich dagelijks aanmelden ... een soort van groei"). A sign-up is one maker, on the day
+// (Dutch time) of their first submission; a second playlist of the same maker does not count again. Refused submissions are forgotten after SUB_KEEP
+// (90 days), so the window is never longer than 90 days. Plain HTML and CSS with a title per day for the mouse and a table for the phone: no script.
+const AMS_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam", year: "numeric", month: "2-digit", day: "2-digit" });
+const amsDay = (ms) => AMS_DAY.format(new Date(ms)), dayAdd = (k, n) => new Date(Date.parse(k + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+function growthDays(first, ok, now, days) {
+  const today = amsDay(now), by = (list) => { const m = new Map(); for (const t of list) { const k = amsDay(t); m.set(k, (m.get(k) || 0) + 1); } return m; };
+  const fBy = by(first), oBy = by(ok), start = first.length ? amsDay(Math.min(...first)) : today, w0 = dayAdd(today, 1 - days), from = start > w0 ? start : w0;
+  const sum = (a, b) => { let n = 0; for (const [k, v] of fBy) if (k >= a && k <= b) n += v; return n; };
+  let tot = 0; for (const [k, v] of oBy) if (k < from) tot += v;
+  const rows = []; for (let k = from; k <= today; k = dayAdd(k, 1)) { tot += oBy.get(k) || 0; rows.push({ d: k, n: fBy.get(k) || 0, ok: oBy.get(k) || 0, tot }); }
+  return { today, start, rows, d0: sum(today, today), w: sum(dayAdd(today, -6), today), wPrev: sum(dayAdd(today, -13), dayAdd(today, -7)), fullPrev: start <= dayAdd(today, -13), m: sum(dayAdd(today, -29), today), okAll: ok.length };
+}
+function growthHTML(g, days, H) {
+  const nl = (x) => x.toLocaleString("nl-NL", { maximumFractionDigits: 1 }), dd = (k, o) => new Date(k + "T12:00:00Z").toLocaleDateString("nl-NL", { timeZone: "UTC", ...o }).replace(/\./g, "");
+  const short = (k) => dd(k, { day: "numeric", month: "short" }), long = (k) => dd(k, { weekday: "short", day: "numeric", month: "short" }), word = (n, one, more) => n + " " + (n === 1 ? one : more);
+  const rows = g.rows, n = rows.length, last = n - 1;
+  const ticks = (mx) => { const s = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000].find((x) => Math.ceil(mx / x) <= 4) || 10000, top = Math.max(s, Math.ceil(mx / s) * s), out = []; for (let v = 0; v <= top; v += s) out.push(v); return { top, out }; };
+  const yax = (t) => `<div class="gy" aria-hidden="true">${t.out.map((v) => `<span style="bottom:${(v / t.top) * 100}%">${nl(v)}</span>`).join("")}</div>`;
+  const grid = (t) => t.out.map((v) => `<i class="gl" style="bottom:${(v / t.top) * 100}%"></i>`).join("");
+  const step = Math.max(7, Math.ceil(n / 35) * 7), xi = []; for (let i = last; i >= 0; i -= step) xi.push(i); if (xi[xi.length - 1] > 3) xi.push(0);
+  const xax = `<div class="gx" aria-hidden="true">${xi.map((i) => (i === last ? `<span class="e" style="right:0">vandaag</span>` : i === 0 ? `<span class="s" style="left:0">${short(rows[0].d)}</span>` : `<span style="left:${((i + 0.5) / n) * 100}%">${short(rows[i].d)}</span>`)).join("")}</div>`;
+  // sign-ups per day: columns, today lighter (the day is not over), the highest day labelled, a dashed line for the average of the days that are over
+  const mx = Math.max(0, ...rows.map((r) => r.n)), t1 = ticks(mx), peak = mx ? rows.map((r) => r.n).lastIndexOf(mx) : -1, over = rows.slice(0, last);
+  const avg = over.length ? over.reduce((a, r) => a + r.n, 0) / over.length : 0, all = rows.reduce((a, r) => a + r.n, 0);
+  const cols = rows.map((r, i) => { const h = (r.n / t1.top) * 100; return `<li${i === last ? ' class="td"' : ""} title="${i === last ? "Vandaag tot nu toe" : long(r.d)}: ${word(r.n, "aanmelding", "aanmeldingen")}">${r.n ? `<b style="height:${h}%"></b>` : ""}${i === peak ? `<em style="bottom:${h}%">${r.n}</em>` : ""}</li>`; }).join("");
+  // approved makers added up: a line with a wash under it and the total at the end
+  const mx2 = Math.max(0, ...rows.map((r) => r.tot)), t2 = ticks(mx2), Y = (v) => 100 - (v / t2.top) * 100, pts = rows.map((r, i) => `${i + 0.5},${Y(r.tot)}`);
+  const endL = ((last + 0.5) / n) * 100, endB = (rows[last].tot / t2.top) * 100;
+  const hits = rows.map((r, i) => `<li title="${i === last ? "Vandaag" : long(r.d)}: ${r.tot} goedgekeurd${r.ok ? ` (+${r.ok})` : ""}"></li>`).join("");
+  const diff = g.w - g.wPrev, dl = g.fullPrev ? `<small class="${diff > 0 ? "up" : diff < 0 ? "dn" : ""}">${diff > 0 ? "▲ " + diff + " meer" : diff < 0 ? "▼ " + -diff + " minder" : "evenveel"} dan de 7 dagen ervoor</small>` : "";
+  const flt = g.start < dayAdd(g.today, -29) ? `<nav class="flt" aria-label="Periode">${[30, 90].map((d) => `<a href="/api/review?tab=groei${d === 30 ? "" : "&amp;d=" + d}"${d === days ? ' class="on" aria-current="page"' : ""}>${d} dagen</a>`).join("")}</nav>` : "";
+  const span = n < days ? "vanaf " + dd(rows[0].d, { day: "numeric", month: "long" }) : "de laatste " + days + " dagen";
+  return H("Groei", "makers die zich aanmelden") + `<p class="m">Eén per maker, op de dag van de eerste aanmelding. Een tweede afspeellijst van dezelfde maker telt niet opnieuw. De eerste aanmelding was op ${dd(g.start, { day: "numeric", month: "long", year: "numeric" })}.</p>`
+    + `<div class="tiles"><div class="tile"><b>${g.d0}</b><span>vandaag</span></div><div class="tile"><b>${g.w}</b><span>de laatste 7 dagen</span>${dl}</div><div class="tile"><b>${g.m}</b><span>de laatste 30 dagen</span></div><div class="tile"><b>${g.okAll}</b><span>goedgekeurd, totaal</span></div></div>` + flt
+    + H("Aanmeldingen per dag", span) + `<div class="card"><div class="gch" role="img" aria-label="Aanmeldingen per dag, ${span}: ${all} in totaal${mx ? `, het meest op ${long(rows[peak].d)} (${mx})` : ""}">${yax(t1)}<div class="gp">${grid(t1)}${avg ? `<i class="gavg" style="bottom:${(avg / t1.top) * 100}%"></i>` : ""}<ol class="gcol">${cols}</ol></div>${xax}</div>`
+    + `<p class="gnote">${avg ? `<span><i></i>gemiddeld ${nl(avg)} per dag</span>` : ""}<span><u></u>vandaag, de dag is nog niet voorbij</span></p></div>`
+    + H("Goedgekeurde makers, opgeteld", "wie je later van de site haalde, telt niet meer mee") + `<div class="card"><div class="gch" role="img" aria-label="Goedgekeurde makers opgeteld: ${rows[last].tot} nu">${yax(t2)}<div class="gp">${grid(t2)}<svg class="gsv" viewBox="0 0 ${n} 100" preserveAspectRatio="none" aria-hidden="true"><path class="ar" d="M0.5,100L${pts.join("L")}L${last + 0.5},100Z"/><path class="ln" d="M${pts.join("L")}"/></svg><i class="gdt" style="left:${endL}%;bottom:${endB}%"></i><em class="gen" style="left:${endL}%;bottom:${endB}%">${rows[last].tot}</em><ol class="gcol">${hits}</ol></div>${xax}</div></div>`
+    + `<details class="edit"><summary>Bekijk als tabel</summary><div class="card" style="margin-top:10px"><table class="gt"><thead><tr><th>Dag</th><th>Aanmeldingen</th><th>Goedgekeurd</th><th>Opgeteld</th></tr></thead><tbody>${rows.slice().reverse().map((r) => `<tr><td>${long(r.d)}</td><td>${r.n}</td><td>${r.ok}</td><td>${r.tot}</td></tr>`).join("")}</tbody></table></div></details>`;
+}
 const REV_CSS = `@font-face { font-family:"Familjen Grotesk"; font-style:normal; font-display:swap; font-weight:400 700; src:url(/font-familjen-latin.woff2) format("woff2"); }
 :root { color-scheme:light dark; --bg:#f3f4f6; --card:#fff; --raise:#eceef2; --text:#101216; --body:#3b404b; --mute:#5b6170; --line:#dfe2e8; --or:#e96b22; --orbg:#fdeee4; --ok:#187a3c; --okt:#187a3c; --bad:#b42318; --badt:#b42318; --yel:#a86f00; --yelt:#8a5a00; --warnbg:#fffaf0; --warnln:#f0c36d; }
 @media (prefers-color-scheme:dark) { :root { --bg:#0b0c0f; --card:#14161b; --raise:#1d2027; --text:#eef0f4; --body:#c2c6cf; --mute:#8b91a0; --line:#2a2e37; --orbg:#2a1a10; --okt:#4cc38a; --badt:#ff7b6e; --yelt:#e0b04a; --warnbg:#211a0b; --warnln:#5c4513; } }
 * { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--text); font:15.5px/1.5 "Familjen Grotesk", system-ui, sans-serif; }
 h1, h2, h3, p { margin:0; } a { color:inherit; } ul { list-style:none; margin:0; padding:0; }
-.top { position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--line); padding:12px 24px; display:flex; align-items:center; gap:14px; }
-.logo { font-weight:700; font-size:19px; letter-spacing:-.01em; text-decoration:none; } .logo i { font-style:normal; color:var(--or); } .logo span { color:var(--mute); font-weight:500; margin-left:6px; }
-.top .go { margin-left:auto; color:var(--mute); font-size:14px; text-decoration:none; } .top .go:hover { color:var(--or); }
-.lay { display:grid; grid-template-columns:240px minmax(0, 1fr); min-height:calc(100vh - 53px); }
-.side { background:var(--card); border-right:1px solid var(--line); padding:18px 12px; }
-.side h4, .mnav h4 { margin:16px 10px 6px; font-size:13px; color:var(--mute); font-weight:600; } .side h4:first-child { margin-top:0; } .side hr, .mnav hr { border:0; border-top:1px solid var(--line); margin:14px 6px; }
-.side a, .mnav nav a { display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:9px; text-decoration:none; font-weight:600; color:var(--body); } .side a:hover, .mnav nav a:hover { background:var(--raise); }
-.side a.on, .mnav nav a.on { background:var(--orbg); color:var(--text); } .side a > span:first-child, .mnav nav a > span:first-child { flex:1; }
+.top { position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--line); }
+.in { max-width:1040px; margin:0 auto; padding:0 24px; }   /* the header and the page share one centred column, also on a very wide screen */
+.tb { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:16px; }
+.logo { justify-self:start; white-space:nowrap; font-weight:700; font-size:19px; letter-spacing:-.01em; text-decoration:none; } .logo i { font-style:normal; color:var(--or); } .logo span { color:var(--mute); font-weight:500; margin-left:6px; }
+.top .go { justify-self:end; white-space:nowrap; color:var(--mute); font-size:14px; text-decoration:none; } .top .go:hover { color:var(--or); }
+.gnav { display:flex; gap:4px; }
+.gnav a { display:inline-flex; align-items:center; gap:7px; padding:18px 12px 16px; text-decoration:none; font-weight:600; color:var(--mute); white-space:nowrap; } .gnav a:hover { color:var(--text); } .gnav a.on { color:var(--text); box-shadow:inset 0 -2px 0 var(--or); }
+.snav { border-top:1px solid var(--line); } .snav .in { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding-top:9px; padding-bottom:9px; }
+.snav a { display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; text-decoration:none; font-weight:600; font-size:14.5px; color:var(--body); white-space:nowrap; } .snav a:hover { background:var(--raise); } .snav a.on { background:var(--orbg); color:var(--text); }
 .cnt { display:inline-grid; place-items:center; min-width:22px; height:22px; padding:0 7px; border-radius:999px; background:var(--or); color:#fff; font-size:12.5px; font-weight:700; } .cnt.g { background:var(--raise); color:var(--body); }
 .dot { width:10px; height:10px; border-radius:50%; display:inline-block; background:#1f9d55; } .dot.l1 { background:#e0a100; } .dot.l2 { background:var(--bad); }
-.mnav { display:none; background:var(--card); border-bottom:1px solid var(--line); } .mnav summary { list-style:none; display:flex; align-items:center; gap:10px; padding:10px 14px; font-weight:700; cursor:pointer; } .mnav summary::-webkit-details-marker { display:none; }
-.mnav .mb { border:1px solid var(--line); border-radius:10px; padding:6px 12px; } .mnav[open] .mb { background:var(--orbg); border-color:var(--or); } .mnav nav { padding:4px 10px 14px; }
-.wrap { padding:22px 28px 48px; max-width:900px; min-width:0; }
+.wrap { max-width:1040px; margin:0 auto; padding:26px 24px 56px; } #ask { scroll-margin-top:130px; }   /* the confirm box must not land under the sticky header */
 .h { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 10px; margin:22px 0 10px; } .h:first-child { margin-top:2px; } .h h2 { font-size:21px; letter-spacing:-.01em; } .h small { color:var(--mute); font-size:14px; }
 .m { color:var(--mute); font-size:14.5px; margin:0 0 10px; }
 .card { display:block; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:12px; overflow-wrap:anywhere; }
@@ -1350,8 +1395,26 @@ textarea { width:100%; font:inherit; font-size:15px; border:1px solid #c9cdd6; b
 .bars li { display:grid; grid-template-columns:110px minmax(0, 1fr) 70px; gap:10px; align-items:center; padding:5px 0; font-size:14px; } .bars i { display:block; height:12px; border-radius:6px; background:var(--or); } .bars i.g { background:var(--ok); margin-top:3px; } .bars em { font-style:normal; color:var(--mute); text-align:right; }
 .list li { padding:10px 0; border-top:1px solid var(--line); display:flex; gap:12px; align-items:baseline; flex-wrap:wrap; } .list li:first-child { border-top:0; padding-top:0; } .list li:last-child { padding-bottom:0; } .list time { color:var(--mute); font-size:13.5px; min-width:130px; }
 .empty { color:var(--mute); }
+.flt { display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 0; } .flt a { padding:6px 14px; border-radius:999px; border:1px solid var(--line); text-decoration:none; font-weight:600; font-size:14.5px; color:var(--body); } .flt a.on { background:var(--orbg); border-color:var(--or); color:var(--text); }
+.tile small { display:block; margin-top:2px; font-size:13px; color:var(--mute); } .tile small.up { color:var(--okt); } .tile small.dn { color:var(--badt); }
+.gch { display:grid; grid-template-columns:auto minmax(0, 1fr); grid-template-rows:200px auto; column-gap:10px; padding-top:16px; }
+.gy { position:relative; min-width:18px; } .gy span { position:absolute; right:0; transform:translateY(50%); font-size:12.5px; line-height:1; color:var(--mute); font-variant-numeric:tabular-nums; }
+.gp { position:relative; } .gl { position:absolute; left:0; right:0; border-top:1px solid var(--line); }
+.gcol { position:absolute; inset:0; display:flex; gap:2px; } .gcol li { flex:1 1 0; min-width:0; position:relative; display:flex; align-items:flex-end; justify-content:center; }
+.gcol b { width:100%; max-width:24px; background:var(--or); border-radius:4px 4px 0 0; } .gcol li.td b { opacity:.45; } .gcol li:hover b { filter:brightness(1.12); }
+.gcol em, .gen { position:absolute; font-style:normal; font-size:12.5px; font-weight:700; line-height:1; color:var(--text); white-space:nowrap; } .gcol em { left:50%; transform:translate(-50%, -5px); }
+.gavg { position:absolute; left:0; right:0; border-top:1.5px dashed var(--mute); }
+.gsv { position:absolute; inset:0; width:100%; height:100%; overflow:visible; } .gsv .ln { fill:none; stroke:var(--or); stroke-width:2; stroke-linejoin:round; stroke-linecap:round; vector-effect:non-scaling-stroke; } .gsv .ar { fill:var(--or); fill-opacity:.1; }
+.gdt { position:absolute; width:10px; height:10px; border-radius:50%; background:var(--or); box-shadow:0 0 0 2px var(--card); transform:translate(-50%, 50%); } .gen { transform:translate(calc(-100% - 7px), -3px); }
+.gx { grid-column:2; position:relative; height:26px; } .gx span { position:absolute; top:8px; transform:translateX(-50%); font-size:12.5px; line-height:1; color:var(--mute); white-space:nowrap; } .gx span.s, .gx span.e { transform:none; }
+.gnote { display:flex; flex-wrap:wrap; gap:4px 18px; margin-top:8px; color:var(--mute); font-size:13.5px; } .gnote i { display:inline-block; width:18px; border-top:1.5px dashed var(--mute); vertical-align:middle; margin-right:6px; } .gnote u { display:inline-block; width:10px; height:10px; border-radius:2px; background:var(--or); opacity:.45; vertical-align:-1px; margin-right:6px; }
+.gt { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums; } .gt th, .gt td { padding:7px 8px; text-align:right; border-top:1px solid var(--line); } .gt th { color:var(--mute); font-weight:600; border-top:0; } .gt th:first-child, .gt td:first-child { text-align:left; }
 @media (max-width:760px) {
-  .top { padding:10px 14px; } .lay { grid-template-columns:1fr; min-height:0; } .side { display:none; } .mnav { display:block; position:sticky; top:49px; z-index:4; }
+  .top { position:static; } .in { padding:0 14px; } #ask { scroll-margin-top:0; }   /* on a phone the header scrolls away: three rows would take too much of the screen */
+  .tb { grid-template-columns:1fr auto; gap:0 12px; } .logo { padding:12px 0; } .top .go { grid-row:1; grid-column:2; }
+  .gnav { grid-column:1 / -1; flex-wrap:wrap; justify-content:center; gap:0; margin:0 -14px; padding:0 4px; border-top:1px solid var(--line); } .gnav a { padding:11px 8px 10px; }
+  .snav .in { gap:4px; padding-top:8px; padding-bottom:8px; } .snav a { padding:6px 12px; }
+  .gch { grid-template-rows:170px auto; }
   .wrap { padding:16px 14px 40px; } .sub, .mrow { grid-template-columns:1fr; gap:12px; } .mrow img { max-width:220px; }
   .tiles { grid-template-columns:1fr 1fr; gap:10px; } .tile b { font-size:24px; } .bars li { grid-template-columns:88px minmax(0, 1fr) 54px; } .list time { min-width:0; width:100%; }
 }`;
@@ -1453,7 +1516,11 @@ async function review(request, env, url) {
   const level = Math.max(grow, ageMin > 120 || hlBad ? 2 : ageMin > 45 || err24.length || (site && site.bad > Math.max(5, site.ok * 0.15)) ? 1 : 0);
   const cnt = { "": wait.length + flags.length + autoHeld.length, laten: tell.length, site: makers.length, eruit: held.length + goneBy.size, af: no.length, geweerd: bans.length, meld: err24.length + hlBad };
   const badge = (k) => (k === "gezond" ? `<span class="dot l${level}" aria-label="${["alles in orde", "even kijken", "er is iets mis"][level]}"></span>` : cnt[k] ? `<span class="cnt${k === "" || k === "meld" ? "" : " g"}">${cnt[k]}</span>` : "");
-  const links = () => { let h = "", g = null; for (const [k, t, grp] of REV_TABS) { if (grp !== g) { h += grp === "-" ? "<hr>" : `<h4>${grp}</h4>`; g = grp; } h += `<a href="/api/review${k ? "?tab=" + k : ""}"${k === tab ? ' class="on" aria-current="page"' : ""}><span>${t}</span>${badge(k)}</a>`; } return h; };
+  const groups = []; for (const [k, , grp] of REV_TABS) { let g = groups.find((x) => x.name === grp); if (!g) groups.push((g = { name: grp, tabs: [] })); g.tabs.push(k); }
+  const href = (k) => "/api/review" + (k ? "?tab=" + k : ""), cur = groups.find((g) => g.tabs.includes(tab));
+  const gbadge = (g) => (g.name === "Site" ? badge("gezond") : g.name === "Werk" ? badge("") : "");
+  const gnav = groups.map((g) => `<a href="${href(g.tabs[0])}"${g === cur ? ` class="on" aria-current="${g.tabs.length === 1 ? "page" : "true"}"` : ""}><span>${g.name}</span>${gbadge(g)}</a>`).join("");
+  const snav = cur.tabs.length > 1 ? cur.tabs.map((k) => `<a href="${href(k)}"${k === tab ? ' class="on" aria-current="page"' : ""}><span>${REV_TABS.find((t) => t[0] === k)[1]}</span>${badge(k)}</a>`).join("") : "";
   const title = REV_TABS.find((t) => t[0] === tab)[1];
 
   // pieces
@@ -1565,14 +1632,16 @@ async function review(request, env, url) {
     body += rated.length ? `<ul>${rated.map((r) => `<li class="card mrow">${pic(r)}<div><b>${r.n} ${r.n === 1 ? "stem" : "stemmen"}</b><p class="meta">waarvan ${r.d} in de afgelopen 24 uur</p><div class="b">${btn(r, "reset", "Stemmen op nul")}</div></div></li>`).join("")}</ul>` : empty("Nog geen stemmen.");
     if (useful.length) body += H("Updates (👍 Useful)") + `<div class="card"><ul class="list">${useful.map((r) => `<li><span>${esc(r.vid)}</span><b style="margin-left:auto">${r.n}× handig${r.d ? ` (${r.d} vandaag)` : ""}</b></li>`).join("")}</ul></div>`;
     body += H("Vertalingen vandaag") + `<div class="card"><p>${trN} van ${TR_DAY} nieuwe vertalingen gebruikt${trN >= TR_DAY ? " · <b>vol: tot 01:00 Nederlandse tijd (00:00 UTC) komen er geen nieuwe bij</b>" : ""}. Per internetaansluiting hooguit ${TR_IP} per dag. Vertalingen die al bestaan blijven altijd zichtbaar.</p></div>`;
+  } else if (tab === "groei") {
+    const f = await store.subFirsts().catch(() => ({ first: [], ok: [] })), gd = url.searchParams.get("d") === "90" ? 90 : 30;
+    body += growthHTML(growthDays(f.first, f.ok, Date.now(), gd), gd, H);
   } else if (tab === "inst") {
     body += H("Instellingen") + `<div class="card">${await mkBox(env)}</div>` + `<div class="card"><h2 style="font-size:18px">Uitloggen</h2><p class="m" style="margin-top:4px">Je blijft 30 dagen ingelogd op een apparaat. Hiermee log je overal tegelijk uit.</p><form method="post" action="/api/review"><button name="st" value="out">Uitloggen op al je apparaten</button></form></div>`;
   }
 
   return new Response(`<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} · Ainevia beheer</title><style>${REV_CSS}</style></head><body>
-<header class="top"><a class="logo" href="/api/review">Ainevia<i>.</i><span>beheer</span></a><a class="go" href="${env.SITE}/" target="_blank" rel="noopener">Naar de site ↗</a></header>
-<details class="mnav"><summary><span class="mb">☰ Menu</span><b>${title}</b>${badge(tab)}</summary><nav aria-label="Beheer">${links()}</nav></details>
-<div class="lay"><nav class="side" aria-label="Beheer">${links()}</nav><main class="wrap">${body}</main></div>
+<header class="top"><div class="in tb"><a class="logo" href="/api/review">Ainevia<i>.</i><span>beheer</span></a><nav class="gnav" aria-label="Beheer">${gnav}</nav><a class="go" href="${env.SITE}/" target="_blank" rel="noopener">Naar de site ↗</a></div>${snav ? `<nav class="snav" aria-label="${cur.name}"><div class="in">${snav}</div></nav>` : ""}</header>
+<main class="wrap">${body}</main>
 </body></html>`, { headers: head });
 }
 
