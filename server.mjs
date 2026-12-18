@@ -705,7 +705,7 @@ if (process.argv.includes("--build")) {
   fs.writeFileSync(path.join(out, "gone.json"), JSON.stringify({ items: goneMk }));
   // for the admin page (Gezondheid, 18 December 2026): only counts and times. Never names, addresses or errors of sources: the source list stays private
   { const st = Array.isArray(status) ? status : [], okN = st.filter((x) => x && x.ok).length;
-    fs.writeFileSync(path.join(out, "health.json"), JSON.stringify({ at: cache.updated, ms: cache.ms || 0, run: Math.round(process.uptime()), ok: okN, bad: st.length - okN, items: cache.items.length, ar: arch.items.length, mk: MK_N ?? cache.mkN ?? 0, cm: CHAN_MAX })); }
+    fs.writeFileSync(path.join(out, "health.json"), JSON.stringify({ at: cache.updated, ms: cache.ms || 0, run: Math.round(process.uptime()), ok: okN, bad: st.length - okN, items: cache.items.length, ar: arch.items.length, mk: MK_N ?? cache.mkN ?? 0, ml: MK_N == null ? 0 : 1, cm: CHAN_MAX })); }
   fs.writeFileSync(CACHE_FILE, JSON.stringify({ ...cache, hold: [...HOLD], arch: arch.items, archAt: arch.at }));
   fs.writeFileSync(path.join(out, "today.json"), JSON.stringify(todayFile()));
   fs.writeFileSync(path.join(out, "launches.json"), JSON.stringify(launchesFile()));
