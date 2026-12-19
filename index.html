@@ -333,7 +333,7 @@
   }
   @media (max-width:900px) { #pRate { display:none; } }
   /* phone: swipe through the videos like on TikTok (19 December 2026, Rodney: "een soort van TikTok-achtige omgeving"; his choice: example 1, in the player that is there).
-     For now only on a phone that opened the site with ?swipe=on (Rodney tests it first). List / Swipe at the top, remembered on the phone (plMode). The computer stays as it is */
+     On every phone (Rodney tested it first, then: "Ja, voor iedereen"). List / Swipe at the top, remembered on the phone (plMode). The computer stays as it is */
   .pbar, .pbg, .phint { display:none; }   /* own names: .ptop and .ptx belong to Rodney's pick */
   @media (max-width:900px) {
     .player.swok .pbar { display:flex; position:sticky; top:0; z-index:4; flex:none; height:56px; align-items:center; justify-content:space-between; gap:10px; padding:0 12px; background:#050608; }
@@ -734,7 +734,7 @@
   @media (max-width:760px) { .pick { grid-template-columns:1fr; gap:12px; padding:12px; border-radius:18px; } .ppic { margin:22px 26px 24px; } .ptx { padding:0 4px 4px; } .ptx q { font-size:15px; } }
   /* more than one pick: a row to swipe through (phone: the next one peeks in), arrows and dots under it */
   .picks { margin:30px 0 4px; } .picks .pick { margin:0; scroll-snap-align:start; }
-  .pktrack { display:grid; grid-auto-flow:column; grid-auto-columns:100%; gap:14px; overflow-x:auto; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; scrollbar-width:none; }
+  .pktrack { display:grid; grid-auto-flow:column; grid-auto-columns:100%; gap:14px; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; scrollbar-width:none; }   /* overflow-y hidden: the mouse wheel scrolls the page, the pick stays where it is (Rodney: "als ik scrol moet het gewoon blijven staan") */
   .pktrack::-webkit-scrollbar { display:none; }
   .pknav { display:flex; justify-content:center; align-items:center; gap:4px; margin-top:12px; }
   .pkdot { width:26px; height:26px; padding:0; border:0; background:none; cursor:pointer; display:grid; place-items:center; }
@@ -1758,12 +1758,16 @@ function loadYT() {
   }).catch((e) => { ytApi = null; throw e; }));
 }
 $("#pPeekL")?.addEventListener("click", () => playAt(pl.k - 1)); $("#pPeekR")?.addEventListener("click", () => (swOn() ? swipeTo(pl.k + 1, 1) : playAt(pl.k + 1)));
-// computer: the mouse wheel next to the video goes to the next or previous video (18 December 2026, Rodney's wish). Under the video the wheel still scrolls to the steps;
+// computer: the mouse wheel next to the video goes to the next or previous video (18 December 2026, Rodney's wish), and since 19 December 2026 also left and right
+// below it, at every height (Rodney: "ook als je rechts of links eronder zit"). On the title and the steps under the video the wheel still scrolls;
 // on the video itself YouTube and Vimeo keep the wheel for themselves. One step per turn of the wheel or swipe, also with a touchpad that keeps rolling.
 let wheelSum = 0, wheelLock = false, wheelQuiet = 0;
 $("#player")?.addEventListener("wheel", (e) => {
   if (!matchMedia("(min-width: 901px)").matches || e.ctrlKey || e.target.closest(".pinfo, #pGuide, #pList")) return;
-  const fr = $(".pframe")?.getBoundingClientRect(); if (!fr || e.clientY < fr.top || e.clientY > fr.bottom) return;
+  const fr = $(".pframe")?.getBoundingClientRect(); if (!fr) return;
+  const col = [fr, ...["#player .pinfo", "#pGuide"].map((q) => $(q)).filter((x) => x && !x.hidden).map((x) => x.getBoundingClientRect())].filter((r) => r.width);
+  const side = e.clientX < Math.min(...col.map((r) => r.left)) || e.clientX > Math.max(...col.map((r) => r.right));   // left or right of the video and what is under it
+  if (!side && (e.clientY < fr.top || e.clientY > fr.bottom)) return;
   e.preventDefault();
   clearTimeout(wheelQuiet); wheelQuiet = setTimeout(() => { wheelLock = false; wheelSum = 0; }, 250);
   if (wheelLock) return;
@@ -1889,16 +1893,15 @@ function closePlayer() {
   popLayer();
 }
 // ---------- phone: swipe through the videos (19 December 2026, Rodney: "een soort van TikTok-achtige omgeving"; his choice: in the player that is there) ----------
-// For now only on a phone that opened the site with ?swipe=on (Rodney tests it first; ?swipe=off turns it off again). Up = the next video, down = the one before.
+// On every phone since 19 December 2026 (Rodney tested it with ?swipe=on first, then: "Ja, voor iedereen"). Up = the next video, down = the one before.
 // A swipe only counts where there is nothing left to scroll that way, so the steps can still be read. List or Swipe is remembered on the phone (plMode).
-let swTest = false, swMode = "swipe", swT = null;
+let swMode = "swipe", swT = null;
 try {
-  const u = new URLSearchParams(location.search).get("swipe");
-  if (u === "on") localStorage.setItem("swipeTest", "1"); else if (u === "off") localStorage.removeItem("swipeTest");
-  if (u) { const x = new URL(location.href); x.searchParams.delete("swipe"); history.replaceState(history.state, "", x.pathname + x.search + x.hash); }
-  swTest = localStorage.getItem("swipeTest") === "1"; swMode = localStorage.getItem("plMode") === "list" ? "list" : "swipe";
+  localStorage.removeItem("swipeTest");   // the switch of the test is no longer needed; an old test link (?swipe=on / off) just opens the page
+  if (new URLSearchParams(location.search).has("swipe")) { const x = new URL(location.href); x.searchParams.delete("swipe"); history.replaceState(history.state, "", x.pathname + x.search + x.hash); }
+  swMode = localStorage.getItem("plMode") === "list" ? "list" : "swipe";
 } catch {}
-function swPhone() { return swTest && matchMedia("(max-width: 900px)").matches; }
+function swPhone() { return matchMedia("(max-width: 900px)").matches; }
 function swOn() { return swPhone() && swMode === "swipe"; }
 function paintMode() {
   const p = $("#player"); if (!p) return;
