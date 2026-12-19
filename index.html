@@ -564,7 +564,20 @@
   .qopen .icons, header .row:has(#q:not(:placeholder-shown)) .icons { margin-left:0; }
   #qX:hover { color:var(--text); } .qopen #qX, header .row:has(#q:not(:placeholder-shown)) #qX { display:grid; }
   @media (min-width:861px) and (max-width:1150px) { #q { flex-basis:210px; } .nav { gap:16px; } }
-  @media (prefers-reduced-motion: reduce) { .qopen #q { animation:none; } }
+  /* (19 December 2026, Rodney: "als ik zoeken klik dan verschuift de menu knoppen links. dat mag niet ... dat het openschuift naar links en wat groter")
+     computer: the field lies over the row, so nothing moves; it slides out to the left of the magnifier, as wide as there is room (qFit, up to 460px).
+     Where it would cover the menu, the menu fades out while you search (qcover) instead of moving. */
+  @media (min-width:861px) {
+    header .row { position:relative; }
+    #q { position:absolute; right:150px; top:50%; height:40px; margin:-20px 0 0; width:var(--qw, 380px); max-width:none; flex:none; z-index:3; padding-top:0; padding-bottom:0; font-size:15.5px; box-shadow:0 8px 28px rgba(16,18,22,.1); }
+    #qX { position:absolute; right:156px; top:50%; margin:-15px 0 0; z-index:4; }   /* 150 = the three round icons (3 x 40 + 2 x 8) and the gap of the row */
+    .qopen .icons, header .row:has(#q:not(:placeholder-shown)) .icons { margin-left:auto; }
+    .nav { transition:opacity .2s, visibility .2s; }
+    .qopen header .row.qcover .nav, header .row.qcover:has(#q:not(:placeholder-shown)) .nav { opacity:0; visibility:hidden; }
+  }
+  .qopen #q, #q:not(:placeholder-shown) { animation:qslide .28s cubic-bezier(.2,.7,.2,1); }
+  @keyframes qslide { from { clip-path:inset(0 0 0 100% round 999px); } to { clip-path:inset(0 0 0 0 round 999px); } }
+  @media (prefers-reduced-motion: reduce) { .qopen #q, #q:not(:placeholder-shown) { animation:none; } }
   @media (max-width:860px) {
     header .row { flex-wrap:wrap; gap:8px 10px; padding:10px 0 0; }
     .nav { order:9; flex:0 0 100%; margin:0 0 10px; gap:2px; justify-content:space-between; background:var(--raise); border-radius:999px; padding:4px; }
@@ -572,7 +585,7 @@
     .nav a.on { background:var(--card); box-shadow:0 1px 3px rgba(0,0,0,.1); }
     .qopen .nav, header .row:has(#q:not(:placeholder-shown)) .nav { display:flex; }
     .qopen .brand, header .row:has(#q:not(:placeholder-shown)) .brand { display:none; }
-    #q { max-width:none; flex:1 1 0; font-size:16px; } @keyframes qin { from { opacity:0; } to { opacity:1; } }
+    #q { max-width:none; flex:1 1 0; font-size:16px; height:38px; padding-top:0; padding-bottom:0; } @keyframes qin { from { opacity:0; } to { opacity:1; } }
     .ic, #themeBtn { width:38px; height:38px; }
   }
   @media (max-width:400px) { .nav { gap:0; } .nav a { padding:7px 6px; font-size:13px; letter-spacing:-.01em; } }
@@ -1862,7 +1875,7 @@ function restore() {
   let s = null; try { s = JSON.parse(sessionStorage.getItem("state") || "null"); } catch {}
   if (!s || (s.path || "/") !== location.pathname) return;   // the filters of another page (/kling/) are not for this one
   if (s.hash !== location.hash) history.replaceState(null, "", s.hash || location.pathname + location.search);
-  $("#q").value = s.q || "";
+  $("#q").value = s.q || ""; if (s.q) qFit();
   // "Open the site on My feed": a refresh on the plain Creative page (no other filters) goes back to My feed
   if (nav === "reload" && location.pathname === "/" && location.hash === "#creative" && !s.q && mine.start && mine.items.length) history.replaceState(null, "", "/");
 }
@@ -2687,7 +2700,15 @@ $("#q").onkeydown = (e) => { if (e.key === "Enter" && matchMedia("(pointer:coars
 document.querySelector(".view").onclick = (e) => { const b = e.target.closest("button"); if (b) { view = b.dataset.v; try { localStorage.setItem("view2", view); } catch {} render(); } };
 $("#filtersBtn").onclick = () => { const p = $("#fpanel"); p.hidden = !p.hidden; $("#filtersBtn").setAttribute("aria-expanded", !p.hidden); };
 // search: the magnifier opens the field (on a phone over the logo); empty and left, it closes again. focus() right in the click, or a phone shows no keyboard
-const qOpen = (on) => { document.body.classList.toggle("qopen", on); $("#qBtn").setAttribute("aria-expanded", on); };
+const qOpen = (on) => { document.body.classList.toggle("qopen", on); $("#qBtn").setAttribute("aria-expanded", on); if (on) qFit(); };
+// computer: how wide the search field can be between the menu and the round icons (300 to 460px); less room than 300px: the menu fades out while searching
+function qFit() {
+  const row = $("header .row"), n = $("#nav"), ic = $("header .icons"); if (!row || !n || !ic) return;
+  if (!matchMedia("(min-width: 861px)").matches) { row.style.removeProperty("--qw"); row.classList.remove("qcover"); return; }
+  const room = Math.floor(ic.getBoundingClientRect().left - 14 - n.getBoundingClientRect().right - 24);
+  row.style.setProperty("--qw", Math.max(300, Math.min(460, room)) + "px"); row.classList.toggle("qcover", room < 300);
+}
+addEventListener("resize", () => { if (document.body.classList.contains("qopen") || $("#q")?.value) qFit(); });
 // from a text page (seo.mjs, page.js): /#search opens the search field
 if (location.hash === "#search") { history.replaceState(null, "", "/"); qOpen(true); setTimeout(() => $("#q").focus(), 50); }
 // search: Enter, or the magnifier right after the field (orange once you type), takes you down to the results (Rodney: "you press enter and it feels like nothing happens")
