@@ -1757,11 +1757,11 @@ async function playAt(k, fromList) {
   if (matchMedia("(min-width: 901px)").matches) $("#pList .on")?.scrollIntoView({ block: "nearest" }); else if (pAnchor) keepList(); else $("#player .pwrap")?.scrollTo({ top: 0 });
   paintPFav(); markSeen(it.link); paintPRate(); if (it.m && !played.has(it.m.toLowerCase())) { played.add(it.m.toLowerCase()); visitPing(it.m, true); }
   $("#pPrev").disabled = k === 0; $("#pNext").disabled = k === pl.list.length - 1;
-  $("#pGuide").classList.remove("open"); paintSwipe();
+  $("#pGuide").classList.remove("open");
   const thumb = (i) => (i ? `<img src="${esc(i.img || `https://i.ytimg.com/vi/${vidOf(i.link)}/mqdefault.jpg`)}" alt="" referrerpolicy="no-referrer">` : "");
   $("#pPeekL").innerHTML = thumb(pl.list[k - 1]); $("#pPeekR").innerHTML = thumb(pl.list[k + 1]);
   $(".pframe").classList.toggle("tall", /\/shorts\//.test(it.link));
-  showGuide(it);
+  showGuide(it); paintSwipe();
   if (vm) {   // Vimeo: its own player in a frame (no script of Vimeo on the site); the next video does not start by itself
     try { pl.player?.destroy?.(); } catch {} pl.player = null;
     $(".pframe").innerHTML = `<iframe id="pFrame" src="https://player.vimeo.com/video/${vm}?autoplay=1&dnt=1&playsinline=1" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(L("video"))}"></iframe>`;
@@ -1808,7 +1808,7 @@ async function showGuide(it) {
     wordsH = words.length ? `<div class="gpart" data-gp="words"><h3>${esc(L("gWords"))}</h3><dl class="pwords">${words.map((g) => `<dt>${wordLink(g.link.slice(6), c)}</dt><dd data-tt="${esc(tk(g))}">${esc(T(g))}</dd>`).join("")}</dl></div>` : "",
     tail = `${links.length ? `<p class="plinks">${links.join("")}</p>` : ""}${stepItems.length ? `<p class="pfrom">${esc(L("gFrom"))}</p>` : ""}`;
   box.innerHTML = `<p class="gh">${esc(L("gTitle"))}${stepItems.length ? `<small>${esc(L("gStepsN", { n: stepItems.length }))}</small>` : ""}</p>${need}${steps}${wordsH}${tail}`;
-  box.hidden = false; queueTr(); keepList();
+  box.hidden = false; queueTr(); keepList(); swFit();
   // the step you are watching now
   if (stepItems.length) guideT = setInterval(() => { const t = pl.player?.getCurrentTime?.(); if (typeof t !== "number") return;
     const k = stepItems.findLastIndex((i) => i.s <= t + 0.5); box.querySelectorAll(".psteps li").forEach((li, n) => li.classList.toggle("now", n === k)); }, 1000);
@@ -1860,7 +1860,16 @@ function paintSwipe() {
   if (on) { const v = vidOf(it.link), src = it.img || (v ? `https://i.ytimg.com/vi/${v}/hqdefault.jpg` : ""); if (src && bg.getAttribute("src") !== src) bg.src = src; }
   let seen = false; try { seen = localStorage.getItem("swSeen") === "1"; } catch {}
   h.hidden = !on || seen || pl.k >= pl.list.length - 1;
+  swFit();
 }
+// a Short as tall as fits: the title, the buttons and "In this video" stay on the screen, so the first swipe goes to the next video (and does not only scroll)
+function swFit() {
+  const f = $("#player .pframe"), w = $("#player .pwrap"); if (!f || !w || (!swOn() && !f.style.height)) return;
+  if (swOn() && $("#pGuide").classList.contains("open")) return;   // open: you scroll through the steps, the video stays as it is
+  f.style.removeProperty("height"); if (!swOn() || !f.classList.contains("tall")) return;
+  const over = w.scrollHeight - w.clientHeight; if (over > 0) f.style.height = Math.max(200, Math.floor(f.getBoundingClientRect().height - over - 1)) + "px";
+}
+if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!$("#player").hidden) swFit(); }); ["#pGuide", "#player .pinfo"].forEach((q) => { const e = $(q); if (e) ro.observe(e); }); }
 function swipeTo(k, dir) {
   const p = $("#player"); if (k < 0 || k >= pl.list.length) return;
   try { localStorage.setItem("swSeen", "1"); } catch {}
