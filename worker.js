@@ -98,6 +98,8 @@ function cleanDone(d) {
 
 // a maker's own page (15 December 2026): the name of their page on Ainevia (public, from YouTube), so every device with the code can show it; the newest wins
 const cleanPage = (p) => (p && typeof p === "object" && typeof p.p === "string" && /^[\w][\w.-]{1,59}$/.test(p.p) ? { p: p.p, at: str(p.at, 40) } : null);
+// makers you follow (20 December 2026, Rodney's wish): their page names (public), so every device with the code follows the same makers; the newest list wins
+const cleanFollow = (x) => (x && typeof x === "object" && Array.isArray(x.items) ? { items: [...new Set(x.items.filter((s) => typeof s === "string" && /^[\w][\w.-]{1,59}$/.test(s)).map((s) => s.toLowerCase()))].slice(0, 500), at: str(x.at, 40) } : null);
 class BadRequest extends Error {}
 class TooBig extends Error {}
 class TooMany extends Error {}
@@ -109,10 +111,10 @@ function errLog(env, where, e) {
 async function readBody(request) {
   const t = await readText(request, MAX_BODY);
   let j; try { j = JSON.parse(t); } catch { throw new BadRequest("no json"); }
-  return { items: (Array.isArray(j?.items) ? j.items : []).map(clean).filter(Boolean), mine: cleanMine(j?.mine), done: cleanDone(j?.done), seen: cleanSeen(j?.seen), page: cleanPage(j?.page) };
+  return { items: (Array.isArray(j?.items) ? j.items : []).map(clean).filter(Boolean), mine: cleanMine(j?.mine), done: cleanDone(j?.done), seen: cleanSeen(j?.seen), page: cleanPage(j?.page), follow: cleanFollow(j?.follow) };
 }
-function store(env, code, items, mine, done = null, seen = [], page = null) {
-  const value = JSON.stringify({ items, mine, done, seen, page, updated: Date.now() });
+function store(env, code, items, mine, done = null, seen = [], page = null, follow = null) {
+  const value = JSON.stringify({ items, mine, done, seen, page, follow, updated: Date.now() });
   if (new TextEncoder().encode(value).length > MAX_STORED) throw new TooBig("list too big");
   return env.FAVS.put("fav:" + code, value, { expirationTtl: KEEP_SECONDS });
 }
@@ -127,8 +129,8 @@ async function sync(request, env, path) {
     for (let n = 0; n < 5; n++) {
       const code = Array.from(crypto.getRandomValues(new Uint32Array(10)), (v) => ABC[v % ABC.length]).join("");
       if ((await env.FAVS.get("fav:" + code)) !== null) continue;
-      await store(env, code, items, body.mine, body.done, body.seen, body.page);
-      return json({ code, items, mine: body.mine, done: body.done, seen: body.seen, page: body.page }, 201);
+      await store(env, code, items, body.mine, body.done, body.seen, body.page, body.follow);
+      return json({ code, items, mine: body.mine, done: body.done, seen: body.seen, page: body.page, follow: body.follow }, 201);
     }
     return json({ error: "try again" }, 503);
   }
@@ -138,13 +140,13 @@ async function sync(request, env, path) {
   if (!cur) return json({ error: "unknown code" }, 404);
   if (request.method === "GET") {
     // af en toe opnieuw wegschrijven, zodat een lijst die alleen gelezen wordt niet na een jaar verdwijnt
-    if (Date.now() - (cur.updated || 0) > 30 * 864e5) await store(env, code, cur.items, cur.mine, cur.done ?? null, cur.seen ?? [], cur.page ?? null);
-    return json({ items: cur.items, mine: cur.mine ?? null, done: cur.done ?? null, seen: cur.seen ?? [], page: cur.page ?? null });
+    if (Date.now() - (cur.updated || 0) > 30 * 864e5) await store(env, code, cur.items, cur.mine, cur.done ?? null, cur.seen ?? [], cur.page ?? null, cur.follow ?? null);
+    return json({ items: cur.items, mine: cur.mine ?? null, done: cur.done ?? null, seen: cur.seen ?? [], page: cur.page ?? null, follow: cur.follow ?? null });
   }
   if (request.method === "PUT") {
-    const body = await readBody(request), items = merge(cur.items, body.items), mine = newerMine(cur.mine ?? null, body.mine), done = newerMine(cur.done ?? null, body.done), seen = mergeSeen(cur.seen, body.seen), page = newerMine(cur.page ?? null, body.page);
-    if (sig(items) !== sig(cur.items) || mine !== (cur.mine ?? null) || done !== (cur.done ?? null) || page !== (cur.page ?? null) || seen.join() !== (cur.seen || []).join()) { await mayWrite(env, request, "put"); await store(env, code, items, mine, done, seen, page); }
-    return json({ items, mine, done, seen, page });
+    const body = await readBody(request), items = merge(cur.items, body.items), mine = newerMine(cur.mine ?? null, body.mine), done = newerMine(cur.done ?? null, body.done), seen = mergeSeen(cur.seen, body.seen), page = newerMine(cur.page ?? null, body.page), follow = newerMine(cur.follow ?? null, body.follow);
+    if (sig(items) !== sig(cur.items) || mine !== (cur.mine ?? null) || done !== (cur.done ?? null) || page !== (cur.page ?? null) || follow !== (cur.follow ?? null) || seen.join() !== (cur.seen || []).join()) { await mayWrite(env, request, "put"); await store(env, code, items, mine, done, seen, page, follow); }
+    return json({ items, mine, done, seen, page, follow });
   }
   if (request.method === "DELETE") { await env.FAVS.delete("fav:" + code); return new Response(null, { status: 204 }); }
   return json({ error: "method not allowed" }, 405);
@@ -386,6 +388,8 @@ export class Translations extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS motw (wk TEXT PRIMARY KEY, vid TEXT NOT NULL, at INTEGER NOT NULL)");
     // visits to a maker's page from outside Ainevia (15 December 2026): only totals per page, per week and per kind of site. No address, no cookie, no code of the visitor
     this.sql.exec("CREATE TABLE IF NOT EXISTS visits (m TEXT NOT NULL, wk TEXT NOT NULL, src TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (m, wk, src))");
+    // who follows a maker (20 December 2026): only a scrambled code of the browser per maker, so the maker sees one total; never who
+    this.sql.exec("CREATE TABLE IF NOT EXISTS fol (m TEXT NOT NULL, who TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (m, who))");
     // the log of the admin page (18 December 2026): what happened to which maker, by Rodney or by the site itself (the watcher); kept a year
     this.sql.exec("CREATE TABLE IF NOT EXISTS alog (at INTEGER NOT NULL, act TEXT NOT NULL, who TEXT NOT NULL, note TEXT NOT NULL)");
     // errors of the worker for the admin page: when, where (the path) and a short message. Never an address or what a visitor sent
@@ -564,8 +568,17 @@ export class Translations extends DurableObject {
     this.sql.exec("DELETE FROM visits WHERE wk < ?", weekOf(10));
     return "ok";
   }
+  // follow or stop following: one per browser per maker (only the scrambled code), hooguit 100 new follows per connection per day
+  async follow(m, k, ip, on) {
+    const who = await fingerprint("fol|" + k);
+    if (!on) { this.sql.exec("DELETE FROM fol WHERE m = ? AND who = ?", m, who); return "off"; }
+    if (this.sql.exec("SELECT 1 FROM fol WHERE m = ? AND who = ?", m, who).toArray().length) return "had";
+    if (!(await this.allow("follow", ip, 100, 100000))) return "full";
+    this.sql.exec("INSERT INTO fol (m, who, at) VALUES (?, ?, ?)", m, who, Date.now());
+    return "ok";
+  }
   visits(m) {
-    const out = { week: {}, last: 0, lastPlay: 0 };
+    const out = { week: {}, last: 0, lastPlay: 0, fol: this.sql.exec("SELECT COUNT(*) AS n FROM fol WHERE m = ?", m).one().n };
     for (const r of this.sql.exec("SELECT wk, src, n FROM visits WHERE m = ? AND wk >= ?", m, weekOf(1))) if (r.wk === weekOf(0)) out.week[r.src] = r.n; else if (r.src === "play") out.lastPlay += r.n; else out.last += r.n;
     return out;
   }
@@ -1145,6 +1158,13 @@ async function visits(request, env, url) {
   if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
   if (!sameSite(request, url) || !/^application\/json\b/i.test(request.headers.get("content-type") || "")) return json({ error: "not allowed" }, 403);
   let j; try { j = JSON.parse(await readText(request, 300)); } catch (e) { if (e instanceof TooBig) throw e; throw new BadRequest("no json"); }
+  // follow a maker (20 December 2026): k is the random code of this browser (the same as for Great work), only kept scrambled
+  if (url.pathname === "/api/follow") {
+    const m = String(j?.m || "").toLowerCase(), k = String(j?.k || "");
+    if (!MAKER_KEY.test(m) || !/^[0-9a-f]{32}$/.test(k)) throw new BadRequest("bad");
+    if (j?.on === true && (!env.ASSETS || !(await env.ASSETS.fetch(new Request(url.origin + "/maker/" + m + "/", { method: "HEAD" }))).ok)) return json({ result: "no page" });
+    return json({ result: await trStore(env).follow(m, k, ipOf(request), j?.on === true) });
+  }
   const m = String(j?.m || "").toLowerCase(), host = String(j?.r || "").toLowerCase();
   if (!MAKER_KEY.test(m) || (host && !/^[a-z0-9.-]{1,100}$/.test(host)) || (j?.play !== true && /(^|\.)ainevia\.com$|workers\.dev$/.test(host))) throw new BadRequest("bad");
   // only real maker pages
@@ -1725,7 +1745,7 @@ export default {
       : e instanceof TooMany ? json({ error: "daily limit reached, try again tomorrow" }, 429) : json({ error: "busy, try again later" }, 503));
     // schrijven (sync, meldingen) hooguit 30 keer per minuut per bezoeker, tegen volspammen (binding LIMIT in wrangler.jsonc);
     // het IP-adres wordt alleen hiervoor even geteld, niet bewaard
-    if (request.method !== "GET" && (p.startsWith("/api/sync") || p.startsWith("/api/push/") || p === "/api/submit" || p === "/api/rate" || p === "/api/visit" || p === "/api/preview" || p === "/api/keep") && env.LIMIT) {
+    if (request.method !== "GET" && (p.startsWith("/api/sync") || p.startsWith("/api/push/") || p === "/api/submit" || p === "/api/rate" || p === "/api/visit" || p === "/api/follow" || p === "/api/preview" || p === "/api/keep") && env.LIMIT) {
       try { if (!(await env.LIMIT.limit({ key: ipOf(request) })).success) return json({ error: "too many requests, try again in a minute" }, 429); } catch {}
     }
     // een synccode opvragen ook hooguit ~30 keer per minuut per bezoeker (binding READS): een rem tegen het gokken van duizenden codes,
@@ -1742,7 +1762,7 @@ export default {
     if (p.startsWith("/api/push/")) { try { return await push(request, env, p); } catch (e) { return fail(e); } }
     if (p === "/api/submit") { try { return await submit(request, env, url); } catch (e) { return fail(e); } }
     if (p === "/api/preview") { try { return await preview(request, env, url); } catch (e) { const r = fail(e); if (r.status !== 503) return r; return json({ error: "busy, try again later", why: String(e?.message || "").replace(/[^\w .:-]/g, "").slice(0, 40) }, 503); } }
-    if (p === "/api/visit" || p === "/api/visits") { try { return await visits(request, env, url); } catch (e) { return fail(e); } }
+    if (p === "/api/visit" || p === "/api/visits" || p === "/api/follow") { try { return await visits(request, env, url); } catch (e) { return fail(e); } }
     if (p === "/api/rate" || p === "/api/top") { try { return await rate(request, env, url); } catch (e) { return fail(e); } }
     if (p === "/api/health") { try { return await healthGet(request, env); } catch (e) { return fail(e); } }
     if (p === "/api/approved") { try { return await approved(request, env); } catch (e) { return fail(e); } }

@@ -1,4 +1,12 @@
-{"pickPrev": "Scelta precedente", "pickNext": "Scelta successiva","pMore": "Altro dai creator","pmList": "Elenco", "pmSwipe": "Scorri", "pmView": "Vista", "fullScr": "Schermo intero", "swHint": "Scorri verso l'alto per il prossimo video",
+{
+ "pickPrev": "Scelta precedente",
+ "pickNext": "Scelta successiva",
+ "pMore": "Altro dai creator",
+ "pmList": "Elenco",
+ "pmSwipe": "Scorri",
+ "pmView": "Vista",
+ "fullScr": "Schermo intero",
+ "swHint": "Scorri verso l'alto per il prossimo video",
  "search": "Cerca uno strumento, un modello o una tecnica",
  "searchLabel": "Cerca",
  "filters": "Filtri",
@@ -994,5 +1002,14 @@
  "kpErr": "Non ha funzionato. Riprova tra un momento.",
  "kpNote": "L'unica eccezione: un piccolo cookie con il tuo codice di sincronizzazione, solo se lo chiedi tu in La mia pagina.",
  "pvKeepH": "Un cookie, solo se lo chiedi",
- "pvKeep": "Safari e iPhone cancellano ciò che un sito salva dopo 7 giorni senza visite. Per questo, in La mia pagina, chi usa Safari o iPhone può scegliere \"Ricordami su questo dispositivo\". Solo allora mettiamo un cookie chiamato ainevia_keep. Contiene solo il tuo codice di sincronizzazione (10 lettere e numeri casuali), niente su chi sei. Viene inviato solo ad ainevia.com, gli script della pagina non possono leggerlo e dura un anno. Non lo mettiamo mai senza il tuo clic. Per rimuoverlo: tocca \"Dimenticami\" in La mia pagina, oppure cancella i dati del sito ainevia.com nel browser (iPhone: Impostazioni, App, Safari, Avanzate, Dati dei siti web. Mac: Safari, Impostazioni, Privacy, Gestisci dati siti web)."
+ "pvKeep": "Safari e iPhone cancellano ciò che un sito salva dopo 7 giorni senza visite. Per questo, in La mia pagina, chi usa Safari o iPhone può scegliere \"Ricordami su questo dispositivo\". Solo allora mettiamo un cookie chiamato ainevia_keep. Contiene solo il tuo codice di sincronizzazione (10 lettere e numeri casuali), niente su chi sei. Viene inviato solo ad ainevia.com, gli script della pagina non possono leggerlo e dura un anno. Non lo mettiamo mai senza il tuo clic. Per rimuoverlo: tocca \"Dimenticami\" in La mia pagina, oppure cancella i dati del sito ainevia.com nel browser (iPhone: Impostazioni, App, Safari, Avanzate, Dati dei siti web. Mac: Safari, Impostazioni, Privacy, Gestisci dati siti web).",
+ "fwBtn": "+ Segui",
+ "fwOn": "✓ Segui già",
+ "fwH": "Dai creator che segui",
+ "fwMy": "Creator che segui",
+ "fwTip": "Ti piace il lavoro di qualcuno? Tocca + Segui sulla sua pagina e i nuovi lavori appariranno qui e in cima alla Community.",
+ "fwCnt": "seguono la tua pagina",
+ "privFol": "Se segui un creator, il tuo browser lo ricorda (e il tuo codice di sincronizzazione, se sincronizzi). Il server conta solo quante persone seguono ogni creator, con un codice cifrato del tuo browser, non chi sei.",
+ "pvFolH": "Seguire i creator",
+ "swLkFol": "I visitatori possono seguire la tua pagina. I tuoi nuovi lavori appaiono così per loro su Ainevia, e sulla tua pagina vedi quante persone ti seguono."
 }

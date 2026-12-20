@@ -1,4 +1,5 @@
 [
+ ["upd_261220a", "2026-12-20", "Follow your favorite makers", "Tap + Follow on a maker's page. Their new work shows up on top of Community and on My page, and makers see how many people follow them.", "/makers/"],
  ["upd_261216b", "2026-12-16", "On Safari and iPhone: keep your page", "Safari and iPhone wipe what a website saves after 7 days without a visit. On My page you can now choose to be remembered on this device, with one small cookie that holds only your sync code, only if you ask for it.", "/#my-page"],
  ["upd_261216a", "2026-12-16", "My page: your own place", "The heart in the menu is now My page: your own maker page, your favorites and your sync code in one place. Your personal news is now under What's new, as My feed.", "/#my-page"],
  ["upd_261215b", "2026-12-15", "A new home: the Community first", "Ainevia now opens with the work of makers. The menu is Community, Make and What's new: tutorials are in Make, and new tools and AI news are in What's new.", "/"],

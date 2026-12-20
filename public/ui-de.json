@@ -1,4 +1,12 @@
-{"pickPrev": "Vorheriger Tipp", "pickNext": "Nächster Tipp","pMore": "Mehr von Kreativen","pmList": "Liste", "pmSwipe": "Wischen", "pmView": "Ansicht", "fullScr": "Vollbild", "swHint": "Nach oben wischen für das nächste Video",
+{
+ "pickPrev": "Vorheriger Tipp",
+ "pickNext": "Nächster Tipp",
+ "pMore": "Mehr von Kreativen",
+ "pmList": "Liste",
+ "pmSwipe": "Wischen",
+ "pmView": "Ansicht",
+ "fullScr": "Vollbild",
+ "swHint": "Nach oben wischen für das nächste Video",
  "search": "Tool, Modell oder Technik suchen",
  "searchLabel": "Suchen",
  "filters": "Filter",
@@ -986,5 +994,14 @@
  "kpErr": "Das hat nicht geklappt. Bitte versuch es gleich noch einmal.",
  "kpNote": "Die einzige Ausnahme: ein kleines Cookie mit deinem Sync-Code, nur wenn du selbst auf Meine Seite darum bittest.",
  "pvKeepH": "Ein Cookie, nur wenn du darum bittest",
- "pvKeep": "Safari und iPhone löschen, was eine Website speichert, nach 7 Tagen ohne Besuch. Deshalb können Safari- und iPhone-Nutzer auf Meine Seite \"Merk dir mich auf diesem Gerät\" wählen. Nur dann setzen wir ein Cookie namens ainevia_keep. Darin steht nur dein Sync-Code (10 zufällige Buchstaben und Zahlen), nichts darüber, wer du bist. Es geht nur an ainevia.com, Skripte auf der Seite können es nicht lesen, und es bleibt ein Jahr. Wir setzen es nie ohne deinen Klick. Entfernen: Tippe auf \"Vergiss mich\" auf Meine Seite oder lösche die Websitedaten von ainevia.com in deinem Browser (iPhone: Einstellungen, Apps, Safari, Erweitert, Websitedaten. Mac: Safari, Einstellungen, Datenschutz, Websitedaten verwalten)."
+ "pvKeep": "Safari und iPhone löschen, was eine Website speichert, nach 7 Tagen ohne Besuch. Deshalb können Safari- und iPhone-Nutzer auf Meine Seite \"Merk dir mich auf diesem Gerät\" wählen. Nur dann setzen wir ein Cookie namens ainevia_keep. Darin steht nur dein Sync-Code (10 zufällige Buchstaben und Zahlen), nichts darüber, wer du bist. Es geht nur an ainevia.com, Skripte auf der Seite können es nicht lesen, und es bleibt ein Jahr. Wir setzen es nie ohne deinen Klick. Entfernen: Tippe auf \"Vergiss mich\" auf Meine Seite oder lösche die Websitedaten von ainevia.com in deinem Browser (iPhone: Einstellungen, Apps, Safari, Erweitert, Websitedaten. Mac: Safari, Einstellungen, Datenschutz, Websitedaten verwalten).",
+ "fwBtn": "+ Folgen",
+ "fwOn": "✓ Du folgst",
+ "fwH": "Von Makern, denen du folgst",
+ "fwMy": "Maker, denen du folgst",
+ "fwTip": "Gefällt dir die Arbeit von jemandem? Tippe auf ihrer Seite auf + Folgen, dann erscheinen neue Werke hier und oben in der Community.",
+ "fwCnt": "folgen deiner Seite",
+ "privFol": "Wenn du einem Maker folgst, merkt sich das dein Browser (und dein Sync-Code, wenn du synchronisierst). Der Server zählt nur, wie viele Menschen jedem Maker folgen, mit einem verschlüsselten Code deines Browsers, nicht wer du bist.",
+ "pvFolH": "Makern folgen",
+ "swLkFol": "Besucher können deiner Seite folgen. Deine neuen Werke erscheinen dann für sie auf Ainevia, und auf deiner Seite siehst du, wie viele Menschen dir folgen."
 }

@@ -1,4 +1,12 @@
-{"pickPrev": "Vorige tip", "pickNext": "Volgende tip","pMore": "Meer van makers","pmList": "Lijst", "pmSwipe": "Swipe", "pmView": "Weergave", "fullScr": "Volledig scherm", "swHint": "Veeg omhoog voor de volgende video",
+{
+ "pickPrev": "Vorige tip",
+ "pickNext": "Volgende tip",
+ "pMore": "Meer van makers",
+ "pmList": "Lijst",
+ "pmSwipe": "Swipe",
+ "pmView": "Weergave",
+ "fullScr": "Volledig scherm",
+ "swHint": "Veeg omhoog voor de volgende video",
  "search": "Zoek een tool, model of techniek",
  "searchLabel": "Zoeken",
  "filters": "Filters",
@@ -986,5 +994,14 @@
  "kpErr": "Dat lukte niet. Probeer het zo nog eens.",
  "kpNote": "De enige uitzondering: één klein cookie met je synccode, alleen als je er zelf om vraagt op Mijn pagina.",
  "pvKeepH": "Eén cookie, alleen als je erom vraagt",
- "pvKeep": "Safari en iPhone wissen wat een website bewaart na 7 dagen zonder bezoek. Daarom kunnen Safari- en iPhone-gebruikers op Mijn pagina kiezen voor \"Onthoud mij op dit apparaat\". Alleen dan plaatsen we één cookie, met de naam ainevia_keep. Daarin staat alleen je synccode (10 willekeurige letters en cijfers), niets over wie je bent. Het gaat alleen naar ainevia.com, scripts op de pagina kunnen het niet lezen, en het blijft een jaar. We plaatsen het nooit zonder jouw klik. Weghalen: tik op \"Vergeet mij\" op Mijn pagina, of wis de websitegegevens van ainevia.com in je browser (iPhone: Instellingen, Apps, Safari, Geavanceerd, Websitegegevens. Mac: Safari, Instellingen, Privacy, Beheer websitegegevens)."
+ "pvKeep": "Safari en iPhone wissen wat een website bewaart na 7 dagen zonder bezoek. Daarom kunnen Safari- en iPhone-gebruikers op Mijn pagina kiezen voor \"Onthoud mij op dit apparaat\". Alleen dan plaatsen we één cookie, met de naam ainevia_keep. Daarin staat alleen je synccode (10 willekeurige letters en cijfers), niets over wie je bent. Het gaat alleen naar ainevia.com, scripts op de pagina kunnen het niet lezen, en het blijft een jaar. We plaatsen het nooit zonder jouw klik. Weghalen: tik op \"Vergeet mij\" op Mijn pagina, of wis de websitegegevens van ainevia.com in je browser (iPhone: Instellingen, Apps, Safari, Geavanceerd, Websitegegevens. Mac: Safari, Instellingen, Privacy, Beheer websitegegevens).",
+ "fwBtn": "+ Volgen",
+ "fwOn": "✓ Je volgt",
+ "fwH": "Van makers die je volgt",
+ "fwMy": "Makers die je volgt",
+ "fwTip": "Vind je iemands werk mooi? Tik op + Volgen op hun pagina, dan staat hun nieuwe werk hier en bovenaan de Community.",
+ "fwCnt": "volgen je pagina",
+ "privFol": "Volg je een maker, dan onthoudt je browser dat (en je synccode, als je synchroniseert). De server telt alleen hoeveel mensen elke maker volgen, met een onherkenbare code van je browser, niet wie je bent.",
+ "pvFolH": "Makers volgen",
+ "swLkFol": "Bezoekers kunnen je pagina volgen. Je nieuwe werk staat dan voor hen op Ainevia, en op je pagina zie je hoeveel mensen je volgen."
 }

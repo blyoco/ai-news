@@ -1,4 +1,12 @@
-{"pickPrev": "Choix précédent", "pickNext": "Choix suivant","pMore": "Plus de créateurs","pmList": "Liste", "pmSwipe": "Balayer", "pmView": "Affichage", "fullScr": "Plein écran", "swHint": "Balayez vers le haut pour la vidéo suivante",
+{
+ "pickPrev": "Choix précédent",
+ "pickNext": "Choix suivant",
+ "pMore": "Plus de créateurs",
+ "pmList": "Liste",
+ "pmSwipe": "Balayer",
+ "pmView": "Affichage",
+ "fullScr": "Plein écran",
+ "swHint": "Balayez vers le haut pour la vidéo suivante",
  "search": "Rechercher un outil, un modèle ou une technique",
  "searchLabel": "Rechercher",
  "filters": "Filtres",
@@ -994,5 +1002,14 @@
  "kpErr": "Ça n'a pas marché. Réessaie dans un instant.",
  "kpNote": "La seule exception : un petit cookie avec ton code de synchronisation, seulement si tu le demandes toi-même sur Ma page.",
  "pvKeepH": "Un cookie, seulement si tu le demandes",
- "pvKeep": "Safari et l'iPhone effacent ce qu'un site enregistre après 7 jours sans visite. C'est pourquoi, sur Ma page, les utilisateurs de Safari et d'iPhone peuvent choisir « Souviens-toi de moi sur cet appareil ». Seulement alors, nous plaçons un cookie appelé ainevia_keep. Il contient seulement ton code de synchronisation (10 lettres et chiffres au hasard), rien sur qui tu es. Il n'est envoyé qu'à ainevia.com, les scripts de la page ne peuvent pas le lire, et il reste un an. Nous ne le plaçons jamais sans ton clic. Pour le supprimer : touche « Oublie-moi » sur Ma page, ou efface les données de site de ainevia.com dans ton navigateur (iPhone : Réglages, Apps, Safari, Avancé, Données de sites. Mac : Safari, Réglages, Confidentialité, Gérer les données de sites web)."
+ "pvKeep": "Safari et l'iPhone effacent ce qu'un site enregistre après 7 jours sans visite. C'est pourquoi, sur Ma page, les utilisateurs de Safari et d'iPhone peuvent choisir « Souviens-toi de moi sur cet appareil ». Seulement alors, nous plaçons un cookie appelé ainevia_keep. Il contient seulement ton code de synchronisation (10 lettres et chiffres au hasard), rien sur qui tu es. Il n'est envoyé qu'à ainevia.com, les scripts de la page ne peuvent pas le lire, et il reste un an. Nous ne le plaçons jamais sans ton clic. Pour le supprimer : touche « Oublie-moi » sur Ma page, ou efface les données de site de ainevia.com dans ton navigateur (iPhone : Réglages, Apps, Safari, Avancé, Données de sites. Mac : Safari, Réglages, Confidentialité, Gérer les données de sites web).",
+ "fwBtn": "+ Suivre",
+ "fwOn": "✓ Abonné",
+ "fwH": "Des créateurs que vous suivez",
+ "fwMy": "Créateurs que vous suivez",
+ "fwTip": "Vous aimez le travail de quelqu'un ? Touchez + Suivre sur sa page, et ses nouvelles œuvres apparaissent ici et en haut de la Communauté.",
+ "fwCnt": "suivent votre page",
+ "privFol": "Si vous suivez un créateur, votre navigateur s'en souvient (et votre code de synchronisation, si vous synchronisez). Le serveur compte seulement combien de personnes suivent chaque créateur, avec un code brouillé de votre navigateur, pas qui vous êtes.",
+ "pvFolH": "Suivre des créateurs",
+ "swLkFol": "Les visiteurs peuvent suivre votre page. Vos nouvelles œuvres apparaissent alors pour eux sur Ainevia, et sur votre page vous voyez combien de personnes vous suivent."
 }

@@ -1,4 +1,12 @@
-{"pickPrev": "Önceki seçim", "pickNext": "Sonraki seçim","pMore": "Üreticilerden daha fazlası","pmList": "Liste", "pmSwipe": "Kaydır", "pmView": "Görünüm", "fullScr": "Tam ekran", "swHint": "Sonraki video için yukarı kaydır",
+{
+ "pickPrev": "Önceki seçim",
+ "pickNext": "Sonraki seçim",
+ "pMore": "Üreticilerden daha fazlası",
+ "pmList": "Liste",
+ "pmSwipe": "Kaydır",
+ "pmView": "Görünüm",
+ "fullScr": "Tam ekran",
+ "swHint": "Sonraki video için yukarı kaydır",
  "search": "Araç, model veya teknik ara",
  "searchLabel": "Ara",
  "filters": "Filtreler",
@@ -986,5 +994,14 @@
  "kpErr": "Olmadı. Birazdan tekrar dene.",
  "kpNote": "Tek istisna: eşitleme kodunla küçük bir çerez, yalnızca Sayfam'da sen kendin istersen.",
  "pvKeepH": "Tek bir çerez, yalnızca sen istersen",
- "pvKeep": "Safari ve iPhone, bir sitenin kaydettiklerini 7 gün ziyaret edilmezse siler. Bu yüzden Sayfam'da Safari ve iPhone kullanıcıları \"Beni bu cihazda hatırla\"yı seçebilir. Yalnızca o zaman ainevia_keep adında bir çerez koyarız. İçinde yalnızca eşitleme kodun var (10 rastgele harf ve rakam), kim olduğuna dair hiçbir şey yok. Yalnızca ainevia.com'a gider, sayfadaki betikler onu okuyamaz ve bir yıl kalır. Senin tıklaman olmadan asla koymayız. Kaldırmak için: Sayfam'da \"Beni unut\"a dokun ya da tarayıcında ainevia.com'un web sitesi verilerini sil (iPhone: Ayarlar, Uygulamalar, Safari, İleri Düzey, Web Sitesi Verileri. Mac: Safari, Ayarlar, Gizlilik, Web Sitesi Verilerini Yönet)."
+ "pvKeep": "Safari ve iPhone, bir sitenin kaydettiklerini 7 gün ziyaret edilmezse siler. Bu yüzden Sayfam'da Safari ve iPhone kullanıcıları \"Beni bu cihazda hatırla\"yı seçebilir. Yalnızca o zaman ainevia_keep adında bir çerez koyarız. İçinde yalnızca eşitleme kodun var (10 rastgele harf ve rakam), kim olduğuna dair hiçbir şey yok. Yalnızca ainevia.com'a gider, sayfadaki betikler onu okuyamaz ve bir yıl kalır. Senin tıklaman olmadan asla koymayız. Kaldırmak için: Sayfam'da \"Beni unut\"a dokun ya da tarayıcında ainevia.com'un web sitesi verilerini sil (iPhone: Ayarlar, Uygulamalar, Safari, İleri Düzey, Web Sitesi Verileri. Mac: Safari, Ayarlar, Gizlilik, Web Sitesi Verilerini Yönet).",
+ "fwBtn": "+ Takip et",
+ "fwOn": "✓ Takip ediliyor",
+ "fwH": "Takip ettiğin üreticilerden",
+ "fwMy": "Takip ettiğin üreticiler",
+ "fwTip": "Birinin işini beğendin mi? Sayfasında + Takip et'e dokun; yeni işleri burada ve Topluluk'un en üstünde görünür.",
+ "fwCnt": "sayfanı takip ediyor",
+ "privFol": "Bir üreticiyi takip edersen tarayıcın bunu hatırlar (senkronize ediyorsan senkron kodun da). Sunucu yalnızca her üreticiyi kaç kişinin takip ettiğini, tarayıcının karıştırılmış bir koduyla sayar; kim olduğunu değil.",
+ "pvFolH": "Üreticileri takip etmek",
+ "swLkFol": "Ziyaretçiler sayfanı takip edebilir. Yeni işlerin onlar için Ainevia'da görünür, sayfanda da seni kaç kişinin takip ettiğini görürsün."
 }

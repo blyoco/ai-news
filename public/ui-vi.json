@@ -1,4 +1,12 @@
-{"pickPrev": "Lựa chọn trước", "pickNext": "Lựa chọn tiếp theo","pMore": "Thêm từ nhà sáng tạo","pmList": "Danh sách", "pmSwipe": "Vuốt", "pmView": "Chế độ xem", "fullScr": "Toàn màn hình", "swHint": "Vuốt lên để xem video tiếp theo",
+{
+ "pickPrev": "Lựa chọn trước",
+ "pickNext": "Lựa chọn tiếp theo",
+ "pMore": "Thêm từ nhà sáng tạo",
+ "pmList": "Danh sách",
+ "pmSwipe": "Vuốt",
+ "pmView": "Chế độ xem",
+ "fullScr": "Toàn màn hình",
+ "swHint": "Vuốt lên để xem video tiếp theo",
  "search": "Tìm công cụ, model hoặc kỹ thuật",
  "searchLabel": "Tìm kiếm",
  "filters": "Bộ lọc",
@@ -975,5 +983,14 @@
  "kpErr": "Không thành công. Vui lòng thử lại sau giây lát.",
  "kpNote": "Ngoại lệ duy nhất: một cookie nhỏ chứa mã đồng bộ của bạn, chỉ khi chính bạn yêu cầu ở Trang của tôi.",
  "pvKeepH": "Một cookie, chỉ khi bạn yêu cầu",
- "pvKeep": "Safari và iPhone xóa những gì một trang web lưu sau 7 ngày không truy cập. Vì vậy, ở Trang của tôi, người dùng Safari và iPhone có thể chọn \"Ghi nhớ tôi trên thiết bị này\". Chỉ khi đó chúng tôi mới đặt một cookie tên ainevia_keep. Nó chỉ chứa mã đồng bộ của bạn (10 chữ cái và số ngẫu nhiên), không có gì về bạn là ai. Nó chỉ được gửi đến ainevia.com, các script trên trang không đọc được nó, và nó tồn tại một năm. Chúng tôi không bao giờ đặt nó nếu bạn không bấm. Để xóa: chạm \"Quên tôi\" ở Trang của tôi, hoặc xóa dữ liệu trang web của ainevia.com trong trình duyệt (iPhone: Cài đặt, Ứng dụng, Safari, Nâng cao, Dữ liệu trang web. Mac: Safari, Cài đặt, Quyền riêng tư, Quản lý dữ liệu trang web)."
+ "pvKeep": "Safari và iPhone xóa những gì một trang web lưu sau 7 ngày không truy cập. Vì vậy, ở Trang của tôi, người dùng Safari và iPhone có thể chọn \"Ghi nhớ tôi trên thiết bị này\". Chỉ khi đó chúng tôi mới đặt một cookie tên ainevia_keep. Nó chỉ chứa mã đồng bộ của bạn (10 chữ cái và số ngẫu nhiên), không có gì về bạn là ai. Nó chỉ được gửi đến ainevia.com, các script trên trang không đọc được nó, và nó tồn tại một năm. Chúng tôi không bao giờ đặt nó nếu bạn không bấm. Để xóa: chạm \"Quên tôi\" ở Trang của tôi, hoặc xóa dữ liệu trang web của ainevia.com trong trình duyệt (iPhone: Cài đặt, Ứng dụng, Safari, Nâng cao, Dữ liệu trang web. Mac: Safari, Cài đặt, Quyền riêng tư, Quản lý dữ liệu trang web).",
+ "fwBtn": "+ Theo dõi",
+ "fwOn": "✓ Đang theo dõi",
+ "fwH": "Từ những nhà sáng tạo bạn theo dõi",
+ "fwMy": "Nhà sáng tạo bạn theo dõi",
+ "fwTip": "Thích tác phẩm của ai đó? Nhấn + Theo dõi trên trang của họ, tác phẩm mới sẽ hiện ở đây và trên cùng Cộng đồng.",
+ "fwCnt": "theo dõi trang của bạn",
+ "privFol": "Nếu bạn theo dõi một nhà sáng tạo, trình duyệt của bạn sẽ nhớ điều đó (và mã đồng bộ, nếu bạn đồng bộ). Máy chủ chỉ đếm số người theo dõi mỗi nhà sáng tạo, bằng một mã đã xáo trộn của trình duyệt, không biết bạn là ai.",
+ "pvFolH": "Theo dõi nhà sáng tạo",
+ "swLkFol": "Khách truy cập có thể theo dõi trang của bạn. Tác phẩm mới của bạn sẽ hiện cho họ trên Ainevia, và trên trang của mình bạn thấy có bao nhiêu người theo dõi bạn."
 }

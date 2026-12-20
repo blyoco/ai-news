@@ -1,4 +1,12 @@
-{"pickPrev": "Poprzedni wybór", "pickNext": "Następny wybór","pMore": "Więcej od twórców","pmList": "Lista", "pmSwipe": "Przewijaj", "pmView": "Widok", "fullScr": "Pełny ekran", "swHint": "Przesuń w górę, aby zobaczyć następny film",
+{
+ "pickPrev": "Poprzedni wybór",
+ "pickNext": "Następny wybór",
+ "pMore": "Więcej od twórców",
+ "pmList": "Lista",
+ "pmSwipe": "Przewijaj",
+ "pmView": "Widok",
+ "fullScr": "Pełny ekran",
+ "swHint": "Przesuń w górę, aby zobaczyć następny film",
  "search": "Szukaj narzędzia, modelu lub techniki",
  "searchLabel": "Szukaj",
  "filters": "Filtry",
@@ -1008,5 +1016,14 @@
  "kpErr": "Nie udało się. Spróbuj ponownie za chwilę.",
  "kpNote": "Jedyny wyjątek: jedno małe ciasteczko z twoim kodem synchronizacji, tylko jeśli sam o to poprosisz na Mojej stronie.",
  "pvKeepH": "Jedno ciasteczko, tylko na twoją prośbę",
- "pvKeep": "Safari i iPhone usuwają to, co zapisuje strona, po 7 dniach bez wizyty. Dlatego na Mojej stronie użytkownicy Safari i iPhone'a mogą wybrać \"Zapamiętaj mnie na tym urządzeniu\". Tylko wtedy zapisujemy jedno ciasteczko o nazwie ainevia_keep. Zawiera tylko twój kod synchronizacji (10 losowych liter i cyfr), nic o tym, kim jesteś. Trafia tylko do ainevia.com, skrypty na stronie nie mogą go odczytać, i zostaje na rok. Nigdy nie zapisujemy go bez twojego kliknięcia. Aby je usunąć: stuknij \"Zapomnij mnie\" na Mojej stronie albo usuń dane witryny ainevia.com w przeglądarce (iPhone: Ustawienia, Aplikacje, Safari, Zaawansowane, Dane witryn. Mac: Safari, Ustawienia, Prywatność, Zarządzaj danymi witryn)."
+ "pvKeep": "Safari i iPhone usuwają to, co zapisuje strona, po 7 dniach bez wizyty. Dlatego na Mojej stronie użytkownicy Safari i iPhone'a mogą wybrać \"Zapamiętaj mnie na tym urządzeniu\". Tylko wtedy zapisujemy jedno ciasteczko o nazwie ainevia_keep. Zawiera tylko twój kod synchronizacji (10 losowych liter i cyfr), nic o tym, kim jesteś. Trafia tylko do ainevia.com, skrypty na stronie nie mogą go odczytać, i zostaje na rok. Nigdy nie zapisujemy go bez twojego kliknięcia. Aby je usunąć: stuknij \"Zapomnij mnie\" na Mojej stronie albo usuń dane witryny ainevia.com w przeglądarce (iPhone: Ustawienia, Aplikacje, Safari, Zaawansowane, Dane witryn. Mac: Safari, Ustawienia, Prywatność, Zarządzaj danymi witryn).",
+ "fwBtn": "+ Obserwuj",
+ "fwOn": "✓ Obserwujesz",
+ "fwH": "Od twórców, których obserwujesz",
+ "fwMy": "Twórcy, których obserwujesz",
+ "fwTip": "Podoba ci się czyjaś praca? Dotknij + Obserwuj na jego stronie, a nowe prace pojawią się tutaj i na górze Społeczności.",
+ "fwCnt": "obserwuje twoją stronę",
+ "privFol": "Jeśli obserwujesz twórcę, twoja przeglądarka to zapamiętuje (oraz twój kod synchronizacji, jeśli synchronizujesz). Serwer liczy tylko, ile osób obserwuje każdego twórcę, za pomocą zaszyfrowanego kodu przeglądarki, a nie kim jesteś.",
+ "pvFolH": "Obserwowanie twórców",
+ "swLkFol": "Odwiedzający mogą obserwować twoją stronę. Twoje nowe prace pojawiają się wtedy dla nich na Ainevia, a na swojej stronie widzisz, ile osób cię obserwuje."
 }
