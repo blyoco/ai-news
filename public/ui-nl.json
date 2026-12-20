@@ -1003,5 +1003,8 @@
  "fwCnt": "volgen je pagina",
  "privFol": "Volg je een maker, dan onthoudt je browser dat (en je synccode, als je synchroniseert). De server telt alleen hoeveel mensen elke maker volgen, met een onherkenbare code van je browser, niet wie je bent.",
  "pvFolH": "Makers volgen",
- "swLkFol": "Bezoekers kunnen je pagina volgen. Je nieuwe werk staat dan voor hen op Ainevia, en op je pagina zie je hoeveel mensen je volgen."
+ "swLkFol": "Bezoekers kunnen je pagina volgen. Je nieuwe werk staat dan voor hen op Ainevia, en op je pagina zie je hoeveel mensen je volgen.",
+ "ftAbout": "<b>Over.</b> Ainevia is een gratis plek voor mensen die dingen maken met AI. Makers laten hier hun werk zien: jij kijkt, volgt de makers die je mooi vindt en leert zelf maken, met tutorials en de nieuwste creatieve AI-tools. Alles linkt naar het origineel en is van de maker.",
+ "ftMore": "Meer over Ainevia",
+ "ftPriv": "Hoe we met privacy omgaan"
 }

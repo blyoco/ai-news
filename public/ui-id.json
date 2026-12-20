@@ -992,5 +992,8 @@
  "fwCnt": "mengikuti halamanmu",
  "privFol": "Jika kamu mengikuti kreator, browsermu mengingatnya (dan kode sinkronisasimu, jika kamu menyinkronkan). Server hanya menghitung berapa orang yang mengikuti setiap kreator, dengan kode acak dari browsermu, bukan siapa kamu.",
  "pvFolH": "Mengikuti kreator",
- "swLkFol": "Pengunjung bisa mengikuti halamanmu. Karya barumu lalu muncul untuk mereka di Ainevia, dan di halamanmu kamu melihat berapa orang yang mengikutimu."
+ "swLkFol": "Pengunjung bisa mengikuti halamanmu. Karya barumu lalu muncul untuk mereka di Ainevia, dan di halamanmu kamu melihat berapa orang yang mengikutimu.",
+ "ftAbout": "<b>Tentang.</b> Ainevia adalah rumah gratis bagi orang yang berkarya dengan AI. Kreator menampilkan karya mereka di sini: kamu menontonnya, mengikuti kreator yang kamu suka, dan belajar membuat sendiri, dengan tutorial dan alat AI kreatif terbaru. Semuanya menautkan ke aslinya dan milik kreatornya.",
+ "ftMore": "Selengkapnya tentang Ainevia",
+ "ftPriv": "Cara kami menjaga privasi"
 }

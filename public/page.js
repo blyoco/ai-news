@@ -119,3 +119,6 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", notAdded); else notAdded();   // page.js runs in the <head>, before the page is there
   document.addEventListener("ainevia:words", notAdded);
 })();
+// the contact address in the footer, put together here (not whole in the page, against spam bots)
+{ const mail = () => { const ml = document.getElementById("mail"); if (ml) { const m = ["info", "bassfactor.com"].join("@"); ml.href = "mailto:" + m; ml.textContent = m; } };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mail); else mail(); }

@@ -992,5 +992,8 @@
  "fwCnt": "theo dõi trang của bạn",
  "privFol": "Nếu bạn theo dõi một nhà sáng tạo, trình duyệt của bạn sẽ nhớ điều đó (và mã đồng bộ, nếu bạn đồng bộ). Máy chủ chỉ đếm số người theo dõi mỗi nhà sáng tạo, bằng một mã đã xáo trộn của trình duyệt, không biết bạn là ai.",
  "pvFolH": "Theo dõi nhà sáng tạo",
- "swLkFol": "Khách truy cập có thể theo dõi trang của bạn. Tác phẩm mới của bạn sẽ hiện cho họ trên Ainevia, và trên trang của mình bạn thấy có bao nhiêu người theo dõi bạn."
+ "swLkFol": "Khách truy cập có thể theo dõi trang của bạn. Tác phẩm mới của bạn sẽ hiện cho họ trên Ainevia, và trên trang của mình bạn thấy có bao nhiêu người theo dõi bạn.",
+ "ftAbout": "<b>Giới thiệu.</b> Ainevia là ngôi nhà miễn phí cho những người sáng tạo bằng AI. Các nhà sáng tạo giới thiệu tác phẩm ở đây: bạn xem, theo dõi những nhà sáng tạo bạn thích và học cách tự làm, với hướng dẫn và các công cụ AI sáng tạo mới nhất. Mọi thứ đều dẫn tới bản gốc và thuộc về người tạo ra nó.",
+ "ftMore": "Thêm về Ainevia",
+ "ftPriv": "Cách chúng tôi xử lý quyền riêng tư"
 }

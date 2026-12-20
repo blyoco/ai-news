@@ -492,6 +492,10 @@ function textPage(html, p, body, browse) {
   // one menu for the whole site: the <header> of the main page and its CSS block (/* MENU */ in index.html), as they are
   const menu = html.match(/<header><div class="wrap">[\s\S]*?<\/header>/)?.[0], menuCss = html.match(/ {2}\/\* MENU:[\s\S]*?\/\* \/MENU \*\//)?.[0];
   if (!menu || !menuCss) throw new Error("seo.mjs: the menu (<header> or /* MENU */ in index.html) was not found");
+  // the same footer as the main page (21 December 2026, Rodney: "overal hetzelfde"): taken from index.html, with this page's links; without the app button and Site updates, which need the main page's script
+  const fm = html.match(/<footer>([\s\S]*?)<\/footer>/)?.[1];
+  if (!fm || !fm.includes("<!--BROWSE--><!--/BROWSE-->")) throw new Error("seo.mjs: the footer (<footer> with <!--BROWSE--> in index.html) was not found");
+  const foot = fm.replace("<!--BROWSE--><!--/BROWSE-->", () => browse).replace(/ <button class="lnk" id="installBtn"[^>]*>[^<]*<\/button>/, "").replace(/ · <a href="#" id="wnFoot"[^>]*>[^<]*<\/a>/, "");
   return `<!doctype html>
 <html lang="en"${v ? ` data-v="${esc(v)}"` : ""}>
 <head>
@@ -582,11 +586,13 @@ ${theme}
   .browse { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:4px 28px; padding:14px 0; border-top:1px solid var(--line); font-size:13.5px; } .browse h2 { font-size:13px; margin:0 0 4px; }
   .browse ul { list-style:none; margin:0 0 10px; padding:0; display:flex; flex-wrap:wrap; gap:0 16px; } .browse a { display:inline-block; padding:4px 0; color:var(--mute); text-decoration:none; } .browse a:hover { text-decoration:underline; }
   @media (max-width:700px) { .wrap { padding:0 12px; } }
+  footer { color:var(--mute); font-size:13.5px; line-height:1.6; padding:8px 0 40px; } footer p { margin:0 0 8px; } footer .fabout { max-width:80ch; padding-top:14px; border-top:1px solid var(--line); }
+  footer .fabout a, footer .made a, footer .small a { color:var(--link); text-decoration:none; font-weight:600; } footer .made { margin-top:14px; padding-top:12px; border-top:1px solid var(--line); color:var(--body); }
 ${menuCss}
 </style>
 <script src="/page.js"></script>
 </head>
-<body>${menu}<div class="wrap"><main class="${p.cls || "txt"}">${body}</main><footer>${browse}<p class="noads" data-i="noAds">No ads. No tracking. Free for everyone.</p></footer></div>${p.js ? `<script src="${p.js}" defer></script>` : ""}</body>
+<body>${menu}<div class="wrap"><main class="${p.cls || "txt"}">${body}</main><footer>${foot}</footer></div>${p.js ? `<script src="${p.js}" defer></script>` : ""}</body>
 </html>
 `;
 }
@@ -674,8 +680,6 @@ export function buildSeo(html, news, tools, general, guides = [], hl = {}, ui = 
       ? `<div id="seoIntro" class="intro">${p.group === "maker" ? `<div class="mkinfo">${introText(p, nSrc)}${factsBlock(p, made) + madeWith(p, made) + likeBlock(p)}</div>` : introText(p, nSrc)}${p.group === "maker" ? shareCard(p) : p.path === "community" ? makerBlock(made) : p.group === "learn" ? guideBlock(guides) : p.group === "topic" && p.name === "Open source" ? openBlock(made, tools) : ""}${["maker", "community", "learn", "beginners"].includes(p.group) ? "" : alsoBlock(p, made)}</div>`
       : html.slice(html.indexOf("<!--INTRO-->") + 12, html.indexOf("<!--/INTRO-->")));   // the home page keeps its welcome (What's new · Make it · Show it, index.html)
     h = between(h, "<!--LIST-->", "<!--/LIST-->", () => listBlock(p.items, p.hl?.l, p.group === "maker" ? 120 : LIST_N));
-    // on a maker's page the maker comes first: the long text about the site becomes one line with a link to /about/
-    if (p.group === "maker") h = h.replace(/<p><span data-ih="about">[\s\S]*?<\/p>/, () => `<p><span data-ih="aboutMk"><b>About.</b> Ainevia is a free home for creative AI: news, tutorials and the work of makers who create with AI. No ads, no tracking.</span> <a class="lnk" href="/about/" data-i="bAbout">About Ainevia</a></p>`);
     h = between(h, "<!--BROWSE-->", "<!--/BROWSE-->", () => (p.faq ? faqHtml(p.faq, p.path || "home") : "") + browse);
     // the page's own stories as data (type application/json is never run, so the CSP and the script check do not change)
     h = between(h, "<!--PD-->", "<!--/PD-->", () => {

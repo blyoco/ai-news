@@ -1025,5 +1025,8 @@
  "fwCnt": "obserwuje twoją stronę",
  "privFol": "Jeśli obserwujesz twórcę, twoja przeglądarka to zapamiętuje (oraz twój kod synchronizacji, jeśli synchronizujesz). Serwer liczy tylko, ile osób obserwuje każdego twórcę, za pomocą zaszyfrowanego kodu przeglądarki, a nie kim jesteś.",
  "pvFolH": "Obserwowanie twórców",
- "swLkFol": "Odwiedzający mogą obserwować twoją stronę. Twoje nowe prace pojawiają się wtedy dla nich na Ainevia, a na swojej stronie widzisz, ile osób cię obserwuje."
+ "swLkFol": "Odwiedzający mogą obserwować twoją stronę. Twoje nowe prace pojawiają się wtedy dla nich na Ainevia, a na swojej stronie widzisz, ile osób cię obserwuje.",
+ "ftAbout": "<b>O nas.</b> Ainevia to darmowe miejsce dla ludzi, którzy tworzą z AI. Twórcy pokazują tu swoje prace: ty je oglądasz, obserwujesz twórców, których lubisz, i uczysz się tworzyć sam, z poradnikami i najnowszymi kreatywnymi narzędziami AI. Wszystko prowadzi do oryginału i należy do twórcy.",
+ "ftMore": "Więcej o Ainevia",
+ "ftPriv": "Jak dbamy o prywatność"
 }

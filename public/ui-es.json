@@ -1011,5 +1011,8 @@
  "fwCnt": "siguen tu página",
  "privFol": "Si sigues a un creador, tu navegador lo recuerda (y tu código de sincronización, si sincronizas). El servidor solo cuenta cuántas personas siguen a cada creador, con un código cifrado de tu navegador, no quién eres.",
  "pvFolH": "Seguir a creadores",
- "swLkFol": "Los visitantes pueden seguir tu página. Así tu nuevo trabajo aparece para ellos en Ainevia, y en tu página ves cuántas personas te siguen."
+ "swLkFol": "Los visitantes pueden seguir tu página. Así tu nuevo trabajo aparece para ellos en Ainevia, y en tu página ves cuántas personas te siguen.",
+ "ftAbout": "<b>Acerca de.</b> Ainevia es un hogar gratuito para quienes crean con IA. Los creadores muestran aquí su trabajo: tú lo ves, sigues a los creadores que te gustan y aprendes a crear lo tuyo, con tutoriales y las herramientas de IA creativa más nuevas. Todo enlaza al original y pertenece a su creador.",
+ "ftMore": "Más sobre Ainevia",
+ "ftPriv": "Cómo tratamos la privacidad"
 }

@@ -1003,5 +1003,8 @@
  "fwCnt": "folgen deiner Seite",
  "privFol": "Wenn du einem Maker folgst, merkt sich das dein Browser (und dein Sync-Code, wenn du synchronisierst). Der Server zählt nur, wie viele Menschen jedem Maker folgen, mit einem verschlüsselten Code deines Browsers, nicht wer du bist.",
  "pvFolH": "Makern folgen",
- "swLkFol": "Besucher können deiner Seite folgen. Deine neuen Werke erscheinen dann für sie auf Ainevia, und auf deiner Seite siehst du, wie viele Menschen dir folgen."
+ "swLkFol": "Besucher können deiner Seite folgen. Deine neuen Werke erscheinen dann für sie auf Ainevia, und auf deiner Seite siehst du, wie viele Menschen dir folgen.",
+ "ftAbout": "<b>Über uns.</b> Ainevia ist ein kostenloses Zuhause für Menschen, die mit KI etwas erschaffen. Maker zeigen hier ihre Arbeit: Du schaust zu, folgst den Makern, die dir gefallen, und lernst es selbst, mit Tutorials und den neuesten kreativen KI-Tools. Alles verlinkt auf das Original und gehört seinem Maker.",
+ "ftMore": "Mehr über Ainevia",
+ "ftPriv": "So gehen wir mit Datenschutz um"
 }

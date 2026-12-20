@@ -1003,5 +1003,8 @@
  "fwCnt": "sayfanı takip ediyor",
  "privFol": "Bir üreticiyi takip edersen tarayıcın bunu hatırlar (senkronize ediyorsan senkron kodun da). Sunucu yalnızca her üreticiyi kaç kişinin takip ettiğini, tarayıcının karıştırılmış bir koduyla sayar; kim olduğunu değil.",
  "pvFolH": "Üreticileri takip etmek",
- "swLkFol": "Ziyaretçiler sayfanı takip edebilir. Yeni işlerin onlar için Ainevia'da görünür, sayfanda da seni kaç kişinin takip ettiğini görürsün."
+ "swLkFol": "Ziyaretçiler sayfanı takip edebilir. Yeni işlerin onlar için Ainevia'da görünür, sayfanda da seni kaç kişinin takip ettiğini görürsün.",
+ "ftAbout": "<b>Hakkında.</b> Ainevia, yapay zekâ ile bir şeyler üreten insanlar için ücretsiz bir yuva. Üreticiler işlerini burada gösterir: sen izlersin, sevdiğin üreticileri takip edersin ve eğitimler ile en yeni yaratıcı yapay zekâ araçlarıyla kendin üretmeyi öğrenirsin. Her şey orijinaline bağlanır ve üreticisine aittir.",
+ "ftMore": "Ainevia hakkında daha fazlası",
+ "ftPriv": "Gizliliği nasıl ele alıyoruz"
 }
