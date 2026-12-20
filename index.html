@@ -789,7 +789,8 @@
   .mkh .mkfacts { margin:12px 0 18px; color:var(--mute); font-size:16px; line-height:1.5; } .mkh .mkfacts b { color:var(--body); font-weight:600; }
   .mkh button.mkgo { font:inherit; font-weight:600; border:0; cursor:pointer; }
   /* follow a maker (20 December 2026): the button on their page, the makers you follow on My page */
-  .mkh button.mkfol { font:inherit; font-weight:600; margin-left:8px; padding:10px 20px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--text); cursor:pointer; } .mkh button.mkfol:hover { border-color:#e96b22; color:#e96b22; }
+  .mkh .mkbt { display:flex; flex-wrap:wrap; gap:8px; align-items:center; } .mkh .mkbt > button { white-space:nowrap; padding:10px 16px; }   /* Watch and Follow on one line (Rodney, 21 December 2026); only a very long translation wraps */
+  .mkh button.mkfol { font:inherit; font-weight:600; padding:10px 16px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--text); cursor:pointer; } .mkh button.mkfol:hover { border-color:#e96b22; color:#e96b22; }
   .mkh button.mkfol.on { background:#fff4ec; border-color:#ffd8bf; color:#c4561a; } [data-theme="dark"] .mkh button.mkfol.on { background:rgba(233,107,34,.14); border-color:rgba(233,107,34,.35); color:#f39a62; }
   .fwmy { margin:14px 0 0; } .fwmy h2 { margin:0 0 10px; font-size:21px; color:var(--text); } .fwmy .fwtip { margin:0; color:var(--mute); font-size:15px; line-height:1.5; }
   .fwg { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:12px; } .fwc { display:flex; flex-direction:column; gap:3px; min-width:0; color:inherit; text-decoration:none; font-size:13.5px; }
@@ -2367,7 +2368,7 @@ function paintMkHero(show) {
   const crafts = Object.keys(cc).sort((a, b) => cc[b] - cc[a]).slice(0, 3).map(N);
   el.innerHTML = `<div class="mkh${mkList.length < 2 ? " one" : ""}"><div class="mkt"><h2 class="mkhn">${esc(who)}</h2>
     <p class="mkfacts">${crafts.length ? `${esc(L("mfMakes"))} <b>${esc(crafts.join(", "))}</b> · ` : ""}${esc(L("mfWorks", { n: all.length }))}</p>${fameBadge(f.maker)}
-    <button class="mkgo" id="mkAll">${esc(L("watch", { n: all.length }))}</button>${myPageGet()?.p.toLowerCase() === f.maker ? "" : `<button type="button" class="mkfol${follows(f.maker) ? " on" : ""}" id="mkFol" aria-pressed="${follows(f.maker)}">${esc(L(follows(f.maker) ? "fwOn" : "fwBtn"))}</button>`}
+    <div class="mkbt"><button class="mkgo" id="mkAll">${esc(L("watch", { n: all.length }))}</button>${myPageGet()?.p.toLowerCase() === f.maker ? "" : `<button type="button" class="mkfol${follows(f.maker) ? " on" : ""}" id="mkFol" aria-pressed="${follows(f.maker)}">${esc(L(follows(f.maker) ? "fwOn" : "fwBtn"))}</button>`}</div>
     <p class="mkl"><a href="/community/">${esc(L("spotAll"))} →</a></p></div>
     <a class="mkpic chp" href="${esc(big.link)}" target="_blank" rel="noopener" data-mkbig="1"><img src="${pic(big, "maxresdefault")}" data-lo="${pic(big, "hqdefault")}" alt="" referrerpolicy="no-referrer"><i class="chplay" aria-hidden="true">▶</i><span><b data-tt="${esc(tk(big))}">${esc(T(big))}</b><small>${ago(big.date)}</small></span></a>
     <div class="mkst">${mkList.map((i, n) => n === mkK ? "" : `<button class="mks" data-mkk="${n}"><img src="${pic(i, "mqdefault")}" alt="" loading="lazy" referrerpolicy="no-referrer"><span data-tt="${esc(tk(i))}">${esc(T(i).length > 50 ? T(i).slice(0, 48) + "…" : T(i))}</span></button>`).join("")}</div></div>`;
