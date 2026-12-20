@@ -984,7 +984,8 @@ function watchFlags(items, ok = new Set()) {
   const out = [];
   for (const p of per.values()) {
     const why = new Set(p.hits.flatMap((h) => h.why));
-    if (p.day >= 10) why.add(`${p.day} video's in één dag`);
+    // veel video's op één dag: na "Is in orde" voor deze maker nooit meer (20 december 2026, Rodney: "als ik 1 keer klik in orde dat het niet meer terugkomt"); de titelregels blijven gelden
+    if (p.day >= 10 && !ok.has(watchKey(p.m, "#day"))) why.add(`${p.day} video's in één dag`);
     if (!why.size) continue;
     p.hits.sort((a, b) => b.red - a.red || String(b.d).localeCompare(String(a.d)));
     out.push({ m: p.m, name: p.name, n: p.n, red: p.hits.some((h) => h.red), why: [...why], titles: p.hits.map((h) => h.t), keys: p.hits.map((h) => watchKey(p.m, h.t)) });
@@ -1499,7 +1500,7 @@ async function review(request, env, url) {
     if (st === "watchok" && okM && env.FAVS) {
       const now = (await env.FAVS.get("watch:now", { type: "json" }))?.flags || [], f = now.find((x) => String(x.m).toLowerCase() === wm.toLowerCase());
       if (f) {
-        const ok = [...(await watchOk(env)), ...f.keys].slice(-5000);
+        const ok = [...(await watchOk(env)), ...f.keys, watchKey(f.m, "#day")].slice(-5000);
         await env.FAVS.put("watch:ok", JSON.stringify([...new Set(ok)]));
         await env.FAVS.put("watch:now", JSON.stringify({ at: Date.now(), flags: now.filter((x) => x !== f) }));
         await log("watchok", (f.name || wm) + " (@" + f.m + ")");
@@ -1509,7 +1510,7 @@ async function review(request, env, url) {
     if (st === "unhold" && okM && env.FAVS) {
       const hold = await watchHold(env), h = hold[wm.toLowerCase()];
       if (h) {
-        await env.FAVS.put("watch:ok", JSON.stringify([...new Set([...(await watchOk(env)), ...(h.keys || [])])].slice(-5000)));
+        await env.FAVS.put("watch:ok", JSON.stringify([...new Set([...(await watchOk(env)), ...(h.keys || []), watchKey(h.m || wm, "#day")])].slice(-5000)));
         delete hold[wm.toLowerCase()]; await env.FAVS.put("watch:hold", JSON.stringify(hold));
         const now = (await env.FAVS.get("watch:now", { type: "json" })) || { at: Date.now(), flags: [] };
         await env.FAVS.put("watch:now", JSON.stringify({ at: now.at, flags: (now.flags || []).filter((x) => String(x.m).toLowerCase() !== wm.toLowerCase()) }));
