@@ -411,6 +411,7 @@ const held = (i) => !!i?.m && HOLD.has(String(i.m).toLowerCase());
 // the video archive of the previous build (archive.mjs) rides along in cache.json; it never goes into news.json
 const OLD_ARCH = Array.isArray(cache?.arch) ? { at: cache.archAt || "", items: cache.arch } : null;
 if (cache) { delete cache.arch; delete cache.archAt; }
+const OLD_PLS = cache?.pls && typeof cache.pls === "object" && !Array.isArray(cache.pls) ? cache.pls : {};   // the video codes of makers' playlists (plVideos), asked every 6 hours
 async function load() {
   const t0 = Date.now(), status = []; APPROVED = APPROVED_ERR = MK_N = MK_LOW = null;
   // per site na elkaar (anders krijg je "te veel verzoeken"), verschillende sites tegelijk
@@ -550,7 +551,7 @@ const uiCheck = (pages) => {
 const page = () => {
   let c = 0;
   const firstItems = cache ? cache.items.filter((i, n) => (i.cr && c++ < 16) || n < 16) : [];
-  const { status: _st, hold: _ho, mkN: _mn, mkLow: _ml, ...pubC } = cache || {};   // the same as news.json leaves out
+  const { status: _st, hold: _ho, mkN: _mn, mkLow: _ml, pls: _pl, ...pubC } = cache || {};   // the same as news.json leaves out
   const first = cache ? JSON.stringify({ ...pubC, items: firstItems, partial: true }).replace(/</g, "\\u003c") : "null";
   const tools = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, "public", "tools.json"), "utf8"))).replace(/</g, "\\u003c");
   // always replace with a function: with a plain string, JavaScript would treat $` $' $& in a headline as "paste a piece of the page here"
@@ -657,6 +658,31 @@ async function archSteps(items, now) {
   STEPS_RUN = [asked, found, left - asked, code];
   console.log(`hoofdstukken: ${asked} van ${ask.length} archiefvideo's nagekeken, ${found} met stappen${err ? " (gestopt: " + err + ")" : ""}`);
 }
+// Makers who are on the site with playlists only (21 December 2026, Rodney: a video taken out of the playlist must leave Ainevia too, also from the archive).
+// The feed of a list gives only its top 15, so the build asks the Worker for all codes of those lists (/api/plist, with APPROVED_KEY), at most every 6 hours per list.
+// Gives per maker (makerKey) the set of codes in all their lists; a maker with a list that did not answer completely, or an empty list, is left out: nothing changes for them.
+const PLIST = process.env.PLIST || SITE_URL + "/api/plist";
+async function plVideos() {
+  let list; try { list = (await approved()).j.items; } catch { return new Map(); }
+  const by = new Map();
+  for (const i of list) if (/^\w[\w.-]{2,59}$/.test(i.handle || "")) { const k = makerKey(i.handle, String(i.author)); (by.get(k) || by.set(k, []).get(k)).push(i); }
+  const mk = [...by].filter(([, rows]) => rows.every((i) => PL_ID.test(i.pl || ""))), pls = { ...OLD_PLS }, now = Date.now();
+  const live = new Set(mk.flatMap(([, rows]) => rows.map((i) => i.pl)));
+  for (const k of Object.keys(pls)) if (!live.has(k) || !Array.isArray(pls[k]?.ids)) delete pls[k];
+  const need = [...live].filter((pl) => !(pls[pl] && now - pls[pl].at < 6 * 36e5));
+  if (need.length && process.env.APPROVED_KEY) for (let n = 0; n < need.length && n < 200; n += 10) {
+    try {
+      const r = await fetch(PLIST + "?pl=" + need.slice(n, n + 10).join(","), { headers: { "User-Agent": UA, "x-approved-key": process.env.APPROVED_KEY }, signal: AbortSignal.timeout(60000) });
+      const d = r.ok ? await r.json() : null;
+      if (!d?.items || typeof d.items !== "object") break;
+      for (const [pl, ids] of Object.entries(d.items)) if (live.has(pl) && Array.isArray(ids)) pls[pl] = { at: now, ids: ids.filter((v) => /^[\w-]{11}$/.test(v)) };
+    } catch { break; }
+  }
+  cache.pls = pls;
+  const out = new Map();
+  for (const [k, rows] of mk) { const l = rows.map((i) => pls[i.pl]); if (l.every((x) => x?.ids?.length)) out.set(k, new Set(l.flatMap((x) => x.ids))); }
+  return out;
+}
 async function buildArchive(items) {
   const prev = await prevArchive();
   if (!prev) throw new Error("archief: het vorige archief is niet te lezen; deze ronde gaat niet live, zodat er niets verloren gaat");
@@ -683,6 +709,20 @@ async function buildArchive(items) {
 if (process.argv.includes("--build")) {
   await refresh();
   const arch = await buildArchive(cache.items);
+  // a video a maker took out of their playlist leaves the site, also from the archive (plVideos). A brake: a maker who would lose more than half of their work at once (and more than 3) is skipped this round
+  try {
+    const plOk = await plVideos(), idA = (r) => r.id, idC = (i) => slim(i)?.id, off = new Set();
+    for (const [k, ids] of plOk) {
+      const mine = [...arch.items.filter((r) => r.m === k).map(idA), ...cache.items.filter((i) => i.m === k).map(idC)].filter(Boolean), out = new Set(mine.filter((id) => !ids.has(id)));
+      if (out.size > 3 && out.size > new Set(mine).size / 2) { console.error(`afspeellijsten: een maker zou ${out.size} video's ineens verliezen; deze ronde niet`); continue; }
+      for (const id of out) off.add(k + "|" + id);
+    }
+    if (off.size) {
+      const a0 = arch.items.length, c0 = cache.items.length;
+      arch.items = arch.items.filter((r) => !off.has(r.m + "|" + r.id)); cache.items = cache.items.filter((i) => !(i.m && off.has(i.m + "|" + idC(i))));
+      console.log(`afspeellijsten: ${a0 - arch.items.length} uit het archief en ${c0 - cache.items.length} uit het nieuws (niet meer in de lijst van hun maker)`);
+    } else console.log(`afspeellijsten: ${plOk.size} makers nagekeken, niets weg`);
+  } catch (e) { console.error("afspeellijsten: niet nagekeken:", e.message); }
   // weg of privé volgens YouTube (één keer is genoeg om niet meer te tonen; bij "ok" komt hij terug): niet op de site, niet als ingestuurd werk in news.json
   const gone = new Set(arch.items.filter((r) => r.g).map((r) => r.id));
   if (gone.size) { const n = cache.items.length; cache.items = cache.items.filter((i) => !gone.has(slim(i)?.id)); console.log(`weg of privé: ${gone.size} video's niet op de site (${n - cache.items.length} uit het nieuws)`); }
@@ -750,7 +790,7 @@ if (process.argv.includes("--build")) {
   const apLot = (r) => crypto.createHash("sha256").update(String(cache.updated) + r.id).digest().readUInt32BE(0);
   const aps = [...apBy.values()].map((l) => ({ ...l.reduce((b, r) => (apLot(r) < apLot(b) ? r : b)), an: l.length }));
   console.log(`ouder werk op de Community: ${aps.length} makers, ${aps.reduce((n, r) => n + r.an, 0)} werken alleen in het archief`);
-  const { status, hold: _hold, mkN: _mkN, mkLow: _mkLow, ...pub } = cache;
+  const { status, hold: _hold, mkN: _mkN, mkLow: _mkLow, pls: _pls, ...pub } = cache;
   fs.writeFileSync(path.join(out, "news.json"), JSON.stringify({ ...pub, aps, ar: arch.items.length, v: pageVersion() }));
   fs.writeFileSync(path.join(out, "archive.json"), JSON.stringify({ at: arch.at, items: pubArch }));
   fs.writeFileSync(path.join(out, "gone.json"), JSON.stringify({ items: goneMk }));

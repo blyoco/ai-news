@@ -427,6 +427,7 @@ ${sentIn(items)}<div class="cards"><section><h2 data-i="sbWelH">What is welcome<
 <section><h2 data-i="sbNextH">What happens next</h2>
 <ul><li data-i="sbN1">Once your channel is approved, your videos appear in the Community and on a page of your own. New videos come along by themselves, so you never have to send them.</li>
 <li data-i="sbN2">The site shows the titles, channel name and thumbnails from YouTube or Vimeo, and the videos play from there. Nothing is copied or uploaded, and your rights stay yours.</li>
+<li data-i="sbN4">Ainevia keeps a list of your videos (the title and link, never the video itself) for up to a year, so your older work stays on your page too. Delete a video, make it private or take it out of your playlist, and it leaves Ainevia as well. Want everything off? Send an e-mail.</li>
 <li data-i="sbN3">Not every channel is placed. The site does not know who sent a link, so you get no message: look in the Community after a few days.</li></ul></section>
 <section><h2 id="report" data-i="sbRepH">Report or remove a video</h2>
 <p data-i="sbRep">Is this your work and do you want it removed, or is something wrong with a video? Send its link and what is wrong by e-mail. It will be looked at as soon as possible.</p>

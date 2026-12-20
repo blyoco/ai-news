@@ -1006,5 +1006,6 @@
  "swLkFol": "Ziyaretçiler sayfanı takip edebilir. Yeni işlerin onlar için Ainevia'da görünür, sayfanda da seni kaç kişinin takip ettiğini görürsün.",
  "ftAbout": "<b>Hakkında.</b> Ainevia, yapay zekâ ile bir şeyler üreten insanlar için ücretsiz bir yuva. Üreticiler işlerini burada gösterir: sen izlersin, sevdiğin üreticileri takip edersin ve eğitimler ile en yeni yaratıcı yapay zekâ araçlarıyla kendin üretmeyi öğrenirsin. Her şey orijinaline bağlanır ve üreticisine aittir.",
  "ftMore": "Ainevia hakkında daha fazlası",
- "ftPriv": "Gizliliği nasıl ele alıyoruz"
+ "ftPriv": "Gizliliği nasıl ele alıyoruz",
+ "sbN4": "Ainevia, eski işlerin de sayfanda kalsın diye videolarının bir listesini (başlık ve bağlantı, asla videonun kendisi değil) bir yıla kadar saklar. Bir videoyu silersen, gizli yaparsan ya da oynatma listenden çıkarırsan Ainevia'dan da kalkar. Her şeyin kaldırılmasını mı istiyorsun? Bir e-posta gönder."
 }

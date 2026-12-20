@@ -1295,6 +1295,28 @@ async function chapters(request, env, url) {
   for (const v of d.items) { const id = String(v?.id || ""); if (ids.includes(id)) items[id] = String(v?.snippet?.description || "").slice(0, 6000); }
   return json({ items });
 }
+// Also only for the build (21 December 2026, Rodney: a video a maker takes out of their playlist must leave Ainevia too, not stay in the archive):
+// all video codes of at most 10 playlists, from the official YouTube API (1 unit per 50 videos, at most 20 pages per list).
+// A list that does not answer completely is left out, so nothing changes for that maker. Like /api/chapters it does not exist without APPROVED_KEY.
+async function plist(request, env, url) {
+  if (request.method !== "GET") return json({ error: "method not allowed" }, 405);
+  if (!env.APPROVED_KEY || !(await sameKey(request.headers.get("x-approved-key") || "", String(env.APPROVED_KEY)))) return json({ error: "not found" }, 404);
+  const pls = [...new Set(String(url.searchParams.get("pl") || "").split(","))].filter((x) => /^PL[\w-]{10,64}$/.test(x));
+  if (!pls.length || pls.length > 10) return json({ error: "1 to 10 playlists" }, 400);
+  const items = {};
+  for (const pl of pls) {
+    const ids = []; let tok = "", whole = false;
+    for (let n = 0; n < 20; n++) {
+      const r = await ytApi("playlistItems?part=contentDetails&maxResults=50&playlistId=" + encodeURIComponent(pl) + (tok ? "&pageToken=" + encodeURIComponent(tok) : ""), {}), d = r?.ok ? await r.json().catch(() => null) : null;
+      if (!Array.isArray(d?.items)) break;
+      for (const i of d.items) { const v = String(i?.contentDetails?.videoId || ""); if (/^[\w-]{11}$/.test(v)) ids.push(v); }
+      tok = typeof d.nextPageToken === "string" ? d.nextPageToken : "";
+      if (!tok) { whole = true; break; }
+    }
+    if (whole) items[pl] = ids;
+  }
+  return json({ items });
+}
 async function approved(request, env) {
   if (request.method !== "GET") return json({ error: "method not allowed" }, 405);
   if (env.APPROVED_KEY && !(await sameKey(request.headers.get("x-approved-key") || "", String(env.APPROVED_KEY)))) return json({ error: "not found" }, 404);
@@ -1766,6 +1788,7 @@ export default {
     if (p === "/api/rate" || p === "/api/top") { try { return await rate(request, env, url); } catch (e) { return fail(e); } }
     if (p === "/api/health") { try { return await healthGet(request, env); } catch (e) { return fail(e); } }
     if (p === "/api/approved") { try { return await approved(request, env); } catch (e) { return fail(e); } }
+    if (p === "/api/plist") { try { return await plist(request, env, url); } catch (e) { return fail(e); } }
     if (p === "/api/chapters") { try { return await chapters(request, env, url); } catch (e) { return fail(e); } }
     if (p === "/api/review" || p.startsWith("/api/review/")) { try { return await review(request, env, url); } catch (e) { return fail(e); } }
     return env.ASSETS.fetch(request);
