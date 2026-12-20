@@ -55,14 +55,14 @@
   const tick = () => { const all = [...document.querySelectorAll("input[name=subTool]")], n = all.filter((x) => x.checked).length; for (const x of all) x.disabled = !x.checked && n >= 8; };
   $("sub").addEventListener("change", (e) => { if (e.target.name === "subTool") tick(); });
   $("sub").addEventListener("reset", () => { asked = ""; box.hidden = true; setTimeout(tick); });
-  // sent: a window that stands out (Rodney's wish), the page blurred behind it; Close, Esc or a click beside it closes it
+  // sent: a window that stands out (Rodney's wish), the page blurred behind it; Great, Esc or a click beside it closes it, and with a page every way out goes to ainevia.com/@Name
   const done = (page, list) => {
-    const d = el("dialog", "", "subDone"), ck = el("div", "", "ck"), ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path"), b = el("button", t("sjGreat", "Great")), a = el("a", t("sjSee", "See the makers in the Community"));
+    const d = el("dialog", "", "subDone"), ck = el("div", "", "ck"), ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path"), b = el("button", t("sjGreat", "Great")), go = typeof page === "string" && /^[\w][\w.-]{1,59}$/.test(page);
     svg.setAttribute("viewBox", "0 0 24 24"); p.setAttribute("d", "M5 12.5l4.5 4.5L19 7.5"); svg.append(p); ck.append(svg);
-    a.href = "/community/"; b.type = "button";
+    b.type = "button";
     d.append(ck, el("h2", t("sjThanks", "Thank you!")), el("p", list ? t("sjInList", "Your playlist is in. Only this playlist will appear on Ainevia, not the rest of your channel. I check it by hand, then it goes live.") : t("sjInAll", "Your whole channel is in. All your videos will appear on Ainevia. I check it by hand, then it goes live.")));
     // their own page (ainevia.com/@Name, the name comes from YouTube via the Worker): to keep and share from day one, with a copy button
-    if (typeof page === "string" && /^[\w][\w.-]{1,59}$/.test(page)) {
+    if (go) {
       const url = "ainevia.com/@" + page, box = el("div", "", "pg"), lab = el("span", t("sjPage", "Your page on Ainevia"), "pl"), row = el("div", "", "pr"), link = el("span", "", "pu"), cp = el("button", t("sjCopyL", "Copy link"), "pc");
       link.append("ainevia.com/", document.createElement("wbr"), "@" + page);   // a long name breaks before the @, not in the middle
       cp.type = "button";
@@ -73,11 +73,11 @@
       });
       row.append(link, cp); box.append(lab, row, el("span", list ? t("sjSaveList", "Save it and share it. It goes live after approval. Every new video you add to this playlist appears on it by itself.") : t("sjSave", "Save it and share it. It goes live after approval. Every new video appears on it by itself."), "pn")); d.append(box);
     }
-    d.append(b, a);
-    // with a page: "Great" takes the maker straight to their own address (before approval it shows "not live yet", then their page)
-    b.addEventListener("click", () => { d.close(); if (typeof page === "string" && /^[\w][\w.-]{1,59}$/.test(page)) location.href = "/@" + encodeURIComponent(page); });
+    d.append(b);
+    // with a page: every way out (Great, Esc, a click beside it) takes the maker to their own address (before approval it shows "under review", then their page)
+    b.addEventListener("click", () => d.close());
     d.addEventListener("click", (e) => { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); });
-    d.addEventListener("close", () => d.remove());
+    d.addEventListener("close", () => { d.remove(); if (go) location.href = "/@" + encodeURIComponent(page); });
     document.body.append(d); d.showModal(); b.focus();
   };
   // "Already sent in your work? Find your page": the makers on the site are in the page itself (data-mk), nothing is sent anywhere
