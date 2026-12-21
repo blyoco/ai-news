@@ -1019,5 +1019,18 @@
  "sbTg1": "Deine Arbeit erscheint auf Ainevia am richtigen Ort (Musikvideos, Kurzfilme, Animation …), so finden dich Leute, die danach suchen, schneller.",
  "sbTg2": "Mit #ainevia wirst du auch auf YouTube gefunden: Ein Tipp auf den Hashtag zeigt die Videos aller Macher, die ihn nutzen, auch deine.",
  "sbTg3": "Es funktioniert von selbst für alle deine nächsten Videos. Kostenlos und freiwillig.",
- "sbTgOk": "Ich habe den Tipp zu Tags gelesen"
+ "sbTgOk": "Ich habe den Tipp zu Tags gelesen",
+ "btH": "Nach Art entdecken",
+ "btP": "Kurzfilme, Animation, Musikvideos und Musik. Ein Video pro Creator, das neueste zuerst.",
+ "btSf": "Kurzfilme & Geschichten",
+ "btAn": "Animation",
+ "btMv": "Musikvideos",
+ "btMu": "Musik",
+ "btMk": {
+  "one": "{n} Creator",
+  "other": "{n} Creator"
+ },
+ "btAll": "Alle ansehen",
+ "btLess": "Weniger zeigen",
+ "btMore": "Mehr zeigen"
 }

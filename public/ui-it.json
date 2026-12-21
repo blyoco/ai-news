@@ -1027,5 +1027,18 @@
  "sbTg1": "Il tuo lavoro appare nel posto giusto su Ainevia (videoclip, cortometraggi, animazione …), così chi lo cerca ti trova prima.",
  "sbTg2": "Con #ainevia ti trovano anche su YouTube: un tocco sull'hashtag mostra i video di tutti i creator che lo usano, anche i tuoi.",
  "sbTg3": "Funziona da solo per tutti i tuoi prossimi video. È gratis e decidi tu.",
- "sbTgOk": "Ho letto il consiglio sui tag"
+ "sbTgOk": "Ho letto il consiglio sui tag",
+ "btH": "Sfoglia per tipo",
+ "btP": "Cortometraggi, animazione, videoclip e musica. Un video per creator, il più recente prima.",
+ "btSf": "Cortometraggi e storie",
+ "btAn": "Animazione",
+ "btMv": "Videoclip",
+ "btMu": "Musica",
+ "btMk": {
+  "one": "{n} creator",
+  "other": "{n} creator"
+ },
+ "btAll": "Vedi tutto",
+ "btLess": "Mostra meno",
+ "btMore": "Mostra altro"
 }

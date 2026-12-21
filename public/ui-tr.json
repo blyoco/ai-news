@@ -1019,5 +1019,17 @@
  "sbTg1": "Çalışman Ainevia'da doğru yerde görünür (müzik videoları, kısa filmler, animasyon …), böylece onu arayanlar seni daha çabuk bulur.",
  "sbTg2": "#ainevia ile YouTube'da da bulunursun: hashtag'e bir dokunuş, onu kullanan tüm üreticilerin videolarını gösterir, seninkiler dahil.",
  "sbTg3": "Sonraki tüm videoların için kendiliğinden çalışır. Ücretsiz ve seçim senin.",
- "sbTgOk": "Etiketlerle ilgili ipucunu okudum"
+ "sbTgOk": "Etiketlerle ilgili ipucunu okudum",
+ "btH": "Türe göre göz at",
+ "btP": "Kısa filmler, animasyon, müzik videoları ve müzik. Her üreticiden bir video, en yenisi önce.",
+ "btSf": "Kısa filmler ve hikâyeler",
+ "btAn": "Animasyon",
+ "btMv": "Müzik videoları",
+ "btMu": "Müzik",
+ "btMk": {
+  "other": "{n} üretici"
+ },
+ "btAll": "Tümünü gör",
+ "btLess": "Daha az göster",
+ "btMore": "Daha fazla göster"
 }

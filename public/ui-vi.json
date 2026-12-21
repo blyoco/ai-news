@@ -1008,5 +1008,17 @@
  "sbTg1": "Tác phẩm của bạn hiện đúng chỗ trên Ainevia (video ca nhạc, phim ngắn, hoạt hình …), nên người đang tìm sẽ thấy bạn sớm hơn.",
  "sbTg2": "Với #ainevia, bạn cũng được tìm thấy trên YouTube: chạm vào hashtag sẽ hiện video của mọi nhà sáng tạo dùng nó, kể cả của bạn.",
  "sbTg3": "Nó tự áp dụng cho mọi video tiếp theo của bạn. Miễn phí và tùy bạn.",
- "sbTgOk": "Tôi đã đọc mẹo về thẻ"
+ "sbTgOk": "Tôi đã đọc mẹo về thẻ",
+ "btH": "Xem theo thể loại",
+ "btP": "Phim ngắn, hoạt hình, video ca nhạc và âm nhạc. Mỗi nhà sáng tạo một video, mới nhất trước.",
+ "btSf": "Phim ngắn & câu chuyện",
+ "btAn": "Hoạt hình",
+ "btMv": "Video ca nhạc",
+ "btMu": "Âm nhạc",
+ "btMk": {
+  "other": "{n} nhà sáng tạo"
+ },
+ "btAll": "Xem tất cả",
+ "btLess": "Thu gọn",
+ "btMore": "Xem thêm"
 }

@@ -1008,5 +1008,17 @@
  "sbTg1": "Karyamu muncul di tempat yang tepat di Ainevia (video musik, film pendek, animasi …), jadi orang yang mencarinya lebih cepat menemukanmu.",
  "sbTg2": "Dengan #ainevia kamu juga ditemukan di YouTube: satu ketukan pada hashtag menampilkan video semua kreator yang memakainya, termasuk milikmu.",
  "sbTg3": "Ini berlaku otomatis untuk semua video berikutnya. Gratis dan terserah kamu.",
- "sbTgOk": "Saya sudah membaca tips tentang tag"
+ "sbTgOk": "Saya sudah membaca tips tentang tag",
+ "btH": "Jelajahi per jenis",
+ "btP": "Film pendek, animasi, video musik, dan musik. Satu video per kreator, terbaru dulu.",
+ "btSf": "Film pendek & cerita",
+ "btAn": "Animasi",
+ "btMv": "Video musik",
+ "btMu": "Musik",
+ "btMk": {
+  "other": "{n} kreator"
+ },
+ "btAll": "Lihat semua",
+ "btLess": "Tampilkan lebih sedikit",
+ "btMore": "Tampilkan lebih banyak"
 }

@@ -1019,5 +1019,18 @@
  "sbTg1": "Je werk komt op de juiste plek op Ainevia (muziekvideo's, korte films, animatie …), zodat mensen die het zoeken je sneller vinden.",
  "sbTg2": "Met #ainevia word je ook op YouTube gevonden: één tik op de hashtag toont de video's van elke maker die hem gebruikt, ook die van jou.",
  "sbTg3": "Het werkt vanzelf voor al je volgende video's. Het is gratis en je kiest het zelf.",
- "sbTgOk": "Ik heb de tip over tags gelezen"
+ "sbTgOk": "Ik heb de tip over tags gelezen",
+ "btH": "Bekijk per soort",
+ "btP": "Korte films, animatie, muziekvideo's en muziek. Eén video per maker, nieuwste eerst.",
+ "btSf": "Korte films & verhalen",
+ "btAn": "Animatie",
+ "btMv": "Muziekvideo's",
+ "btMu": "Muziek",
+ "btMk": {
+  "one": "{n} maker",
+  "other": "{n} makers"
+ },
+ "btAll": "Alles zien",
+ "btLess": "Minder tonen",
+ "btMore": "Meer tonen"
 }

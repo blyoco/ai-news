@@ -1041,5 +1041,17 @@
  "sbTg1": "Twoja praca trafia we właściwe miejsce na Ainevia (teledyski, krótkie filmy, animacja …), więc osoby, które jej szukają, szybciej cię znajdą.",
  "sbTg2": "Z #ainevia znajdą cię też na YouTube: jedno dotknięcie hashtagu pokazuje filmy wszystkich twórców, którzy go używają, także twoje.",
  "sbTg3": "Działa samo dla wszystkich twoich kolejnych filmów. Za darmo i według twojego wyboru.",
- "sbTgOk": "Przeczytałem wskazówkę o tagach"
+ "sbTgOk": "Przeczytałem wskazówkę o tagach",
+ "btH": "Przeglądaj według rodzaju",
+ "btP": "Krótkie filmy, animacja, teledyski i muzyka. Jeden film na twórcę, najnowsze najpierw.",
+ "btSf": "Krótkie filmy i historie",
+ "btAn": "Animacja",
+ "btMv": "Teledyski",
+ "btMu": "Muzyka",
+ "btMk": {
+  "other": "Twórcy: {n}"
+ },
+ "btAll": "Zobacz wszystko",
+ "btLess": "Pokaż mniej",
+ "btMore": "Pokaż więcej"
 }
