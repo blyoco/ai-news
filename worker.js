@@ -1020,6 +1020,10 @@ async function watchItems(env) {
 // Tijdelijk opzij (15 december 2026, Rodneys wens: "liever gelijk opzij, dan kan ik het terugzetten"): rood bij een goedgekeurde maker zet die maker
 // vanzelf opzij. /api/approved (alleen voor de bouw) noemt hem dan in "hold" en de bouw laat zijn werk weg uit wat op de site staat (het archief blijft bewaard in cache.json).
 // Alleen Rodney zet terug (dan tellen deze titels voortaan als "in orde") of haalt weg voor altijd. KV watch:hold: { maker (kleine letters): { m, name, at, why, titles, keys } }
+// soort per maker (22 december 2026, Rodney: "bouw die knop"): op de beheerpagina kiest Rodney wat een maker maakt (sf korte film, an animatie, mv muziekvideo, mu muziek).
+// De bouw zet het als ty bij hun video's, voor "Browse by type" op de Community; een hashtag in de video zelf wint. KV mtype: { maker (kleine letters): soort }
+const M_TY = { sf: "Korte film", an: "Animatie", mv: "Muziekvideo", mu: "Muziek" };
+const mTypes = async (env) => { const t = env.FAVS ? (await env.FAVS.get("mtype", { type: "json" })) || {} : {}; return Object.fromEntries(Object.entries(t).filter(([k, v]) => /^[\w.-]{1,100}$/.test(k) && M_TY[v])); };
 const watchHold = async (env) => (env.FAVS ? (await env.FAVS.get("watch:hold", { type: "json" })) || {} : {});
 const watchOk = async (env) => new Set(((await env.FAVS.get("watch:ok", { type: "json" })) || []).filter((k) => typeof k === "string"));
 // Nieuwe inzendingen (15 december 2026, Rodneys wens: "dan weet je al gelijk dat je op je hoede moet zijn"): de titels van het hele kanaal
@@ -1327,7 +1331,7 @@ async function plist(request, env, url) {
 async function approved(request, env) {
   if (request.method !== "GET") return json({ error: "method not allowed" }, 405);
   if (env.APPROVED_KEY && !(await sameKey(request.headers.get("x-approved-key") || "", String(env.APPROVED_KEY)))) return json({ error: "not found" }, 404);
-  return json({ items: await trStore(env).subLive(), hold: Object.keys(await watchHold(env)) });
+  return json({ items: await trStore(env).subLive(), hold: Object.keys(await watchHold(env)), types: await mTypes(env) });
 }
 
 // Login with GitHub: GitHub says who is there (its own login, with two-step verification), and only the account OWNER_GH gets in.
@@ -1575,6 +1579,12 @@ async function review(request, env, url) {
         if (i) { hold[k] = { m: i.handle, name: i.author, at: Date.now(), why: [], titles: [], keys: [], by: "jij", note: why }; await env.FAVS.put("watch:hold", JSON.stringify(hold)); await log("hold", i.author + " (@" + i.handle + ")", why); }
       }
     }
+    // soort van een maker: "ty-an" enzovoort, "ty-auto" laat de site het weer zelf uitzoeken
+    if (/^ty-(?:sf|an|mv|mu|auto)$/.test(st || "") && okM && env.FAVS) {
+      const t = await mTypes(env), k = wm.toLowerCase(), v = st.slice(3);
+      if (v === "auto") delete t[k]; else t[k] = v;
+      await env.FAVS.put("mtype", JSON.stringify(t)); await log("type", "@" + wm, v === "auto" ? "vanzelf" : M_TY[v]);
+    }
     if (st === "holdwhy" && okM && env.FAVS) {
       const hold = await watchHold(env), h = hold[wm.toLowerCase()];
       if (h) { h.note = why; await env.FAVS.put("watch:hold", JSON.stringify(hold)); await log("why", (h.name || h.m) + " (@" + h.m + ")", why); }
@@ -1663,8 +1673,9 @@ async function review(request, env, url) {
     const qs = (url.searchParams.get("q") || "").trim().toLowerCase().slice(0, 60), shown = qs ? makers.filter((i) => (i.author + " " + i.handle).toLowerCase().includes(qs)) : makers;
     body += H("Op de site", `${makers.length} ${makers.length === 1 ? "maker" : "makers"}`) + `<p class="m">Eén regel per maker. Weghalen is alleen nodig als er iets mis is, bijvoorbeeld als er ander werk dan AI op het kanaal komt; opruimen hoeft niet.</p>`;
     body += `<form method="get" action="/api/review" style="margin:0 0 14px"><input type="hidden" name="tab" value="site"><input type="search" name="q" value="${esc(qs)}" placeholder="Zoek een maker" aria-label="Zoek een maker"></form>`;
+    const types = await mTypes(env), tyRow = (i) => { const now = types[String(i.handle).toLowerCase()] || "auto"; return `<div class="b ty"><span class="meta">Soort op de Community:</span>${[["auto", "Vanzelf"], ...Object.entries(M_TY)].map(([v, t]) => mbtn(i.handle, "ty-" + v, (now === v ? "✓ " : "") + t, now === v ? "ok" : "")).join("")}</div>`; };
     body += shown.length ? `<ul>${shown.slice(0, 150).map((i) => { const k = String(i.handle || "").toLowerCase(), out = k && hold[k];
-      return `<li class="card mrow">${pic(i)}<div><b dir="auto">${esc(i.author)}</b>${i.handle ? ` · ${page(i.handle)}` : ""}<p class="meta">${esc(i.craft)}${+i.done ? " · goedgekeurd " + day(i.done) : ""}${i.lists.length > 1 || i.pl ? ` · ${i.lists.length === 1 ? "1 afspeellijst" : i.lists.length + " lijsten"}` : ""}${out ? " · <b>staat tijdelijk eruit</b>" : ""}</p><div class="b">${i.handle && !out ? `<a class="btn" href="/api/review?tab=site&amp;ask=${esc(i.vid)}&amp;do=hold#ask">Tijdelijk eruit…</a>` : ""}<a class="btn" href="/api/review?tab=site&amp;ask=${esc(i.vid)}#ask">Van de site halen…</a></div></div></li>`; }).join("")}</ul>` : empty(qs ? "Geen maker gevonden met die naam." : "Nog niets goedgekeurd.");
+      return `<li class="card mrow">${pic(i)}<div><b dir="auto">${esc(i.author)}</b>${i.handle ? ` · ${page(i.handle)}` : ""}<p class="meta">${esc(i.craft)}${+i.done ? " · goedgekeurd " + day(i.done) : ""}${i.lists.length > 1 || i.pl ? ` · ${i.lists.length === 1 ? "1 afspeellijst" : i.lists.length + " lijsten"}` : ""}${out ? " · <b>staat tijdelijk eruit</b>" : ""}</p><div class="b">${i.handle && !out ? `<a class="btn" href="/api/review?tab=site&amp;ask=${esc(i.vid)}&amp;do=hold#ask">Tijdelijk eruit…</a>` : ""}<a class="btn" href="/api/review?tab=site&amp;ask=${esc(i.vid)}#ask">Van de site halen…</a></div>${i.handle ? tyRow(i) : ""}</div></li>`; }).join("")}</ul>` : empty(qs ? "Geen maker gevonden met die naam." : "Nog niets goedgekeurd.");
     if (shown.length > 150) body += `<p class="m">En nog ${shown.length - 150} makers. Zoek een maker om de rest te zien.</p>`;
   } else if (tab === "eruit") {
     body += H("Tijdelijk eruit", held.length ? (held.length === 1 ? "1 maker" : held.length + " makers") : "") + `<p class="m">Staat niet op de site, maar er is niets weggehaald. Terugzetten zet alles binnen ongeveer 20 minuten weer terug.</p>`;

@@ -230,7 +230,7 @@ function parse(xml, source, filter = 0, max = 60, meta = {}) {
     if (ol) for (const [n, re] of CJK_CRAFTS) if (re.test(hay)) set.add(n);
     if (!set.size && meta.craft) set.add(meta.craft);
     if (meta.music) { set.clear(); set.add("Audio & Music"); if (CLIP.test(text)) set.add("Video"); }
-    const tc = tagCrafts(ht); if (tc) { set.clear(); for (const c of tc) set.add(c); }
+    const tc = tagCrafts(ht); if (tc) { set.clear(); for (const c of tc) set.add(c); }   // tg: the maker said it with a hashtag, that wins from the type per maker (ty)
     const crafts = CRAFTS.map(([n]) => n).filter((n) => set.has(n));
     // creatief? creatieve bronnen altijd; bij algemene bronnen moet het bericht zelf over creatie gaan (een vak, een creatieve tool, makers)
     const cr = !(filter & GEN) && (!(filter & CR) || crafts.length > 0 || tools.some((t) => !GENERAL.has(t)) || CREATIVE_HINT.test(hay));
@@ -243,7 +243,7 @@ function parse(xml, source, filter = 0, max = 60, meta = {}) {
     if (source === "Bing NL" || source === "Tweakers" || meta.nl) topics.push("Dutch");
     const kind = source.endsWith(" releases") ? "New models" : meta.music ? "Showcases" : (KINDS.find(([n, re]) => (n !== "Showcases" || source.startsWith("YT ")) && re.test(title)) ?? [source.startsWith("YT ") && !(filter & CR) && TEACH.test(title) ? "Tutorials" : meta.kind ?? "News"])[0];
     if (meta.teach && kind !== "Tutorials") continue;   // the own blog of a tool (teach: true): only its how-to articles; its lists and comparisons are advertising
-    out.push({ title, link, text, img: img.startsWith("http") ? img : "", source: src, feed: source, date: isNaN(date) ? null : date.toISOString(), kind, crafts, tools, topics, cr, yt: source.startsWith("YT "), ...(source.startsWith("VM ") && { vm: true }), ...(meta.music && { orig: true, m: makerKey(meta.handle, source) }), ...(cr && (source.startsWith("YT ") || meta.kind === "Tutorials") && isLearn(kind, crafts) && { learn: true }) , ...(ch && { ch, ct: ctOf(ch, tools) }) , ...(ol && { ol }) });
+    out.push({ title, link, text, img: img.startsWith("http") ? img : "", source: src, feed: source, date: isNaN(date) ? null : date.toISOString(), kind, crafts, tools, topics, cr, yt: source.startsWith("YT "), ...(source.startsWith("VM ") && { vm: true }), ...(meta.music && { orig: true, m: makerKey(meta.handle, source) }), ...(cr && (source.startsWith("YT ") || meta.kind === "Tutorials") && isLearn(kind, crafts) && { learn: true }) , ...(ch && { ch, ct: ctOf(ch, tools) }) , ...(ol && { ol }), ...(tc && { tg: true }) });
   }
   // een voorproefje (Short) met dezelfde titel als het hele nummer overslaan
   return meta.music ? out.filter((i) => !isShort(i) || !out.some((o) => !isShort(o) && o.title === i.title)) : out;
@@ -419,6 +419,11 @@ try { cache = JSON.parse(fs.readFileSync(CACHE_FILE, "utf8")); cacheAt = Date.pa
 // makers die de wachter tijdelijk opzij zette (worker.js, watch:hold): hun werk staat niet op de site tot Rodney ze terugzet. Is /api/approved niet te lezen, dan blijft de vorige lijst gelden
 let HOLD = new Set(Array.isArray(cache?.hold) ? cache.hold : []);
 const held = (i) => !!i?.m && HOLD.has(String(i.m).toLowerCase());
+// the type Rodney chose per maker on the review page (22 December 2026, worker.js mtype): ty on their videos for "Browse by type"; a hashtag in the video itself (tg) wins.
+// When /api/approved cannot be read, the previous choices stay (cache.json mty)
+const TY_OK = new Set(["sf", "an", "mv", "mu"]);
+let MTY = cache?.mty && typeof cache.mty === "object" ? cache.mty : {};
+const setTy = (i) => { const t = i?.m && !i.tg ? MTY[String(i.m).toLowerCase()] : ""; if (TY_OK.has(t)) i.ty = t; else delete i.ty; return i; };
 // the video archive of the previous build (archive.mjs) rides along in cache.json; it never goes into news.json
 const OLD_ARCH = Array.isArray(cache?.arch) ? { at: cache.archAt || "", items: cache.arch } : null;
 if (cache) { delete cache.arch; delete cache.archAt; }
@@ -452,6 +457,7 @@ async function load() {
   try {
     const { text } = await approved(), own = submitted(text), chans = { ...(cache?.chans || {}) }, hj = JSON.parse(text);
     if (Array.isArray(hj.hold)) HOLD = new Set(hj.hold.map((h) => String(h).toLowerCase()));
+    if (hj.types && typeof hj.types === "object" && !Array.isArray(hj.types)) MTY = Object.fromEntries(Object.entries(hj.types).filter(([k, v]) => /^[\w.-]{1,100}$/.test(k) && TY_OK.has(v)).map(([k, v]) => [k.toLowerCase(), v]));
     const fromCh = (await channels(JSON.parse(text).items, chans)).filter((i) => !have.has(vid(i)));
     for (const i of fromCh) have.add(vid(i));
     news.push(...fromCh, ...own.filter((i) => !have.has(vid(i))));
@@ -459,6 +465,7 @@ async function load() {
     const joined = new Map();
     for (const i of JSON.parse(text).items) if (i.done > 0 && i.author) { const k = makerKey(i.handle, String(i.author)); joined.set(k, Math.max(joined.get(k) || 0, i.done)); }
     for (const i of news) if (i.m && joined.has(i.m)) i.mj = new Date(joined.get(i.m)).toISOString();
+    for (const i of news) if (i.m) setTy(i);
     status.push({ name: "Submitted by makers", ok: true, n: own.length + fromCh.length }); chanIds = chans;
   }
   catch (e) { status.push({ name: "Submitted by makers", ok: false, error: String(e.message || e) }); news.push(...(cache?.items || []).filter((i) => i.feed === "Submitted" && !have.has(vid(i)))); }
@@ -481,7 +488,7 @@ async function load() {
   items.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
   cluster(items);
   if (items.length < 50 && cache) return cache;   // mislukte ronde: oude houden
-  cache = { updated: new Date().toISOString(), ms: Date.now() - t0, count: items.length, items, status, chans: chanIds || cache?.chans || {}, mkN: MK_N ?? cache?.mkN ?? 0, mkLow: MK_LOW ?? cache?.mkLow ?? 0 }; cacheAt = Date.now();
+  cache = { updated: new Date().toISOString(), ms: Date.now() - t0, count: items.length, items, status, chans: chanIds || cache?.chans || {}, mty: MTY, mkN: MK_N ?? cache?.mkN ?? 0, mkLow: MK_LOW ?? cache?.mkLow ?? 0 }; cacheAt = Date.now();
   console.log(`${items.length} berichten uit ${status.filter((s) => s.ok).length}/${FEEDS.length} bronnen (${cache.ms} ms)`);
   fs.writeFileSync(CACHE_FILE, JSON.stringify(cache));
   return cache;
@@ -746,7 +753,7 @@ if (process.argv.includes("--build")) {
   // voor de keurpagina: welke makers video's hebben die niet meer te zien zijn (alleen wat al openbaar op de site stond)
   const goneMk = arch.items.filter((r) => r.g && r.m).map((r) => ({ id: r.id, m: r.m, t: r.title.slice(0, 100) }));
   // tijdelijk opzij: niet op de site, wel in het archief van cache.json (zodat terugzetten niets kwijtraakt)
-  for (const i of arch.items) if (i.text) i.text = noMail(i.text);
+  for (const i of arch.items) { if (i.text) i.text = noMail(i.text); if (i.m) setTy(i); }   // the type per maker also for older work (and gone again after "Vanzelf")
   let pubArch = arch.items.filter((i) => !held(i) && !i.g);
   if (HOLD.size) { const n = cache.items.length; cache.items = cache.items.filter((i) => !held(i)); console.log(`opzij: ${HOLD.size} maker(s), ${n - cache.items.length} berichten en ${arch.items.length - pubArch.length} archiefvideo's niet op de site`); }
   // de bronnenlijst blijft van ons: bij elk bericht staan de naam en de link van de maker, maar de lijst met feeds gaat niet mee naar de site

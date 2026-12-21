@@ -2573,6 +2573,7 @@ let xKey = "", xRowsL = {}, xPick = "sf", xN = 8;
 const XTY = [["sf", "btSf"], ["an", "btAn"], ["mv", "btMv"], ["mu", "btMu"]];
 const X_AN = /\b(?:anim(?:e|ation|ated)|cartoons?|claymation|stop[- ]?motion|pixar)\b|#ai ?animation/i, X_MV = /\bmusic ?video\b|\bofficial (?:music )?video\b|\(MV\)|\bM\/V\b/i;
 function xType(i) {
+  if (/^(?:sf|an|mv|mu)$/.test(i.ty || "")) return i.ty;   // Rodney chose the type of this maker on the review page (server.mjs setTy)
   const c = i.crafts || [], t = i.title || "";
   if (c.includes("Animation") || X_AN.test(t)) return "an";
   if ((c.includes("Video") && c.includes("Audio & Music")) || X_MV.test(t)) return "mv";

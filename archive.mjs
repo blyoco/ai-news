@@ -22,7 +22,8 @@ export function slim(i) {
   if (id.startsWith("vm:") && VM_IMG.test(i.img || "")) r.img = i.img;
   const t = String(i.text || "");
   if (t) r.text = t.length > ARCH_TEXT ? t.slice(0, ARCH_TEXT - 1).trimEnd() + "…" : t;
-  for (const k of ["cr", "learn", "orig"]) if (i[k]) r[k] = true;
+  for (const k of ["cr", "learn", "orig", "tg"]) if (i[k]) r[k] = true;
+  if (/^(?:sf|an|mv|mu)$/.test(i.ty || "")) r.ty = i.ty;
   for (const k of ["m", "mj", "ol"]) if (typeof i[k] === "string" && i[k]) r[k] = i[k];
   if (Array.isArray(i.mt) && i.mt.length) r.mt = strs(i.mt);
   // the steps stay with the video (18 December 2026, Rodney: a tutorial lost its steps once YouTube no longer sent it among the 15 newest).
