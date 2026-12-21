@@ -291,7 +291,7 @@ const FAQ_SUBMIT = [
 const FAQ_ABOUT = [
   ["What is Ainevia?", "A free website about the creative side of AI: the latest news about AI tools for video, images, music and 3D, free tutorials, step-by-step help for beginners, and a community of makers who share what they make with AI."],
   ["Is Ainevia free?", "Yes. There is no account, no ads, no cookies and no tracking. The only exception: one small cookie with your sync code, only if you ask for it yourself on My page."],
-  ["How do I start making a video with AI?", "Open Make (ainevia.com/beginners/), pick a style such as realistic, cartoon, anime or a music video, and follow five simple steps. Every step has a tutorial you can play right away."],
+  ["How do I start making a video with AI?", "Open Learn (ainevia.com/beginners/), pick a style such as realistic, cartoon, anime or a music video, and follow five simple steps. Every step has a tutorial you can play right away."],
   ["Where can I find AI tools for creators?", "The tool guide (ainevia.com/tools/) has every AI tool for video, images, music, voice, avatars and 3D, each with the latest news, free tutorials and work by makers who use it."],
   ["How often is Ainevia updated?", "Every 15 minutes, by itself, from the public feeds of AI companies, trade press, newsletters and YouTube channels of AI creators."],
   ["Can I show my own AI work on Ainevia?", "Yes. Send in your YouTube channel or Vimeo profile at ainevia.com/submit/. It is free, and every approved maker gets a page of their own."]];
@@ -303,11 +303,11 @@ const FAQ_PAGES = {
     ["Is there a free AI news site without ads?", "Yes. Ainevia shows no ads, uses no cookies, does not track you and needs no account. It can be read in 18 languages. The only exception: one small cookie with your sync code, only if you ask for it yourself on My page."],
     ["Can I get only the AI news I care about?", "Yes. Choose what you make, the tools you use and what you want to see under My feed, and the site shows only that. It stays in your own browser."]],
   beginners: [
-    ["How do I make my first AI video?", "Open Make on Ainevia, pick a style (realistic, cartoon, anime, 3D animation, music video or product video) and follow five simple steps. Every step has tutorials you can play right away."],
-    ["Do I need to be technical to make things with AI?", "No. Most AI tools work in the browser: you type what you want or upload a picture. The steps on Make start from zero and use plain words."],
+    ["How do I make my first AI video?", "Open Learn on Ainevia, pick a style (realistic, cartoon, anime, 3D animation, music video or product video) and follow five simple steps. Every step has tutorials you can play right away."],
+    ["Do I need to be technical to make things with AI?", "No. Most AI tools work in the browser: you type what you want or upload a picture. The steps on Learn start from zero and use plain words."],
     ["Can I make an AI video for free?", "Yes, you can start for free. Many AI video, image and music tools have a free plan with a few credits a day, and some open tools run free on your own computer. The tool guide on Ainevia shows them."],
-    ["How do I make an anime or cartoon video with AI?", "Choose Anime or Cartoon on Make. You get five steps for that style, each with tutorials by AI creators, from making the first picture to putting the video together."],
-    ["How do I make a music video with AI?", "Choose Music video on Make. The steps show how to make pictures in one style, bring them to life with an AI video tool, match them to your song and edit it all together."]],
+    ["How do I make an anime or cartoon video with AI?", "Choose Anime or Cartoon on Learn. You get five steps for that style, each with tutorials by AI creators, from making the first picture to putting the video together."],
+    ["How do I make a music video with AI?", "Choose Music video on Learn. The steps show how to make pictures in one style, bring them to life with an AI video tool, match them to your song and edit it all together."]],
   community: [
     ["Where can I watch music videos and films made with AI?", "In the Ainevia Community: music, music videos, short films and animations by makers who create with AI. Every channel is checked by hand, and the videos play right on the site."],
     ["Who are good AI video makers to follow?", "The Ainevia Community shows the work of AI makers from all over the world, with Best this week and Best ever chosen by visitors. Every maker has a page of their own with all their work."],
@@ -317,7 +317,7 @@ const FAQ_PAGES = {
     ["Where can I find free AI video tutorials?", "On Ainevia under Learn AI video: free tutorials for AI video, film and animation from AI creators, and the free official guides of tools like Kling, Runway and Veo."],
     ["How do I keep the same character in every shot?", "Most AI video tools let you start from a reference picture of your character, or save a character once and use it again. Learn AI video has tutorials about character consistency."],
     ["Which AI video tool should I learn first?", "Pick one tool and learn it well. On Ainevia every tool has a page with its tutorials, news and work by makers who use it, so you can see which one fits what you want to make."],
-    ["How long does it take to learn AI video?", "You can make a first short clip in an afternoon. A good short film or music video takes practice: the steps on Make and the tutorials on Learn AI video help you get there."]],
+    ["How long does it take to learn AI video?", "You can make a first short clip in an afternoon. A good short film or music video takes practice: the steps on Learn and the tutorials on Learn AI video help you get there."]],
   "open-source": [
     ["What are the newest open-source AI models?", "Ainevia's Open source page shows new open models as they come out, including the models trending on Hugging Face, for images, video, music, voice and 3D."],
     ["Can I run AI video and image models on my own computer?", "Yes. Open models can run on your own computer with apps like ComfyUI. For video you need a strong graphics card. The tool guide on Ainevia lists the apps to run AI yourself."],
@@ -479,7 +479,7 @@ ${welcomeVid()}<section class="swlk"><h2 data-i="swLkH">Link to your page: it he
 </div>
 <h2 class="swexh" data-i="swExH">Get to know Ainevia</h2>
 <div class="swex"><a href="/"><b data-i="community">Community</b><span data-i="swExC">Work by AI makers from all over the world. Watch it and give ✦ Great work to what you like.</span></a>
-<a href="/beginners/"><b data-i="navMake">Make</b><span data-i="swExM">Learn to make video, music and images with AI, step by step, with free tutorials.</span></a>
+<a href="/beginners/"><b data-i="navMake">Learn</b><span data-i="swExM">Learn to make video, music and images with AI, step by step, with free tutorials.</span></a>
 <a href="/whats-new/"><b data-i="inNew">What's new</b><span data-i="swExW">New AI tools, models and updates for creators, every day.</span></a>
 <a href="/#my-page"><b data-i="sMyPage">My page</b><span data-i="swExP">Your own place: follow your page, keep your favorites and your sync code.</span></a></div>
 <p id="swNew" hidden class="swmore"><span id="swNewT">Is this your channel and did you not send in your work yet?</span> <a href="/submit/" data-i="swSend">Send in your work</a></p>
