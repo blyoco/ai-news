@@ -373,7 +373,11 @@ async function channels(list, chans) {
         return { ...x, feed: "Submitted", kind, crafts, cr: true, orig: true, m: makerKey(handle, String(i.author)), learn: undefined, ...(isLearn(kind, crafts) && { learn: true }), ...(mt && { mt }) };
       }).map(openTopic).filter((x) => !have.has(x.link) && have.add(x.link)));
       await wait(400);
-    } catch {}
+    } catch {
+      // the feed did not answer (YouTube or Vimeo down): this maker keeps the work of the last build, so the Community never empties (21 December 2026)
+      const mk = makerKey(handle, String(i.author));
+      out.push(...(cache?.items || []).filter((x) => x.feed === "Submitted" && x.m === mk && x.link && !have.has(x.link) && have.add(x.link)).map((x) => ({ ...x, tools: [...(x.tools || [])], crafts: [...(x.crafts || [])], topics: [...(x.topics || [])] })));
+    }
   };
   let next = 0; await Promise.all(Array.from({ length: CHAN_PAR }, async () => { while (next < todo.length) await one(todo[next++]); }));
   return out;
@@ -412,6 +416,10 @@ const held = (i) => !!i?.m && HOLD.has(String(i.m).toLowerCase());
 const OLD_ARCH = Array.isArray(cache?.arch) ? { at: cache.archAt || "", items: cache.arch } : null;
 if (cache) { delete cache.arch; delete cache.archAt; }
 const OLD_PLS = cache?.pls && typeof cache.pls === "object" && !Array.isArray(cache.pls) ? cache.pls : {};   // the video codes of makers' playlists (plVideos), asked every 6 hours
+const lastOf = (name) => {
+  const src = name.startsWith("YT ") ? name.slice(3) + " · YouTube" : name.startsWith("VM ") ? name.slice(3) + " · Vimeo" : "";
+  return src ? (cache?.items || []).filter((i) => i.source === src && !i.m && i.feed !== "Submitted").map((i) => ({ ...i, tools: [...(i.tools || [])], crafts: [...(i.crafts || [])], topics: [...(i.topics || [])] })) : [];
+};
 async function load() {
   const t0 = Date.now(), status = []; APPROVED = APPROVED_ERR = MK_N = MK_LOW = null;
   // per site na elkaar (anders krijg je "te veel verzoeken"), verschillende sites tegelijk
@@ -420,7 +428,9 @@ async function load() {
       try { const items = parse(await get(url), name, filter, max, meta); status.push({ name, ok: true, n: items.length }); return items; }
       catch (e) {
         if (tries < 2 && /429|abort|timeout/i.test(String(e.message))) { await wait(3000 * (tries + 1)); continue; }
-        status.push({ name, ok: false, error: String(e.message || e) }); return [];
+        // YouTube or Vimeo down for a while (21 December 2026: YouTube's feeds gave 503 to everyone and 130 sources fell away, half the site went empty):
+        // the items of the last build stay for that source, until the feed answers again. Health still counts it as failed
+        status.push({ name, ok: false, error: String(e.message || e) }); return lastOf(name);
       }
     }
   };
