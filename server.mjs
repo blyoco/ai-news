@@ -204,7 +204,7 @@ function parse(xml, source, filter = 0, max = 60, meta = {}) {
       const bi = decode(tag(b, "News:Image") ?? ""); if (bi) img = bi.replace(/^http:/, "https:") + "&w=640&h=360&c=14";
     }
     if (source.startsWith("YT ")) { src = source.slice(3) + " · YouTube"; const vid = tag(b, "yt:videoId"); img = vid ? `https://i.ytimg.com/vi/${vid.trim()}/hqdefault.jpg` : img; text = ytText(tag(b, "media:description") ?? ""); ch = chaptersOf(decode(decode(tag(b, "media:description") ?? ""))); ht = (title + " " + decode(decode(tag(b, "media:description") ?? ""))).match(/#[\p{L}\p{N}_]+/gu)?.join(" ") || ""; }
-    if (source.startsWith("VM ")) { src = source.slice(3) + " · Vimeo"; text = ""; if (!/^https:\/\/i\.vimeocdn\.com\/video\//.test(img)) img = ""; link = link.replace(/^https?:\/\/(www\.)?vimeo\.com\//, "https://vimeo.com/"); if (!/^https:\/\/vimeo\.com\/\d{5,12}$/.test(link)) continue; }   // a maker on Vimeo (14 December 2026): its own RSS ("This is ... on Vimeo" is no text)
+    if (source.startsWith("VM ")) { src = source.slice(3) + " · Vimeo"; ht = (title + " " + strip(decode(raw))).match(/#[\p{L}\p{N}_]+/gu)?.join(" ") || ""; text = ""; if (!/^https:\/\/i\.vimeocdn\.com\/video\//.test(img)) img = ""; link = link.replace(/^https?:\/\/(www\.)?vimeo\.com\//, "https://vimeo.com/"); if (!/^https:\/\/vimeo\.com\/\d{5,12}$/.test(link)) continue; }   // a maker on Vimeo (14 December 2026): its own RSS ("This is ... on Vimeo" is no text)
     if (source.startsWith("BS ")) { src = source.slice(3) + " · Bluesky"; if (!title) { title = shorten(text, 110); text = text.length > 110 ? text : ""; } }
     if (source.startsWith("NL ")) src = source.slice(3);
     if (source.startsWith("DEV ")) src = "DEV Community";
