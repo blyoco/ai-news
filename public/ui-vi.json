@@ -726,7 +726,7 @@
  "sbWhat": "Đây là gì?",
  "sbChoose": "Chọn",
  "sbC1": "Bài hát hoặc âm nhạc",
- "sbC2": "Video ca nhạc hoặc phim ngắn",
+ "sbC2": "Phim ngắn hoặc câu chuyện",
  "sbC3": "Hoạt hình",
  "sbC4": "3D hoặc hiệu ứng hình ảnh",
  "sbC5": "Thiết kế",
@@ -997,5 +997,16 @@
  "ftMore": "Thêm về Ainevia",
  "ftPriv": "Cách chúng tôi xử lý quyền riêng tư",
  "sbN4": "Ainevia lưu một danh sách video của bạn (tiêu đề và liên kết, không bao giờ lưu chính video) tối đa một năm, để tác phẩm cũ của bạn vẫn ở trên trang. Xóa video, đặt riêng tư hoặc gỡ khỏi danh sách phát thì nó cũng rời khỏi Ainevia. Muốn gỡ hết? Hãy gửi e-mail.",
- "srFrom": "Xem loạt phim từ tập {n}"
+ "srFrom": "Xem loạt phim từ tập {n}",
+ "sbG1": "Cả kênh của bạn? Dán liên kết kênh.",
+ "sbG2": "Chỉ một hoặc vài video? Hãy cho chúng vào một danh sách phát trên YouTube và dán liên kết danh sách.",
+ "sbG3": "Nhiều danh sách phát? Gửi từng cái riêng. Tất cả đều nằm trên một trang của bạn, không cần tài khoản thứ hai.",
+ "sjOneVid": "Lưu ý: liên kết video sẽ đưa cả kênh của bạn lên Ainevia, không chỉ video này. Chỉ muốn video này hoặc vài video? Hãy cho chúng vào danh sách phát và dán liên kết danh sách.",
+ "sbC8": "Video ca nhạc",
+ "sbTgH": "Được xem nhiều hơn: gắn thẻ video của bạn",
+ "sbTgP": "Ainevia không có tài khoản, nên chúng tôi đọc tiêu đề và mô tả video của bạn trên YouTube. Hãy ghi trong mô tả đó là gì, nêu công cụ bạn dùng (Suno, Kling …) và thêm #ainevia. Ví dụ:",
+ "sbTg1": "Tác phẩm của bạn hiện đúng chỗ trên Ainevia (video ca nhạc, phim ngắn, hoạt hình …), nên người đang tìm sẽ thấy bạn sớm hơn.",
+ "sbTg2": "Với #ainevia, bạn cũng được tìm thấy trên YouTube: chạm vào hashtag sẽ hiện video của mọi nhà sáng tạo dùng nó, kể cả của bạn.",
+ "sbTg3": "Nó tự áp dụng cho mọi video tiếp theo của bạn. Miễn phí và tùy bạn.",
+ "sbTgOk": "Tôi đã đọc mẹo về thẻ"
 }

@@ -734,7 +734,7 @@
  "sbWhat": "Wat is het?",
  "sbChoose": "Kies",
  "sbC1": "Nummer of muziek",
- "sbC2": "Muziekvideo of korte film",
+ "sbC2": "Korte film of verhaal",
  "sbC3": "Animatie",
  "sbC4": "3D of visuele effecten",
  "sbC5": "Design",
@@ -1008,5 +1008,16 @@
  "ftMore": "Meer over Ainevia",
  "ftPriv": "Hoe we met privacy omgaan",
  "sbN4": "Ainevia bewaart een lijst met je video's (de titel en link, nooit de video zelf) tot een jaar, zodat ook je oudere werk op je pagina blijft. Verwijder je een video, zet je hem op privé of haal je hem uit je afspeellijst, dan verdwijnt hij ook van Ainevia. Wil je er helemaal af? Stuur een mail.",
- "srFrom": "Kijk de serie vanaf aflevering {n}"
+ "srFrom": "Kijk de serie vanaf aflevering {n}",
+ "sbG1": "Je hele kanaal? Plak de link van je kanaal.",
+ "sbG2": "Maar één of een paar video's? Zet ze in een afspeellijst op YouTube en plak de link van die lijst.",
+ "sbG3": "Meer afspeellijsten? Stuur ze elk apart in. Ze komen allemaal op je ene pagina, geen tweede account.",
+ "sjOneVid": "Let op: een videolink zet je hele kanaal op Ainevia, niet alleen deze video. Wil je alleen deze of een paar? Zet ze in een afspeellijst en plak de link van die lijst.",
+ "sbC8": "Muziekvideo",
+ "sbTgH": "Word beter gezien: tag je video's",
+ "sbTgP": "Ainevia heeft geen accounts, dus we lezen de titel en beschrijving van je video's op YouTube. Zet in je beschrijving wat het is, noem de tools die je gebruikte (Suno, Kling …) en zet er #ainevia bij. Bijvoorbeeld:",
+ "sbTg1": "Je werk komt op de juiste plek op Ainevia (muziekvideo's, korte films, animatie …), zodat mensen die het zoeken je sneller vinden.",
+ "sbTg2": "Met #ainevia word je ook op YouTube gevonden: één tik op de hashtag toont de video's van elke maker die hem gebruikt, ook die van jou.",
+ "sbTg3": "Het werkt vanzelf voor al je volgende video's. Het is gratis en je kiest het zelf.",
+ "sbTgOk": "Ik heb de tip over tags gelezen"
 }

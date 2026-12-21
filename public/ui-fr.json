@@ -742,7 +742,7 @@
  "sbWhat": "De quoi s’agit-il ?",
  "sbChoose": "Choisir",
  "sbC1": "Chanson ou musique",
- "sbC2": "Clip musical ou court-métrage",
+ "sbC2": "Court métrage ou histoire",
  "sbC3": "Animation",
  "sbC4": "3D ou effets visuels",
  "sbC5": "Design",
@@ -1016,5 +1016,16 @@
  "ftMore": "En savoir plus sur Ainevia",
  "ftPriv": "Notre approche de la vie privée",
  "sbN4": "Ainevia garde une liste de vos vidéos (le titre et le lien, jamais la vidéo elle-même) pendant un an au plus, pour que vos anciennes œuvres restent aussi sur votre page. Supprimez une vidéo, passez-la en privé ou retirez-la de votre playlist, et elle quitte aussi Ainevia. Vous voulez tout retirer ? Envoyez un e-mail.",
- "srFrom": "Regarder la série dès l'épisode {n}"
+ "srFrom": "Regarder la série dès l'épisode {n}",
+ "sbG1": "Toute ta chaîne ? Colle le lien de ta chaîne.",
+ "sbG2": "Une seule ou quelques vidéos ? Mets-les dans une playlist sur YouTube et colle le lien de la playlist.",
+ "sbG3": "Plusieurs playlists ? Envoie-les une par une. Elles vont toutes sur ta page unique, pas de deuxième compte.",
+ "sjOneVid": "Attention : un lien de vidéo met toute ta chaîne sur Ainevia, pas seulement cette vidéo. Tu veux seulement celle-ci ou quelques-unes ? Mets-les dans une playlist et colle le lien de la playlist.",
+ "sbC8": "Clip musical",
+ "sbTgH": "Sois plus visible : tague tes vidéos",
+ "sbTgP": "Ainevia n'a pas de comptes, donc nous lisons le titre et la description de tes vidéos sur YouTube. Écris dans ta description ce que c'est, cite les outils utilisés (Suno, Kling …) et ajoute #ainevia. Par exemple :",
+ "sbTg1": "Ton travail apparaît au bon endroit sur Ainevia (clips, courts métrages, animation …), et les personnes qui le cherchent te trouvent plus vite.",
+ "sbTg2": "Avec #ainevia, on te trouve aussi sur YouTube : un appui sur le hashtag montre les vidéos de tous les créateurs qui l'utilisent, y compris les tiennes.",
+ "sbTg3": "Cela marche tout seul pour toutes tes prochaines vidéos. C'est gratuit et c'est toi qui choisis.",
+ "sbTgOk": "J'ai lu le conseil sur les tags"
 }

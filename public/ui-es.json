@@ -742,7 +742,7 @@
  "sbWhat": "¿Qué es?",
  "sbChoose": "Elige",
  "sbC1": "Canción o música",
- "sbC2": "Videoclip o cortometraje",
+ "sbC2": "Cortometraje o historia",
  "sbC3": "Animación",
  "sbC4": "3D o efectos visuales",
  "sbC5": "Diseño",
@@ -1016,5 +1016,16 @@
  "ftMore": "Más sobre Ainevia",
  "ftPriv": "Cómo tratamos la privacidad",
  "sbN4": "Ainevia guarda una lista de tus vídeos (el título y el enlace, nunca el vídeo en sí) hasta un año, para que tu trabajo anterior también siga en tu página. Si borras un vídeo, lo haces privado o lo quitas de tu lista, también sale de Ainevia. ¿Quieres quitarlo todo? Envía un correo.",
- "srFrom": "Ver la serie desde el episodio {n}"
+ "srFrom": "Ver la serie desde el episodio {n}",
+ "sbG1": "¿Todo tu canal? Pega el enlace de tu canal.",
+ "sbG2": "¿Solo uno o unos pocos vídeos? Ponlos en una lista de reproducción en YouTube y pega el enlace de la lista.",
+ "sbG3": "¿Más listas? Envía cada una por separado. Todas van a tu única página, sin una segunda cuenta.",
+ "sjOneVid": "Ojo: un enlace de vídeo pone todo tu canal en Ainevia, no solo este vídeo. ¿Solo quieres este o unos pocos? Ponlos en una lista de reproducción y pega el enlace de la lista.",
+ "sbC8": "Videoclip",
+ "sbTgH": "Que te vean más: etiqueta tus vídeos",
+ "sbTgP": "Ainevia no tiene cuentas, así que leemos el título y la descripción de tus vídeos en YouTube. Di en tu descripción qué es, nombra las herramientas que usaste (Suno, Kling …) y añade #ainevia. Por ejemplo:",
+ "sbTg1": "Tu trabajo aparece en el lugar correcto de Ainevia (videoclips, cortometrajes, animación …), y quien lo busca te encuentra antes.",
+ "sbTg2": "Con #ainevia también te encuentran en YouTube: un toque en el hashtag muestra los vídeos de todos los creadores que lo usan, también los tuyos.",
+ "sbTg3": "Funciona solo para todos tus próximos vídeos. Es gratis y tú decides.",
+ "sbTgOk": "He leído el consejo sobre las etiquetas"
 }

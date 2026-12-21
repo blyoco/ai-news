@@ -734,7 +734,7 @@
  "sbWhat": "Bu ne?",
  "sbChoose": "Seç",
  "sbC1": "Şarkı ya da müzik",
- "sbC2": "Müzik videosu ya da kısa film",
+ "sbC2": "Kısa film veya hikâye",
  "sbC3": "Animasyon",
  "sbC4": "3D ya da görsel efektler",
  "sbC5": "Tasarım",
@@ -1008,5 +1008,16 @@
  "ftMore": "Ainevia hakkında daha fazlası",
  "ftPriv": "Gizliliği nasıl ele alıyoruz",
  "sbN4": "Ainevia, eski işlerin de sayfanda kalsın diye videolarının bir listesini (başlık ve bağlantı, asla videonun kendisi değil) bir yıla kadar saklar. Bir videoyu silersen, gizli yaparsan ya da oynatma listenden çıkarırsan Ainevia'dan da kalkar. Her şeyin kaldırılmasını mı istiyorsun? Bir e-posta gönder.",
- "srFrom": "Diziyi {n}. bölümden izle"
+ "srFrom": "Diziyi {n}. bölümden izle",
+ "sbG1": "Kanalının tamamı mı? Kanal bağlantını yapıştır.",
+ "sbG2": "Sadece bir veya birkaç video mu? Onları YouTube'da bir oynatma listesine koy ve listenin bağlantısını yapıştır.",
+ "sbG3": "Birden fazla liste mi? Her birini ayrı gönder. Hepsi tek sayfana gelir, ikinci hesap yok.",
+ "sjOneVid": "Dikkat: bir video bağlantısı sadece bu videoyu değil, tüm kanalını Ainevia'ya ekler. Sadece bunu veya birkaçını mı istiyorsun? Onları bir oynatma listesine koy ve listenin bağlantısını yapıştır.",
+ "sbC8": "Müzik videosu",
+ "sbTgH": "Daha çok görül: videolarını etiketle",
+ "sbTgP": "Ainevia'da hesap yok, bu yüzden YouTube'daki videolarının başlığını ve açıklamasını okuruz. Açıklamana ne olduğunu yaz, kullandığın araçları (Suno, Kling …) belirt ve #ainevia ekle. Örneğin:",
+ "sbTg1": "Çalışman Ainevia'da doğru yerde görünür (müzik videoları, kısa filmler, animasyon …), böylece onu arayanlar seni daha çabuk bulur.",
+ "sbTg2": "#ainevia ile YouTube'da da bulunursun: hashtag'e bir dokunuş, onu kullanan tüm üreticilerin videolarını gösterir, seninkiler dahil.",
+ "sbTg3": "Sonraki tüm videoların için kendiliğinden çalışır. Ücretsiz ve seçim senin.",
+ "sbTgOk": "Etiketlerle ilgili ipucunu okudum"
 }

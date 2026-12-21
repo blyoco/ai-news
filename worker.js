@@ -777,7 +777,7 @@ async function find(request, env, url) {
 // /api/review: the page where Rodney approves. Login with GitHub, only for the account OWNER_GH (wrangler.jsonc) and only on the address SITE.
 //   Without the Worker secrets GH_LOGIN_ID and GH_LOGIN_SECRET the page stays closed. No scripts on that page.
 const TOOL_NAME = /^[A-Za-z0-9][A-Za-z0-9 .-]{0,23}$/;
-const SUB_CRAFTS = ["Audio & Music", "Video", "Animation", "3D & VFX", "Design", "Image", "Tutorial"], SUB_WAIT = 200, SUB_LIVE = 3000, SUB_KEEP = 90 * 864e5;
+const SUB_CRAFTS = ["Audio & Music", "Music video", "Video", "Animation", "3D & VFX", "Design", "Image", "Tutorial"], SUB_WAIT = 200, SUB_LIVE = 3000, SUB_KEEP = 90 * 864e5;
 const SUB_VIA = { search: "Google of andere zoekmachine", youtube: "YouTube", social: "Social media", ai: "ChatGPT, Claude of andere AI", site: "Andere website", friend: "Vriend of andere maker", other: "Ergens anders" };   // where the maker found the site (optional, only from this list)
 const VID = /^[\w-]{11}$/;
 function vidOf(link) {

@@ -174,6 +174,12 @@ function chaptersOf(desc) {
 // tools named in the steps but not in the title (shown with "What you need")
 const ctOf = (ch, tools) => TOOLS.filter(([n, re]) => !tools.includes(n) && ch.some(([, l]) => re.test(l))).map(([n]) => n);
 
+// "What is it?" on /submit/: "Music video" is a video with music (21 December 2026, was one choice with short films)
+const subCrafts = (c) => c === "Music video" ? ["Video", "Audio & Music"] : [c];
+const SUB_OK = (c) => c === "Tutorial" || c === "Music video" || CRAFTS.some(([n]) => n === c);
+// hashtags in the title or the whole description say best what a video is (makers are asked for them on /submit/); the first that fits wins
+const TAG_CRAFTS = [[/#(?:ai)?(?:official)?music ?videos?\b|#mv\b|#videoclip\b/i, ["Video", "Audio & Music"]], [/#(?:ai)?(?:short ?films?|films?|movies?|shortmovie|webdrama|aidrama)\b/i, ["Video"]], [/#(?:ai)?(?:animation|animated|anime|cartoon)\b/i, ["Animation"]], [/#(?:ai)?(?:3d|vfx)\b/i, ["3D & VFX"]], [/#(?:ai)?(?:music|songs?)\b|#(?:suno|udio)\b/i, ["Audio & Music"]]];
+const tagCrafts = (h) => (h && TAG_CRAFTS.find(([re]) => re.test(h))?.[1]) || null;
 function parse(xml, source, filter = 0, max = 60, meta = {}) {
   const blocks = xml.match(/<item\b[\s\S]*?<\/item>|<entry\b[\s\S]*?<\/entry>/gi) ?? [];
   const out = [];
@@ -191,13 +197,13 @@ function parse(xml, source, filter = 0, max = 60, meta = {}) {
     if (date - Date.now() > 15 * 60e3) continue;
     let img = decode(attr(b, "media:content", "url") ?? attr(b, "media:thumbnail", "url") ?? (/<enclosure[^>]+image/i.test(b) ? attr(b, "enclosure", "url") : null)
       ?? decode(raw).match(/<img[^>]+src=["']([^"']+)["']/i)?.[1] ?? "");
-    let src = source, ch = null;
+    let src = source, ch = null, ht = "";
     if (source.startsWith("Bing")) {
       src = strip(tag(b, "News:Source")) || src;
       try { link = new URL(link).searchParams.get("url") || link; } catch {}
       const bi = decode(tag(b, "News:Image") ?? ""); if (bi) img = bi.replace(/^http:/, "https:") + "&w=640&h=360&c=14";
     }
-    if (source.startsWith("YT ")) { src = source.slice(3) + " · YouTube"; const vid = tag(b, "yt:videoId"); img = vid ? `https://i.ytimg.com/vi/${vid.trim()}/hqdefault.jpg` : img; text = ytText(tag(b, "media:description") ?? ""); ch = chaptersOf(decode(decode(tag(b, "media:description") ?? ""))); }
+    if (source.startsWith("YT ")) { src = source.slice(3) + " · YouTube"; const vid = tag(b, "yt:videoId"); img = vid ? `https://i.ytimg.com/vi/${vid.trim()}/hqdefault.jpg` : img; text = ytText(tag(b, "media:description") ?? ""); ch = chaptersOf(decode(decode(tag(b, "media:description") ?? ""))); ht = (title + " " + decode(decode(tag(b, "media:description") ?? ""))).match(/#[\p{L}\p{N}_]+/gu)?.join(" ") || ""; }
     if (source.startsWith("VM ")) { src = source.slice(3) + " · Vimeo"; text = ""; if (!/^https:\/\/i\.vimeocdn\.com\/video\//.test(img)) img = ""; link = link.replace(/^https?:\/\/(www\.)?vimeo\.com\//, "https://vimeo.com/"); if (!/^https:\/\/vimeo\.com\/\d{5,12}$/.test(link)) continue; }   // a maker on Vimeo (14 December 2026): its own RSS ("This is ... on Vimeo" is no text)
     if (source.startsWith("BS ")) { src = source.slice(3) + " · Bluesky"; if (!title) { title = shorten(text, 110); text = text.length > 110 ? text : ""; } }
     if (source.startsWith("NL ")) src = source.slice(3);
@@ -224,6 +230,7 @@ function parse(xml, source, filter = 0, max = 60, meta = {}) {
     if (ol) for (const [n, re] of CJK_CRAFTS) if (re.test(hay)) set.add(n);
     if (!set.size && meta.craft) set.add(meta.craft);
     if (meta.music) { set.clear(); set.add("Audio & Music"); if (CLIP.test(text)) set.add("Video"); }
+    const tc = tagCrafts(ht); if (tc) { set.clear(); for (const c of tc) set.add(c); }
     const crafts = CRAFTS.map(([n]) => n).filter((n) => set.has(n));
     // creatief? creatieve bronnen altijd; bij algemene bronnen moet het bericht zelf over creatie gaan (een vak, een creatieve tool, makers)
     const cr = !(filter & GEN) && (!(filter & CR) || crafts.length > 0 || tools.some((t) => !GENERAL.has(t)) || CREATIVE_HINT.test(hay));
@@ -368,7 +375,7 @@ async function channels(list, chans) {
         : "https://www.youtube.com/feeds/videos.xml?" + (PL_ID.test(i.pl || "") ? "playlist_id=" + i.pl : "channel_id=" + (await channelOf(handle, chans))));
       const tut = i.craft === "Tutorial", src = (vmu ? "VM " : "YT ") + String(i.author).slice(0, 100);
       out.push(...parse(xml, src, 0, 15, {}).map((x) => {
-        const crafts = x.crafts.length ? x.crafts : tut ? [] : [i.craft], kind = tut || /^(Tutorials|Tips & prompts)$/.test(x.kind) ? (tut && x.kind !== "Tips & prompts" ? "Tutorials" : x.kind) : "Showcases";
+        const crafts = x.crafts.length ? x.crafts : tut ? [] : subCrafts(i.craft), kind = tut || /^(Tutorials|Tips & prompts)$/.test(x.kind) ? (tut && x.kind !== "Tips & prompts" ? "Tutorials" : x.kind) : "Showcases";
         const mt = mts.get(handle.toLowerCase());
         return { ...x, feed: "Submitted", kind, crafts, cr: true, orig: true, m: makerKey(handle, String(i.author)), learn: undefined, ...(isLearn(kind, crafts) && { learn: true }), ...(mt && { mt }) };
       }).map(openTopic).filter((x) => !have.has(x.link) && have.add(x.link)));
@@ -401,7 +408,7 @@ async function approved() {
 function submitted(text) {
   const list = JSON.parse(text).items, mts = makerTools(list);
   const vm = (i) => VM_VID.test(i.vid);   // a Vimeo video (vm:<number>), with the picture kept when it was sent in
-  return list.filter((i) => (/^[\w-]{11}$/.test(i.vid) || vm(i)) && i.title && i.author && (i.craft === "Tutorial" || CRAFTS.some(([n]) => n === i.craft)) && i.done > 0).map((i) => ({ ...i, kind: i.craft === "Tutorial" ? "Tutorials" : "Showcases", crafts: i.craft === "Tutorial" ? CRAFTS.filter(([, re]) => re.test(i.title)).map(([n]) => n) : [i.craft] })).map((i) => ({
+  return list.filter((i) => (/^[\w-]{11}$/.test(i.vid) || vm(i)) && i.title && i.author && SUB_OK(i.craft) && i.done > 0).map((i) => ({ ...i, kind: i.craft === "Tutorial" ? "Tutorials" : "Showcases", crafts: i.craft === "Tutorial" ? CRAFTS.filter(([, re]) => re.test(i.title)).map(([n]) => n) : subCrafts(i.craft) })).map((i) => ({
     title: String(i.title).slice(0, 200), link: vm(i) ? "https://vimeo.com/" + i.vid.slice(3) : "https://www.youtube.com/watch?v=" + i.vid, text: "", img: vm(i) ? (/^https:\/\/i\.vimeocdn\.com\/video\/[\w.?=&%-]{5,300}$/.test(i.img || "") ? i.img : "") : `https://i.ytimg.com/vi/${i.vid}/hqdefault.jpg`, source: String(i.author).slice(0, 100) + (vm(i) ? " · Vimeo" : " · YouTube"), feed: "Submitted",
     date: new Date(i.done).toISOString(), kind: i.kind, crafts: i.crafts, tools: TOOLS.filter(([, re]) => re.test(i.title)).map(([n]) => n), topics: vm(i) ? [] : ["YouTube"], cr: true, ...(vm(i) ? { vm: true } : { yt: true }), orig: true, m: makerKey(i.handle, String(i.author)), ...(isLearn(i.kind, i.crafts) && { learn: true }), ...(mts.get(String(i.handle || "").toLowerCase()) && { mt: mts.get(String(i.handle || "").toLowerCase()) }) })).map(openTopic);
 }

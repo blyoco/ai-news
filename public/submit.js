@@ -42,7 +42,8 @@
       const fs = el("fieldset"), choice = (value, text, on) => { const l = el("label"), r = el("input"); r.type = "radio"; r.name = "subWhole"; r.value = value; r.checked = on; l.append(r, el("span", text)); return l; };
       fs.append(el("legend", t("sjWhat", "What should appear on Ainevia?")), choice("list", j.name ? t("sjOnlyBy", "Only this playlist by {name}. The rest of my channel stays off Ainevia.", { name: j.name }) : t("sjOnly", "Only this playlist. The rest of my channel stays off Ainevia."), true), choice("all", t("sjAll", "My whole channel. Everything on it is my own AI work."), false));
       parts.push(fs, el("p", t("sjTop", "The videos at the top of this playlist:")));
-    } else parts.push(el("p", j.name ? t("sjWholeBy", "Your whole channel, {name}, will appear on Ainevia. Its newest videos:", { name: j.name }) : t("sjWhole", "Your whole channel will appear on Ainevia. Its newest videos:")));
+    } else { if (/youtube\.com\/(?:watch|shorts\/|live\/)|youtu\.be\/|vimeo\.com\/(?:\d|video\/)/i.test(link)) parts.push(el("p", t("sjOneVid", "Careful: a video link puts your whole channel on Ainevia, not only this video. Only want this one or a few? Put them in a playlist and paste the playlist link."), "warn"));   // a video link puts the whole channel on, not only that video
+      parts.push(el("p", j.name ? t("sjWholeBy", "Your whole channel, {name}, will appear on Ainevia. Its newest videos:", { name: j.name }) : t("sjWhole", "Your whole channel will appear on Ainevia. Its newest videos:"))); }
     const ul = el("ul");
     for (const i of j.items) { const li = el("li"), img = el("img"); img.src = j.site === "vimeo" ? (/^https:\/\/i\.vimeocdn\.com\//.test(i.img || "") ? i.img : "") : `https://i.ytimg.com/vi/${i.vid}/mqdefault.jpg`; img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer"; li.append(img, el("span", i.title)); ul.append(li); }
     parts.push(ul);
