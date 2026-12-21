@@ -562,6 +562,13 @@
     .pwrap { display:flex; flex-direction:column; padding:0; gap:0; overflow-y:auto; overscroll-behavior:contain; }
     .pframe { border-radius:0; flex:none; position:sticky; top:0; z-index:2; max-width:none; align-self:stretch; }   /* phone: the video stays on top while you scroll the steps */
     .pinfo { padding:10px 12px; flex-direction:column; gap:8px; flex:none; } .pt b { font-size:15px; } .pinfo > #pMk { flex-basis:auto; margin-top:4px; padding:12px 4px; font-size:16px; }
+    /* phone, List: scrolled down the list, a strip under the video brings the title, buttons and the maker link back (21 December 2026, Rodney's wish); scroll on and it goes away again */
+    .pup { position:fixed; left:0; right:0; top:var(--pfb, 0px); z-index:5; display:flex; align-items:center; gap:10px; min-height:48px; padding:6px 14px; border:0; border-bottom:1px solid #262a33; background:#0d0f14; color:#eef0f4; font:inherit; text-align:left; cursor:pointer; }
+    .pup[hidden] { display:none; }
+    .pui { flex:none; width:24px; height:24px; border-radius:50%; border:2px solid currentColor; display:grid; place-items:center; font:700 13px/1 Georgia, serif; }
+    .put { flex:1; min-width:0; display:grid; } .put b, .put small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .put b { font-size:14px; } .put small { font-size:13px; color:#ff9a4d; font-weight:600; }
+    .puc { flex:none; font-size:16px; color:#9aa0ad; }
+    .player.ipop .pinfo { position:sticky; top:var(--pft, 0px); z-index:3; background:#0d0f14; border-bottom:1px solid #262a33; box-shadow:0 10px 24px rgba(0,0,0,.5); }
     .pmain { display:contents; } .pguide { margin:0 10px 8px; overflow:visible; flex:none; } .psteps { columns:1; } .pwords { grid-template-columns:1fr; } .pwords dd { margin-bottom:6px; }
     .plist { padding:0 8px 20px; flex:none; overflow:visible; }
     .plist img { width:96px; }
@@ -902,6 +909,7 @@
     </div>
     <ol id="pList" class="plist"></ol>
   </div>
+  <button id="pUp" class="pup" type="button" hidden><span class="pui" aria-hidden="true">i</span><span class="put"><b></b><small></small></span><span class="puc" aria-hidden="true">▾</span></button>
 </div>
 <!-- what's new on the site -->
 <div id="wnPanel" class="wnpanel" role="dialog" aria-modal="false" aria-labelledby="wnH" hidden>
@@ -1845,6 +1853,22 @@ function keepList() {
   const w = $("#player .pwrap"), li = $("#pList .on"); if (!w || !li) return;
   w.scrollTop += li.getBoundingClientRect().top - w.getBoundingClientRect().top - pAnchor.y;
 }
+// phone, List: the strip under the video when the title and buttons are scrolled away; a tap shows them right under the video, scrolling on hides them again
+let pPop = null;
+function paintUp() {
+  const p = $("#player"), u = $("#pUp"), w = $("#player .pwrap"), f = $("#player .pframe"), info = $("#player .pinfo"); if (!p || !u || !w || !f || !info) return;
+  const it = pl.list[pl.k], phone = matchMedia("(max-width: 700px)").matches && !swOn() && !p.hidden && !!it;
+  if (!phone) { u.hidden = true; if (pPop) { pPop = null; p.classList.remove("ipop"); } return; }
+  const fb = f.getBoundingClientRect().bottom, wt = w.getBoundingClientRect().top;
+  p.style.setProperty("--pfb", `${Math.round(fb)}px`); p.style.setProperty("--pft", `${Math.round(fb - wt)}px`);
+  if (pPop && Math.abs(w.scrollTop - pPop.y) > 70) { pPop = null; p.classList.remove("ipop"); }
+  const gone = !pPop && info.getBoundingClientRect().bottom < fb + 8;
+  if (gone) { const src = it.source.replace(/ · (?:YouTube|Vimeo)$/, ""); u.querySelector("b").textContent = T(it); u.querySelector("small").textContent = it.m ? `${L("gMaker")}: ${src} ▸` : src; u.setAttribute("aria-label", T(it)); }
+  u.hidden = !gone;
+}
+document.addEventListener("scroll", (e) => { if (e.target instanceof Element && e.target.classList.contains("pwrap")) paintUp(); }, true);
+addEventListener("resize", () => paintUp());
+$("#pUp").addEventListener("click", () => { const w = $("#player .pwrap"); if (!w) return; pPop = { y: w.scrollTop }; $("#player").classList.add("ipop"); paintUp(); });
 async function playAt(k, fromList) {
   if (k < 0 || k >= pl.list.length || $("#player").hidden) return;   // a closed player never starts a video (a timer after an error or the end could do that)
   pAnchor = null;
@@ -1859,6 +1883,7 @@ async function playAt(k, fromList) {
   $("#pList").innerHTML = pl.list.map((i, n) => `${n === pl.base && n > 0 ? `<li class="pmore">${esc(L("pMore"))}</li>` : ""}<li class="${n === k ? "on" : ""}"><button data-pk="${n}"><img src="${esc(i.img || `https://i.ytimg.com/vi/${vidOf(i.link)}/mqdefault.jpg`)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span><b data-tt="${esc(tk(i))}">${esc(T(i))}</b><small>${wins.some((x) => x.id && x.id === ytId(i.link)) ? `<em class="plw">✦ ${esc(L("motw"))}</em>` : ""}${ncV && ncV === ytId(i.link) ? `<em class="plw nc">🌱 ${esc(L("newW"))}</em>` : ""}${esc(i.source.replace(/ · (?:YouTube|Vimeo)$/, ""))} · ${ago(i.date)}</small></span></button></li>`).join("");
   // computer: the list has its own scroll bar, keep the playing one in view. Phone: the list is under the video, so do not jump to it, go back up to the video (Rodney's wish)
   if (matchMedia("(min-width: 901px)").matches) $("#pList .on")?.scrollIntoView({ block: "nearest" }); else if (pAnchor) keepList(); else $("#player .pwrap")?.scrollTo({ top: 0 });
+  pPop = null; $("#player").classList.remove("ipop"); requestAnimationFrame(paintUp);
   paintPFav(); markSeen(it.link); paintPRate(); if (it.m && !played.has(it.m.toLowerCase())) { played.add(it.m.toLowerCase()); visitPing(it.m, true); }
   $("#pPrev").disabled = k === 0; $("#pNext").disabled = k === pl.list.length - 1;
   $("#pGuide").classList.remove("open");
@@ -1937,6 +1962,7 @@ function closePlayer() {
   $(".pframe").innerHTML = '<div id="pFrame"></div>'; $("#player").hidden = true; clearInterval(guideT); $("#pGuide").hidden = true;
   if ($("#sheet").hidden) document.body.classList.remove("noscroll");
   document.documentElement.classList.remove("pswipe"); $("#player").classList.remove("swu", "swd"); paintBig();
+  pPop = null; $("#player").classList.remove("ipop"); $("#pUp").hidden = true;
   popLayer();
 }
 // ---------- phone: swipe through the videos (19 December 2026, Rodney: "een soort van TikTok-achtige omgeving"; his choice: in the player that is there) ----------
@@ -1955,7 +1981,7 @@ function paintMode() {
   p.classList.toggle("swok", swPhone()); p.classList.toggle("sw", swOn());
   document.documentElement.classList.toggle("pswipe", swOn() && !p.hidden);
   p.querySelectorAll(".pmode [data-pm]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pm === swMode)));
-  paintBig(); paintSwipe();
+  paintBig(); paintSwipe(); paintUp();
 }
 // the counter, the blurred picture behind the video and the hint (until the first swipe)
 function paintSwipe() {
