@@ -303,7 +303,9 @@
   .pmain { display:flex; flex-direction:column; gap:12px; min-width:0; }
   .pframe { position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:12px; overflow:hidden; }
   .pframe iframe, .pframe #pFrame { position:absolute; inset:0; width:100%; height:100%; border:0; }
-  .pinfo { display:flex; gap:14px; justify-content:space-between; align-items:flex-start; }
+  .pinfo { display:flex; flex-wrap:wrap; gap:14px; justify-content:space-between; align-items:flex-start; }
+  /* "More from this maker" under the buttons, with room for a finger (21 December 2026, Rodney: on a phone you could hardly tap it) */
+  .pinfo > #pMk { flex-basis:100%; margin-top:-6px; padding:6px 0; } .pinfo > #pMk[hidden] { display:none; }
   .pt { display:grid; gap:3px; min-width:0; } .pt b { font-size:17px; line-height:1.3; } .pt span { font-size:13px; color:#9aa0ad; } #pMk { font-size:14px; color:#ff9a4d; font-weight:600; text-decoration:none; justify-self:start; } #pMk:hover { text-decoration:underline; }
   .pbtns { display:flex; gap:6px; flex:none; align-items:center; }
   .pbtns #pRate { display:flex; } .pbtns > *, .pbtns #pRate button { height:36px; box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; line-height:1; }   /* Great work, the heart and YouTube on one line, all as high (16 December 2026) */
@@ -559,7 +561,7 @@
     /* phone: the video on top, the list under it */
     .pwrap { display:flex; flex-direction:column; padding:0; gap:0; overflow-y:auto; overscroll-behavior:contain; }
     .pframe { border-radius:0; flex:none; position:sticky; top:0; z-index:2; max-width:none; align-self:stretch; }   /* phone: the video stays on top while you scroll the steps */
-    .pinfo { padding:10px 12px; flex-direction:column; gap:8px; flex:none; } .pt b { font-size:15px; }
+    .pinfo { padding:10px 12px; flex-direction:column; gap:8px; flex:none; } .pt b { font-size:15px; } .pinfo > #pMk { flex-basis:auto; margin-top:4px; padding:12px 4px; font-size:16px; }
     .pmain { display:contents; } .pguide { margin:0 10px 8px; overflow:visible; flex:none; } .psteps { columns:1; } .pwords { grid-template-columns:1fr; } .pwords dd { margin-bottom:6px; }
     .plist { padding:0 8px 20px; flex:none; overflow:visible; }
     .plist img { width:96px; }
@@ -894,8 +896,8 @@
     <div class="pbar"><button id="pX2" class="pxb" type="button" aria-label="Close the player" data-ia="closePlayer">✕</button><span class="pmode" role="group" aria-label="View" data-ia="pmView"><button type="button" data-pm="list" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span data-i="pmList">List</span></button><button type="button" data-pm="swipe" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v6M9.5 11.5 12 9l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="pmSwipe">Swipe</span></button></span><span class="pbr"><button id="pBig" class="pxb" type="button" aria-pressed="false" aria-label="Full screen" data-ia="fullScr" hidden><svg class="i1" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="i2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M15 20v-5h5M9 20v-5H4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="pCnt" class="pcnt"></span></span></div>
     <div class="pmain">
       <div class="pframe"><div id="pFrame"></div></div>
-      <div class="pinfo"><div class="pt"><b id="pTitle"></b><span id="pSrc"></span><span id="pWin" hidden></span><a id="pMk" hidden></a></div>
-        <div class="pbtns"><button id="pPrev" aria-label="Previous video" data-ia="prevVideo">⏮</button><button id="pNext" aria-label="Next video" data-ia="nextVideo">⏭</button><span id="pRate"></span><button id="pFav" aria-pressed="false"></button><a id="pOpen" target="_blank" rel="noopener">YouTube ↗</a><button id="pClose" aria-label="Close the player" data-ia="closePlayer">✕</button></div></div>
+      <div class="pinfo"><div class="pt"><b id="pTitle"></b><span id="pSrc"></span><span id="pWin" hidden></span></div>
+        <div class="pbtns"><button id="pPrev" aria-label="Previous video" data-ia="prevVideo">⏮</button><button id="pNext" aria-label="Next video" data-ia="nextVideo">⏭</button><span id="pRate"></span><button id="pFav" aria-pressed="false"></button><a id="pOpen" target="_blank" rel="noopener">YouTube ↗</a><button id="pClose" aria-label="Close the player" data-ia="closePlayer">✕</button></div><a id="pMk" hidden></a></div>
       <section id="pGuide" class="pguide" hidden></section>
     </div>
     <ol id="pList" class="plist"></ol>
