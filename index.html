@@ -503,6 +503,17 @@
   .nm { margin:30px 0 8px; } .nm a { color:inherit; text-decoration:none; }
   .nmh { display:flex; align-items:baseline; gap:8px 12px; flex-wrap:wrap; margin:0 0 12px; } .nmh h2 { margin:0; font-size:24px; color:var(--text); }
   .nmh .nmc { font-size:14px; font-weight:600; color:#e96b22; } .nmh .nmall { margin-left:auto; font-size:14px; font-weight:600; color:var(--body); } .nmh .nmall:hover { color:#e96b22; }
+  /* TRIAL rows per type (?voorbeeld=a|b|c) */
+  .xr .xlab { display:inline-block; background:#e96b22; color:#fff; font-weight:700; font-size:12px; border-radius:6px; padding:2px 8px; margin-bottom:8px; }
+  .xr h2 { font-size:24px; margin:0 0 4px; } .xr .xsub { color:var(--mute); font-size:14px; margin:0 0 14px; }
+  .xr .xrow { margin:0 0 18px; } .xr .xrh { display:flex; align-items:baseline; gap:10px; margin:0 0 8px; } .xr .xrh h3 { margin:0; font-size:17px; } .xr .xrh span { color:var(--mute); font-size:13px; } .xr .xrh a { margin-left:auto; color:#e96b22; font-weight:600; font-size:14px; }
+  .xr .xsc { display:grid; grid-auto-flow:column; grid-auto-columns:calc((100% - 60px) / 6); gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:6px; scrollbar-width:thin; } .xr .xsc > * { scroll-snap-align:start; }
+  .xr .xchips { display:flex; gap:8px; overflow-x:auto; margin:0 0 14px; } .xr .xchips button { border:1px solid var(--line); background:var(--raise); color:var(--text); border-radius:999px; padding:8px 14px; font:600 14px/1 inherit; white-space:nowrap; cursor:pointer; } .xr .xchips button.on { background:#e96b22; border-color:#e96b22; color:#fff; } .xr .xchips em { font-style:normal; opacity:.7; font-weight:500; margin-left:4px; }
+  .xr .xg { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:14px; }
+  .xr .xcols { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:18px; } .xr .xcol h3 { margin:0 0 8px; font-size:16px; display:flex; align-items:baseline; } .xr .xcol h3 a { margin-left:auto; font-size:13px; color:#e96b22; }
+  .xr .xcol .nmv { margin-bottom:10px; } .xr .xcol .nmv + .nmv { display:grid; grid-template-columns:40% 1fr; grid-template-rows:auto 1fr; column-gap:8px; row-gap:2px; font-size:12.5px; } .xr .xcol .nmv + .nmv .nmt { grid-row:1 / 3; } .xr .xcol .nmv + .nmv .t { margin-top:0; } .xr .xcol .nmv + .nmv small { grid-column:2; } .xr .xcol .nmv + .nmv .nmt i { width:22px; height:22px; font-size:9px; right:5px; bottom:5px; }
+  @media (max-width:900px) { .xr .xcols { grid-template-columns:1fr 1fr; } }
+  @media (max-width:700px) { .xr .xsc { grid-auto-columns:44%; } .xr .xg { grid-template-columns:1fr 1fr; gap:10px; } .xr .xcols { grid-template-columns:1fr; } }
   .nmd { margin:6px 0 16px; } .nmd h3 { font-size:15px; margin:0 0 8px; color:var(--mute); font-weight:600; }
   .nmg { display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:12px; }
   .nmv { display:flex; flex-direction:column; gap:4px; font-size:13.5px; line-height:1.3; min-width:0; }
@@ -855,6 +866,7 @@
   <section id="mkHero" class="begbox" aria-label="Maker" hidden></section>
   <div id="motwBox" hidden></div>   <!-- Maker of the week: above New from makers, so it does not slide down the page (18 December 2026, Rodney) -->
   <section id="folMk" class="nm" aria-label="From makers you follow" data-ia="fwH" hidden></section>   <!-- only when you follow makers (20 December 2026) -->
+  <section id="xRows" class="nm xr" aria-label="Browse by type" hidden></section>   <!-- TRIAL (21 December 2026): rows per type, only with ?voorbeeld=a|b|c, for Rodney to choose -->
   <section id="newMk" class="nm" aria-label="New from makers" data-ia="nmH" hidden></section>
   <div id="fh" class="fh"><div class="fht"><h2 id="fhT">Latest</h2><button id="filtersBtn" aria-expanded="false" aria-controls="fpanel"><span data-i="filters">Filters</span><b id="fN" hidden></b></button></div><p id="fhP" hidden></p>
     <nav id="subnav" class="words" aria-label="Learn" data-ia="navMake" hidden><a href="/beginners/" data-i="mkStart">Start here</a><a href="/learn-ai-video/" data-i="learnVideo">Learn AI video</a><a href="/tools/" data-i="aiTools">AI tools</a></nav></div>
@@ -2556,6 +2568,40 @@ $("#newMk")?.addEventListener("click", (e) => {
   e.preventDefault(); openPlayer(nmList, a.dataset.nm);
 });
 
+// TRIAL (21 December 2026): three ways to show maker work per type, only with ?voorbeeld=a|b|c, so Rodney can choose on his phone. Remove after the choice.
+const XV = (new URLSearchParams(location.search).get("voorbeeld") || "").toLowerCase();
+let xKey = "", xRowsL = {};
+const XTY = [["sf", "Short films & stories"], ["an", "Animation"], ["mv", "Music videos"], ["mu", "Music"]];
+function xType(i) { const c = i.crafts || []; return c.includes("Animation") ? "an" : c.includes("Video") && c.includes("Audio & Music") ? "mv" : c.includes("Video") ? "sf" : c.includes("Audio & Music") ? "mu" : ""; }
+function xCard(i) { const who = String(i.source || "").replace(/ · (?:YouTube|Vimeo)$/, ""); return `<a class="nmv" href="${esc(i.link)}" target="_blank" rel="noopener" data-xr="${esc(i.link)}"><span class="nmt"><img src="${esc(i.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><i aria-hidden="true">▶</i></span><span class="t" data-tt="${esc(tk(i))}">${esc(T(i))}</span><small><b>${esc(who)}</b> · ${ago(i.date)}</small></a>`; }
+function paintXRows(show) {
+  const el = $("#xRows"); if (!el) return;
+  if (!/^[abc]$/.test(XV)) { el.hidden = true; return; }
+  const key = (data.updated || "") + "|" + data.items.length + "|" + lang;
+  if (xKey !== key) {
+    xKey = key;
+    const mk = data.items.filter((i) => i.m && playable(i) && /^https:\/\//.test(i.img || "")).sort((a, b) => (a.date < b.date ? 1 : -1));
+    for (const [k] of XTY) { const one = new Set(); xRowsL[k] = mk.filter((i) => xType(i) === k && !one.has(i.m.toLowerCase()) && one.add(i.m.toLowerCase())); }
+    const n = (k) => xRowsL[k].length;
+    el.innerHTML = XV === "a"
+      ? `<span class="xlab">Example A · rows to swipe</span><h2>Browse by type</h2><p class="xsub">Every kind of work gets its own row. Swipe sideways for more.</p>${XTY.map(([k, t]) => `<div class="xrow"><div class="xrh"><h3>${t}</h3><span>${n(k)} makers</span><a href="#" data-xall="${k}">See all →</a></div><div class="xsc">${xRowsL[k].slice(0, 12).map(xCard).join("")}</div></div>`).join("")}`
+      : XV === "b"
+      ? `<span class="xlab">Example B · buttons</span><h2>Browse by type</h2><p class="xsub">Pick a type. One video per maker.</p><div class="xchips">${XTY.map(([k, t], j) => `<button type="button" data-xb="${k}" class="${j ? "" : "on"}">${t}<em>${n(k)}</em></button>`).join("")}</div><div class="xg">${xRowsL.sf.slice(0, 8).map(xCard).join("")}</div>`
+      : `<span class="xlab">Example C · side by side</span><h2>Browse by type</h2><p class="xsub">The newest of each type, next to each other.</p><div class="xcols">${XTY.map(([k, t]) => `<div class="xcol"><h3>${t}<a href="#" data-xall="${k}">All ${n(k)} →</a></h3>${xRowsL[k].slice(0, 4).map(xCard).join("")}</div>`).join("")}</div>`;
+    if (show) queueTr();
+  }
+  el.hidden = !show;
+}
+$("#xRows")?.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-xb]");
+  if (b) { document.querySelectorAll("#xRows [data-xb]").forEach((x) => x.classList.toggle("on", x === b)); $("#xRows .xg").innerHTML = xRowsL[b.dataset.xb].slice(0, 8).map(xCard).join(""); return; }
+  if (e.target.closest("[data-xall]")) { e.preventDefault(); return; }
+  const a = e.target.closest("[data-xr]"); if (!a) return;
+  markSeen(a.dataset.xr);
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+  e.preventDefault(); const k = Object.keys(xRowsL).find((k) => xRowsL[k].some((i) => i.link === a.dataset.xr)); openPlayer(xRowsL[k] || [], a.dataset.xr);
+});
+
 // Community spotlight on the home page: one work large and three more, each from another maker.
 // No ranking: every visit picks other makers and another work of theirs (comSeed), so every maker gets a turn.
 let spotList = [], spotKey = "";
@@ -2716,7 +2762,7 @@ function render() {
   // Community: the best first (this week or ever), the rest by date
   const rateOn = f.maker === "*" && !fav, rb = $("#rateBox"), mw = $("#motwBox"); rb.hidden = !rateOn; if (!rateOn) mw.hidden = true;
   comGroups = null;
-  paintComHero((rateOn && f.scope !== MINE) || hx); paintFolMk((rateOn && f.scope !== MINE) || hx); paintNewMk((rateOn && f.scope !== MINE) || hx);
+  paintComHero((rateOn && f.scope !== MINE) || hx); paintFolMk((rateOn && f.scope !== MINE) || hx); paintNewMk((rateOn && f.scope !== MINE) || hx); paintXRows((rateOn && f.scope !== MINE) || hx);
   if (rateOn) {
     loadTop();
     const sc = topList && comSort !== "new" ? topList[comSort] || {} : null, score = (i) => (sc && sc[ytId(i.link)]) || 0, who = (i) => (i.m || i.source).toLowerCase();
