@@ -83,8 +83,12 @@ export function applyChecks(items, res, now) {
 // (in the archive from before 18 December 2026, or only sent in by a maker). Tutorials first, then the work of makers, newest first; never what is gone.
 export const CH_ASK = 250;
 const chScore = (r) => (r.learn ? 4 : 0) + (r.kind === "Tutorials" ? 2 : 0) + (r.m ? 1 : 0);
-export function chToAsk(items, n) {
-  return items.filter((r) => /^[\w-]{11}$/.test(r.id) && !r.cq && !r.g).sort((a, b) => chScore(b) - chScore(a) || b.date.localeCompare(a.date)).slice(0, n);
+// YouTube's rules (21 December 2026): data from the API may be kept, but after 30 days it must be refreshed or deleted. So steps the build saw
+// more than CH_OLD ago are asked again (a maker may have changed the description, or the video is gone: then the steps go). Never seen first, then the oldest
+export const CH_OLD = 27 * 864e5;
+export const chDue = (r, now) => /^[\w-]{11}$/.test(r.id) && !r.g && (!r.cq || (+now || Date.now()) - +r.cq > CH_OLD);
+export function chToAsk(items, n, now) {
+  return items.filter((r) => chDue(r, now)).sort((a, b) => !a.cq - !b.cq ? !b.cq - !a.cq : !a.cq ? chScore(b) - chScore(a) || b.date.localeCompare(a.date) : a.cq - b.cq).slice(0, n);
 }
 // descs: id -> the description YouTube gave (a video YouTube did not give is private or gone: no steps). Only with a real answer from YouTube.
 // parse(desc, r) -> { ch, ct } or null. Every video asked gets cq, so it is asked only once.

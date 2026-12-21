@@ -8,7 +8,7 @@ import crypto from "node:crypto";
 import path from "node:path";
 import { buildSeo, slug } from "./seo.mjs";
 import { AI, CR, GEN, T, loadFeeds } from "./feeds.mjs";
-import { ARCH_CHECK, CH_ASK, mergeArchive, toCheck, applyChecks, chToAsk, applySteps, tooSmall, slim } from "./archive.mjs";
+import { ARCH_CHECK, CH_ASK, mergeArchive, toCheck, applyChecks, chToAsk, chDue, applySteps, tooSmall, slim } from "./archive.mjs";
 
 const PORT = 3333, ROOT = import.meta.dirname, CACHE_MIN = 15;
 // de bronnen: versleuteld in feeds.enc, uitleg in feeds.mjs
@@ -642,7 +642,7 @@ async function ytState(id) {
 const CHAPTERS = process.env.CHAPTERS || SITE_URL + "/api/chapters";
 let STEPS_RUN = [0, 0, 0, 0];   // for health.json: [asked, found, still to ask, answer of the Worker: 0 = good, an HTTP code, -1 no answer, -2 no key]
 async function archSteps(items, now) {
-  const ask = chToAsk(items, CH_ASK), left = items.filter((r) => /^[\w-]{11}$/.test(r.id) && !r.cq && !r.g).length;
+  const ask = chToAsk(items, CH_ASK, now), left = items.filter((r) => chDue(r, now)).length;
   if (!ask.length) return;
   if (!process.env.APPROVED_KEY) { STEPS_RUN = [0, 0, left, -2]; return console.log(`hoofdstukken: ${ask.length} archiefvideo's nog niet nagekeken (geen sleutel voor de Worker)`); }
   let asked = 0, found = 0, err = "", code = 0;
