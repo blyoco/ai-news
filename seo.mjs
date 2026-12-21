@@ -572,7 +572,7 @@ ${theme}
   [dir=rtl] .swsteps li { padding:0 28px 0 0; } [dir=rtl] .swsteps li::before { left:auto; right:0; }
   @media (max-width:800px) { .swgrid { grid-template-columns:1fr; } .swb button { flex:1 1 auto; } } .swmore { color:var(--mute); }
   .fy { position:relative; margin:0 0 22px; max-width:420px; } .fy label { display:block; font-size:15px; font-weight:600; margin:0 0 6px; }
-  .fy input { width:100%; box-sizing:border-box; font:inherit; font-size:16px; padding:10px 16px; border-radius:999px; border:1px solid #d8d8dc; background:#fff; color:#111; } .fy input:focus { outline:2px solid #e96b22; outline-offset:1px; }
+  .fy input { width:100%; box-sizing:border-box; font:inherit; font-size:16px; padding:10px 16px; border-radius:8px; border:1px solid #d8d8dc; background:#fff; color:#111; } .fy input:focus { outline:2px solid #e96b22; outline-offset:1px; }
   #fyR { position:absolute; z-index:40; left:0; right:0; top:100%; margin-top:6px; padding:4px; background:var(--card, #fff); border:1px solid var(--line, #e4e4e8); border-radius:14px; box-shadow:0 14px 34px rgba(16,18,22,.18); max-height:330px; overflow:auto; } #fyR:empty { display:none; }
   #fyR a { display:block; padding:9px 12px; border-radius:10px; color:inherit; font-weight:600; text-decoration:none; } #fyR a + a { margin-top:2px; } #fyR a:hover, #fyR a:focus-visible { background:var(--raise, #f1f2f4); color:#e96b22; } #fyR a span { color:#e96b22; }
   #fyR small { display:block; font-weight:400; opacity:.7; font-size:13px; } #fyR p { font-size:14px; opacity:.75; margin:8px 4px; }
