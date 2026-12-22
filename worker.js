@@ -1097,6 +1097,45 @@ async function watch(env) {
 // Something broken: one e-mail to MAIL_TO (the same address as for submissions), at most one a day. All fine: no mail.
 // GET /api/health shows only the outcome of the last check (which parts, ok or not), nothing private.
 const HEALTH_CHAN = "UCBR8-60-B28hp2BmDPdntcQ";   // YouTube's own channel: always there
+// Ruimte en snelheid (22 December 2026, Rodney: "knelpunten waar we mogelijk tegenaan kunnen lopen ... in een grafiek ... tijdig ingrijpen"). The build measures
+// (server.mjs, health.json sz), the daily check keeps one measurement per day (KV size:days, 120 days) and mails when something is red.
+// Hard limits of Cloudflare: 25 MiB per file and 20,000 files on the free plan (100,000 paid). Soft limits for speed on a phone: what a visitor downloads, packed.
+// Yellow from 70%, red from 90% of a limit.
+const SZ = [
+  ["homeGz", "Startpagina", 1048576, "Wat een telefoon binnenhaalt als iemand ainevia.com opent (ingepakt). Hoe groter, hoe trager de eerste keer laden; boven 1 MB merk je het op een telefoon."],
+  ["newsGz", "Al het nieuws (news.json)", 4 * 1048576, "Komt binnen na het grote beeld, of zodra je iets doet. Hoe groter, hoe langer het duurt voor zoeken en filters alles hebben."],
+  ["archGz", "Archief (archive.json)", 4 * 1048576, "Alle oudere video's. Laadt alleen bij zoeken, een makerpagina of verder terug kijken."],
+  ["big", "Grootste bestand", 25 * 1048576, "Cloudflare zet geen bestand boven 25 MB live, ook niet met een betaald account. Komt een bestand daarboven, dan wordt de site niet meer bijgewerkt."],
+  ["files", "Aantal bestanden", 20000, "Het gratis Cloudflare-account neemt hooguit 20.000 bestanden (betaald: 100.000). Het meeste zijn de stappen onder video's en de makerpagina's."],
+];
+const szLevel = (p) => (p >= 0.9 ? 2 : p >= 0.7 ? 1 : 0);
+const szLevels = (sz) => SZ.map(([k, , max]) => (sz && +sz[k] > 0 ? szLevel(+sz[k] / max) : 0));
+const szFmt = (k, v) => ((v = +v || 0) <= 0 ? "–" : k === "files" ? Math.round(v).toLocaleString("nl-NL") : v >= 1048576 ? (v / 1048576).toLocaleString("nl-NL", { maximumFractionDigits: 1 }) + " MB" : Math.max(1, Math.round(v / 1024)) + " KB");
+// when it reaches 90% at the speed of the last two weeks (at least 3 days between the two measurements), in weeks
+function szWhen(rows, k, max) {
+  const now = rows[rows.length - 1], from = rows.find((r) => Date.parse(r.d) >= Date.parse(now.d) - 14 * 864e5 && +r[k] > 0);
+  if (!(+now[k] > 0)) return "Deze keer niet gemeten.";
+  if (+now[k] >= max * 0.9) return "Nu rood: vraag Claude om dit aan te pakken.";
+  if (!from) return "";
+  const days = (Date.parse(now.d) - Date.parse(from.d)) / 864e5, per = (+now[k] - +from[k]) / days;
+  if (days < 3) return "Hoe snel het groeit, staat hier na een paar dagen meten.";
+  if (!(per > 0)) return "Groeit nu niet.";
+  const w = (max * 0.9 - +now[k]) / per / 7, n = Math.max(1, Math.round(w));
+  return w > 104 ? "Met de groei van de laatste twee weken duurt het meer dan twee jaar voor dit rood wordt." : `Met de groei van de laatste twee weken wordt dit over ongeveer ${n} ${n === 1 ? "week" : "weken"} rood.`;
+}
+// hist: [{ d: "2026-12-22", homeGz, ... }] oldest first; sz: the measurement of the newest build (it counts as today)
+function sizeHTML(hist, sz, today) {
+  if (!sz) return `<p class="m">De meting verschijnt na de volgende bouw van de site.</p>`;
+  const rows = [...(Array.isArray(hist) ? hist : []).filter((r) => r && r.d && r.d < today), { d: today, ...sz }].slice(-90);
+  return SZ.map(([k, name, max, why]) => {
+    const v = +sz[k] || 0, p = v / max, l = szLevel(p), pct = Math.min(100, p * 100);
+    const pts = rows.filter((r) => +r[k] > 0), top = Math.max(max, ...pts.map((r) => +r[k])), n = pts.length;   // the line goes from 0 to the limit, so it never looks steeper than it is
+    // x: days since the first measurement (a missed day leaves a gap, not a squeeze); the dashed lines at 70% and 90% of the limit
+    const x = (r) => Math.round((Date.parse(r.d) - Date.parse(pts[0].d)) / 864e5), w = n > 1 ? Math.max(1, x(pts[n - 1])) : 1, y70 = (100 - (70 * max) / top).toFixed(1), y90 = (100 - (90 * max) / top).toFixed(1);
+    const line = n > 1 ? `<svg class="szs" viewBox="0 0 ${w} 100" preserveAspectRatio="none" role="img" aria-label="${esc(name)}, ${n} metingen sinds ${esc(pts[0].d)}: van ${szFmt(k, +pts[0][k])} naar ${szFmt(k, v)}"><path class="g" d="M0,${y70}L${w},${y70}"/><path class="g r" d="M0,${y90}L${w},${y90}"/><path d="M${pts.map((r) => `${x(r)},${(100 - (+r[k] / top) * 100).toFixed(1)}`).join("L")}"/></svg><span class="szx"><span>${esc(new Date(pts[0].d + "T12:00:00Z").toLocaleDateString("nl-NL", { timeZone: "UTC", day: "numeric", month: "short" }))}</span><span>vandaag</span></span>` : "";
+    return `<div class="szr"><div class="hl"><b>${esc(name)}</b><span class="s l${l}">${szFmt(k, v)} van ${szFmt(k, max)}</span></div><div class="szb" title="${Math.round(p * 100)}% van de grens"><i class="l${l}" style="width:${pct.toFixed(1)}%"></i><u style="left:70%"></u><u style="left:90%"></u></div><p class="p">${esc(why)} ${esc(szWhen(rows, k, max))}</p>${line}</div>`;
+  }).join("");
+}
 async function health(env) {
   if (!env.FAVS) return;
   // at 9:00 Dutch time (Rodney's wish: then he is awake to fix it), summer time included
@@ -1135,6 +1174,16 @@ async function health(env) {
     if (!env.TR) return "geen opslag (TR)";
     const live = await trStore(env).subLive(); await trStore(env).rateTop();
     return Array.isArray(live) && live.length ? "" : "de lijst met goedgekeurde makers is leeg";
+  });
+  // ruimte en snelheid: one measurement per day for the line on the admin page, and red here = a mail
+  // ruimte en snelheid: one measurement per day for the line on the admin page; red here = a mail, at most once a week per limit (at 90% everything still works)
+  const sz = (await asset(env, "/health.json").catch(() => null))?.sz;
+  if (sz) await check("Ruimte en snelheid", async () => {
+    let hist = []; try { const h = await env.FAVS.get("size:days", { type: "json" }); hist = (Array.isArray(h) ? h : []).filter((r) => r && r.d && r.d !== day); } catch {}
+    const lv = szLevels(sz), weekRed = (i) => hist.some((r) => Date.parse(r.d) > Date.parse(day) - 7 * 864e5 && szLevels(r)[i] === 2);
+    const red = SZ.filter((x, i) => lv[i] === 2 && !weekRed(i)).map(([k, name, max]) => `${name} is ${szFmt(k, +sz[k])} van ${szFmt(k, max)}, nu werkt het nog, maar er moet iets gebeuren`);
+    try { await env.FAVS.put("size:days", JSON.stringify([...hist, { d: day, ...Object.fromEntries(SZ.map(([k]) => [k, +sz[k] || 0])) }].slice(-120))); } catch {}
+    return red.length ? red.join("; ") + " (zie Gezondheid op de beheerpagina)" : "";
   });
   await env.FAVS.put("health:last", JSON.stringify({ day, at: new Date().toISOString(), ok, bad, ar: Number(news?.ar) || was?.ar || 0 }));
   if (!bad.length || !env.EMAIL || !env.MAIL_TO) return;
@@ -1500,6 +1549,11 @@ textarea { width:100%; font:inherit; font-size:15px; border:1px solid #c9cdd6; b
 .gx { grid-column:2; position:relative; height:26px; } .gx span { position:absolute; top:8px; transform:translateX(-50%); font-size:12.5px; line-height:1; color:var(--mute); white-space:nowrap; } .gx span.s, .gx span.e { transform:none; }
 .gnote { display:flex; flex-wrap:wrap; gap:4px 18px; margin-top:8px; color:var(--mute); font-size:13.5px; } .gnote i { display:inline-block; width:18px; border-top:1.5px dashed var(--mute); vertical-align:middle; margin-right:6px; } .gnote u { display:inline-block; width:10px; height:10px; border-radius:2px; background:var(--or); opacity:.45; vertical-align:-1px; margin-right:6px; }
 .gt { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums; } .gt th, .gt td { padding:7px 8px; text-align:right; border-top:1px solid var(--line); } .gt th { color:var(--mute); font-weight:600; border-top:0; } .gt th:first-child, .gt td:first-child { text-align:left; }
+.szr { padding:14px 0; border-top:1px solid var(--line); } .szr:first-child { border-top:0; padding-top:0; } .szr:last-child { padding-bottom:0; } .szr .hl { padding:0; border:0; }
+.szb { position:relative; height:12px; border-radius:6px; background:var(--raise); margin:8px 0 6px; overflow:hidden; } .szb i { position:absolute; left:0; top:0; bottom:0; border-radius:6px; background:var(--ok); } .szb i.l1 { background:var(--yel); } .szb i.l2 { background:var(--bad); }
+.szb u { position:absolute; top:0; bottom:0; width:2px; margin-left:-1px; background:var(--card); }
+.szr .p { color:var(--mute); font-size:14px; margin:0; } .szs { display:block; width:100%; height:60px; margin-top:10px; overflow:visible; } .szs path { fill:none; stroke:var(--or); stroke-width:2; stroke-linejoin:round; vector-effect:non-scaling-stroke; } .szs path.g { stroke:var(--yel); stroke-width:1; stroke-dasharray:4 4; opacity:.6; } .szs path.g.r { stroke:var(--bad); }
+.szx { display:flex; justify-content:space-between; font-size:12.5px; color:var(--mute); margin-top:2px; } .szn { color:var(--mute); font-size:13.5px; margin:8px 0 0; }
 @media (max-width:760px) {
   .top { position:static; } .in { padding:0 14px; } #ask { scroll-margin-top:0; }   /* on a phone the header scrolls away: three rows would take too much of the screen */
   .tb { grid-template-columns:1fr auto; gap:0 12px; } .logo { padding:12px 0; } .top .go { grid-row:1; grid-column:2; }
@@ -1614,7 +1668,7 @@ async function review(request, env, url) {
   // the dot at Gezondheid: red = something is broken, yellow = have a look, green = all fine
   // growth (18 December 2026, Fable's report): the limits of the build (makers it fetches, rows of approved work) and the 10 minutes a build may take
   const gMk = (+site?.mk || 0) / (+site?.cm || 2000), gRows = live.length / SUB_LIVE, gRun = +site?.run || 0, grow = gMk > 0.9 || gRows > 0.9 || gRun > 480 ? 2 : gMk > 0.7 || gRows > 0.7 || gRun > 360 ? 1 : 0;
-  const level = Math.max(grow, ageMin > 120 || hlBad ? 2 : ageMin > 45 || err24.length || (site && site.bad > Math.max(5, site.ok * 0.15)) ? 1 : 0);
+  const szW = Math.max(0, ...szLevels(site?.sz)), level = Math.max(grow, szW, ageMin > 120 || hlBad ? 2 : ageMin > 45 || err24.length || (site && site.bad > Math.max(5, site.ok * 0.15)) ? 1 : 0);
   const cnt = { "": wait.length + flags.length + autoHeld.length, laten: tell.length, site: makers.length, eruit: held.length + goneBy.size, af: no.length, geweerd: bans.length, meld: err24.length + hlBad };
   const badge = (k) => (k === "gezond" ? `<span class="dot l${level}" aria-label="${["alles in orde", "even kijken", "er is iets mis"][level]}"></span>` : cnt[k] ? `<span class="cnt${k === "" || k === "meld" ? "" : " g"}">${cnt[k]}</span>` : "");
   const groups = []; for (const [k, , grp] of REV_TABS) { let g = groups.find((x) => x.name === grp); if (!g) groups.push((g = { name: grp, tabs: [] })); g.tabs.push(k); }
@@ -1702,6 +1756,7 @@ async function review(request, env, url) {
     // ml: did the build read the list of approved work this round (server.mjs)? 0 = it kept the previous list, often APPROVED_KEY that differs between GitHub and Cloudflare
     if (site && "ml" in site) R("Makerslijst", +site.ml ? 0 : 2, +site.ml ? "✓ gelezen" : "✗ niet gelezen", +site.ml ? "De bouw las de lijst met goedgekeurd werk, met de geheime sleutel." : "De bouw kon de lijst met goedgekeurd werk niet lezen en gebruikt de vorige. Nieuw goedgekeurd werk komt er zo niet bij. Staat APPROVED_KEY in GitHub en in Cloudflare met precies dezelfde waarde?");
     if (site) R("Groei", grow, `${+site.mk || makers.length} makers`, `De bouw haalt hooguit ${+site.cm || 2000} makers op en de lijst met goedgekeurd werk telt hooguit ${SUB_LIVE} regels (nu ${live.length}). De laatste bouw duurde ${String(Math.round(gRun / 6) / 10).replace(".", ",")} van de 10 minuten die mogen. Geel of rood: dan moet een grens omhoog.`);
+    if (site?.sz) { const lv = szLevels(site.sz), worst = SZ.find((x, i) => lv[i] === szW); R("Ruimte en snelheid", szW, szW ? `${esc(worst[1])}: ${szW === 2 ? "bijna vol" : "let op"}` : "✓ ruim genoeg", `Startpagina ${szFmt("homeGz", +site.sz.homeGz)}, grootste bestand ${szFmt("big", +site.sz.big)} van 25 MB, ${szFmt("files", +site.sz.files)} van 20.000 bestanden. Zie hieronder.`); }
     if (hl) R("Dagelijkse controle", hlBad ? 2 : 0, hlBad ? `✗ ${hlBad} probleem${hlBad === 1 ? "" : "en"}` : "✓ alles in orde", `Elke ochtend om 9 uur, laatst ${day(Date.parse(hl.at))}. ${hlBad ? "Wat niet werkte: " + esc(hl.bad.join("; ")) + "." : "Gecontroleerd: " + esc((hl.ok || []).join(", ")) + "."}`);
     R("De wachter", watchNow?.at && Date.now() - watchNow.at > 3 * 36e5 ? 1 : 0, watchNow?.at ? ago(watchNow.at) : "nog niet gedraaid", `Kijkt de titels van makers na. Nu ${flags.length === 1 ? "1 maker" : flags.length + " makers"} bij Let op, ${held.length} tijdelijk eruit.`);
     R("Video's van makers", goneBy.size ? 1 : 0, gone.length ? `${gone.length} niet te zien` : "✓ alles te zien", gone.length ? `${goneBy.size === 1 ? "1 maker heeft" : goneBy.size + " makers hebben"} video's privé gezet of verwijderd; ze staan tijdelijk uit (zie Tijdelijk eruit).` : "Geen video's privé gezet of verwijderd.");
@@ -1711,6 +1766,8 @@ async function review(request, env, url) {
     R("Vertalingen vandaag", trN >= TR_DAY ? 1 : 0, `${trN} van ${TR_DAY}`, trN >= TR_DAY ? "Vol: tot 01:00 Nederlandse tijd komen er geen nieuwe bij. Bestaande vertalingen blijven zichtbaar." : `Per internetaansluiting hooguit ${TR_IP} per dag.`);
     R("Fouten in de worker", err24.length ? 1 : 0, err24.length ? `${err24.length} in 24 uur` : "✓ geen", err24.length ? `De laatste: ${esc(err24[err24.length - 1].e)} (zie Meldingen).` : "Geen fouten in de afgelopen 24 uur.");
     body += H("Gezondheid van de site", "nu bekeken") + `<div class="card">${rows.join("")}</div>`;
+    const szHist = env.FAVS ? (await env.FAVS.get("size:days", { type: "json" })) || [] : [];
+    body += H("Ruimte en snelheid", "geel vanaf 70%, rood vanaf 90% van een grens") + `<p class="m">Hoe groot de site wordt. Zo zie je ruim op tijd of er iets moet gebeuren, voordat de site trager wordt of niet meer bijgewerkt kan worden. Elke ochtend om 9 uur wordt dit bewaard voor de lijn; bij rood krijg je een mailtje.</p><div class="card">${sizeHTML(szHist, site?.sz, amsDay(Date.now()))}</div>`;
   } else if (tab === "meld") {
     const mlog = env.FAVS ? ((await env.FAVS.get("mail:log", { type: "json" })) || []) : [];
     body += H("Fouten", errs.length ? `${err24.length} in de afgelopen 24 uur` : "") + `<p class="m">Als iets op de site misgaat, komt het hier: wanneer, waar en een korte foutmelding. Nooit wie het was.</p>`;

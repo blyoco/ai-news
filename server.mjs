@@ -5,6 +5,7 @@
 import http from "node:http";
 import fs from "node:fs";
 import crypto from "node:crypto";
+import zlib from "node:zlib";
 import path from "node:path";
 import { buildSeo, slug } from "./seo.mjs";
 import { AI, CR, GEN, T, loadFeeds } from "./feeds.mjs";
@@ -859,6 +860,19 @@ if (process.argv.includes("--build")) {
   favCheck(html);
   // de pagina zelf altijd even nagaan bij de server (dan zie je na een update meteen de nieuwe versie); het nieuws mag 5 minuten bewaard worden, de letters een week
   fs.writeFileSync(path.join(out, "_headers"), securityHeaders(html) + "/news.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/health.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/gone.json\n  X-Robots-Tag: noindex\n/steps/*\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/glossary.json\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/today.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/archive.json\n  Cache-Control: public, max-age=600\n  X-Robots-Tag: noindex\n/launches.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/tk.txt\n  X-Robots-Tag: noindex\n/\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/font-*\n  Cache-Control: public, max-age=604800\n/bg/*\n  Cache-Control: public, max-age=604800\n");
+  // the meter on the admin page (22 December 2026, Rodney: "knelpunten ... in een grafiek ... tijdig ingrijpen"): how big the files are that visitors download
+  // (packed, as they travel), the biggest file (Cloudflare puts nothing live above 25 MiB) and how many files there are (20,000 on the free plan).
+  // Only sizes and one count, never a file name. Last, so every file is there; a mistake here never stops the build.
+  try {
+    let files = 0, big = 0;
+    const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (e.name !== "_headers" && e.name !== "_redirects") { files++; big = Math.max(big, fs.statSync(p).size); } } };
+    walk(out);
+    const raw = (f) => { try { return fs.readFileSync(path.join(out, f)); } catch { return null; } }, gz = (b) => (b ? zlib.gzipSync(b).length : 0);
+    const home = raw("index.html"), nj = raw("news.json"), aj = raw("archive.json"), hp = path.join(out, "health.json"), h = JSON.parse(fs.readFileSync(hp, "utf8"));
+    h.sz = { home: home?.length || 0, homeGz: gz(home), news: nj?.length || 0, newsGz: gz(nj), arch: aj?.length || 0, archGz: gz(aj), big, files };
+    fs.writeFileSync(hp, JSON.stringify(h));
+    console.log(`ruimte: startpagina ${Math.round(h.sz.homeGz / 1024)} KB ingepakt, news.json ${Math.round(h.sz.newsGz / 1024)} KB, grootste bestand ${Math.round(big / 1024)} KB, ${files} bestanden`);
+  } catch (e) { console.error("ruimte meten overgeslagen:", e.message); }
   console.log("dist/ klaar:", cache.count, "berichten"); process.exit(0);
 }
 
