@@ -11,7 +11,7 @@ Live: https://ainevia.com (oud adres, werkt nog: https://ainews.rodneybalai.work
 ## Live zetten
 - Vaste toestemming van Rodney: "je hoeft niet te vragen van zet maar live. Zet het altijd gelijk live." Dus na het testen meteen committen en pushen naar `main`. De push start de GitHub Action, die bouwt en deployt (1 tot 3 minuten).
 - Altijd eerst de privacycheck hieronder.
-- Daarna de live site controleren: wacht tot `v` in `https://ainevia.com/news.json` de nieuwe PAGE_V is (sha1 van `index.html` + `public/ui-*.json` + `public/tools.json`, eerste 10 tekens; na een lokale build staat hij ook als `v` in `dist/news.json`). Poll niet de GitHub-API (zonder login maar 60 vragen per uur).
+- Daarna de live site controleren: wacht tot `v` in `https://ainevia.com/news.json` de nieuwe PAGE_V is (sha1 van `index.html` + `public/ui-*.json` + `public/tools.json` + `public/updates.json`, eerste 10 tekens; `python3 -I tools/check.py version --wait` rekent hem uit en wacht tot hij live staat; na een lokale build staat hij ook als `v` in `dist/news.json`). Poll niet de GitHub-API (zonder login maar 60 vragen per uur).
 - Elke 15 minuten geeft de Cloudflare-cron (`worker.js`) de GitHub Action het startsein. Er draait niets op Rodneys computer.
 
 ## Privacy: openbare repo, altijd extra controleren
@@ -39,6 +39,7 @@ Live: https://ainevia.com (oud adres, werkt nog: https://ainews.rodneybalai.work
 - "Code bewaren" (`#syncSave`) downloadt `ainevia-code.txt` met de code en de herstellink. Alleen iets naar buiten, bewust geen terugzetten uit een bestand (Rodneys keuze A: geen nieuw invulveld).
 
 ## Lokaal werken
+- Testplan (22 december 2026, Rodneys wens: ook als een ander model eraan werkt): `TESTPLAN.md` zegt wat je nakijkt vóór iets live gaat, met een checklist. Hulpscripts zonder Node in `tools/`: `check.py` (syntax van de scripts in `index.html`, sleutels in alle `ui-*.json`, PAGE_V met `--wait` tot de push live is, privacycheck van de diff) en `slowsite.py` (de live site via een proxy op 127.0.0.1 met `news.json` en `archive.json` een paar seconden vertraagd; geen video kan laden, niets telt mee op de live site; `--patch` legt je ongecommitte wijziging aan `index.html` over de live pagina, zodat je een fix zonder build kunt testen). Alles wat op `news.json` of `archive.json` wacht, altijd ook zo testen: op een snelle verbinding zijn die bestanden al binnen voordat je kunt klikken, en dan zie je een fout in het wachten niet (zo bleef de bevriezing bij series van 21 tot 22 december 2026 onopgemerkt).
 - Alleen de pagina: `node server.mjs`, dan http://localhost:3333 (op Windows kan ook `start.bat`).
 - Bouwen: `node server.mjs --build` schrijft `dist/` (haalt alle feeds op, duurt even).
 - Met de Worker erbij (sync, meldingen, vertalen, online zoeken): na de build `npx --yes wrangler@4.170.0 dev --config wrangler.dev.jsonc --port 8787 --ip 127.0.0.1`, dan http://localhost:8787. Daar staat `FAKE_AI=1`: vertalingen geven "[nl] ..." terug en er is geen AI-samenvatting. localhost en 127.0.0.1 gedragen zich als twee apparaten (handig voor de sync).
