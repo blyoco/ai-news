@@ -5,7 +5,8 @@ this catches the usual mistakes in seconds, before the push.
 
     python3 -I tools/check.py             everything below
     python3 -I tools/check.py syntax      the inline scripts of index.html compile (jsc on macOS, node elsewhere),
-                                          and the HTML has no inline event handlers (the CSP would block them)
+                                          the HTML has no inline event handlers (the CSP would block them), and
+                                          worker.js, server.mjs, seo.mjs, archive.mjs, feeds.mjs and public/*.js compile
     python3 -I tools/check.py keys        every key of EN in index.html exists in every public/ui-*.json, each file is
                                           valid JSON, and the {placeholders} of a translation match the English
     python3 -I tools/check.py version     the page version the build publishes (v in news.json, data-v on the text pages);
@@ -31,8 +32,40 @@ def read(p, mode="r"):
         return f.read()
 
 
-def run(cmd):
-    return subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
+def run(cmd, inp=None):
+    return subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT, input=inp)
+
+
+MODULES = ["worker.js", "server.mjs", "seo.mjs", "archive.mjs", "feeds.mjs"]   # ES modules (import/export)
+SCRIPTS = ["public/page.js", "public/submit.js", "public/soon.js", "public/sw.js"]   # plain scripts
+
+
+def modules():
+    """the Worker, the build files and the scripts of public/ compile (not run): a typo there breaks the deploy or the build, not the page"""
+    ok = True
+    for rel in MODULES + SCRIPTS:
+        p = os.path.join(ROOT, rel)
+        if not os.path.exists(p):
+            continue
+        mod = rel in MODULES
+        if os.path.exists(JSC):   # jsc's shell compiles only, nothing runs: checkModuleSyntax(source text), checkSyntax(file path)
+            call = "checkModuleSyntax(readFile(%s))" if mod else "checkSyntax(%s)"
+            r = run([JSC, "-e", "try { %s; print('ok'); } catch (e) { print('ERR ' + e); }" % (call % json.dumps(p))])
+            out = (r.stdout + r.stderr).strip()
+            bad = r.returncode != 0 or not out.startswith("ok")
+        elif shutil.which("node"):
+            r = run(["node", "--input-type=module", "--check"], read(p)) if mod else run(["node", "--check", p])
+            out = (r.stdout + r.stderr).strip()
+            bad = r.returncode != 0
+        else:
+            print("FAIL syntax: neither jsc nor node found, cannot check " + rel)
+            return False
+        if bad:
+            print("FAIL syntax %s: %s" % (rel, out[:400]))
+            ok = False
+    if ok:
+        print("ok   syntax: %d module and script files compile" % len(MODULES + SCRIPTS))
+    return ok
 
 
 def syntax():
@@ -64,7 +97,7 @@ def syntax():
         ok = False
     else:
         print("ok   no inline event handlers in the HTML")
-    return ok
+    return modules() and ok
 
 
 PH = re.compile(r"\{(\w+)\}")

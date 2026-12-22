@@ -386,6 +386,9 @@ export class Translations extends DurableObject {
     // ratings: per video, a scrambled code of the browser (never an address), its weight and when
     this.sql.exec("CREATE TABLE IF NOT EXISTS rates (vid TEXT NOT NULL, who TEXT NOT NULL, w REAL NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (vid, who))");
     this.sql.exec("CREATE TABLE IF NOT EXISTS motw (wk TEXT PRIMARY KEY, vid TEXT NOT NULL, at INTEGER NOT NULL)");
+    // what was decided per week for Maker of the week (22 December 2026): the winner's maker page (lowercase), or "" when nobody was eligible that week.
+    // Separate from motw, because motw feeds the hall of fame (fame) and a week without a winner must not be in there
+    this.sql.exec("CREATE TABLE IF NOT EXISTS motwm (wk TEXT PRIMARY KEY, m TEXT NOT NULL)");
     // visits to a maker's page from outside Ainevia (15 December 2026): only totals per page, per week and per kind of site. No address, no cookie, no code of the visitor
     this.sql.exec("CREATE TABLE IF NOT EXISTS visits (m TEXT NOT NULL, wk TEXT NOT NULL, src TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (m, wk, src))");
     // who follows a maker (20 December 2026): only a scrambled code of the browser per maker, so the maker sees one total; never who
@@ -604,7 +607,8 @@ export class Translations extends DurableObject {
     }
     return { wk: w0, week, last, pages: by.size, top: [...by.values()].sort((a, b) => b.n - a.n).slice(0, 15) };
   }
-  rateTop() {
+  // the scores: this week (the ratings of the last 7 days), ever (older ratings count less and less: half after RATE_HALF) and last week (Monday to Sunday, UTC)
+  rateScores() {
     const now = Date.now(), week = {}, all = {}, last = {}, w0 = Date.parse(weekOf(0)), w1 = Date.parse(weekOf(1));
     this.sql.exec("DELETE FROM rates WHERE at < ?", now - RATE_KEEP);
     for (const r of this.sql.exec("SELECT vid, w, at FROM rates")) {
@@ -612,27 +616,51 @@ export class Translations extends DurableObject {
       if (now - r.at < 7 * 864e5) week[r.vid] = (week[r.vid] || 0) + r.w;
       if (r.at >= w1 && r.at < w0) last[r.vid] = (last[r.vid] || 0) + r.w;
     }
-    const best = (o) => Object.fromEntries(Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, RATE_TOP).map(([v, n]) => [v, Math.round(n * 100) / 100]));
-    // last: the scores of last week (Newcomer of the week, index.html); fame: every winner so far (hall of fame on /makers/ and the badge on their page, server.mjs)
-    const motw = this.motw(week, last), fame = this.sql.exec("SELECT wk, vid FROM motw ORDER BY wk DESC LIMIT 260").toArray().map((r) => ({ wk: r.wk, vid: r.vid }));
-    return { week: best(week), all: best(all), last: best(last), motw, fame };
+    return { week, all, last };
   }
-  // Maker of the week: one winner per calendar week, Monday to Sunday in UTC (18 December 2026, Rodney's choice "één winnaar per kalenderweek").
-  // On Monday: the video with the most "Great work" of the week before (at least 2); it is kept, so the same maker stays the whole week (and the list of winners stays).
-  // The very first time (no winner kept yet): the best of the last 7 days, so the maker on the site then stays until Sunday. No winner: no poster that week.
-  motw(week, last) {
-    const wk = weekOf(0), had = this.sql.exec("SELECT vid FROM motw WHERE wk = ?", wk).toArray()[0];
-    if (had) return { wk, vid: had.vid };
-    const first = !this.sql.exec("SELECT 1 FROM motw LIMIT 1").toArray().length;
-    const top = Object.entries(first ? week : last).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1])[0];
-    if (!top) return null;
-    this.sql.exec("INSERT INTO motw (wk, vid, at) VALUES (?, ?, ?)", wk, top[0], Date.now());
-    return { wk, vid: top[0] };
+  // reads only (the daily check calls it too): motw = this week's Maker of the week as chosen (motwSet), or null; last: the scores of last week (Newcomer of the week, index.html);
+  // fame: every winner so far (hall of fame on /makers/ and the badge on their page, server.mjs)
+  rateTop() {
+    const { week, all, last } = this.rateScores(), wk = weekOf(0);
+    const best = (o) => Object.fromEntries(Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, RATE_TOP).map(([v, n]) => [v, Math.round(n * 100) / 100]));
+    const had = this.sql.exec("SELECT vid FROM motw WHERE wk = ?", wk).toArray()[0], fame = this.sql.exec("SELECT wk, vid FROM motw ORDER BY wk DESC LIMIT 260").toArray().map((r) => ({ wk: r.wk, vid: r.vid }));
+    return { week: best(week), all: best(all), last: best(last), motw: had ? { wk, vid: had.vid } : null, fame };
+  }
+  // Maker of the week (see MOTW_MIN): null when this week is decided (a winner, or nobody eligible), or when nobody reached the bar last week (decided here, without the files).
+  // Otherwise what motwChoose needs: the candidates of last week, best first, and the winners of the three weeks before (with their maker, when known)
+  motwNeed() {
+    const wk = weekOf(0);
+    if (this.sql.exec("SELECT 1 FROM motwm WHERE wk = ?", wk).toArray().length || this.sql.exec("SELECT 1 FROM motw WHERE wk = ?", wk).toArray().length) return null;
+    // "Useful" votes on site updates (upd_...) share the rates table and never count here
+    const cands = Object.entries(this.rateScores().last).filter(([v, n]) => n >= MOTW_MIN && !v.startsWith("upd_")).sort((a, b) => b[1] - a[1]).map(([v]) => v);
+    if (!cands.length) { this.motwNone([]); return null; }
+    const recent = this.sql.exec("SELECT w.wk, w.vid, m.m FROM motw w LEFT JOIN motwm m ON m.wk = w.wk WHERE w.wk >= ? AND w.wk < ?", weekOf(3), wk).toArray().map((r) => ({ wk: r.wk, vid: r.vid, m: r.m || "" }));
+    return { wk, cands, recent };
+  }
+  // the winner of this week (from motwPick): kept, so the same maker stays the whole week and the list of winners (fame) grows. False when chosen meanwhile (two requests at once)
+  motwSet(vid, m, skipped = []) {
+    const wk = weekOf(0);
+    if (this.sql.exec("SELECT 1 FROM motw WHERE wk = ?", wk).toArray().length) return false;
+    this.sql.exec("INSERT INTO motw (wk, vid, at) VALUES (?, ?, ?)", wk, vid, Date.now());
+    this.sql.exec("INSERT OR REPLACE INTO motwm (wk, m) VALUES (?, ?)", wk, String(m).slice(0, 100));
+    this.logAdd("motw", "@" + m, skipped.length ? "overgeslagen, won al in de afgelopen vier weken: " + skipped.map((x) => "@" + x).join(", ") : "");
+    return true;
+  }
+  // nobody eligible this week: kept (motwm with ""), so the files are not read again, and once in the admin log with why
+  motwNone(skipped) {
+    const wk = weekOf(0);
+    if (this.sql.exec("SELECT 1 FROM motwm WHERE wk = ?", wk).toArray().length) return;
+    this.sql.exec("INSERT INTO motwm (wk, m) VALUES (?, ?)", wk, "");
+    this.logAdd("motw-none", "", skipped.length ? "wie genoeg stemmen had, won al in de afgelopen vier weken: " + skipped.map((x) => "@" + x).join(", ") : `niemand had minstens ${MOTW_MIN} stemmen vorige week`);
   }
   // for the review page: the videos with the most ratings in the last day (a sudden pile-up shows here first)
   rateRecent() { const day = Date.now() - 864e5; return this.sql.exec("SELECT vid, COUNT(*) AS n, SUM(CASE WHEN at > ? THEN 1 ELSE 0 END) AS d FROM rates GROUP BY vid ORDER BY d DESC, n DESC LIMIT 15", day).toArray(); }
-  // set to zero on the review page (cheating): also no longer maker of the week; the site then picks the next one
-  rateReset(vid) { this.sql.exec("DELETE FROM rates WHERE vid = ?", vid); this.sql.exec("DELETE FROM motw WHERE wk = ? AND vid = ?", weekOf(0), vid); }
+  // set to zero on the review page (cheating): also no longer maker of the week; the next /api/top (within 5 minutes) chooses the next one, so the week's decision goes too
+  rateReset(vid) {
+    const wk = weekOf(0), was = this.sql.exec("SELECT 1 FROM motw WHERE wk = ? AND vid = ?", wk, vid).toArray().length;
+    this.sql.exec("DELETE FROM rates WHERE vid = ?", vid);
+    if (was) { this.sql.exec("DELETE FROM motw WHERE wk = ? AND vid = ?", wk, vid); this.sql.exec("DELETE FROM motwm WHERE wk = ?", wk); }
+  }
   save(lang, rows) {
     const now = Date.now();
     for (const [k, t, x] of rows.slice(0, TR_ASK)) this.sql.exec("INSERT OR REPLACE INTO tr (lang, k, t, x, at) VALUES (?, ?, ?, ?, ?)", lang, k, t, x, now);
@@ -1012,9 +1040,11 @@ function watchFlags(items, ok = new Set()) {
   }
   return out.sort((a, b) => b.red - a.red || b.titles.length - a.titles.length);
 }
-async function watchItems(env) {
+// all makers' work on the site (news.json and archive.json). strict: null when one of the two could not be read, for a decision that must not rest on half the site (Maker of the week)
+async function watchItems(env, strict = false) {
   const get = (f) => env.ASSETS.fetch(new Request("https://assets.local/" + f)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const [news, arch] = await Promise.all([get("news.json"), get("archive.json")]);
+  if (strict && !(news?.items?.length && Array.isArray(arch?.items))) return null;
   return [...(news?.items || []), ...(arch?.items || [])].filter((i) => i && i.m);
 }
 // Tijdelijk opzij (15 december 2026, Rodneys wens: "liever gelijk opzij, dan kan ik het terugzetten"): rood bij een goedgekeurde maker zet die maker
@@ -1279,13 +1309,46 @@ async function submit(request, env, url) {
 // k: a random code of that browser (so it counts once); fan: they came in through the maker's own page, then it counts half.
 // GET /api/top: the best of this week and ever, kept for 5 minutes. The numbers themselves are not shown on the site, only the order.
 const RATE_KEY = /^[0-9a-f]{32}$/, RATE_HALF = 90 * 864e5, RATE_KEEP = 3 * 365 * 864e5, RATE_TOP = 500;
+// Maker of the week (18 December 2026, Rodney: "één winnaar per kalenderweek"; 22 December 2026, Rodney: "eerlijk ... één keer in de maand ... dan geven we andere mensen ook een spot"):
+// on Monday the video with the most ✦ Great work of the week before, at least MOTW_MIN votes, but a maker who won in the three weeks before is skipped: at most once every four weeks.
+// Chosen by the cron and at the first /api/top of the week that needs it (motwPick, one attempt per 15 minutes), with the makers of all videos on the site (news.json + archive.json),
+// and kept for the week (the DO: motw and motwm). Nobody eligible is kept as well, so the files are read once a week at most. Chosen and skipped makers go to the admin log;
+// visitors see only the winner (the poster).
+const MOTW_MIN = 2;
+// the choice itself, without the Worker, so it can be tested with jsc: need = { cands: the videos of last week with enough votes, best first; recent: the winners of the three weeks
+// before, with their maker when known }, items = all makers' work on the site (m: the maker page). A candidate that is not (or no longer) on the site is passed over: no poster for it
+function motwChoose(need, items) {
+  const vidOf = (i) => (typeof i.id === "string" ? i.id : "") || String(i.link || "").match(/^https:\/\/www\.youtube\.com\/(?:watch\?v=|shorts\/)([\w-]{11})$/)?.[1] || (/^https:\/\/vimeo\.com\/\d{5,12}$/.test(i.link || "") ? "vm:" + String(i.link).slice(18) : "");
+  const makerOf = new Map();
+  for (const i of items) { const v = vidOf(i); if (v && i.m && !makerOf.has(v)) makerOf.set(v, String(i.m).toLowerCase()); }
+  const out = new Set(need.recent.map((r) => (r.m ? String(r.m).toLowerCase() : makerOf.get(r.vid))).filter(Boolean)), skipped = [];
+  for (const vid of need.cands) {
+    const m = makerOf.get(vid); if (!m) continue;
+    if (out.has(m)) { if (!skipped.includes(m)) skipped.push(m); continue; }
+    return { vid, m, skipped };
+  }
+  return { vid: "", m: "", skipped };
+}
+// true when a Maker of the week was (or may just have been) chosen, so /api/top reads again. Files not readable: nothing is decided, the next request tries again
+async function motwPick(env, store) {
+  const need = await store.motwNeed(); if (!need || !env.ASSETS) return false;
+  // one attempt per 15 minutes (noted before the files are read): a request that is cut off while reading never stores a decision, and must not try again at every cache miss
+  if (!(await store.once("motw:try", 15 * 60e3))) return false;
+  const items = await watchItems(env, true); if (!items) return false;
+  const c = motwChoose(need, items);
+  if (c.vid) { await store.motwSet(c.vid, c.m, c.skipped); return true; }
+  await store.motwNone(c.skipped); return false;
+}
 async function rate(request, env, url) {
   if (!env.TR) return json({ error: "not set up" }, 503);
   if (url.pathname === "/api/top") {
     if (request.method !== "GET") return json({ error: "method not allowed" }, 405);
     const cache = caches.default, key = new Request(url.origin + "/api/top");
     let r = await cache.match(key); if (r) return r;
-    r = new Response(JSON.stringify(await trStore(env).rateTop()), { headers: { "content-type": "application/json", "cache-control": "public, max-age=300", "x-content-type-options": "nosniff" } });
+    const store = trStore(env); let top = await store.rateTop();
+    // Monday: no Maker of the week yet → choose one now (motwPick, see MOTW_MIN). Goes wrong → the answer is simply without one, and the next request tries again
+    if (!top.motw && (await motwPick(env, store).catch(async (e) => { console.error("motw:", e); await errLog(env, "/api/top: maker van de week", e); return false; }))) top = await store.rateTop();
+    r = new Response(JSON.stringify(top), { headers: { "content-type": "application/json", "cache-control": "public, max-age=300", "x-content-type-options": "nosniff" } });
     await cache.put(key, r.clone()); return r;
   }
   if (request.method !== "POST" && request.method !== "DELETE") return json({ error: "method not allowed" }, 405);
@@ -1431,7 +1494,8 @@ const TR_NL = { nl: "Nederlands", fr: "Frans", de: "Duits", es: "Spaans", it: "I
 // the kinds of site a visit can come from (VISIT_SRC), as Rodney sees them on the review page
 const VS_NAME = { di: "Direct", yt: "YouTube", ig: "Instagram", tt: "TikTok", fb: "Facebook, Threads", x: "X", se: "Zoekmachine", ai: "AI-chat", ot: "Andere site" };
 const LOG_ACT = { drop: "Ingetrokken (kan opnieuw insturen)", ok: "Goedgekeurd", okafter: "Toch goedgekeurd", no: "Afgewezen", ban: "Van de site gehaald", unban: "Weer toegelaten", hold: "Tijdelijk eruit gehaald", "hold-auto": "Tijdelijk eruit gezet door de wachter",
-  unhold: "Teruggezet", why: "Reden aangepast", reset: "Stemmen op nul gezet", told: "Bericht verstuurd", untold: "Terug in Makers laten weten", watchok: "In orde gevonden", mkon: "Makergroet aangezet", mkoff: "Makergroet uitgezet" };
+  unhold: "Teruggezet", why: "Reden aangepast", reset: "Stemmen op nul gezet", told: "Bericht verstuurd", untold: "Terug in Makers laten weten", watchok: "In orde gevonden", mkon: "Makergroet aangezet", mkoff: "Makergroet uitgezet",
+  motw: "Maker van de week gekozen", "motw-none": "Geen maker van de week deze week" };
 // a reason Rodney writes himself: one line, at most 300 characters (only he sees it, and it is always escaped when shown)
 const revWhy = (s) => String(s || "").replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 300);
 // makers whose videos YouTube no longer shows (private or removed): the site hides them itself (server.mjs, gone.json)
@@ -1800,7 +1864,7 @@ async function review(request, env, url) {
       + (lrows.length ? `<div class="card"><ul class="bars src">${lrows.map((x) => `<li title="${lname(x.l)}: op ${x.days} van de 30 dagen, ${x.wk} van de laatste 7, ${x.n} keer om een vertaling gevraagd"><span>${lname(x.l)}</span><span><i style="width:${Math.max(2, Math.round((x.days / 30) * 100))}%"></i></span><em>${x.days}</em></li>`).join("")}</ul>`
       + `<p class="meta" style="margin-top:10px">Het getal: op hoeveel van de laatste 30 dagen er in die taal gelezen werd.</p><details class="edit"><summary>Bekijk als tabel</summary><table class="gt" style="margin-top:8px"><thead><tr><th>Taal</th><th>Dagen van 30</th><th>Dagen van 7</th><th>Keer gevraagd</th></tr></thead><tbody>${lrows.map((x) => `<tr><td>${lname(x.l)}</td><td>${x.days}</td><td>${x.wk}</td><td>${x.n}</td></tr>`).join("")}</tbody></table></details></div>` : empty("Nog geen bezoeker die de site in een andere taal las."));
     if (via.length) body += H("Zo vonden makers je site") + `<div class="card"><ul class="list">${via.filter((v) => SUB_VIA[v.via]).map((v) => `<li><span>${SUB_VIA[v.via]}</span><b style="margin-left:auto">${v.n}</b></li>`).join("")}</ul></div>`;
-    body += H("Waardering (✦ Great work)") + `<p class="m">Video's met de meeste stemmen. Komen er bij één video ineens heel veel stemmen bij in een dag, dan probeert iemand misschien vals te spelen: zet ze dan op nul. Was die video maker van de week, dan kiest de site meteen de volgende.</p>`;
+    body += H("Waardering (✦ Great work)") + `<p class="m">Video's met de meeste stemmen. Komen er bij één video ineens heel veel stemmen bij in een dag, dan probeert iemand misschien vals te spelen: zet ze dan op nul. Was die video maker van de week, dan kiest de site binnen vijf minuten de volgende (een maker die in de drie weken ervoor al won, slaat hij over; wie gekozen of overgeslagen is, staat in het Logboek).</p>`;
     body += rated.length ? `<ul>${rated.map((r) => `<li class="card mrow">${pic(r)}<div><b>${r.n} ${r.n === 1 ? "stem" : "stemmen"}</b><p class="meta">waarvan ${r.d} in de afgelopen 24 uur</p><div class="b">${btn(r, "reset", "Stemmen op nul")}</div></div></li>`).join("")}</ul>` : empty("Nog geen stemmen.");
     if (useful.length) body += H("Updates (👍 Useful)") + `<div class="card"><ul class="list">${useful.map((r) => `<li><span>${esc(r.vid)}</span><b style="margin-left:auto">${r.n}× handig${r.d ? ` (${r.d} vandaag)` : ""}</b></li>`).join("")}</ul></div>`;
     body += H("Vertalingen vandaag") + `<div class="card"><p>${trN} van ${TR_DAY} nieuwe vertalingen gebruikt${trN >= TR_DAY ? " · <b>vol: tot 01:00 Nederlandse tijd (00:00 UTC) komen er geen nieuwe bij</b>" : ""}. Per internetaansluiting hooguit ${TR_IP} per dag. Vertalingen die al bestaan blijven altijd zichtbaar.</p></div>`;
@@ -1877,6 +1941,8 @@ export default {
     ctx.waitUntil(indexNow(env).catch((e) => (console.error("indexnow:", e), errLog(env, "cron: indexnow", e))));
     ctx.waitUntil(mailNew(env).catch((e) => (console.error("mail:", e), errLog(env, "cron: mail", e))));
     ctx.waitUntil(watch(env).catch((e) => (console.error("watch:", e), errLog(env, "cron: wachter", e))));
+    // Maker of the week: on Monday the cron chooses too (the proven path for reading news.json and archive.json), so the poster is there before the hourly build asks /api/top
+    if (env.TR) ctx.waitUntil(motwPick(env, trStore(env)).catch((e) => (console.error("motw:", e), errLog(env, "cron: maker van de week", e))));
     ctx.waitUntil(health(env).catch((e) => (console.error("health:", e), errLog(env, "cron: dagelijkse controle", e))));
     if (!env.GITHUB_TOKEN) throw new Error("GITHUB_TOKEN ontbreekt (Worker-secret)");
     const r = await fetch(`https://api.github.com/repos/${env.GH_REPO}/actions/workflows/update.yml/dispatches`, {

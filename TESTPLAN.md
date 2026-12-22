@@ -28,12 +28,14 @@ python3 -I tools/check.py
 
 | Onderdeel | Wat het nakijkt | Als het faalt |
 |---|---|---|
-| `syntax` | De scripts in `index.html` compileren (met `jsc`, op Windows met `node`), en er staan geen inline event handlers in de HTML (de CSP blokkeert die) | De melding noemt regel en fout in het samengevoegde scriptbestand; de handler-melding toont het stukje HTML |
+| `syntax` | De scripts in `index.html` compileren (met `jsc`, op Windows met `node`), er staan geen inline event handlers in de HTML (de CSP blokkeert die), en `worker.js`, `server.mjs`, `seo.mjs`, `archive.mjs`, `feeds.mjs` en de scripts in `public/` compileren (als module waar het een module is; er draait niets) | De melding noemt regel en fout in het samengevoegde scriptbestand of het bestand zelf; de handler-melding toont het stukje HTML |
 | `keys` | Elke sleutel van `EN` staat in alle 18 `public/ui-*.json`, elk bestand is geldige JSON, en `{n}`-achtige invulplekken kloppen met het Engels | Zet de ontbrekende sleutel in elk bestand (zelfde inspringing, na dezelfde buurman); de build stopt anders ook |
 | `version` | De versie die de build publiceert (`v` in `news.json`, `data-v` op de tekstpagina's); met `--wait` wacht het tot de live site hem heeft uit een build van ná je push. Let op: alleen `index.html`, `ui-*.json`, `tools.json` en `updates.json` tellen mee in de versie. Een push die alleen `worker.js`, `server.mjs`, `seo.mjs`, `public/*.js` of `tools/` raakt, verandert hem niet; `--wait` zegt dat dan en wacht op de bouwtijd. Wil je zeker weten dat jouw wijziging er staat, zoek dan op de live pagina naar een woord dat alleen in de nieuwe versie voorkomt (een woord dat ook in de oude versie staat, zoals een deel van een bestaande naam, geeft een vals "live") | Niet live na 12 minuten: kijk in de Actions op GitHub |
 | `privacy` | Het commitadres is het noreply-adres van GitHub, en in de niet-gecommitte wijzigingen (ook nieuwe bestanden) staat geen e-mailadres | Haal het adres weg; alleen het noreply-adres en dat van Claude mogen. Groen is niet de hele check: lees de diff zelf ook na op namen van makers en bronnen, account-ID's en sleutels (`CLAUDE.md`, Privacy) |
 
 Losse onderdelen: `python3 -I tools/check.py syntax` enzovoort.
+
+Een regel in de Worker die alleen rekent (zoals `motwChoose`, de keuze van de Maker van de week) kun je zonder Node droog testen: haal de functie met een regex uit `worker.js`, maak hem met `new Function` aan in `jsc`, en draai hem op de live `news.json`, `archive.json` en `/api/top` (download die eerst met de eerlijke user-agent naar een lege map). Zo test je de echte code, niet een kopie. De Worker zelf draait hier niet; wat met de opslag praat, controleer je na het live zetten (`/api/top` geeft nog hetzelfde antwoord, en de beheerpagina laat onder Site > Meldingen geen fout zien).
 
 Een rekenregel apart testen (zoals `epOf`, `seriesOf`, `inSeries` of `pickWork`): kopieer de functies naar een klein testbestand met een paar vaste gevallen en draai dat met `jsc`:
 
