@@ -36,7 +36,7 @@
 <!--/SEO-->
 <link rel="preload" href="/font-familjen-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/font-familjen-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
-<script>try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; var h = localStorage.getItem("hello"); if (!h && localStorage.length) { h = "small"; localStorage.setItem("hello", h); } if (h === "small" || / Barcelona/.test(navigator.userAgent)) document.documentElement.classList.add("known"); else if (!sessionStorage.getItem("hello")) { sessionStorage.setItem("hello", "1"); localStorage.setItem("hello", h === "1" ? "small" : "1"); } } catch (e) {} if (location.pathname === "/") { var d = document.documentElement; d.classList.add("pre"); setTimeout(function () { d.classList.remove("pre"); }, 5000); }</script>
+<script>try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; var h = localStorage.getItem("hello"); if (!h && localStorage.length) { h = "small"; localStorage.setItem("hello", h); } if (h === "small" || / Barcelona/.test(navigator.userAgent)) document.documentElement.classList.add("known"); else if (!sessionStorage.getItem("hello")) { sessionStorage.setItem("hello", "1"); localStorage.setItem("hello", h === "1" ? "small" : "1"); } } catch (e) {} if (location.pathname === "/") { var d = document.documentElement; d.classList.add("pre"); setTimeout(function () { d.classList.remove("pre"); }, 8000); }</script>
 <style>
   /* studio look: a visual grid of cards, videos first, with tabs for the kind of story and chips for craft and tool */
   :root { color-scheme:light; --bg:#f3f4f6; --card:#ffffff; --raise:#e8eaee; --text:#101216; --body:#3b404b; --mute:#5b6170; --line:#dfe2e8; --field:#c9cdd6;
@@ -81,7 +81,7 @@
   .hsmall a.hs { color:#e96b22; }
   .hsmall { display:none; margin:0; flex-wrap:wrap; align-items:center; gap:6px 20px; font-size:14.5px; } .hsmall b { color:var(--text); }
   .hsmall a { font-weight:600; color:var(--body); } .hsmall a:hover, .hsmall a:active { color:#e96b22; }
-  .pre #fh, .pre #list { display:none; }   /* home page (22 December 2026, Rodney saw a bare list flash by): the list for Google waits until the page has drawn the Community; at most 5 seconds */
+  .pre body > .wrap { display:none; }   /* home page (22 December 2026, Rodney saw first a bare list and then the footer flash by): everything under the header waits until the page has drawn the Community (the browser paints the static HTML before the 1 MB of maker data at the end has arrived); at most 8 seconds */
   .known .hbig { display:none; } .known .hsmall { display:flex; } .known .hello { margin:12px 0 4px; }
   @media (max-width:700px) { .hello { margin:20px 0 12px; } .hbig h1 { font-size:34px; } .h3w { grid-template-columns:1fr; margin-top:16px; }
     .h3w a, .h3w a + a { padding:12px 0; border-left:0; border-bottom:1px solid var(--line); } .h3w .h3x { padding:0 0 10px; border-left:0; border-bottom:1px solid var(--line); } .h3w .h3x a { padding:12px 0 0; border:0; } .h3w a.h3s { padding:6px 0 0; font-size:14px; } .h3w b { font-size:18px; } .h3w a > span { font-size:13.5px; }
