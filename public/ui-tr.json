@@ -1009,6 +1009,7 @@
  "ftPriv": "Gizliliği nasıl ele alıyoruz",
  "sbN4": "Ainevia, eski işlerin de sayfanda kalsın diye videolarının bir listesini (başlık ve bağlantı, asla videonun kendisi değil) bir yıla kadar saklar. Bir videoyu silersen, gizli yaparsan ya da oynatma listenden çıkarırsan Ainevia'dan da kalkar. Her şeyin kaldırılmasını mı istiyorsun? Bir e-posta gönder.",
  "srFrom": "Diziyi {n}. bölümden izle",
+ "srEp": "{m} bölümden {n}. bölüm",
  "sbG1": "Kanalının tamamı mı? Kanal bağlantını yapıştır.",
  "sbG2": "Sadece bir veya birkaç video mu? Onları YouTube'da bir oynatma listesine ya da Vimeo'da bir showcase'e koy ve o bağlantıyı yapıştır.",
  "sbG3": "Birden fazla liste mi? Her birini ayrı gönder. Hepsi tek sayfana gelir, ikinci hesap yok.",
