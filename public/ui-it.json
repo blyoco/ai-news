@@ -1041,5 +1041,16 @@
  },
  "btAll": "Vedi tutto",
  "btLess": "Mostra meno",
- "btMore": "Mostra altro"
+ "btMore": "Mostra altro",
+ "seNew": "⏳ La tua nuova playlist viene controllata a mano. Appena è approvata, i suoi video appaiono da soli sulla tua pagina. Grazie per aver condiviso altri tuoi lavori!",
+ "seOk": "🎉 La tua nuova playlist è approvata! Non vedi ancora i video sulla tua pagina? Appariranno entro circa mezz'ora.",
+ "seNo": "Questa volta la tua nuova playlist non è stata aggiunta: mostriamo solo lavori fatti con l'IA. La tua pagina resta com'è. Domande? Scrivimi:",
+ "sjBackH": "Che bello rivederti, @{name}!",
+ "sjBackP": "Grazie per aver aggiunto un'altra playlist e per la tua fiducia in Ainevia. La controllo a mano. Poi i suoi video appaiono sulla pagina che hai già.",
+ "sjBackW": "Grazie per aver aggiunto un'altra playlist e per la tua fiducia in Ainevia. La controllo a mano. I suoi video andranno sulla stessa pagina della tua prima playlist.",
+ "sjBackS": "Ogni link alla tua pagina aiuta nuove persone a trovarti, e aiuta anche tutti gli altri creatori qui.",
+ "sjBackM": "I nuovi video di questa playlist appaiono da soli. Un'altra playlist è sempre benvenuta. Domande? Scrivimi:",
+ "sjWk": "La tua pagina questa settimana",
+ "sjLw": "La tua pagina la settimana scorsa",
+ "pvBr3": "Se più avanti aggiungi un'altra playlist, questo browser conserva anche un codice casuale per quella playlist, così la tua pagina può mostrarti se è approvata. Il server conserva quel codice solo in forma irriconoscibile insieme all'invio, non chi sei."
 }

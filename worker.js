@@ -397,7 +397,7 @@ export class Translations extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS alog (at INTEGER NOT NULL, act TEXT NOT NULL, who TEXT NOT NULL, note TEXT NOT NULL)");
     // errors of the worker for the admin page: when, where (the path) and a short message. Never an address or what a visitor sent
     this.sql.exec("CREATE TABLE IF NOT EXISTS errs (at INTEGER NOT NULL, p TEXT NOT NULL, e TEXT NOT NULL)");
-    for (const c of ["via", "handle", "pl", "tools", "img", "why"]) try { this.sql.exec("ALTER TABLE vids ADD COLUMN " + c + " TEXT NOT NULL DEFAULT ''"); } catch {}   // added later; fails when it is already there
+    for (const c of ["via", "handle", "pl", "tools", "img", "why", "rc"]) try { this.sql.exec("ALTER TABLE vids ADD COLUMN " + c + " TEXT NOT NULL DEFAULT ''"); } catch {}   // added later; fails when it is already there
   }
   // may this visitor write once more today (kind: new code, update, alert sign-up)? Counted right away.
   async allow(kind, ip, mine, all) {
@@ -487,14 +487,22 @@ export class Translations extends DurableObject {
     if (this.sql.exec("SELECT 1 FROM vids WHERE vid = ?", vid).toArray().length) return "known";
     return this.sql.exec("SELECT COUNT(*) AS n FROM vids WHERE st = 'new'").one().n >= SUB_WAIT ? "full" : "";
   }
-  subAdd(vid, title, author, craft, via, handle, pl = "", tools = "", img = "") {
+  // rc: the scrambled code of the browser that sent in one more playlist (subSent). alts: the other videos of a playlist: when its first video already stands for
+  // an earlier submission, the next free one does (23 December 2026: such a playlist was refused as "already submitted" while it was a new one)
+  subAdd(vid, title, author, craft, via, handle, pl = "", tools = "", img = "", rc = "", alts = []) {
     // one channel, one place: approved = the whole channel is on the site (server.mjs); waiting or turned down = not again.
     // One maker may have several playlists on the site (14 December 2026, Rodney's wish): another playlist of the same channel is a new submission, under the same maker
     if (handle) { const st = this.subState(handle, pl); if (st) return { ok: "listed", new: "waiting", ban: "banned", no: "declined" }[st]; }
-    const before = this.subCheck(vid); if (before) return before;
-    this.sql.exec("INSERT INTO vids (vid, title, author, craft, via, handle, pl, tools, img, at, st, done) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', 0)", vid, title, author, craft, via, handle, pl, tools, img, Date.now());
+    let before = this.subCheck(vid);
+    if (before === "known" && pl && handle) for (const a of alts) { const c = this.subCheck(a.vid); if (c === "known") continue; before = c; if (!c) ({ vid, title, img = "" } = a); break; }
+    if (before) return before;
+    this.sql.exec("INSERT INTO vids (vid, title, author, craft, via, handle, pl, tools, img, rc, at, st, done) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', 0)", vid, title, author, craft, via, handle, pl, tools, img, rc, Date.now());
     return "ok";
   }
+  // one more playlist (23 December 2026, Rodney's wish: welcome them back): is this maker already on the site ("ok") or waiting ("new")?
+  subHas(handle) { const r = this.sql.exec("SELECT st FROM vids WHERE lower(handle) = lower(?)", handle).toArray(); return ["ok", "new"].find((s) => r.some((x) => x.st === s)) || ""; }
+  // how it goes with those playlists, only for the browser that holds the code: new, ok or no; "" = withdrawn or forgotten
+  subSent(codes) { return codes.map((c) => { const st = c ? this.sql.exec("SELECT st FROM vids WHERE rc = ?", c).toArray()[0]?.st : ""; return st === "ban" ? "no" : st || ""; }); }
   // for the preview: is this maker already on the site, waiting, or kept out?
   // with a playlist: only the whole channel or this same playlist counts; another playlist of a maker who is on the site with playlists may be sent in
   subState(handle, pl = "") {
@@ -871,7 +879,7 @@ async function vmFirst(t, whole) {
   if (t.vid) { const v = await vmVideo(t.vid); return v && v.user && v.title ? { vid: "vm:" + t.vid, title: v.title, name: v.name, handle: "vimeo." + v.user, pl: "", img: v.img } : null; }
   const l = await vmList(t); if (!l || !l.user) return null;
   const f = l.items[0]; if (!f) return { vid: "" };
-  return { vid: "vm:" + f.id, title: f.title, name: l.name, handle: "vimeo." + l.user, pl: t.sc && !whole ? "sc:" + t.sc : "", img: f.img };
+  return { alts: l.items.slice(1, 15).map((x) => ({ vid: "vm:" + x.id, title: x.title, img: x.img })), vid: "vm:" + f.id, title: f.title, name: l.name, handle: "vimeo." + l.user, pl: t.sc && !whole ? "sc:" + t.sc : "", img: f.img };
 }
 // from a channel page (or a playlist): its @name and its newest video (that one is shown on the review page), from YouTube itself
 // YouTube sometimes refuses its video feeds to Cloudflare (403), while its normal pages still open: then the video codes come from the
@@ -941,11 +949,12 @@ async function newestOf(chan, pl = "") {
   if (!f.ok) return f.status === 404 ? null : Promise.reject(new Error("feed " + f.status));
   const xml = (await f.text()).slice(0, 5e5), vid = xml.match(/<entry>[\s\S]*?<yt:videoId>([\w-]{11})<\/yt:videoId>/)?.[1] || "";
   if (!vid) return { vid: "" };
+  const alts = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].slice(1, 15).map((m) => ({ vid: m[1].match(/<yt:videoId>([\w-]{11})<\/yt:videoId>/)?.[1] || "", title: tidy(unxml(m[1].match(/<title>([^<]*)<\/title>/)?.[1] || ""), 200) })).filter((x) => x.vid && x.title);   // for a playlist: subAdd
   // title, name and @name the same way as for a video link (oEmbed), so the same channel is always recognised
   const o = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + vid), yt);
   if (!o.ok) return o.status >= 400 && o.status < 500 && o.status !== 429 ? { vid: "" } : Promise.reject(new Error("oembed " + o.status));
   const j = JSON.parse((await o.text()).slice(0, 20000));
-  return { vid, title: tidy(j?.title, 200), author: tidy(j?.author_name, 100), handle: await handleOf(j?.author_url) };
+  return { alts, vid, title: tidy(j?.title, 200), author: tidy(j?.author_name, 100), handle: await handleOf(j?.author_url) };
 }
 // text from YouTube: one line, without invisible signs that can turn text around or hide it
 const tidy = (v, n) => str(typeof v === "string" ? v.replace(/[\p{Cc}\p{Cf}]/gu, (c) => ([0x200c, 0x200d].includes(c.codePointAt(0)) ? c : " ")).replace(/\s+/g, " ").trim() : "", n);   // (two joiners stay: emoji and some scripts need them)
@@ -1277,21 +1286,28 @@ async function submit(request, env, url) {
   // "Made with": the AI tools the maker ticked (names only, at most 8); the build keeps only names it knows (TOOLS in server.mjs)
   const tools = (Array.isArray(j.tools) ? j.tools : []).filter((t) => typeof t === "string" && TOOL_NAME.test(t)).slice(0, 8).join(",");
   await mayWrite(env, request, "vid");
+  // what: only this playlist, or the whole channel; the thank-you window says which (public/submit.js). page: their own address ainevia.com/@Name (from YouTube)
+  // back: a maker we know already sends in one more playlist (23 December 2026, Rodney's wish): "page" when their page is live, "wait" when it is not (yet).
+  // rc: a random code for that browser only, so their page can say how it goes with this playlist (/api/sent); here only kept scrambled
+  const put = async (n, author, only) => {
+    const store = trStore(env), had = only && n.handle ? await store.subHas(n.handle) : "", rc = had ? randomKey().slice(0, 32) : "";
+    const res = await store.subAdd(n.vid, n.title, author, craft, via, n.handle, only, tools, n.img || "", rc ? await fingerprint("rc|" + rc) : "", only ? n.alts || [] : []);
+    if (res !== "ok" || !n.handle || (await mine())) return json({ result: res, what: only ? "list" : "all" }, res === "full" ? 503 : 200);
+    let live = false; if (had === "ok") try { live = (await env.ASSETS.fetch(new Request(url.origin + "/maker/" + n.handle.toLowerCase() + "/", { method: "HEAD" }))).ok; } catch {}
+    return json({ result: res, what: only ? "list" : "all", page: n.handle, ...(had && { back: live ? "page" : "wait", rc }) });
+  };
   if (vm) {   // Vimeo: a profile, a showcase or a video; a video brings its whole profile, like on YouTube
     const n = await vmFirst(vm, j.whole === true);
     if (!n) return json({ error: vm.vid ? "video" : vm.sc ? "playlist" : "channel" }, 422);
     if (!n.vid) return json({ error: "empty" }, 422);
-    const res = await trStore(env).subAdd(n.vid, n.title, n.name, craft, via, n.handle, n.pl, tools, n.img);
-    return json({ result: res, what: n.pl ? "list" : "all", ...(res === "ok" && !(await mine()) ? { page: n.handle } : {}) }, res === "full" ? 503 : 200);
+    return await put(n, n.name, n.pl);
   }
   if (chan || pl) {   // a channel or a playlist: its newest video stands for it on the review page
     const n = await newestOf(chan, pl);
     if (!n) return json({ error: pl ? "playlist" : "channel" }, 422);
     if (!n.vid || !n.title || !n.author) return json({ error: "empty" }, 422);
     // a playlist link, but the maker chose "my whole channel" on the form: then the channel feed is used, not the list
-    const only = pl && j.whole !== true ? pl : "", res = await trStore(env).subAdd(n.vid, n.title, n.author, craft, via, n.handle, only, tools);
-    // what: only this playlist, or the whole channel; the thank-you window says which (public/submit.js)
-    return json({ result: res, what: only ? "list" : "all", ...(res === "ok" && n.handle && !(await mine()) ? { page: n.handle } : {}) }, res === "full" ? 503 : 200);   // page: their own address ainevia.com/@Name (from YouTube), shown in the thank-you window
+    return await put(n, n.author, pl && j.whole !== true ? pl : "");
   }
   const store = trStore(env), before = await store.subCheck(vid);
   if (before) return json({ result: before }, before === "full" ? 503 : 200);
@@ -1303,6 +1319,17 @@ async function submit(request, env, url) {
   if (!title || !author) return json({ error: "video" }, 422);
   const handle = await handleOf(o.author_url), res = await store.subAdd(vid, title, author, craft, via, handle, "", tools);
   return json({ result: res, what: "all", ...(res === "ok" && handle && !(await mine()) ? { page: handle } : {}) });
+}
+
+// POST /api/sent {r: [codes]}: how it goes with the extra playlists this browser sent in (new, ok, no or ""). Without the code nobody can ask; nothing is kept
+async function sent(request, env, url) {
+  if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
+  if (!env.TR) return json({ error: "not set up" }, 503);
+  if (!sameSite(request, url) || !/^application\/json\b/i.test(request.headers.get("content-type") || "")) return json({ error: "not allowed" }, 403);
+  let j; try { j = JSON.parse(await readText(request, 1000)); } catch (e) { if (e instanceof TooBig) throw e; throw new BadRequest("no json"); }
+  const r = Array.isArray(j?.r) ? j.r : [];
+  if (!r.length || r.length > 8 || !r.every((c) => typeof c === "string" && /^[0-9a-f]{32}$/.test(c))) throw new BadRequest("bad");
+  return json({ st: await trStore(env).subSent(await Promise.all(r.map((c) => fingerprint("rc|" + c)))) });
 }
 
 // Rate the work: "Great work" on a maker's video (index.html). POST gives a rating, DELETE takes it back; the page sends it only after the video was watched.
@@ -1494,8 +1521,10 @@ const TR_NL = { nl: "Nederlands", fr: "Frans", de: "Duits", es: "Spaans", it: "I
 // the kinds of site a visit can come from (VISIT_SRC), as Rodney sees them on the review page
 const VS_NAME = { di: "Direct", yt: "YouTube", ig: "Instagram", tt: "TikTok", fb: "Facebook, Threads", x: "X", se: "Zoekmachine", ai: "AI-chat", ot: "Andere site" };
 const LOG_ACT = { drop: "Ingetrokken (kan opnieuw insturen)", ok: "Goedgekeurd", okafter: "Toch goedgekeurd", no: "Afgewezen", ban: "Van de site gehaald", unban: "Weer toegelaten", hold: "Tijdelijk eruit gehaald", "hold-auto": "Tijdelijk eruit gezet door de wachter",
-  unhold: "Teruggezet", why: "Reden aangepast", reset: "Stemmen op nul gezet", told: "Bericht verstuurd", untold: "Terug in Makers laten weten", watchok: "In orde gevonden", mkon: "Makergroet aangezet", mkoff: "Makergroet uitgezet",
+  unhold: "Teruggezet", why: "Reden aangepast", reset: "Stemmen op nul gezet", told: "Bericht verstuurd", untold: "Terug in Makers laten weten", toldl: "Bedankt voor extra afspeellijst", untoldl: "Extra afspeellijst terug in Makers laten weten", watchok: "In orde gevonden", mkon: "Makergroet aangezet", mkoff: "Makergroet uitgezet",
   motw: "Maker van de week gekozen", "motw-none": "Geen maker van de week deze week" };
+// extra playlists Rodney already thanked the maker for (KV "told:list", the video that stands for the list); from 23 December 2026 on, older ones do not come up
+const toldLists = async (env) => ((await env.FAVS?.get("told:list", { type: "json" })) || []).filter((x) => typeof x === "string"), TOLD_FROM = Date.UTC(2026, 11, 23);
 // a reason Rodney writes himself: one line, at most 300 characters (only he sees it, and it is always escaped when shown)
 const revWhy = (s) => String(s || "").replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 300);
 // makers whose videos YouTube no longer shows (private or removed): the site hides them itself (server.mjs, gone.json)
@@ -1667,6 +1696,13 @@ async function review(request, env, url) {
       const t = new Set(((await env.FAVS.get("told", { type: "json" })) || []).filter((x) => typeof x === "string"));
       if (st === "told") t.add(wm.toLowerCase()); else t.delete(wm.toLowerCase());
       await env.FAVS.put("told", JSON.stringify([...t].slice(-2000))); await log(st, "@" + wm);
+      // the first message covers every playlist that is on the site at that moment: no separate thank-you for those
+      if (st === "told") { const ids = (await store.subList()).live.filter((i) => i.pl && String(i.handle || "").toLowerCase() === wm.toLowerCase()).map((i) => i.vid); if (ids.length) await env.FAVS.put("told:list", JSON.stringify([...new Set([...(await toldLists(env)), ...ids])].slice(-3000))); }
+    }
+    // bedankt voor een extra afspeellijst (23 december 2026): per lijst onthouden dat Rodney het bericht stuurde
+    if ((st === "toldl" || st === "untoldl") && okId && env.FAVS) {
+      const t = new Set(await toldLists(env)); if (st === "toldl") t.add(id); else t.delete(id);
+      await env.FAVS.put("told:list", JSON.stringify([...t].slice(-3000))); const i = (await store.subList()).live.find((x) => x.vid === id); await log(st, i?.handle ? "@" + i.handle : id);
     }
     // wachter: "Is in orde" onthoudt de titels die nu opvallen bij deze maker, zodat ze niet opnieuw melden (nieuwe titels wel)
     if (st === "watchok" && okM && env.FAVS) {
@@ -1723,6 +1759,9 @@ async function review(request, env, url) {
   const makers = group(live), bans = group(ban);
   const tell = [], toldList = []; for (const i of makers) { if (!i.handle) continue; (told.has(i.handle.toLowerCase()) ? toldList : tell).push(i); }
   tell.sort((a, b) => (+b.done || 0) - (+a.done || 0));
+  // one more playlist of a maker who already got the first message: a thank-you of its own (the oldest list of a maker is not "extra")
+  const thanked = new Set(await toldLists(env)), extra = toldList.flatMap((g) => { const o = [...g.lists].sort((a, b) => (+a.done || 0) - (+b.done || 0)); return o.slice(1).filter((i) => i.pl && +i.done >= TOLD_FROM); }).sort((a, b) => b.done - a.done);
+  const tellX = extra.filter((i) => !thanked.has(i.vid)), toldX = extra.filter((i) => thanked.has(i.vid));
   const gone = await goneList(env), goneBy = new Map(); for (const x of gone) goneBy.set(x.m, (goneBy.get(x.m) || 0) + 1);
   const errs = await store.errList(60).catch(() => []), err24 = errs.filter((x) => Date.now() - x.at < 864e5);
   const hl = env.FAVS ? await env.FAVS.get("health:last", { type: "json" }) : null;
@@ -1733,7 +1772,7 @@ async function review(request, env, url) {
   // growth (18 December 2026, Fable's report): the limits of the build (makers it fetches, rows of approved work) and the 10 minutes a build may take
   const gMk = (+site?.mk || 0) / (+site?.cm || 2000), gRows = live.length / SUB_LIVE, gRun = +site?.run || 0, grow = gMk > 0.9 || gRows > 0.9 || gRun > 480 ? 2 : gMk > 0.7 || gRows > 0.7 || gRun > 360 ? 1 : 0;
   const szW = Math.max(0, ...szLevels(site?.sz)), level = Math.max(grow, szW, ageMin > 120 || hlBad ? 2 : ageMin > 45 || err24.length || (site && site.bad > Math.max(5, site.ok * 0.15)) ? 1 : 0);
-  const cnt = { "": wait.length + flags.length + autoHeld.length, laten: tell.length, site: makers.length, eruit: held.length + goneBy.size, af: no.length, geweerd: bans.length, meld: err24.length + hlBad };
+  const cnt = { "": wait.length + flags.length + autoHeld.length, laten: tell.length + tellX.length, site: makers.length, eruit: held.length + goneBy.size, af: no.length, geweerd: bans.length, meld: err24.length + hlBad };
   const badge = (k) => (k === "gezond" ? `<span class="dot l${level}" aria-label="${["alles in orde", "even kijken", "er is iets mis"][level]}"></span>` : cnt[k] ? `<span class="cnt${k === "" || k === "meld" ? "" : " g"}">${cnt[k]}</span>` : "");
   const groups = []; for (const [k, , grp] of REV_TABS) { let g = groups.find((x) => x.name === grp); if (!g) groups.push((g = { name: grp, tabs: [] })); g.tabs.push(k); }
   const href = (k) => "/api/review" + (k ? "?tab=" + k : ""), cur = groups.find((g) => g.tabs.includes(tab));
@@ -1789,6 +1828,7 @@ async function review(request, env, url) {
     }).join("");
     body += H("Wacht op jou", wait.length ? (wait.length === 1 ? "1 inzending" : wait.length + " inzendingen") : "");
     body += wait.length ? `<p class="m">Bekijk het kanaal even. Goedkeuren: het hele kanaal (of alleen die afspeellijst) staat binnen ongeveer 20 minuten op de site, en nieuwe video's komen er vanzelf bij. Afwijzen: het komt niet op de site; na 90 dagen mag het kanaal het opnieuw proberen. Intrekken: de inzending gaat weg alsof hij nooit is ingestuurd, zonder afwijzing; de maker kan meteen opnieuw insturen (bijvoorbeeld één afspeellijst in plaats van het hele kanaal).</p><ul>${wait.map(row).join("")}</ul>` : empty("Er zijn geen nieuwe inzendingen. Alles is bijgewerkt. ✓");
+    if (tellX.length) body += `<div class="card soft"><span>💛</span><span><b>${tellX.length === 1 ? "1 maker" : tellX.length + " makers"}</b> bedanken voor een extra afspeellijst.</span><a href="/api/review?tab=laten">Bekijken →</a></div>`;
     if (tell.length) body += `<div class="card soft"><span>📣</span><span><b>${tell.length === 1 ? "1 maker weet" : tell.length + " makers weten"}</b> nog niet dat ${tell.length === 1 ? "hij" : "ze"} een eigen pagina ${tell.length === 1 ? "heeft" : "hebben"}.</span><a href="/api/review?tab=laten">Bekijken →</a></div>`;
   } else if (tab === "laten") {
     // pas goedgekeurd (15 december 2026, Rodneys wens: makers weten niet dat ze een pagina hebben): per maker een kant-en-klaar bericht om zelf te sturen
@@ -1797,8 +1837,11 @@ async function review(request, env, url) {
     const msg = (i) => isNew(i)
       ? `Hi ${i.author},\n\nGood news, your work is now live on Ainevia, with a page of your own:\nhttps://ainevia.com/@${i.handle}\n\nNew videos you post appear there by themselves. If you like, put this line in the description of your videos or in your bio so your viewers can find it:\nMore of my AI work on Ainevia: https://ainevia.com/@${i.handle}\n\nOn your page you'll also find a free "Featured on Ainevia" badge for your website.\n\nThanks for sharing your work!\nRodney`
       : `Hi ${i.author},\n\nYour AI work has been on Ainevia${since(i) ? " since " + since(i) : " for a while"}, and you have a page of your own there:\nhttps://ainevia.com/@${i.handle}\n\nAll your new videos appear on it by themselves, and visitors can watch them and give them a "Great work". If you like, put this line in your video descriptions or your bio so your viewers can find it:\nMore of my AI work on Ainevia: https://ainevia.com/@${i.handle}\n\nOn your page you'll also find a free "Featured on Ainevia" badge for your website.\n\nThanks for being part of it!\nRodney`;
+    const msgX = (i) => `Hi ${i.author},\n\nWelcome back! Your new playlist is now live on Ainevia too. Its videos are on the page you already have:\nhttps://ainevia.com/@${i.handle}\n\nThank you for adding more of your work, and for your trust in Ainevia. New videos you add to the playlist appear there by themselves. If you like, put this line in the description of your videos or in your bio so your viewers can find it all in one place:\nMore of my AI work on Ainevia: https://ainevia.com/@${i.handle}\n\nEvery link helps new people find you, and helps the other makers too. Another playlist is always welcome.\n\nThanks again!\nRodney`;
+    if (tellX.length) body += H("Bedankt voor de extra afspeellijst", `${tellX.length} nog niet gestuurd`) + `<p class="m">Deze makers hadden al een pagina en stuurden er een afspeellijst bij. Kopieer het bericht, stuur het zelf, en tik daarna op "Verstuurd".</p>` + tellX.map((i) => `<details class="card tell"><summary>💛 <b dir="auto">${esc(i.author)}</b> · ainevia.com/@${esc(i.handle)} <span class="meta">· extra lijst goedgekeurd ${day(i.done)}</span></summary><textarea readonly rows="16" dir="auto">${esc(msgX(i))}</textarea><p>${page(i.handle)} · ${ext(i.handle)}</p><div class="b">${btn(i, "toldl", "Verstuurd ✓", "ok")}</div></details>`).join("");
     body += H("Makers laten weten", tell.length ? `${tell.length} nog niet gestuurd` : "") + `<p class="m">Makers weten niet vanzelf dat ze een eigen pagina hebben. Open een maker, kopieer het bericht en stuur het zelf, bijvoorbeeld als reactie onder hun nieuwste video, op Instagram of per mail. Daarna "Verstuurd", dan verdwijnt hij uit deze lijst. Nieuwste makers bovenaan.</p>`;
     body += tell.length ? tell.map((i) => `<details class="card tell"><summary>${isNew(i) ? "🆕 " : ""}<b dir="auto">${esc(i.author)}</b> · ainevia.com/@${esc(i.handle)}${+i.done ? ` <span class="meta">· goedgekeurd ${day(i.done)}</span>` : ""}</summary><textarea readonly rows="14" dir="auto">${esc(msg(i))}</textarea><p>${page(i.handle)} · ${ext(i.handle)}</p><div class="b">${mbtn(i.handle, "told", "Verstuurd ✓", "ok")}</div></details>`).join("") : empty("Iedereen weet het. ✓");
+    if (toldX.length) body += `<details class="card tell"><summary>Extra afspeellijst, al bedankt (${toldX.length})</summary>${toldX.map((i) => `<p style="margin-top:12px"><b dir="auto">${esc(i.author)}</b> · @${esc(i.handle)}</p>${btn(i, "untoldl", "Terug in de lijst")}`).join("")}</details>`;
     if (toldList.length) body += `<details class="card tell"><summary>Al verstuurd (${toldList.length})</summary>${toldList.map((i) => `<p style="margin-top:12px"><b dir="auto">${esc(i.author)}</b> · @${esc(i.handle)}</p>${mbtn(i.handle, "untold", "Terug in de lijst")}`).join("")}</details>`;
   } else if (tab === "site") {
     // the makers on the site; the check before taking one away (for good, or for now) comes first, with a reason
@@ -1925,7 +1968,7 @@ export default {
       : e instanceof TooMany ? json({ error: "daily limit reached, try again tomorrow" }, 429) : json({ error: "busy, try again later" }, 503));
     // schrijven (sync, meldingen) hooguit 30 keer per minuut per bezoeker, tegen volspammen (binding LIMIT in wrangler.jsonc);
     // het IP-adres wordt alleen hiervoor even geteld, niet bewaard
-    if (request.method !== "GET" && (p.startsWith("/api/sync") || p.startsWith("/api/push/") || p === "/api/submit" || p === "/api/rate" || p === "/api/visit" || p === "/api/follow" || p === "/api/preview" || p === "/api/keep") && env.LIMIT) {
+    if (request.method !== "GET" && (p.startsWith("/api/sync") || p.startsWith("/api/push/") || p === "/api/submit" || p === "/api/rate" || p === "/api/visit" || p === "/api/follow" || p === "/api/sent" || p === "/api/preview" || p === "/api/keep") && env.LIMIT) {
       try { if (!(await env.LIMIT.limit({ key: ipOf(request) })).success) return json({ error: "too many requests, try again in a minute" }, 429); } catch {}
     }
     // een synccode opvragen ook hooguit ~30 keer per minuut per bezoeker (binding READS): een rem tegen het gokken van duizenden codes,
@@ -1941,6 +1984,7 @@ export default {
     if (p === "/api/find") { try { return await find(request, env, url); } catch (e) { return fail(e); } }
     if (p.startsWith("/api/push/")) { try { return await push(request, env, p); } catch (e) { return fail(e); } }
     if (p === "/api/submit") { try { return await submit(request, env, url); } catch (e) { return fail(e); } }
+    if (p === "/api/sent") { try { return await sent(request, env, url); } catch (e) { return fail(e); } }
     if (p === "/api/preview") { try { return await preview(request, env, url); } catch (e) { const r = fail(e); if (r.status !== 503) return r; return json({ error: "busy, try again later", why: String(e?.message || "").replace(/[^\w .:-]/g, "").slice(0, 40) }, 503); } }
     if (p === "/api/visit" || p === "/api/visits" || p === "/api/follow") { try { return await visits(request, env, url); } catch (e) { return fail(e); } }
     if (p === "/api/rate" || p === "/api/top") { try { return await rate(request, env, url); } catch (e) { return fail(e); } }

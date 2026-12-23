@@ -1033,5 +1033,16 @@
  },
  "btAll": "Alle ansehen",
  "btLess": "Weniger zeigen",
- "btMore": "Mehr zeigen"
+ "btMore": "Mehr zeigen",
+ "seNew": "⏳ Deine neue Playlist wird von Hand geprüft. Sobald sie freigegeben ist, erscheinen die Videos von selbst auf deiner Seite. Danke, dass du mehr von deiner Arbeit zeigst!",
+ "seOk": "🎉 Deine neue Playlist ist freigegeben! Siehst du die Videos noch nicht auf deiner Seite? Dann erscheinen sie in etwa einer halben Stunde.",
+ "seNo": "Deine neue Playlist wurde diesmal nicht hinzugefügt: Wir zeigen nur Arbeiten, die mit KI gemacht sind. Deine Seite bleibt, wie sie ist. Fragen? Schreib mir einfach:",
+ "sjBackH": "Willkommen zurück, @{name}!",
+ "sjBackP": "Danke, dass du noch eine Playlist hinzufügst, und für dein Vertrauen in Ainevia. Ich prüfe sie von Hand. Danach erscheinen die Videos auf der Seite, die du schon hast.",
+ "sjBackW": "Danke, dass du noch eine Playlist hinzufügst, und für dein Vertrauen in Ainevia. Ich prüfe sie von Hand. Die Videos kommen auf dieselbe Seite wie deine erste Playlist.",
+ "sjBackS": "Jeder Link zu deiner Seite hilft neuen Leuten, dich zu finden, und hilft auch allen anderen Kreativen hier.",
+ "sjBackM": "Neue Videos in dieser Playlist erscheinen von selbst. Eine weitere Playlist ist immer willkommen. Fragen? Schreib mir:",
+ "sjWk": "Deine Seite diese Woche",
+ "sjLw": "Deine Seite letzte Woche",
+ "pvBr3": "Wenn du später noch eine Playlist hinzufügst, merkt sich dieser Browser dafür auch einen zufälligen Code, damit deine Seite zeigen kann, ob sie freigegeben ist. Der Server speichert diesen Code nur unkenntlich bei der Einsendung, nicht wer du bist."
 }

@@ -369,7 +369,7 @@ async function channels(list, chans) {
   // CHAN_PAR makers at a time (18 December 2026, from Fable's report: one by one, a few hundred makers no longer fit in the 10 minutes a build may take)
   const one = async ([handle, rows]) => {
     const whole = rows.find((i) => !isPl(i));
-    for (const i of whole ? [whole] : rows.filter((r, n) => rows.findIndex((x) => x.pl === r.pl) === n).slice(0, 8)) try {
+    for (const i of whole ? [whole] : rows.filter((r, n) => rows.findIndex((x) => x.pl === r.pl) === n).slice(0, 20)) try {   // at most 20 playlists of one maker (was 8 until 23 December 2026)
       // a playlist: only that list (the maker's AI work), otherwise the whole channel. On Vimeo: a showcase, otherwise the whole profile (its own RSS)
       const vmu = handle.match(VM_HANDLE)?.[1];
       const xml = await get(vmu ? (VM_SC.test(i.pl || "") ? "https://vimeo.com/album/" + i.pl.slice(3) + "/rss" : "https://vimeo.com/" + vmu + "/videos/rss")

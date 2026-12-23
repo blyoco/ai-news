@@ -1032,5 +1032,16 @@
  },
  "btAll": "Tümünü gör",
  "btLess": "Daha az göster",
- "btMore": "Daha fazla göster"
+ "btMore": "Daha fazla göster",
+ "seNew": "⏳ Yeni oynatma listen elle kontrol ediliyor. Onaylanır onaylanmaz videoları sayfanda kendiliğinden görünür. Daha fazla çalışmanı paylaştığın için teşekkürler!",
+ "seOk": "🎉 Yeni oynatma listen onaylandı! Videoları henüz sayfanda görmüyor musun? Yaklaşık yarım saat içinde görünürler.",
+ "seNo": "Yeni oynatma listen bu sefer eklenmedi: yalnızca yapay zekâ ile yapılmış işleri gösteriyoruz. Sayfan olduğu gibi kalıyor. Sorun mu var? Bana e-posta at:",
+ "sjBackH": "Tekrar hoş geldin, @{name}!",
+ "sjBackP": "Bir oynatma listesi daha eklediğin ve Ainevia'ya güvendiğin için teşekkürler. Elle kontrol ediyorum. Ardından videoları zaten sahip olduğun sayfada görünür.",
+ "sjBackW": "Bir oynatma listesi daha eklediğin ve Ainevia'ya güvendiğin için teşekkürler. Elle kontrol ediyorum. Videoları ilk oynatma listenle aynı sayfada yer alacak.",
+ "sjBackS": "Sayfana verilen her bağlantı yeni insanların seni bulmasına yardımcı olur, buradaki diğer tüm üreticilere de.",
+ "sjBackM": "Bu listedeki yeni videolar kendiliğinden görünür. Başka bir oynatma listesi her zaman beklerim. Sorun mu var? Bana e-posta at:",
+ "sjWk": "Bu hafta sayfan",
+ "sjLw": "Geçen hafta sayfan",
+ "pvBr3": "Daha sonra bir oynatma listesi daha eklersen, bu tarayıcı onun için rastgele bir kod da saklar; böylece sayfan onaylanıp onaylanmadığını gösterebilir. Sunucu bu kodu gönderiyle birlikte yalnızca tanınmaz biçimde saklar, kim olduğunu değil."
 }

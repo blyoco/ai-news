@@ -1021,5 +1021,16 @@
  },
  "btAll": "Xem tất cả",
  "btLess": "Thu gọn",
- "btMore": "Xem thêm"
+ "btMore": "Xem thêm",
+ "seNew": "⏳ Danh sách phát mới của bạn đang được kiểm tra thủ công. Ngay khi được duyệt, các video sẽ tự xuất hiện trên trang của bạn. Cảm ơn bạn đã chia sẻ thêm tác phẩm!",
+ "seOk": "🎉 Danh sách phát mới của bạn đã được duyệt! Chưa thấy video trên trang của bạn? Chúng sẽ xuất hiện trong khoảng nửa giờ.",
+ "seNo": "Lần này danh sách phát mới của bạn chưa được thêm: chúng tôi chỉ giới thiệu tác phẩm làm bằng AI. Trang của bạn vẫn giữ nguyên. Có câu hỏi? Cứ email cho mình:",
+ "sjBackH": "Chào mừng bạn trở lại, @{name}!",
+ "sjBackP": "Cảm ơn bạn đã thêm một danh sách phát nữa và đã tin tưởng Ainevia. Mình sẽ kiểm tra thủ công. Sau đó các video sẽ xuất hiện trên trang bạn đã có.",
+ "sjBackW": "Cảm ơn bạn đã thêm một danh sách phát nữa và đã tin tưởng Ainevia. Mình sẽ kiểm tra thủ công. Các video sẽ nằm trên cùng trang với danh sách phát đầu tiên của bạn.",
+ "sjBackS": "Mỗi liên kết đến trang của bạn giúp người mới tìm thấy bạn, và cũng giúp tất cả các nhà sáng tạo khác ở đây.",
+ "sjBackM": "Video mới trong danh sách phát này sẽ tự xuất hiện. Luôn hoan nghênh thêm danh sách phát khác. Có câu hỏi? Email cho mình:",
+ "sjWk": "Trang của bạn tuần này",
+ "sjLw": "Trang của bạn tuần trước",
+ "pvBr3": "Nếu sau này bạn thêm một danh sách phát nữa, trình duyệt này cũng giữ một mã ngẫu nhiên cho danh sách đó, để trang của bạn có thể cho biết nó đã được duyệt chưa. Máy chủ chỉ lưu mã đó ở dạng không thể nhận ra cùng với bài gửi, không lưu bạn là ai."
 }

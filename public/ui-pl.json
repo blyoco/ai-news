@@ -1054,5 +1054,16 @@
  },
  "btAll": "Zobacz wszystko",
  "btLess": "Pokaż mniej",
- "btMore": "Pokaż więcej"
+ "btMore": "Pokaż więcej",
+ "seNew": "⏳ Twoja nowa playlista jest sprawdzana ręcznie. Gdy zostanie zatwierdzona, jej filmy same pojawią się na twojej stronie. Dziękuję, że dzielisz się kolejnymi pracami!",
+ "seOk": "🎉 Twoja nowa playlista jest zatwierdzona! Nie widzisz jeszcze filmów na swojej stronie? Pojawią się w ciągu około pół godziny.",
+ "seNo": "Tym razem twoja nowa playlista nie została dodana: pokazujemy tylko prace stworzone z AI. Twoja strona zostaje bez zmian. Pytania? Napisz do mnie:",
+ "sjBackH": "Witaj ponownie, @{name}!",
+ "sjBackP": "Dziękuję za dodanie kolejnej playlisty i za zaufanie do Ainevia. Sprawdzę ją ręcznie. Potem jej filmy pojawią się na stronie, którą już masz.",
+ "sjBackW": "Dziękuję za dodanie kolejnej playlisty i za zaufanie do Ainevia. Sprawdzę ją ręcznie. Jej filmy trafią na tę samą stronę co twoja pierwsza playlista.",
+ "sjBackS": "Każdy link do twojej strony pomaga nowym osobom cię znaleźć i pomaga też wszystkim innym twórcom tutaj.",
+ "sjBackM": "Nowe filmy z tej playlisty pojawiają się same. Kolejna playlista jest zawsze mile widziana. Pytania? Napisz do mnie:",
+ "sjWk": "Twoja strona w tym tygodniu",
+ "sjLw": "Twoja strona w zeszłym tygodniu",
+ "pvBr3": "Jeśli później dodasz kolejną playlistę, ta przeglądarka zachowa też dla niej losowy kod, aby twoja strona mogła pokazać, czy została zatwierdzona. Serwer przechowuje ten kod tylko w nierozpoznawalnej postaci przy zgłoszeniu, a nie to, kim jesteś."
 }

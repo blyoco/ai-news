@@ -56,30 +56,62 @@
   const tick = () => { const all = [...document.querySelectorAll("input[name=subTool]")], n = all.filter((x) => x.checked).length; for (const x of all) x.disabled = !x.checked && n >= 8; };
   $("sub").addEventListener("change", (e) => { if (e.target.name === "subTool") tick(); });
   $("sub").addEventListener("reset", () => { asked = ""; box.hidden = true; setTimeout(tick); });
+  // the maker's own numbers, the same three as on their page; only what is more than zero, and nothing at all when there is nothing
+  const numbers = (v) => {
+    if (!v?.week) return null;
+    const sum = (o) => Object.entries(o).reduce((a, [k, n]) => a + (k === "play" ? 0 : +n || 0), 0), now = [+v.week.play || 0, sum(v.week)], was = [+v.lastPlay || 0, +v.last || 0], cur = now[0] + now[1] > 0, [play, link] = cur ? now : was, fol = +v.fol || 0;
+    const all = [["▶", play, t("vsPlay", "plays of your videos on Ainevia")], ["↗", link, t("vsLink", "visits via links from outside Ainevia")], ["♥", fol, t("fwCnt", "follow your page")]].filter((x) => x[1] > 0);
+    if (!all.length) return null;
+    const w = el("div", "", "nums"); if (play + link > 0) w.append(el("span", cur ? t("sjWk", "Your page this week") : t("sjLw", "Your page last week"), "pl"));
+    const g = el("div", "", "ng"); for (const [i, n, s] of all) { const c = el("div"); c.append(el("b", i + " " + n), el("span", s)); g.append(c); }
+    w.append(g); return w;
+  };
+  // their numbers, at most 1.5 seconds: the window never waits longer for them
+  const visitsOf = (page) => Promise.race([fetch("/api/visits?m=" + encodeURIComponent(page.toLowerCase())).then((r) => (r.ok ? r.json() : null)).catch(() => null), new Promise((ok) => setTimeout(ok, 1500, null))]);
   // sent: a window that stands out (Rodney's wish), the page blurred behind it; Great, Esc or a click beside it closes it, and with a page every way out goes to ainevia.com/@Name
-  const done = (page, list) => {
+  // back (23 December 2026, Rodney's wish): a maker we know already sends in one more playlist: "page" (their page is live) or "wait" (not yet). Their own link comes first,
+  // with a line for under their videos, and their numbers of this week (or last week) when there is something to show (vs: /api/visits)
+  const done = (page, list, back = "", vs = null) => {
     const d = el("dialog", "", "subDone"), ck = el("div", "", "ck"), ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path"), b = el("button", t("sjGreat", "Great")), go = typeof page === "string" && /^[\w][\w.-]{1,59}$/.test(page);
     svg.setAttribute("viewBox", "0 0 24 24"); p.setAttribute("d", "M5 12.5l4.5 4.5L19 7.5"); svg.append(p); ck.append(svg);
     b.type = "button";
-    d.append(ck, el("h2", t("sjThanks", "Thank you!")), el("p", list ? t("sjInList", "Your playlist is in. Only this playlist will appear on Ainevia, not the rest of your channel. I check it by hand, then it goes live.") : t("sjInAll", "Your whole channel is in. All your videos will appear on Ainevia. I check it by hand, then it goes live.")));
+    if (document.documentElement.lang === "ar") d.dir = "rtl";
+    if (back) { d.classList.add("back"); b.textContent = back === "page" ? t("mpOpen", "See your page") : b.textContent; }
+    if (back) d.append(ck, el("h2", t("sjBackH", "Welcome back, @{name}!", { name: page })), el("p", back === "page" ? t("sjBackP", "Thank you for adding another playlist, and for your trust in Ainevia. I check it by hand. Then its videos appear on the page you already have.") : t("sjBackW", "Thank you for adding another playlist, and for your trust in Ainevia. I check it by hand. Its videos come on the same page as your first playlist.")));
+    else d.append(ck, el("h2", t("sjThanks", "Thank you!")), el("p", list ? t("sjInList", "Your playlist is in. Only this playlist will appear on Ainevia, not the rest of your channel. I check it by hand, then it goes live.") : t("sjInAll", "Your whole channel is in. All your videos will appear on Ainevia. I check it by hand, then it goes live.")));
     // their own page (ainevia.com/@Name, the name comes from YouTube via the Worker): to keep and share from day one, with a copy button
     if (go) {
       const url = "ainevia.com/@" + page, box = el("div", "", "pg"), lab = el("span", t("sjPage", "Your page on Ainevia"), "pl"), row = el("div", "", "pr"), link = el("span", "", "pu"), cp = el("button", t("sjCopyL", "Copy link"), "pc");
       link.append("ainevia.com/", document.createElement("wbr"), "@" + page);   // a long name breaks before the @, not in the middle
-      cp.type = "button";
+      link.dir = "ltr"; cp.type = "button";
       cp.addEventListener("click", async () => {
         try { await navigator.clipboard.writeText("https://" + url); cp.textContent = t("shCopied", "Copied ✓"); }
         catch { const r = document.createRange(); r.selectNodeContents(link); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); cp.textContent = t("sjSel", "Select and copy"); }
         setTimeout(() => { cp.textContent = t("sjCopyL", "Copy link"); }, 2500);
       });
-      row.append(link, cp); box.append(lab, row, el("span", list ? t("sjSaveList", "Save it and share it. It goes live after approval. Every new video you add to this playlist appears on it by itself.") : t("sjSave", "Save it and share it. It goes live after approval. Every new video appears on it by itself."), "pn")); d.append(box);
+      row.append(link, cp);
+      if (back) {
+        const line = t("shLineYt", "🎬 More of my AI work on Ainevia: {url}", { url: "https://" + url }), lt = el("span", "", "pu"), lr = el("div", "", "pr"), lc = el("button", t("shCopy", "Copy"), "pc");
+        const at = line.lastIndexOf("@"); if (at > 0) lt.append(line.slice(0, at), document.createElement("wbr"), line.slice(at)); else lt.textContent = line;   // a long name breaks before the @
+        lc.type = "button";
+        lc.addEventListener("click", async () => {
+          try { await navigator.clipboard.writeText(line); lc.textContent = t("shCopied", "Copied ✓"); }
+          catch { const r = document.createRange(); r.selectNodeContents(lt); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); lc.textContent = t("sjSel", "Select and copy"); }
+          setTimeout(() => { lc.textContent = t("shCopy", "Copy"); }, 2500);
+        });
+        lr.append(lt, lc); box.append(lab, row, el("span", t("shYt", "Put this line in the description of your videos:"), "pl pl2"), lr, el("span", t("sjBackS", "Every link to your page helps new people find you, and it helps all the other makers here too."), "pn"));
+        const nums = numbers(vs); if (nums) d.append(nums);
+      } else box.append(lab, row, el("span", list ? t("sjSaveList", "Save it and share it. It goes live after approval. Every new video you add to this playlist appears on it by itself.") : t("sjSave", "Save it and share it. It goes live after approval. Every new video appears on it by itself."), "pn"));
+      d.append(box);
     }
     d.append(b);
+    if (back) d.append(declined(el("p", t("sjBackM", "New videos in this playlist appear by themselves. Another playlist is always welcome. Questions? Mail me:"), "pm")));
     // with a page: every way out (Great, Esc, a click beside it) takes the maker to their own address (before approval it shows "under review", then their page)
     b.addEventListener("click", () => d.close());
     d.addEventListener("click", (e) => { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); });
     d.addEventListener("close", () => { d.remove(); if (go) location.href = "/@" + encodeURIComponent(page); });
-    document.body.append(d); d.showModal(); b.focus();
+    document.body.append(d); d.showModal();
+    if (back) { const h = d.querySelector("h2"); h.tabIndex = -1; h.focus({ preventScroll: true }); d.scrollTop = 0; } else b.focus();   // the longer window starts at the top, not at its button
   };
   // "Already sent in your work? Find your page": the makers on the site are in the page itself (data-mk), nothing is sent anywhere
   const fy = document.querySelector(".fy[data-mk]"); let mks = []; try { mks = JSON.parse(fy?.dataset.mk || "[]"); } catch {}
@@ -100,7 +132,11 @@
     try {
       const r = await fetch("/api/submit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ link: $("subLink").value.trim(), craft: $("subCraft").value, via: $("subVia").value, own: $("subOwn").checked, tools: [...document.querySelectorAll("input[name=subTool]:checked")].map((x) => x.value).slice(0, 8), whole: document.querySelector("input[name=subWhole]:checked")?.value === "all" }) });
       const j = await r.json().catch(() => ({}));
-      if (j.result === "ok") { say(""); done(j.page, j.what === "list"); if (typeof j.page === "string") { try { localStorage.setItem("myPage", JSON.stringify({ p: j.page, at: Date.now() })); localStorage.removeItem("myPageX"); localStorage.removeItem("myPageOff"); } catch {} } }   // this browser remembers the maker's page, so the site can tell them when it is live else say(M(MSG[j.result] ? j.result : MSG[r.status] ? r.status : MSG[j.error] ? j.error : "fail"));
+      if (j.result === "ok") { const back = typeof j.page === "string" && (j.back === "page" || j.back === "wait") ? j.back : "", vs = back === "page" ? await visitsOf(j.page) : null; say(""); done(j.page, j.what === "list", back, vs);
+        // one more playlist: this browser keeps its code, so the maker's page can say how it goes (index.html, sentBox)
+        if (back && /^[0-9a-f]{32}$/.test(j.rc || "")) try { let l = JSON.parse(localStorage.getItem("mySent") || "[]"); if (!Array.isArray(l)) l = []; l.push({ p: j.page, r: j.rc, at: Date.now() }); localStorage.setItem("mySent", JSON.stringify(l.slice(-8))); } catch {}
+        let had = ""; try { had = JSON.parse(localStorage.getItem("myPage") || "null")?.p || ""; } catch {}
+        if (typeof j.page === "string" && !(back && String(had).toLowerCase() === j.page.toLowerCase())) { try { localStorage.setItem("myPage", JSON.stringify({ p: j.page, at: Date.now() })); localStorage.removeItem("myPageX"); localStorage.removeItem("myPageOff"); } catch {} } }   // this browser remembers the maker's page, so the site can tell them when it is live else say(M(MSG[j.result] ? j.result : MSG[r.status] ? r.status : MSG[j.error] ? j.error : "fail"));
       if (j.result === "declined") { say(M("declined")); declined($("subMsg")); }
       if (["ok", "known", "listed", "waiting", "banned", "declined"].includes(j.result)) $("sub").reset();
     } catch { say(M("fail")); }

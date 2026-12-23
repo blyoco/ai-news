@@ -1041,5 +1041,16 @@
  },
  "btAll": "Ver todo",
  "btLess": "Ver menos",
- "btMore": "Ver más"
+ "btMore": "Ver más",
+ "seNew": "⏳ Estoy revisando a mano tu nueva lista de reproducción. En cuanto se apruebe, sus vídeos aparecerán solos en tu página. ¡Gracias por compartir más de tu trabajo!",
+ "seOk": "🎉 ¡Tu nueva lista de reproducción está aprobada! ¿Aún no ves los vídeos en tu página? Aparecerán en una media hora.",
+ "seNo": "Tu nueva lista de reproducción no se ha añadido esta vez: solo mostramos trabajos hechos con IA. Tu página sigue igual. ¿Preguntas? Escríbeme:",
+ "sjBackH": "¡Qué bueno verte de nuevo, @{name}!",
+ "sjBackP": "Gracias por añadir otra lista de reproducción y por tu confianza en Ainevia. La reviso a mano. Después, sus vídeos aparecerán en la página que ya tienes.",
+ "sjBackW": "Gracias por añadir otra lista de reproducción y por tu confianza en Ainevia. La reviso a mano. Sus vídeos irán en la misma página que tu primera lista.",
+ "sjBackS": "Cada enlace a tu página ayuda a que te descubra gente nueva, y también ayuda a los demás creadores de aquí.",
+ "sjBackM": "Los vídeos nuevos de esta lista aparecen solos. Otra lista siempre es bienvenida. ¿Preguntas? Escríbeme:",
+ "sjWk": "Tu página esta semana",
+ "sjLw": "Tu página la semana pasada",
+ "pvBr3": "Si más adelante añades otra lista de reproducción, este navegador también guarda un código aleatorio para ella, para que tu página pueda mostrarte si está aprobada. El servidor guarda ese código solo de forma irreconocible junto al envío, no quién eres."
 }

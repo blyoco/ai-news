@@ -1021,5 +1021,16 @@
  },
  "btAll": "Lihat semua",
  "btLess": "Tampilkan lebih sedikit",
- "btMore": "Tampilkan lebih banyak"
+ "btMore": "Tampilkan lebih banyak",
+ "seNew": "⏳ Playlist barumu sedang diperiksa secara manual. Begitu disetujui, videonya muncul sendiri di halamanmu. Terima kasih sudah membagikan lebih banyak karyamu!",
+ "seOk": "🎉 Playlist barumu disetujui! Belum melihat videonya di halamanmu? Videonya akan muncul dalam sekitar setengah jam.",
+ "seNo": "Playlist barumu belum ditambahkan kali ini: kami hanya menampilkan karya yang dibuat dengan AI. Halamanmu tetap seperti semula. Ada pertanyaan? Kirim email ke saya:",
+ "sjBackH": "Selamat datang kembali, @{name}!",
+ "sjBackP": "Terima kasih sudah menambahkan playlist lagi dan atas kepercayaanmu pada Ainevia. Aku memeriksanya secara manual. Setelah itu videonya muncul di halaman yang sudah kamu punya.",
+ "sjBackW": "Terima kasih sudah menambahkan playlist lagi dan atas kepercayaanmu pada Ainevia. Aku memeriksanya secara manual. Videonya akan ada di halaman yang sama dengan playlist pertamamu.",
+ "sjBackS": "Setiap tautan ke halamanmu membantu orang baru menemukanmu, dan juga membantu semua kreator lain di sini.",
+ "sjBackM": "Video baru di playlist ini muncul sendiri. Playlist lain selalu diterima dengan senang hati. Ada pertanyaan? Kirim email ke saya:",
+ "sjWk": "Halamanmu minggu ini",
+ "sjLw": "Halamanmu minggu lalu",
+ "pvBr3": "Jika nanti kamu menambahkan playlist lagi, browser ini juga menyimpan kode acak untuknya, agar halamanmu bisa menunjukkan apakah playlist itu disetujui. Server menyimpan kode itu hanya dalam bentuk yang tidak dapat dikenali bersama kirimannya, bukan siapa dirimu."
 }

@@ -1033,5 +1033,16 @@
  },
  "btAll": "Alles zien",
  "btLess": "Minder tonen",
- "btMore": "Meer tonen"
+ "btMore": "Meer tonen",
+ "seNew": "⏳ Je nieuwe afspeellijst wordt met de hand bekeken. Zodra hij is goedgekeurd, verschijnen de video's vanzelf op je pagina. Bedankt dat je meer werk deelt!",
+ "seOk": "🎉 Je nieuwe afspeellijst is goedgekeurd! Zie je de video's nog niet op je pagina? Dan verschijnen ze binnen ongeveer een half uur.",
+ "seNo": "Je nieuwe afspeellijst is deze keer niet toegevoegd: we tonen alleen werk dat met AI is gemaakt. Je pagina blijft zoals hij is. Vragen? Mail me gerust:",
+ "sjBackH": "Welkom terug, @{name}!",
+ "sjBackP": "Bedankt dat je nog een afspeellijst toevoegt, en voor je vertrouwen in Ainevia. Ik bekijk hem met de hand. Daarna staan de video's op de pagina die je al hebt.",
+ "sjBackW": "Bedankt dat je nog een afspeellijst toevoegt, en voor je vertrouwen in Ainevia. Ik bekijk hem met de hand. De video's komen op dezelfde pagina als je eerste afspeellijst.",
+ "sjBackS": "Elke link naar je pagina helpt nieuwe mensen om je te vinden, en helpt ook alle andere makers hier.",
+ "sjBackM": "Nieuwe video's in deze afspeellijst verschijnen vanzelf. Nog een afspeellijst is altijd welkom. Vragen? Mail me:",
+ "sjWk": "Je pagina deze week",
+ "sjLw": "Je pagina vorige week",
+ "pvBr3": "Voeg je later nog een afspeellijst toe, dan bewaart deze browser daar ook een willekeurige code voor, zodat je pagina kan laten zien of hij is goedgekeurd. De server bewaart die code alleen onherkenbaar bij de inzending, niet wie je bent."
 }
