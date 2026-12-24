@@ -42,7 +42,7 @@ async function readText(request, max) {
   return new TextDecoder().decode(all);
 }
 // writes to the shared storage (KV, free plan: 1000 a day for the whole site) are counted per visitor and per day, so nobody can use them all up
-const WRITES = { new: [5, 150], put: [200, 450], sub: [5, 100], vid: [5, 100], rate: [40, 20000], prev: [60, 3000] };   // [per visitor, whole site] per day
+const WRITES = { new: [5, 150], put: [200, 450], sub: [5, 100], vid: [5, 100], rate: [40, 20000], prev: [60, 3000], type: [20, 3000] };   // [per visitor, whole site] per day
 async function mayWrite(env, request, kind) {
   if (!env.TR) return true;
   const [mine, all] = WRITES[kind];
@@ -393,6 +393,10 @@ export class Translations extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS visits (m TEXT NOT NULL, wk TEXT NOT NULL, src TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (m, wk, src))");
     // who follows a maker (20 December 2026): only a scrambled code of the browser per maker, so the maker sees one total; never who
     this.sql.exec("CREATE TABLE IF NOT EXISTS fol (m TEXT NOT NULL, who TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (m, who))");
+    // "Not right?" under a video (24 December 2026): what visitors say a video is (only the scrambled code of the browser), and per video what is known and what Rodney decided:
+    // ty '?' = waits for him, '' = it stays as it is, or the type he chose
+    this.sql.exec("CREATE TABLE IF NOT EXISTS tysay (vid TEXT NOT NULL, who TEXT NOT NULL, ty TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (vid, who))");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS tyvid (vid TEXT PRIMARY KEY, m TEXT NOT NULL, name TEXT NOT NULL, title TEXT NOT NULL, img TEXT NOT NULL, was TEXT NOT NULL, ty TEXT NOT NULL, at INTEGER NOT NULL)");
     // the log of the admin page (18 December 2026): what happened to which maker, by Rodney or by the site itself (the watcher); kept a year
     this.sql.exec("CREATE TABLE IF NOT EXISTS alog (at INTEGER NOT NULL, act TEXT NOT NULL, who TEXT NOT NULL, note TEXT NOT NULL)");
     // errors of the worker for the admin page: when, where (the path) and a short message. Never an address or what a visitor sent
@@ -595,6 +599,39 @@ export class Translations extends DurableObject {
     this.sql.exec("INSERT INTO fol (m, who, at) VALUES (?, ?, ?)", m, who, Date.now());
     return "ok";
   }
+  // a visitor says what a video really is: one answer per browser per video (a later one replaces it), one new one per connection per video per day. Nothing changes on the site until Rodney says so
+  async tySay(vid, k, ip, ty) {
+    const now = Date.now(), who = await fingerprint("type|" + k), h = await fingerprint(this.dayStart(new Date().toISOString().slice(0, 10), now) + "|" + ip);
+    const d = this.sql.exec("SELECT ty FROM tyvid WHERE vid = ?", vid).toArray()[0]; if (d && d.ty !== "?") return "done";
+    if (!this.sql.exec("SELECT 1 FROM tysay WHERE vid = ? AND who = ?", vid, who).toArray().length) {
+      if (!this.once("t|" + vid + "|" + h, 864e5)) return "had";
+      if (this.sql.exec("SELECT COUNT(*) AS n FROM tysay").one().n >= 3000) return "full";
+    }
+    this.sql.exec("INSERT OR REPLACE INTO tysay (vid, who, ty, at) VALUES (?, ?, ?, ?)", vid, who, ty, now);
+    return "ok";
+  }
+  // for the cron (tyNames): the videos it still has to look up, and what it found; a code that is not on the site after a day is forgotten
+  tyNew() { return this.sql.exec("SELECT DISTINCT vid FROM tysay WHERE vid NOT IN (SELECT vid FROM tyvid) LIMIT 300").toArray().map((r) => r.vid); }
+  tyFound(rows) {
+    const now = Date.now();
+    for (const r of rows) {
+      this.sql.exec("INSERT OR IGNORE INTO tyvid (vid, m, name, title, img, was, ty, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", r.vid, r.m, r.name, r.title, r.img, r.was, r.tg ? "" : "?", now);
+      if (r.tg) this.sql.exec("DELETE FROM tysay WHERE vid = ?", r.vid);   // the maker said it with a hashtag: that wins
+    }
+    this.sql.exec("DELETE FROM tysay WHERE at < ? AND vid NOT IN (SELECT vid FROM tyvid)", now - 864e5);
+  }
+  // for the review page: what waits (with how many visitors say what; the type it already has does not count), and what Rodney decided
+  tyList() {
+    const say = new Map(); for (const r of this.sql.exec("SELECT vid, ty, COUNT(*) AS n FROM tysay GROUP BY vid, ty ORDER BY n DESC")) (say.get(r.vid) || say.set(r.vid, []).get(r.vid)).push([r.ty, r.n]);
+    const all = this.sql.exec("SELECT vid, m, name, title, img, was, ty, at FROM tyvid ORDER BY at DESC LIMIT 3000").toArray();
+    return { wait: all.filter((r) => r.ty === "?").map((r) => ({ ...r, say: (say.get(r.vid) || []).filter(([t]) => t !== r.was) })).filter((r) => r.say.length), done: all.filter((r) => M_TY[r.ty]) };
+  }
+  tySet(vid, ty) {
+    const r = this.sql.exec("SELECT name, title FROM tyvid WHERE vid = ?", vid).toArray()[0]; if (!r) return null;
+    if (ty === null) this.sql.exec("DELETE FROM tyvid WHERE vid = ?", vid); else this.sql.exec("UPDATE tyvid SET ty = ?, at = ? WHERE vid = ?", ty, Date.now(), vid);
+    this.sql.exec("DELETE FROM tysay WHERE vid = ?", vid); return r;
+  }
+  tyTypes() { return Object.fromEntries(this.sql.exec("SELECT vid, ty FROM tyvid WHERE ty IN ('sf', 'an', 'mv', 'mu') ORDER BY at DESC LIMIT 3000").toArray().map((r) => [r.vid, r.ty])); }
   visits(m) {
     const out = { week: {}, last: 0, lastPlay: 0, fol: this.sql.exec("SELECT COUNT(*) AS n FROM fol WHERE m = ?", m).one().n };
     for (const r of this.sql.exec("SELECT wk, src, n FROM visits WHERE m = ? AND wk >= ?", m, weekOf(1))) if (r.wk === weekOf(0)) out.week[r.src] = r.n; else if (r.src === "play") out.lastPlay += r.n; else out.last += r.n;
@@ -1063,6 +1100,34 @@ async function watchItems(env, strict = false) {
 // De bouw zet het als ty bij hun video's, voor "Browse by type" op de Community; een hashtag in de video zelf wint. KV mtype: { maker (kleine letters): soort }
 const M_TY = { sf: "Korte film", an: "Animatie", mv: "Muziekvideo", mu: "Muziek" };
 const mTypes = async (env) => { const t = env.FAVS ? (await env.FAVS.get("mtype", { type: "json" })) || {} : {}; return Object.fromEntries(Object.entries(t).filter(([k, v]) => /^[\w.-]{1,100}$/.test(k) && M_TY[v])); };
+// "Not right?" onder een video (24 december 2026, Rodneys idee: "dat je als gebruiker zelf iets kan rechtzetten"): een bezoeker kiest uit de vier soorten, geen vrije tekst.
+// Er verandert pas iets als Rodney op de beheerpagina ja zegt. xTypeOf: dezelfde regel als xType in index.html (allebei aanpassen)
+const X_AN = /\b(?:anim(?:e|ation|ated)|cartoons?|claymation|stop[- ]?motion|pixar)\b|#ai ?animation/i, X_MV = /\bmusic ?video\b|\bofficial (?:music )?video\b|\(MV\)|\bM\/V\b/i;
+function xTypeOf(i) {
+  if (/^(?:sf|an|mv|mu)$/.test(i.ty || "")) return i.ty;
+  const c = Array.isArray(i.crafts) ? i.crafts : [], t = String(i.title || "");
+  if (c.includes("Animation") || X_AN.test(t)) return "an";
+  if ((c.includes("Video") && c.includes("Audio & Music")) || X_MV.test(t)) return "mv";
+  if (c.includes("Video")) return "sf";
+  return c.includes("Audio & Music") ? "mu" : "";
+}
+// with the cron (watch has all makers' work in hand anyway): the title, the maker and the type now of videos visitors said something about
+const vidOfItem = (i) => (i.id ? String(i.id) : String(i.link || "").match(/^https:\/\/www\.youtube\.com\/(?:watch\?v=|shorts\/)([\w-]{11})$/)?.[1] || (String(i.link || "").match(/^https:\/\/vimeo\.com\/(\d{5,12})$/) ? "vm:" + i.link.slice(18) : ""));
+async function tyNames(env, items) {
+  const store = trStore(env), want = new Set(await store.tyNew()); if (!want.size) return;
+  const out = new Map();
+  for (const i of items) { const v = vidOfItem(i); if (want.has(v) && !out.has(v)) out.set(v, { vid: v, m: String(i.m).slice(0, 100), name: String(i.source || "").replace(/ · (?:YouTube|Vimeo)$/, "").slice(0, 120), title: String(i.title || "").slice(0, 200), img: v.startsWith("vm:") ? String(i.img || "").slice(0, 400) : "", was: xTypeOf(i), tg: !!i.tg }); }
+  await store.tyFound([...out.values()]);
+}
+async function typeSay(request, env, url) {
+  if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
+  if (!env.TR) return json({ error: "not set up" }, 503);
+  if (!sameSite(request, url) || !/^application\/json\b/i.test(request.headers.get("content-type") || "")) return json({ error: "not allowed" }, 403);
+  let j; try { j = JSON.parse(await readText(request, 300)); } catch (e) { if (e instanceof TooBig) throw e; throw new BadRequest("no json"); }
+  if (typeof j?.vid !== "string" || !(VID.test(j.vid) || VM_VID.test(j.vid)) || typeof j.k !== "string" || !RATE_KEY.test(j.k) || typeof j.ty !== "string" || !Object.hasOwn(M_TY, j.ty)) throw new BadRequest("bad");
+  await mayWrite(env, request, "type");
+  return json({ result: await trStore(env).tySay(j.vid, j.k, ipOf(request), j.ty) });
+}
 const watchHold = async (env) => (env.FAVS ? (await env.FAVS.get("watch:hold", { type: "json" })) || {} : {});
 const watchOk = async (env) => new Set(((await env.FAVS.get("watch:ok", { type: "json" })) || []).filter((k) => typeof k === "string"));
 // Nieuwe inzendingen (15 december 2026, Rodneys wens: "dan weet je al gelijk dat je op je hoede moet zijn"): de titels van het hele kanaal
@@ -1109,6 +1174,7 @@ async function watch(env) {
   const subNew = env.TR ? (await watchSubs(env, (await trStore(env).subList()).wait, 4).catch((e) => (console.error("watch subs:", e), { fresh: [] }))).fresh : [];
   const items = await watchItems(env);
   if (!items.length && !subNew.length) return;   // news.json niet te lezen: niets veranderen (de dagelijkse controle meldt dat al)
+  if (env.TR) await tyNames(env, items).catch((e) => (console.error("soort:", e), errLog(env, "cron: soort van video's", e)));
   const flags = watchFlags(items, await watchOk(env));
   await env.FAVS.put("watch:now", JSON.stringify({ at: Date.now(), flags }));
   const hold = await watchHold(env), held = flags.filter((f) => f.red && !hold[f.m.toLowerCase()]);
@@ -1470,7 +1536,7 @@ async function plist(request, env, url) {
 async function approved(request, env) {
   if (request.method !== "GET") return json({ error: "method not allowed" }, 405);
   if (env.APPROVED_KEY && !(await sameKey(request.headers.get("x-approved-key") || "", String(env.APPROVED_KEY)))) return json({ error: "not found" }, 404);
-  return json({ items: await trStore(env).subLive(), hold: Object.keys(await watchHold(env)), types: await mTypes(env) });
+  return json({ items: await trStore(env).subLive(), hold: Object.keys(await watchHold(env)), types: await mTypes(env), vtypes: await trStore(env).tyTypes() });
 }
 
 // Login with GitHub: GitHub says who is there (its own login, with two-step verification), and only the account OWNER_GH gets in.
@@ -1522,7 +1588,7 @@ const TR_NL = { nl: "Nederlands", fr: "Frans", de: "Duits", es: "Spaans", it: "I
 const VS_NAME = { di: "Direct", yt: "YouTube", ig: "Instagram", tt: "TikTok", fb: "Facebook, Threads", x: "X", se: "Zoekmachine", ai: "AI-chat", ot: "Andere site" };
 const LOG_ACT = { drop: "Ingetrokken (kan opnieuw insturen)", ok: "Goedgekeurd", okafter: "Toch goedgekeurd", no: "Afgewezen", ban: "Van de site gehaald", unban: "Weer toegelaten", hold: "Tijdelijk eruit gehaald", "hold-auto": "Tijdelijk eruit gezet door de wachter",
   unhold: "Teruggezet", why: "Reden aangepast", reset: "Stemmen op nul gezet", told: "Bericht verstuurd", untold: "Terug in Makers laten weten", toldl: "Bedankt voor extra afspeellijst", untoldl: "Extra afspeellijst terug in Makers laten weten", watchok: "In orde gevonden", mkon: "Makergroet aangezet", mkoff: "Makergroet uitgezet",
-  motw: "Maker van de week gekozen", "motw-none": "Geen maker van de week deze week" };
+  vtype: "Soort van een video gekozen", vkeep: "Soort van een video zo gelaten", vundo: "Soort van een video teruggedraaid", motw: "Maker van de week gekozen", "motw-none": "Geen maker van de week deze week" };
 // extra playlists Rodney already thanked the maker for (KV "told:list", the video that stands for the list); from 23 December 2026 on, older ones do not come up
 const toldLists = async (env) => ((await env.FAVS?.get("told:list", { type: "json" })) || []).filter((x) => typeof x === "string"), TOLD_FROM = Date.UTC(2026, 11, 23);
 // a reason Rodney writes himself: one line, at most 300 characters (only he sees it, and it is always escaped when shown)
@@ -1684,6 +1750,11 @@ async function review(request, env, url) {
     }
     if (okId && st === "drop") { const r = await store.subDrop(id); if (r) await log("drop", who(r)); }
     if (okId && st === "why") { const r = await store.subWhy(id, why); if (r) await log("why", who(r), why); }
+    // "Not right?": Rodney kiest de soort van deze ene video, laat hem zo, of draait zijn keuze terug
+    if (okId && /^vt-(?:sf|an|mv|mu|keep|undo)$/.test(st || "")) {
+      const v = st.slice(3), r = await store.tySet(id, v === "undo" ? null : v === "keep" ? "" : v);
+      if (r) await log(v === "undo" ? "vundo" : v === "keep" ? "vkeep" : "vtype", r.name + ": " + r.title, M_TY[v] || "");
+    }
     if (okId && st === "reset") { await store.rateReset(id); await log("reset", id); }
     // goedgekeurd terwijl de controle geel gaf (15 december 2026, aanleiding een maker met een eigen tv-interview): die titels tellen dan als in orde, anders meldt de wachter ze straks opnieuw
     if (okId && st === "ok" && env.FAVS) {
@@ -1748,6 +1819,7 @@ async function review(request, env, url) {
   if (request.method !== "GET") return new Response(null, { status: 405, headers: head });
   const t0 = url.searchParams.get("tab") || "", tab = t0 === "historie" ? "site" : REV_KEYS.has(t0) ? t0 : "";
   // what every page needs (the counts in the menu)
+  const tys = await store.tyList().catch(() => ({ wait: [], done: [] }));
   const { wait, live, no, ban, via } = await store.subList();
   const watchNow = env.FAVS ? await env.FAVS.get("watch:now", { type: "json" }) : null;
   const hold = await watchHold(env), banned = new Set(ban.map((i) => String(i.handle || "").toLowerCase()).filter(Boolean));
@@ -1772,7 +1844,7 @@ async function review(request, env, url) {
   // growth (18 December 2026, Fable's report): the limits of the build (makers it fetches, rows of approved work) and the 10 minutes a build may take
   const gMk = (+site?.mk || 0) / (+site?.cm || 2000), gRows = live.length / SUB_LIVE, gRun = +site?.run || 0, grow = gMk > 0.9 || gRows > 0.9 || gRun > 480 ? 2 : gMk > 0.7 || gRows > 0.7 || gRun > 360 ? 1 : 0;
   const szW = Math.max(0, ...szLevels(site?.sz)), level = Math.max(grow, szW, ageMin > 120 || hlBad ? 2 : ageMin > 45 || err24.length || (site && site.bad > Math.max(5, site.ok * 0.15)) ? 1 : 0);
-  const cnt = { "": wait.length + flags.length + autoHeld.length, laten: tell.length + tellX.length, site: makers.length, eruit: held.length + goneBy.size, af: no.length, geweerd: bans.length, meld: err24.length + hlBad };
+  const cnt = { "": wait.length + flags.length + autoHeld.length + tys.wait.length, laten: tell.length + tellX.length, site: makers.length, eruit: held.length + goneBy.size, af: no.length, geweerd: bans.length, meld: err24.length + hlBad };
   const badge = (k) => (k === "gezond" ? `<span class="dot l${level}" aria-label="${["alles in orde", "even kijken", "er is iets mis"][level]}"></span>` : cnt[k] ? `<span class="cnt${k === "" || k === "meld" ? "" : " g"}">${cnt[k]}</span>` : "");
   const groups = []; for (const [k, , grp] of REV_TABS) { let g = groups.find((x) => x.name === grp); if (!g) groups.push((g = { name: grp, tabs: [] })); g.tabs.push(k); }
   const href = (k) => "/api/review" + (k ? "?tab=" + k : ""), cur = groups.find((g) => g.tabs.includes(tab));
@@ -1828,6 +1900,8 @@ async function review(request, env, url) {
     }).join("");
     body += H("Wacht op jou", wait.length ? (wait.length === 1 ? "1 inzending" : wait.length + " inzendingen") : "");
     body += wait.length ? `<p class="m">Bekijk het kanaal even. Goedkeuren: het hele kanaal (of alleen die afspeellijst) staat binnen ongeveer 20 minuten op de site, en nieuwe video's komen er vanzelf bij. Afwijzen: het komt niet op de site; na 90 dagen mag het kanaal het opnieuw proberen. Intrekken: de inzending gaat weg alsof hij nooit is ingestuurd, zonder afwijzing; de maker kan meteen opnieuw insturen (bijvoorbeeld één afspeellijst in plaats van het hele kanaal).</p><ul>${wait.map(row).join("")}</ul>` : empty("Er zijn geen nieuwe inzendingen. Alles is bijgewerkt. ✓");
+    // what visitors say about the type of a video ("Not right?" in the player)
+    if (tys.wait.length) body += H("Klopt de soort?", tys.wait.length === 1 ? "1 video" : tys.wait.length + " video's") + `<p class="m">Bezoekers zeggen dat deze video's bij de verkeerde soort staan. Kies je een andere soort, dan staat de video binnen ongeveer 20 minuten daar. Alleen deze video verandert, niet de andere van deze maker.</p><ul>${tys.wait.slice(0, 40).map((r) => `<li class="card mrow">${pic(r)}<div><b dir="auto">${esc(r.title)}</b><p class="meta"><span dir="auto">${esc(r.name)}</span> · ${atLink(r.m)}</p><p>Staat nu bij <b>${M_TY[r.was] || "geen soort"}</b>. ${r.say.map(([t, n]) => `${n === 1 ? "1 bezoeker zegt" : n + " bezoekers zeggen"}: <b>${M_TY[t]}</b>`).join(". ")}.</p><div class="b">${r.say.map(([t], n) => btn(r, "vt-" + t, `Ja, ${M_TY[t].toLowerCase()}`, n ? "" : "ok")).join("")}${btn(r, "vt-keep", "Laat zo")}</div></div></li>`).join("")}</ul>`;
     if (tellX.length) body += `<div class="card soft"><span>💛</span><span><b>${tellX.length === 1 ? "1 maker" : tellX.length + " makers"}</b> bedanken voor een extra afspeellijst.</span><a href="/api/review?tab=laten">Bekijken →</a></div>`;
     if (tell.length) body += `<div class="card soft"><span>📣</span><span><b>${tell.length === 1 ? "1 maker weet" : tell.length + " makers weten"}</b> nog niet dat ${tell.length === 1 ? "hij" : "ze"} een eigen pagina ${tell.length === 1 ? "heeft" : "hebben"}.</span><a href="/api/review?tab=laten">Bekijken →</a></div>`;
   } else if (tab === "laten") {
@@ -1856,6 +1930,7 @@ async function review(request, env, url) {
     body += shown.length ? `<ul>${shown.slice(0, 150).map((i) => { const k = String(i.handle || "").toLowerCase(), out = k && hold[k];
       return `<li class="card mrow">${pic(i)}<div><b dir="auto">${esc(i.author)}</b>${i.handle ? ` · ${page(i.handle)}` : ""}<p class="meta">${esc(i.craft)}${+i.done ? " · goedgekeurd " + day(i.done) : ""}${i.lists.length > 1 || i.pl ? ` · ${i.lists.length === 1 ? "1 afspeellijst" : i.lists.length + " lijsten"}` : ""}${out ? " · <b>staat tijdelijk eruit</b>" : ""}</p><div class="b">${i.handle && !out ? `<a class="btn" href="/api/review?tab=site&amp;ask=${esc(i.vid)}&amp;do=hold#ask">Tijdelijk eruit…</a>` : ""}<a class="btn" href="/api/review?tab=site&amp;ask=${esc(i.vid)}#ask">Van de site halen…</a></div>${i.handle ? tyRow(i) : ""}</div></li>`; }).join("")}</ul>` : empty(qs ? "Geen maker gevonden met die naam." : "Nog niets goedgekeurd.");
     if (shown.length > 150) body += `<p class="m">En nog ${shown.length - 150} makers. Zoek een maker om de rest te zien.</p>`;
+    if (tys.done.length) body += `<details class="card tell"><summary>Soort per video gekozen (${tys.done.length})</summary>${tys.done.slice(0, 100).map((r) => `<p style="margin-top:12px"><b dir="auto">${esc(r.title)}</b> · ${atLink(r.m)} · ${M_TY[r.ty]}</p>${btn(r, "vt-undo", "Terugdraaien")}`).join("")}</details>`;
   } else if (tab === "eruit") {
     body += H("Tijdelijk eruit", held.length ? (held.length === 1 ? "1 maker" : held.length + " makers") : "") + `<p class="m">Staat niet op de site, maar er is niets weggehaald. Terugzetten zet alles binnen ongeveer 20 minuten weer terug.</p>`;
     body += held.length ? held.map((h) => { const li = liveOf(h.m), me = h.by === "jij";
@@ -1968,7 +2043,7 @@ export default {
       : e instanceof TooMany ? json({ error: "daily limit reached, try again tomorrow" }, 429) : json({ error: "busy, try again later" }, 503));
     // schrijven (sync, meldingen) hooguit 30 keer per minuut per bezoeker, tegen volspammen (binding LIMIT in wrangler.jsonc);
     // het IP-adres wordt alleen hiervoor even geteld, niet bewaard
-    if (request.method !== "GET" && (p.startsWith("/api/sync") || p.startsWith("/api/push/") || p === "/api/submit" || p === "/api/rate" || p === "/api/visit" || p === "/api/follow" || p === "/api/sent" || p === "/api/preview" || p === "/api/keep") && env.LIMIT) {
+    if (request.method !== "GET" && (p.startsWith("/api/sync") || p.startsWith("/api/push/") || p === "/api/submit" || p === "/api/rate" || p === "/api/visit" || p === "/api/follow" || p === "/api/type" || p === "/api/sent" || p === "/api/preview" || p === "/api/keep") && env.LIMIT) {
       try { if (!(await env.LIMIT.limit({ key: ipOf(request) })).success) return json({ error: "too many requests, try again in a minute" }, 429); } catch {}
     }
     // een synccode opvragen ook hooguit ~30 keer per minuut per bezoeker (binding READS): een rem tegen het gokken van duizenden codes,
@@ -1987,6 +2062,7 @@ export default {
     if (p === "/api/sent") { try { return await sent(request, env, url); } catch (e) { return fail(e); } }
     if (p === "/api/preview") { try { return await preview(request, env, url); } catch (e) { const r = fail(e); if (r.status !== 503) return r; return json({ error: "busy, try again later", why: String(e?.message || "").replace(/[^\w .:-]/g, "").slice(0, 40) }, 503); } }
     if (p === "/api/visit" || p === "/api/visits" || p === "/api/follow") { try { return await visits(request, env, url); } catch (e) { return fail(e); } }
+    if (p === "/api/type") { try { return await typeSay(request, env, url); } catch (e) { return fail(e); } }
     if (p === "/api/rate" || p === "/api/top") { try { return await rate(request, env, url); } catch (e) { return fail(e); } }
     if (p === "/api/health") { try { return await healthGet(request, env); } catch (e) { return fail(e); } }
     if (p === "/api/approved") { try { return await approved(request, env); } catch (e) { return fail(e); } }

@@ -424,7 +424,10 @@ const held = (i) => !!i?.m && HOLD.has(String(i.m).toLowerCase());
 // When /api/approved cannot be read, the previous choices stay (cache.json mty)
 const TY_OK = new Set(["sf", "an", "mv", "mu"]);
 let MTY = cache?.mty && typeof cache.mty === "object" ? cache.mty : {};
-const setTy = (i) => { const t = i?.m && !i.tg ? MTY[String(i.m).toLowerCase()] : ""; if (TY_OK.has(t)) i.ty = t; else delete i.ty; return i; };
+// per video (24 December 2026): visitors said "Not right?" and Rodney chose the type of that one video (vtypes); it goes before the type of the maker. Kept in cache.json (vty), not in news.json
+const vtOk = (o) => (o && typeof o === "object" && !Array.isArray(o) ? Object.fromEntries(Object.entries(o).filter(([k, v]) => /^(?:[\w-]{11}|vm:\d{5,12})$/.test(k) && TY_OK.has(v))) : {});
+let VTY = vtOk(cache?.vty);
+const setTy = (i) => { const t = i?.m && !i.tg ? VTY[i.id || slim(i)?.id] || MTY[String(i.m).toLowerCase()] : ""; if (TY_OK.has(t)) i.ty = t; else delete i.ty; return i; };
 // the video archive of the previous build (archive.mjs) rides along in cache.json; it never goes into news.json
 const OLD_ARCH = Array.isArray(cache?.arch) ? { at: cache.archAt || "", items: cache.arch } : null;
 if (cache) { delete cache.arch; delete cache.archAt; }
@@ -459,6 +462,7 @@ async function load() {
     const { text } = await approved(), own = submitted(text), chans = { ...(cache?.chans || {}) }, hj = JSON.parse(text);
     if (Array.isArray(hj.hold)) HOLD = new Set(hj.hold.map((h) => String(h).toLowerCase()));
     if (hj.types && typeof hj.types === "object" && !Array.isArray(hj.types)) MTY = Object.fromEntries(Object.entries(hj.types).filter(([k, v]) => /^[\w.-]{1,100}$/.test(k) && TY_OK.has(v)).map(([k, v]) => [k.toLowerCase(), v]));
+    if (hj.vtypes) VTY = vtOk(hj.vtypes);
     const fromCh = (await channels(JSON.parse(text).items, chans)).filter((i) => !have.has(vid(i)));
     for (const i of fromCh) have.add(vid(i));
     news.push(...fromCh, ...own.filter((i) => !have.has(vid(i))));
@@ -489,7 +493,7 @@ async function load() {
   items.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
   cluster(items);
   if (items.length < 50 && cache) return cache;   // mislukte ronde: oude houden
-  cache = { updated: new Date().toISOString(), ms: Date.now() - t0, count: items.length, items, status, chans: chanIds || cache?.chans || {}, mty: MTY, mkN: MK_N ?? cache?.mkN ?? 0, mkLow: MK_LOW ?? cache?.mkLow ?? 0 }; cacheAt = Date.now();
+  cache = { updated: new Date().toISOString(), ms: Date.now() - t0, count: items.length, items, status, chans: chanIds || cache?.chans || {}, mty: MTY, vty: VTY, mkN: MK_N ?? cache?.mkN ?? 0, mkLow: MK_LOW ?? cache?.mkLow ?? 0 }; cacheAt = Date.now();
   console.log(`${items.length} berichten uit ${status.filter((s) => s.ok).length}/${FEEDS.length} bronnen (${cache.ms} ms)`);
   fs.writeFileSync(CACHE_FILE, JSON.stringify(cache));
   return cache;
@@ -576,7 +580,7 @@ const uiCheck = (pages) => {
 const page = () => {
   let c = 0;
   const firstItems = cache ? cache.items.filter((i, n) => (i.cr && c++ < 16) || n < 16) : [];
-  const { status: _st, hold: _ho, mkN: _mn, mkLow: _ml, pls: _pl, ...pubC } = cache || {};   // the same as news.json leaves out
+  const { status: _st, hold: _ho, mkN: _mn, mkLow: _ml, pls: _pl, vty: _vt, ...pubC } = cache || {};   // the same as news.json leaves out
   const first = cache ? JSON.stringify({ ...pubC, items: firstItems, partial: true }).replace(/</g, "\\u003c") : "null";
   const tools = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, "public", "tools.json"), "utf8"))).replace(/</g, "\\u003c");
   // always replace with a function: with a plain string, JavaScript would treat $` $' $& in a headline as "paste a piece of the page here"
@@ -815,7 +819,7 @@ if (process.argv.includes("--build")) {
   const apLot = (r) => crypto.createHash("sha256").update(String(cache.updated) + r.id).digest().readUInt32BE(0);
   const aps = [...apBy.values()].map((l) => ({ ...l.reduce((b, r) => (apLot(r) < apLot(b) ? r : b)), an: l.length }));
   console.log(`ouder werk op de Community: ${aps.length} makers, ${aps.reduce((n, r) => n + r.an, 0)} werken alleen in het archief`);
-  const { status, hold: _hold, mkN: _mkN, mkLow: _mkLow, pls: _pls, ...pub } = cache;
+  const { status, hold: _hold, mkN: _mkN, mkLow: _mkLow, pls: _pls, vty: _vty, ...pub } = cache;
   fs.writeFileSync(path.join(out, "news.json"), JSON.stringify({ ...pub, aps, ar: arch.items.length, v: pageVersion() }));
   fs.writeFileSync(path.join(out, "archive.json"), JSON.stringify({ at: arch.at, items: pubArch }));
   fs.writeFileSync(path.join(out, "gone.json"), JSON.stringify({ items: goneMk }));
