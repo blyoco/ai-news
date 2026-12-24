@@ -428,6 +428,33 @@ let MTY = cache?.mty && typeof cache.mty === "object" ? cache.mty : {};
 const vtOk = (o) => (o && typeof o === "object" && !Array.isArray(o) ? Object.fromEntries(Object.entries(o).filter(([k, v]) => /^(?:[\w-]{11}|vm:\d{5,12})$/.test(k) && TY_OK.has(v))) : {});
 let VTY = vtOk(cache?.vty);
 const setTy = (i) => { const t = i?.m && !i.tg ? VTY[i.id || slim(i)?.id] || MTY[String(i.m).toLowerCase()] : ""; if (TY_OK.has(t)) i.ty = t; else delete i.ty; return i; };
+// music genres (24 December 2026, Rodney: he looks at every submission anyway, so he can choose the genre there). gn on music work, at most 2: what the title says wins,
+// otherwise what Rodney chose for the maker (genres in /api/approved, kept in cache.json mgn, not in news.json). Strict words only: "house", "rock" or "soul" alone say little in a song title
+const GENRES = [
+  ["pop", /\b(?:synth|electro|dark|indie|dream|k|j|city|dance|art|hyper|euro|power|bedroom|latin)[ -]?pop\b|\bpop[ -](?:song|music|ballad|anthem|rock|punk|hit)s?\b|#\w*pop\b/i],
+  ["rock", /\b(?:hard|indie|alt(?:ernative)?|punk|folk|blues|classic|pop|soft|prog(?:ressive)?|gothic|southern|post|psychedelic|garage|arena|glam|dark)[ -]?rock\b|\brock(?: ?(?:&|n|and|'n'?) ?roll|[ -](?:song|music|ballad|anthem|opera|band)s?)\b|#\w*rock\b|\b(?:heavy|death|symphonic|power|nu|folk|black|gothic|doom|melodic|industrial|epic)[ -]metal\b|\bmetal[ -](?:song|music|cover|ballad)\b|\bmetalcore\b|#\w*metal\b|\bpunk\b|\bgrunge\b/i],
+  ["hip", /\bhip[ -]?hop\b|\brap\b|\brapper\b|\btrap[ -](?:beat|music|soul)s?\b|#(?:trap|drill|rap)\w*|\bboom[ -]?bap\b|\br ?(?:&|n|and) ?b\b|\brnb\b|\bneo[ -]?soul\b|\bsoul music\b/i],
+  ["ele", /\bedm\b|\btechno\b|\btrance\b|\belectronic(?:a)?\b|\b(?:deep|acid|tech|afro|melodic|progressive|slap|bass|tropical|future|organic|funky) ?house\b|\bhouse music\b|\bsynth ?wave\b|\bretro ?wave\b|\bdark ?wave\b|\bd(?:n|rum ?(?:&|n|and) ?)b(?:ass)?\b|\bdubstep\b|\bphonk\b|\bdisco\b|\beurodance\b|\bhardstyle\b|\buk garage\b|\bfuture bass\b|\belectro\b|\brave\b|#(?:house|techno|trance|electronic)\w*/i],
+  ["jaz", /\bjazz\w*\b|\bblues\b|\bbossa ?nova\b|\bswing music\b|\belectro ?swing\b|\bbig band\b|\bgospel\b|\bfunk\b|#\w*(?:jazz|blues)\b/i],
+  ["lof", /\blo-?fi\b|\bchill(?:out|hop|wave)\b|\bchill (?:music|beats?|vibes?|mix)\b|\bambient\b|\b(?:sleep|relax(?:ing|ation)?|meditation|study|calm(?:ing)?|focus|healing|spa) (?:music|sounds?|beats?|mix)\b|#(?:lofi|ambient|chill|relaxing)\w*/i],
+  ["cla", /\bclassical\b|\borchestra\w*\b|\bsymphon(?:y|ic)\b|\b(?:cinematic|epic|film|trailer) (?:music|score|soundtrack|orchestra\w*)\b|\bneo-?classical\b|\b(?:solo |peaceful |sad )?piano (?:music|solo|instrumental|piece|version)\b|\bopera\b|#(?:classical|orchestral|epicmusic|cinematicmusic|piano)\w*/i],
+  ["fol", /\bfolk\b(?![ -]?metal)|\b(?:dark|outlaw|modern|classic|alt|texas|gothic) country\b|\bcountry (?:song|music|ballad|rock|pop|blues|love)s?\b|\bamericana\b|\bbluegrass\b|\bsinger[ -]songwriter\b|\bacoustic (?:song|ballad|music|folk)\b|#(?:country|folk|americana)\w*/i],
+  ["wor", /\breggae(?:ton)?\b|\bdancehall\b|\bdub reggae\b|\bska\b|\bafro ?(?:beats?|pop|fusion)\b|\bamapiano\b|\bsalsa\b|\bbachata\b|\bcumbia\b|\bmerengue\b|\bsamba\b|\bflamenco\b|\bfado\b|\blatin (?:music|pop|jazz|trap)\b|\bsufi\b|\bqawwali\b|\bbollywood\b|\bbhangra\b|\bceltic\b|\bworld music\b|\bethnic\b|\b(?:arabic|oriental|turkish|persian|indian|african|balkan|hawaiian) (?:music|song|folk|melod\w+)\b|\btürkü\b|\bilahi\b|\bcorridos?\b|\bmariachi\b|#(?:reggae|afrobeat|sufi|latin)\w*/i]];
+const GN_OK = new Set(GENRES.map(([k]) => k)), gnOk = (o) => (o && typeof o === "object" && !Array.isArray(o) ? Object.fromEntries(Object.entries(o).filter(([k, v]) => /^[\w.-]{1,100}$/.test(k) && Array.isArray(v)).map(([k, v]) => [k.toLowerCase(), v.filter((x) => GN_OK.has(x)).slice(0, 2)])) : {});
+let MGN = gnOk(cache?.mgn);
+const isMusic = (i) => (i.crafts || []).includes("Audio & Music") || i.ty === "mu" || i.ty === "mv" || /\bmusic ?video\b/i.test(i.title || "");
+const genresIn = (t) => GENRES.filter(([, re]) => re.test(t)).map(([k]) => k);
+const setGn = (i) => { delete i.gn; if (!i?.m || !isMusic(i)) return i; const t = genresIn(i.title || "").slice(0, 2), l = t.length ? t : MGN[String(i.m).toLowerCase()] || []; if (l.length) i.gn = l; return i; };
+// for the review page (dist/genres.json): every maker with music, how many works, and a proposal from their own titles and texts (the genre they name most, and a second one when it is named at least 40% as often)
+function genreGuess(items) {
+  const by = new Map(), had = new Set();
+  for (const i of items) {
+    if (!i.m || !isMusic(i)) continue; const id = i.id || slim(i)?.id || i.link; if (had.has(id)) continue; had.add(id);
+    const k = String(i.m).toLowerCase(), r = by.get(k) || by.set(k, { n: 0, c: {} }).get(k); r.n++;
+    for (const x of genresIn((i.title || "") + " " + (i.text || ""))) r.c[x] = (r.c[x] || 0) + 1;
+  }
+  return Object.fromEntries([...by].map(([k, r]) => { const s = Object.entries(r.c).sort((a, b) => b[1] - a[1]); return [k, { n: r.n, g: s.slice(0, 2).filter(([, n]) => n >= s[0][1] * 0.4).map(([x]) => x) }]; }));
+}
 // the video archive of the previous build (archive.mjs) rides along in cache.json; it never goes into news.json
 const OLD_ARCH = Array.isArray(cache?.arch) ? { at: cache.archAt || "", items: cache.arch } : null;
 if (cache) { delete cache.arch; delete cache.archAt; }
@@ -463,6 +490,7 @@ async function load() {
     if (Array.isArray(hj.hold)) HOLD = new Set(hj.hold.map((h) => String(h).toLowerCase()));
     if (hj.types && typeof hj.types === "object" && !Array.isArray(hj.types)) MTY = Object.fromEntries(Object.entries(hj.types).filter(([k, v]) => /^[\w.-]{1,100}$/.test(k) && TY_OK.has(v)).map(([k, v]) => [k.toLowerCase(), v]));
     if (hj.vtypes) VTY = vtOk(hj.vtypes);
+    if (hj.genres) MGN = gnOk(hj.genres);
     const fromCh = (await channels(JSON.parse(text).items, chans)).filter((i) => !have.has(vid(i)));
     for (const i of fromCh) have.add(vid(i));
     news.push(...fromCh, ...own.filter((i) => !have.has(vid(i))));
@@ -470,7 +498,7 @@ async function load() {
     const joined = new Map();
     for (const i of JSON.parse(text).items) if (i.done > 0 && i.author) { const k = makerKey(i.handle, String(i.author)); joined.set(k, Math.max(joined.get(k) || 0, i.done)); }
     for (const i of news) if (i.m && joined.has(i.m)) i.mj = new Date(joined.get(i.m)).toISOString();
-    for (const i of news) if (i.m) setTy(i);
+    for (const i of news) if (i.m) setGn(setTy(i));
     status.push({ name: "Submitted by makers", ok: true, n: own.length + fromCh.length }); chanIds = chans;
   }
   catch (e) { status.push({ name: "Submitted by makers", ok: false, error: String(e.message || e) }); news.push(...(cache?.items || []).filter((i) => i.feed === "Submitted" && !have.has(vid(i)))); }
@@ -493,7 +521,7 @@ async function load() {
   items.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
   cluster(items);
   if (items.length < 50 && cache) return cache;   // mislukte ronde: oude houden
-  cache = { updated: new Date().toISOString(), ms: Date.now() - t0, count: items.length, items, status, chans: chanIds || cache?.chans || {}, mty: MTY, vty: VTY, mkN: MK_N ?? cache?.mkN ?? 0, mkLow: MK_LOW ?? cache?.mkLow ?? 0 }; cacheAt = Date.now();
+  cache = { updated: new Date().toISOString(), ms: Date.now() - t0, count: items.length, items, status, chans: chanIds || cache?.chans || {}, mty: MTY, vty: VTY, mgn: MGN, mkN: MK_N ?? cache?.mkN ?? 0, mkLow: MK_LOW ?? cache?.mkLow ?? 0 }; cacheAt = Date.now();
   console.log(`${items.length} berichten uit ${status.filter((s) => s.ok).length}/${FEEDS.length} bronnen (${cache.ms} ms)`);
   fs.writeFileSync(CACHE_FILE, JSON.stringify(cache));
   return cache;
@@ -580,7 +608,7 @@ const uiCheck = (pages) => {
 const page = () => {
   let c = 0;
   const firstItems = cache ? cache.items.filter((i, n) => (i.cr && c++ < 16) || n < 16) : [];
-  const { status: _st, hold: _ho, mkN: _mn, mkLow: _ml, pls: _pl, vty: _vt, ...pubC } = cache || {};   // the same as news.json leaves out
+  const { status: _st, hold: _ho, mkN: _mn, mkLow: _ml, pls: _pl, vty: _vt, mgn: _mg, ...pubC } = cache || {};   // the same as news.json leaves out
   const first = cache ? JSON.stringify({ ...pubC, items: firstItems, partial: true }).replace(/</g, "\\u003c") : "null";
   const tools = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, "public", "tools.json"), "utf8"))).replace(/</g, "\\u003c");
   // always replace with a function: with a plain string, JavaScript would treat $` $' $& in a headline as "paste a piece of the page here"
@@ -758,7 +786,7 @@ if (process.argv.includes("--build")) {
   // voor de keurpagina: welke makers video's hebben die niet meer te zien zijn (alleen wat al openbaar op de site stond)
   const goneMk = arch.items.filter((r) => r.g && r.m).map((r) => ({ id: r.id, m: r.m, t: r.title.slice(0, 100) }));
   // tijdelijk opzij: niet op de site, wel in het archief van cache.json (zodat terugzetten niets kwijtraakt)
-  for (const i of arch.items) { if (i.text) i.text = noMail(i.text); if (i.m) setTy(i); }   // the type per maker also for older work (and gone again after "Vanzelf")
+  for (const i of arch.items) { if (i.text) i.text = noMail(i.text); if (i.m) setGn(setTy(i)); }   // the type (and genre) per maker also for older work (and gone again after "Vanzelf")
   let pubArch = arch.items.filter((i) => !held(i) && !i.g);
   if (HOLD.size) { const n = cache.items.length; cache.items = cache.items.filter((i) => !held(i)); console.log(`opzij: ${HOLD.size} maker(s), ${n - cache.items.length} berichten en ${arch.items.length - pubArch.length} archiefvideo's niet op de site`); }
   // de bronnenlijst blijft van ons: bij elk bericht staan de naam en de link van de maker, maar de lijst met feeds gaat niet mee naar de site
@@ -819,10 +847,11 @@ if (process.argv.includes("--build")) {
   const apLot = (r) => crypto.createHash("sha256").update(String(cache.updated) + r.id).digest().readUInt32BE(0);
   const aps = [...apBy.values()].map((l) => ({ ...l.reduce((b, r) => (apLot(r) < apLot(b) ? r : b)), an: l.length }));
   console.log(`ouder werk op de Community: ${aps.length} makers, ${aps.reduce((n, r) => n + r.an, 0)} werken alleen in het archief`);
-  const { status, hold: _hold, mkN: _mkN, mkLow: _mkLow, pls: _pls, vty: _vty, ...pub } = cache;
+  const { status, hold: _hold, mkN: _mkN, mkLow: _mkLow, pls: _pls, vty: _vty, mgn: _mgn, ...pub } = cache;
   fs.writeFileSync(path.join(out, "news.json"), JSON.stringify({ ...pub, aps, ar: arch.items.length, v: pageVersion() }));
   fs.writeFileSync(path.join(out, "archive.json"), JSON.stringify({ at: arch.at, items: pubArch }));
   fs.writeFileSync(path.join(out, "gone.json"), JSON.stringify({ items: goneMk }));
+  fs.writeFileSync(path.join(out, "genres.json"), JSON.stringify({ items: genreGuess([...cache.items, ...pubArch]) }));
   // for the admin page (Gezondheid, 18 December 2026): only counts and times. Never names, addresses or errors of sources: the source list stays private
   { const st = Array.isArray(status) ? status : [], okN = st.filter((x) => x && x.ok).length;
     fs.writeFileSync(path.join(out, "health.json"), JSON.stringify({ at: cache.updated, ms: cache.ms || 0, run: Math.round(process.uptime()), ok: okN, bad: st.length - okN, items: cache.items.length, ar: arch.items.length, mk: MK_N ?? cache.mkN ?? 0, ml: MK_N == null ? 0 : 1, cm: CHAN_MAX, sr: STEPS_RUN })); }
@@ -863,7 +892,7 @@ if (process.argv.includes("--build")) {
   uiCheck([html, ...uiPages]);
   favCheck(html);
   // de pagina zelf altijd even nagaan bij de server (dan zie je na een update meteen de nieuwe versie); het nieuws mag 5 minuten bewaard worden, de letters een week
-  fs.writeFileSync(path.join(out, "_headers"), securityHeaders(html) + "/news.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/health.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/gone.json\n  X-Robots-Tag: noindex\n/steps/*\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/glossary.json\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/today.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/archive.json\n  Cache-Control: public, max-age=600\n  X-Robots-Tag: noindex\n/launches.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/tk.txt\n  X-Robots-Tag: noindex\n/\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/font-*\n  Cache-Control: public, max-age=604800\n/bg/*\n  Cache-Control: public, max-age=604800\n");
+  fs.writeFileSync(path.join(out, "_headers"), securityHeaders(html) + "/news.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/health.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/gone.json\n  X-Robots-Tag: noindex\n/genres.json\n  X-Robots-Tag: noindex\n/steps/*\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/glossary.json\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/today.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/archive.json\n  Cache-Control: public, max-age=600\n  X-Robots-Tag: noindex\n/launches.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/tk.txt\n  X-Robots-Tag: noindex\n/\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/font-*\n  Cache-Control: public, max-age=604800\n/bg/*\n  Cache-Control: public, max-age=604800\n");
   // the meter on the admin page (22 December 2026, Rodney: "knelpunten ... in een grafiek ... tijdig ingrijpen"): how big the files are that visitors download
   // (packed, as they travel), the biggest file (Cloudflare puts nothing live above 25 MiB) and how many files there are (20,000 on the free plan).
   // Only sizes and one count, never a file name. Last, so every file is there; a mistake here never stops the build.
