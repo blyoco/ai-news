@@ -527,6 +527,14 @@ export class Translations extends DurableObject {
     this.sql.exec("DELETE FROM vids WHERE vid = ? AND st = 'new'", vid);
     return r;
   }
+  // "Wissen" (25 December 2026): a turned down or kept out maker is forgotten, every such row of that maker, so they can send in again right away.
+  // Rows that wait or are on the site stay as they are
+  subWipe(vid) {
+    const r = this.sql.exec("SELECT author, handle FROM vids WHERE vid = ? AND st IN ('no', 'ban')", vid).toArray()[0]; if (!r) return null;
+    if (r.handle) this.sql.exec("DELETE FROM vids WHERE lower(handle) = lower(?) AND st IN ('no', 'ban')", r.handle);
+    else this.sql.exec("DELETE FROM vids WHERE vid = ? AND st IN ('no', 'ban')", vid);
+    return r;
+  }
   // a maker is kept out, or let back in, as a whole: every video of that channel (same handle) at once
   subSet(vid, st) {
     const r = this.sql.exec("SELECT st, handle, author FROM vids WHERE vid = ?", vid).toArray()[0]; if (!r) return null;
@@ -1607,7 +1615,7 @@ const TR_NL = { nl: "Nederlands", fr: "Frans", de: "Duits", es: "Spaans", it: "I
 // the kinds of site a visit can come from (VISIT_SRC), as Rodney sees them on the review page
 const VS_NAME = { di: "Direct", yt: "YouTube", ig: "Instagram", tt: "TikTok", fb: "Facebook, Threads", x: "X", se: "Zoekmachine", ai: "AI-chat", ot: "Andere site" };
 const LOG_ACT = { drop: "Ingetrokken (kan opnieuw insturen)", ok: "Goedgekeurd", okafter: "Toch goedgekeurd", no: "Afgewezen", ban: "Van de site gehaald", unban: "Weer toegelaten", hold: "Tijdelijk eruit gehaald", "hold-auto": "Tijdelijk eruit gezet door de wachter",
-  unhold: "Teruggezet", why: "Reden aangepast", reset: "Stemmen op nul gezet", told: "Bericht verstuurd", untold: "Terug in Makers laten weten", toldl: "Bedankt voor extra afspeellijst", untoldl: "Extra afspeellijst terug in Makers laten weten", watchok: "In orde gevonden", mkon: "Makergroet aangezet", mkoff: "Makergroet uitgezet",
+  unhold: "Teruggezet", why: "Reden aangepast", reset: "Stemmen op nul gezet", told: "Bericht verstuurd", untold: "Terug in Makers laten weten", toldl: "Bedankt voor extra afspeellijst", untoldl: "Extra afspeellijst terug in Makers laten weten", watchok: "In orde gevonden", wipe: "Gewist, mag opnieuw insturen", mkon: "Makergroet aangezet", mkoff: "Makergroet uitgezet",
   ytfol: "Gevolgd op YouTube", ytun: "Terug in Volgen op YouTube", kind: "Soort of genre gekozen", vtype: "Soort van een video gekozen", vkeep: "Soort van een video zo gelaten", vundo: "Soort van een video teruggedraaid", motw: "Maker van de week gekozen", "motw-none": "Geen maker van de week deze week" };
 // extra playlists Rodney already thanked the maker for (KV "told:list", the video that stands for the list); from 23 December 2026 on, older ones do not come up
 const toldLists = async (env) => ((await env.FAVS?.get("told:list", { type: "json" })) || []).filter((x) => typeof x === "string"), TOLD_FROM = Date.UTC(2026, 11, 23);
@@ -1784,6 +1792,7 @@ async function review(request, env, url) {
       if (r && r.was !== st) { if (st === "ban") await store.subWhy(id, why); await log(st === "ok" ? (r.was === "ban" ? "unban" : r.was === "no" ? "okafter" : "ok") : st, who(r), st === "ban" ? why : ""); }
     }
     if (okId && st === "drop") { const r = await store.subDrop(id); if (r) await log("drop", who(r)); }
+    if (okId && st === "wipe") { const r = await store.subWipe(id); if (r) await log("wipe", who(r)); }
     if (okId && st === "why") { const r = await store.subWhy(id, why); if (r) await log("why", who(r), why); }
     // "Not right?": Rodney kiest de soort van deze ene video, laat hem zo, of draait zijn keuze terug
     if (okId && /^vt-(?:sf|an|mv|mu|keep|undo)$/.test(st || "")) {
@@ -1953,7 +1962,7 @@ async function review(request, env, url) {
     }).join("");
     // just approved: follow them right away; the rest is on its own page (Volgen op YouTube)
     const ytNew = ytOpen.filter((i) => Date.now() - (+i.done || 0) < 3 * 864e5);
-    if (ytNew.length) body += H("Net goedgekeurd: volgen?") + `<div class="card">${ytRows(ytNew.slice(0, 3), "")}${ytOpen.length > Math.min(3, ytNew.length) ? `<p class="meta" style="margin-top:10px"><a href="/api/review?tab=volg">Alle ${ytOpen.length} makers die je nog niet volgt →</a></p>` : ""}</div>`;
+    if (ytNew.length) body += H("Al goedgekeurd ✓ Nog volgen op YouTube?") + `<p class="m">Deze makers zijn klaar, je hoeft ze niet opnieuw goed te keuren.</p><div class="card">${ytRows(ytNew.slice(0, 3), "")}${ytOpen.length > Math.min(3, ytNew.length) ? `<p class="meta" style="margin-top:10px"><a href="/api/review?tab=volg">Alle ${ytOpen.length} makers die je nog niet volgt →</a></p>` : ""}</div>`;
     body += H("Wacht op jou", wait.length ? (wait.length === 1 ? "1 inzending" : wait.length + " inzendingen") : "");
     body += wait.length ? `<p class="m">Bekijk het kanaal even. Goedkeuren: het hele kanaal (of alleen die afspeellijst) staat binnen ongeveer 20 minuten op de site, en nieuwe video's komen er vanzelf bij. Afwijzen: het komt niet op de site; na 90 dagen mag het kanaal het opnieuw proberen. Intrekken: de inzending gaat weg alsof hij nooit is ingestuurd, zonder afwijzing; de maker kan meteen opnieuw insturen (bijvoorbeeld één afspeellijst in plaats van het hele kanaal).</p><ul>${wait.map(row).join("")}</ul>` : empty("Er zijn geen nieuwe inzendingen. Alles is bijgewerkt. ✓");
     // what visitors say about the type of a video ("Not right?" in the player)
@@ -2002,11 +2011,11 @@ async function review(request, env, url) {
     body += H("Video's niet meer te zien", goneBy.size ? `${gone.length} video's van ${goneBy.size === 1 ? "1 maker" : goneBy.size + " makers"}` : "") + `<p class="m">Deze makers hebben video's privé gezet of verwijderd. Dat is hun keuze: de site laat ze tijdelijk niet zien, maar bewaart alles. Zetten ze het weer openbaar, dan staat het binnen ongeveer 6 uur vanzelf terug. Zijn al hun video's weg, dan is ook hun pagina tijdelijk uit de lucht.</p>`;
     body += goneBy.size ? `<div class="card"><ul class="list">${[...goneBy].map(([m, n]) => `<li><a href="${chan(m)}" target="_blank" rel="noopener noreferrer">@${esc(m)}</a><span class="meta">${page(m)}</span><span class="meta">${n} video${n === 1 ? "" : "'s"}</span></li>`).join("")}</ul></div>` : empty("Alle video's zijn te zien. ✓");
   } else if (tab === "af") {
-    body += H("Afgewezen", no.length ? `${no.length}` : "") + `<p class="m">Komt niet op de site. Na 90 dagen wordt het gewist; daarna mag het kanaal het opnieuw proberen.</p>`;
-    body += no.length ? `<ul>${no.map((i) => `<li class="card mrow">${pic(i)}<div><b dir="auto">${esc(i.author)}</b>${i.handle ? ` · <a href="${chan(i.handle)}" target="_blank" rel="noopener noreferrer">@${esc(i.handle)}</a>` : ""}<p class="meta" dir="auto">${esc(i.title)}</p><p class="meta">${esc(i.craft)} · afgewezen ${day(i.done)}</p>${rbox(i.why)}${wform(`<input type="hidden" name="id" value="${esc(i.vid)}">`, "why", i.why)}<div class="b">${btn(i, "ok", "Toch goedkeuren")}</div></div></li>`).join("")}</ul>` : empty("Niets afgewezen.");
+    body += H("Afgewezen", no.length ? `${no.length}` : "") + `<p class="m">Komt niet op de site. Na 90 dagen wordt het gewist; daarna mag het kanaal het opnieuw proberen. Met “Wissen” kan dat meteen.</p>`;
+    body += no.length ? `<ul>${no.map((i) => `<li class="card mrow">${pic(i)}<div><b dir="auto">${esc(i.author)}</b>${i.handle ? ` · <a href="${chan(i.handle)}" target="_blank" rel="noopener noreferrer">@${esc(i.handle)}</a>` : ""}<p class="meta" dir="auto">${esc(i.title)}</p><p class="meta">${esc(i.craft)} · afgewezen ${day(i.done)}</p>${rbox(i.why)}${wform(`<input type="hidden" name="id" value="${esc(i.vid)}">`, "why", i.why)}<div class="b">${btn(i, "ok", "Toch goedkeuren")}${btn(i, "wipe", "Wissen, mag opnieuw insturen")}</div></div></li>`).join("")}</ul>` : empty("Niets afgewezen.");
   } else if (tab === "geweerd") {
-    body += H("Geweerd", bans.length ? (bans.length === 1 ? "1 maker" : bans.length + " makers") : "") + `<p class="m">Makers die je van de site hebt gehaald. Ze kunnen zich niet opnieuw aanmelden.</p>`;
-    body += bans.length ? `<ul>${bans.map((i) => `<li class="card mrow">${pic(i)}<div><b dir="auto">${esc(i.author)}</b>${i.handle ? ` · <a href="${chan(i.handle)}" target="_blank" rel="noopener noreferrer">@${esc(i.handle)}</a>` : ""}<p class="meta">Geweerd op ${day(i.done)}</p>${rbox(i.why)}${wform(`<input type="hidden" name="id" value="${esc(i.vid)}">`, "why", i.why)}<div class="b">${btn(i, "ok", "Toch weer toelaten")}</div></div></li>`).join("")}</ul>` : empty("Niemand.");
+    body += H("Geweerd", bans.length ? (bans.length === 1 ? "1 maker" : bans.length + " makers") : "") + `<p class="m">Makers die je van de site hebt gehaald. Ze kunnen zich niet opnieuw aanmelden, tenzij je ze hier wist.</p>`;
+    body += bans.length ? `<ul>${bans.map((i) => `<li class="card mrow">${pic(i)}<div><b dir="auto">${esc(i.author)}</b>${i.handle ? ` · <a href="${chan(i.handle)}" target="_blank" rel="noopener noreferrer">@${esc(i.handle)}</a>` : ""}<p class="meta">Geweerd op ${day(i.done)}</p>${rbox(i.why)}${wform(`<input type="hidden" name="id" value="${esc(i.vid)}">`, "why", i.why)}<div class="b">${btn(i, "ok", "Toch weer toelaten")}${btn(i, "wipe", "Wissen, mag opnieuw insturen")}</div></div></li>`).join("")}</ul>` : empty("Niemand.");
   } else if (tab === "gezond") {
     const mlog = env.FAVS ? ((await env.FAVS.get("mail:log", { type: "json" })) || []) : [], trN = await store.trUsed(), runs = await ghRuns(env);
     const rows = [], R = (t, l, s, p) => rows.push(`<div class="hl"><b>${t}</b><span class="s l${l}">${s}</span><span class="p">${p}</span></div>`);
