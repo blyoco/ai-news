@@ -363,7 +363,7 @@
     .player.sw .pframe { margin-top:3vh; }
     .player.sw .pframe.tall { aspect-ratio:9/16; width:auto; height:clamp(260px, calc(100vh - 380px), 560px); height:clamp(260px, calc(100dvh - 380px), 560px); align-self:center; border-radius:12px; }   /* a Short: standing, as on TikTok, as tall as fits above the title */
     /* big view (19 December 2026, Rodney: "Hoe kunnen mensen deze groot beeld zetten?"): a Short as big as the screen allows. The title and the buttons step aside;
-       the bar on top and the next video at the bottom stay, so you can still close it, swipe and go back. On a phone that can, also the whole screen (no browser bar) */
+       the bar on top and the next video at the bottom stay, so you can still close it, swipe and go back */
     .player.sw.pbig .pinfo, .player.sw.pbig .pguide, .player.sw.pbig .phint { display:none !important; }
     .player.sw.pbig .pwrap { padding-bottom:70px; }
     .player.sw.pbig .pframe.tall { margin-block:auto; height:min(calc(100vh - 134px), calc((100vw - 20px) * 16 / 9)); height:min(calc(100dvh - 134px), calc((100vw - 20px) * 16 / 9)); }
@@ -1720,10 +1720,11 @@ function onePerStory(list) {
 }
 const heat = (i) => (i.n > 1 && i.c ? `<button class="heat" data-cluster="${esc(i.c)}" title="${esc(L("sameStory", { n: i.n }))}">${esc(L("nSources", { n: i.n }))}</button>` : "");
 // the player and the list of sources lie on top of the page: the back button closes them, instead of leaving the site
-let layer = false, leaving = false;
+let layer = false, leaving = false, bigL = false;   // bigL: one more step for the big view of a Short, so the back button first makes it small again
 function pushLayer() { leaving = false; if (!layer) { layer = true; history.pushState(null, ""); } }
-function popLayer() { if (layer) { layer = false; leaving = true; history.back(); } }   // closed with a button: take the extra step out again
+function popLayer() { if (layer) { layer = false; leaving = true; const n = bigL ? -2 : -1; bigL = false; history.go(n); } }   // closed with a button: take the extra step out again
 addEventListener("popstate", () => {
+  if (bigL) { bigL = false; if (swBig) { swBig = false; paintBig(); swFit(); } else if (!$("#player").hidden) closePlayer(); return; }
   if (!layer && !leaving) return;
   layer = leaving = false;
   if (!$("#player").hidden) closePlayer();
@@ -2060,21 +2061,20 @@ function swFit() {
 if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!$("#player").hidden) swFit(); }); ["#pGuide", "#player .pinfo"].forEach((q) => { const e = $(q); if (e) ro.observe(e); }); }
 // big view (19 December 2026, Rodney: "Hoe kunnen mensen deze groot beeld zetten?"): the button at the top right, only for a Short in Swipe.
 // The Short gets as big as the screen allows, and the same view stays for the next Shorts until you tap the button again, close the player or choose List.
-// On a phone that can (Android), also the whole screen without the browser bar; the back button leaves that and the big view together. iPhone: big view in the page.
+// Always inside the page, on every phone. Until 26 December 2026 Android also got the real full screen (requestFullscreen): there the bar with ✕ and the button fell together
+// with the bar of Android itself, and Rodney could not get out any more. The back button first makes it small, then closes the player (bigL).
 function paintBig() {
   const p = $("#player"), b = $("#pBig"); if (!p || !b) return;
   if (!swOn() || p.hidden) swBig = false;
   const tall = !!$("#player .pframe")?.classList.contains("tall");
   b.hidden = !swOn() || p.hidden || !(tall || swBig); b.setAttribute("aria-pressed", String(swBig));
   p.classList.toggle("pbig", swBig && tall);
-  if (!swBig && document.fullscreenElement === p) document.exitFullscreen?.().catch(() => {});
 }
 $("#pBig")?.addEventListener("click", () => {
-  const p = $("#player"); swBig = !swBig;
-  if (swBig && document.fullscreenEnabled && !document.fullscreenElement) p.requestFullscreen?.({ navigationUI: "hide" })?.catch(() => {});
+  swBig = !swBig;
+  if (swBig && layer && !bigL) { bigL = true; history.pushState(null, ""); }
   $("#pGuide").classList.remove("open"); paintBig(); swFit();
 });
-document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && swBig) { swBig = false; paintBig(); swFit(); } });
 function swipeTo(k, dir) {
   const p = $("#player"); if (k < 0 || k >= pl.list.length) return;
   try { localStorage.setItem("swSeen", "1"); } catch {}
