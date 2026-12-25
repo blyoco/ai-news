@@ -952,7 +952,7 @@
  "swAsk": "Ada pertanyaan? Kirim email ke saya:",
  "mpNo": "Terima kasih sudah mengirim karyamu. Kali ini karyamu belum ditambahkan ke Ainevia: kami hanya menampilkan karya yang dibuat dengan AI, dan setiap kanal diperiksa secara manual. Ada pertanyaan? Kirim email saja ke saya:",
  "mpNoH": "Kali ini karyamu belum ditambahkan",
- "sj:declined": "Kanal ini sudah pernah dikirim dan tidak ditambahkan ke Ainevia: kami hanya menampilkan karya yang dibuat dengan AI. Mengirimnya lagi tidak mengubah hal itu. Ada pertanyaan? Kirim email saja ke saya:",
+ "sj:declined": "Maaf, kanal ini sudah pernah dikirim dan tidak lolos. Ainevia hanya menampilkan karya yang dibuat dengan AI. Ada pertanyaan, atau menurutmu ini keliru? Kirim email saja ke saya:",
  "sMyPage": "Halaman saya",
  "myInvite": "Membuat karya dengan AI? Tampilkan karyamu di Ainevia dan dapatkan halamanmu sendiri.",
  "myWaitH": "Halamanmu sedang diperiksa",

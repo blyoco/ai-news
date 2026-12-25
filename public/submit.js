@@ -7,7 +7,7 @@
     ok: "Thank you! Your channel is in. It will be checked by hand first.", known: "This video or channel was already submitted. Thank you!",
     listed: "Your channel is already on Ainevia. Your new videos appear by themselves, so there is no need to send them.",
     banned: "This channel was removed from Ainevia because it showed other work than AI. It cannot be sent in again.",
-    declined: "This channel was sent in before and was not added to Ainevia: we only show work that is made with AI. Sending it in again does not change that. Questions? Just mail me:",
+    declined: "Sorry, this channel was sent in before and did not get through. Ainevia only shows work that is made with AI. Do you have a question, or do you think this is a mistake? Just mail me:",
     waiting: "Your channel is already waiting to be checked. Once it is approved, all your videos come along.",
     full: "There are too many submissions waiting right now. Please try again in a few days.",
     link: "This is not a link to a YouTube channel, playlist or video, or to a Vimeo profile, showcase or video. Example: https://www.youtube.com/@YourName or https://vimeo.com/YourName",
@@ -24,6 +24,19 @@
   // turned down before: the message with Rodney's address as a link (16 December 2026, Rodney's wish)
   const mailTo = () => { const a = document.createElement("a"), m = ["info", "bassfactor.com"].join("@"); a.href = "mailto:" + m; a.textContent = m; return a; };
   const declined = (p) => { p.append(" ", mailTo()); return p; };
+  // turned down before, or taken off the site: a window in the middle instead of a small line (25 December 2026, Rodney's wish), kind, with his address large
+  const sorry = (k) => {
+    if (document.querySelector(".subDone[open]")) return;
+    const d = el("dialog", "", "subDone no"), ck = el("div", "", "ck"), ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path"), b = el("button", t("close", "Close")), m = mailTo();
+    svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); p.setAttribute("d", "M4 6.5h16v11H4zM4 7l8 6 8-6"); svg.append(p); ck.append(svg);
+    if (document.documentElement.lang === "ar") d.dir = "rtl";
+    b.type = "button"; m.className = "ml"; m.dir = "ltr";
+    d.append(ck, ...(k === "declined" ? [el("h2", t("myNoH", "Your work was not added this time"))] : []), el("p", M(k)), m, b);   // taken off the site: the sentence says it all
+    b.addEventListener("click", () => d.close());
+    d.addEventListener("click", (e) => { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); });
+    d.addEventListener("close", () => d.remove());
+    document.body.append(d); d.showModal(); b.focus();
+  };
   // a preview while you type: which videos will appear on Ainevia (worker.js /api/preview). Titles come from YouTube, so only as plain text.
   const box = $("subPrev"), el = (tag, text, cls) => { const x = document.createElement(tag); if (text) x.textContent = text; if (cls) x.className = cls; return x; };
   let timer = 0, asked = "";
@@ -36,8 +49,14 @@
     if (link !== $("subLink").value.trim()) return;   // typed on in the meantime
     // only a real problem with the link is shown as a warning; when YouTube does not answer, the preview just stays away (sending still works)
     if (!j.items) { const bad = ["link", "playlist", "channel", "empty", "video"].includes(j.error); box.replaceChildren(bad ? el("p", M(j.error), "warn") : el("p", M("noPrev"))); return; }
+    // it cannot be sent in (again): only say that, not also which videos "will appear"
+    const no = { ok: "listed", new: "waiting", ban: "banned", no: "declined" }[j.state];
+    if (no) {
+      const p = el("p", M(no), "warn"); if (no === "declined" || no === "banned") declined(p);
+      if (no === "listed" && /^[\w][\w.-]{1,59}$/.test(j.page || "")) { const a = el("a", t("mpOpen", "See your page")); a.href = "/@" + encodeURIComponent(j.page); p.append(" ", a); }
+      box.replaceChildren(p); if (no === "declined" || no === "banned") sorry(no); return;
+    }
     const parts = [];
-    if (j.state === "ok") parts.push(el("p", M("listed"), "warn")); else if (j.state === "new") parts.push(el("p", M("waiting"), "warn")); else if (j.state === "ban") parts.push(el("p", M("banned"), "warn")); else if (j.state === "no") parts.push(declined(el("p", M("declined"), "warn")));
     if (j.kind === "playlist") {   // a playlist: ask what the maker wants, only this list or the whole channel
       const fs = el("fieldset"), choice = (value, text, on) => { const l = el("label"), r = el("input"); r.type = "radio"; r.name = "subWhole"; r.value = value; r.checked = on; l.append(r, el("span", text)); return l; };
       fs.append(el("legend", t("sjWhat", "What should appear on Ainevia?")), choice("list", j.name ? t("sjOnlyBy", "Only this playlist by {name}. The rest of my channel stays off Ainevia.", { name: j.name }) : t("sjOnly", "Only this playlist. The rest of my channel stays off Ainevia."), true), choice("all", t("sjAll", "My whole channel. Everything on it is my own AI work."), false));
@@ -138,7 +157,7 @@
         let had = ""; try { had = JSON.parse(localStorage.getItem("myPage") || "null")?.p || ""; } catch {}
         if (typeof j.page === "string" && j.own !== true && !(back && String(had).toLowerCase() === j.page.toLowerCase())) { try { localStorage.setItem("myPage", JSON.stringify({ p: j.page, at: Date.now() })); localStorage.removeItem("myPageX"); localStorage.removeItem("myPageOff"); } catch {} } }   // this browser remembers the maker's page, so the site can tell them when it is live
       else say(M(MSG[j.result] ? j.result : MSG[r.status] ? r.status : MSG[j.error] ? j.error : "fail"));
-      if (j.result === "declined") { say(M("declined")); declined($("subMsg")); }
+      if (j.result === "declined" || j.result === "banned") { say(M(j.result)); declined($("subMsg")); sorry(j.result); }
       if (["ok", "known", "listed", "waiting", "banned", "declined"].includes(j.result)) $("sub").reset();
     } catch { say(M("fail")); }
     go.disabled = false;
