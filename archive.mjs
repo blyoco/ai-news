@@ -4,8 +4,9 @@
 // de video en het plaatje komen altijd van YouTube zelf. Weg gaat een video als hij ouder is dan een jaar, als zijn kanaal niet meer
 // op de site staat (regel uit de bronnenlijst gehaald, of maker weggehaald), of als YouTube twee keer zegt dat hij weg of privé is.
 // Hier alleen rekenwerk, zonder internet of bestanden (te testen met jsc); ophalen en wegschrijven staat in server.mjs.
-// ARCH_CHECK: videos asked at YouTube per build (every 15 minutes, 6 at a time): 60 is enough for every maker video every 6 hours and the rest every 2 days
-export const ARCH_DAYS = 365, ARCH_MAX = 30000, ARCH_TEXT = 160, ARCH_CHECK = 60;
+// ARCH_CHECK: maker videos asked at YouTube per build at most (every 15 minutes, 6 at a time), about once an hour each; what stands in a channel feed right now is not asked.
+// ARCH_REST: other videos per build, about every 2 days each. Their own number, so many makers never push them out (25 December 2026: 60 for all together had become too few)
+export const ARCH_DAYS = 365, ARCH_MAX = 30000, ARCH_TEXT = 160, ARCH_CHECK = 250, ARCH_REST = 30;
 // a YouTube code (11 signs), or a Vimeo video "vm:<number>" (14 December 2026); a Vimeo picture cannot be made from its number, so it is kept (img)
 const ID = /^([\w-]{11}|vm:\d{5,12})$/, VM_IMG = /^https:\/\/i\.vimeocdn\.com\/video\/[\w.?=&%-]{5,300}$/;
 const idOf = (link) => String(link || "").match(/^https:\/\/www\.youtube\.com\/(?:watch\?v=|shorts\/)([\w-]{11})$/)?.[1] || (String(link || "").match(/^https:\/\/vimeo\.com\/(\d{5,12})$/) ? "vm:" + link.slice(18) : "");
@@ -56,20 +57,23 @@ export function mergeArchive(prev, current, keep, now) {
 }
 
 // which videos to ask YouTube about this time: not the ones still in a feed, not more than once in two days, never asked first.
-// Work of makers (m) is asked every 6 hours and first: a maker who makes a channel private should not leave broken videos for days
-export const due = (r, now) => now - (r.ck || 0) > (r.m ? 6 * 36e5 : 2 * 864e5);
-export function toCheck(items, currentIds, n, now) {
-  return items.filter((r) => !currentIds.has(r.id) && due(r, now)).sort((a, b) => (b.m ? 1 : 0) - (a.m ? 1 : 0) || (a.ck || 0) - (b.ck || 0)).slice(0, n);
+// Work of makers (m) is asked about every hour and first (was 6 hours until 25 December 2026): a maker who makes videos private should not leave broken ones for long.
+// A video that was gone (g) is always asked again, also when it is back in a feed: only a clear "ok" brings it back
+export const due = (r, now) => now - (r.ck || 0) > (r.m ? 50 * 6e4 : 2 * 864e5);
+export function toCheck(items, currentIds, n, now, rest = ARCH_REST) {
+  const ask = items.filter((r) => (r.g || !currentIds.has(r.id)) && due(r, now)).sort((a, b) => (a.ck || 0) - (b.ck || 0));
+  return [...ask.filter((r) => r.m).slice(0, n), ...ask.filter((r) => !r.m).slice(0, rest)];
 }
 
 // res: id -> "ok" | "gone" | "?" (no clear answer: nothing changes). Gone on two different runs (hours or days apart, see due) and it leaves.
 // Gone once (g = 1): it stays in the archive, but the site no longer shows it (server.mjs); an "ok" later brings it back.
 // Work of makers (m, sub) never leaves this way: private is their choice, so it is only out for a while and comes back when it is public
 // again (17 December 2026, Rodney's wish). It leaves only when Rodney takes the maker off the site, or after a year.
-// When most of a batch looks gone, something else is wrong (YouTube blocking the build, say): then nothing counts.
+// When most of a batch that was fine before now looks gone, and it is not just the work of one or two channels, something else is wrong (YouTube blocking the build, say):
+// then nothing counts. Videos that were gone already do not count for this (there are always some, and they are asked every time)
 export function applyChecks(items, res, now) {
-  const vals = Object.values(res), gone = vals.filter((x) => x === "gone").length;
-  if (vals.length >= 6 && gone > vals.length / 2) return { items, gone: 0, skipped: true };
+  const gone = Object.values(res).filter((x) => x === "gone").length, was = items.filter((r) => res[r.id] && !r.g), now0 = was.filter((r) => res[r.id] === "gone");
+  if (was.length >= 6 && now0.length > was.length / 2 && new Set(now0.map((r) => r.m || r.source)).size > 2) return { items, gone: 0, skipped: true };
   const out = [];
   for (const r of items) {
     const x = res[r.id];

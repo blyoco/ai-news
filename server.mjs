@@ -360,6 +360,9 @@ function makerTools(list) {
   for (const i of list) { const k = String(i.handle || "").toLowerCase(), t = String(i.tools || "").split(",").filter((n) => TOOLS.some(([x]) => x === n)); if (k && t.length) m.set(k, [...new Set([...(m.get(k) || []), ...t])].slice(0, 8)); }
   return m;
 }
+// links that a whole channel feed (or Vimeo profile) gave this build: those videos are public right now, so buildArchive does not have to ask YouTube about them.
+// Not for playlists (a list can hold private videos) and not for what was kept from the last build
+const FEED_NOW = new Set();
 async function channels(list, chans) {
   const mts = makerTools(list);
   // per maker: the whole channel (an approved row without a playlist), or every playlist Rodney approved (one maker, several playlists: 14 December 2026)
@@ -379,7 +382,7 @@ async function channels(list, chans) {
         const crafts = x.crafts.length ? x.crafts : tut ? [] : subCrafts(i.craft), kind = tut || /^(Tutorials|Tips & prompts)$/.test(x.kind) ? (tut && x.kind !== "Tips & prompts" ? "Tutorials" : x.kind) : "Showcases";
         const mt = mts.get(handle.toLowerCase());
         return { ...x, feed: "Submitted", kind, crafts, cr: true, orig: true, m: makerKey(handle, String(i.author)), learn: undefined, ...(isLearn(kind, crafts) && { learn: true }), ...(mt && { mt }) };
-      }).map(openTopic).filter((x) => !have.has(x.link) && have.add(x.link)));
+      }).map(openTopic).filter((x) => { if (whole) FEED_NOW.add(x.link); return !have.has(x.link) && have.add(x.link); }));
       await wait(400);
     } catch {
       // the feed did not answer (YouTube or Vimeo down): this maker keeps the work of the last build, so the Community never empties (21 December 2026)
@@ -750,8 +753,11 @@ async function buildArchive(items) {
   const keep = (r) => ytSrc.has(r.source) || (!!r.m && (!makers || makers.has(r.m)));
   const now = Date.now(), merged = mergeArchive(prev.items, items, keep, now);
   // in a feed now = public on YouTube; work sent in by makers is not, it comes from the list of approved work (17 December 2026, a maker who went private)
-  const cur = new Set(items.filter((i) => (i.yt || i.vm) && i.feed !== "Submitted").map((i) => slim(i)?.id).filter(Boolean)), res = {}, ask = toCheck(merged, cur, ARCH_CHECK, now);
-  for (let n = 0; n < ask.length; n += 6) await Promise.all(ask.slice(n, n + 6).map(async (r) => { res[r.id] = await ytState(r.id); }));
+  const cur = new Set(items.filter((i) => (i.yt || i.vm) && (i.feed !== "Submitted" || FEED_NOW.has(i.link))).map((i) => slim(i)?.id).filter(Boolean)), res = {}, ask = toCheck(merged, cur, ARCH_CHECK, now);
+  for (let n = 0, dumb = 0; n < ask.length && dumb < 3; n += 6) {   // three groups in a row without any clear answer: YouTube wants a pause, the rest comes next build
+    const part = ask.slice(n, n + 6); await Promise.all(part.map(async (r) => { res[r.id] = await ytState(r.id); }));
+    dumb = part.every((r) => res[r.id] === "?") ? dumb + 1 : 0;
+  }
   const checked = applyChecks(merged, res, now);
   await archSteps(checked.items, now);
   if (tooSmall(prev.items.length, checked.items.length)) {
@@ -784,6 +790,7 @@ if (process.argv.includes("--build")) {
   const gone = new Set(arch.items.filter((r) => r.g).map((r) => r.id));
   if (gone.size) { const n = cache.items.length; cache.items = cache.items.filter((i) => !gone.has(slim(i)?.id)); console.log(`weg of privé: ${gone.size} video's niet op de site (${n - cache.items.length} uit het nieuws)`); }
   // voor de keurpagina: welke makers video's hebben die niet meer te zien zijn (alleen wat al openbaar op de site stond)
+  const goneNow = new Set(arch.items.filter((r) => r.g && r.m).map((r) => r.m)), goneLeft = Object.fromEntries([...goneNow].map((m) => [m, arch.items.filter((r) => r.m === m && !r.g).length]));   // how many of their videos can still be seen
   const goneMk = arch.items.filter((r) => r.g && r.m).map((r) => ({ id: r.id, m: r.m, t: r.title.slice(0, 100) }));
   // tijdelijk opzij: niet op de site, wel in het archief van cache.json (zodat terugzetten niets kwijtraakt)
   for (const i of arch.items) { if (i.text) i.text = noMail(i.text); if (i.m) setGn(setTy(i)); }   // the type (and genre) per maker also for older work (and gone again after "Vanzelf")
@@ -850,7 +857,7 @@ if (process.argv.includes("--build")) {
   const { status, hold: _hold, mkN: _mkN, mkLow: _mkLow, pls: _pls, vty: _vty, mgn: _mgn, ...pub } = cache;
   fs.writeFileSync(path.join(out, "news.json"), JSON.stringify({ ...pub, aps, ar: arch.items.length, v: pageVersion() }));
   fs.writeFileSync(path.join(out, "archive.json"), JSON.stringify({ at: arch.at, items: pubArch }));
-  fs.writeFileSync(path.join(out, "gone.json"), JSON.stringify({ items: goneMk }));
+  fs.writeFileSync(path.join(out, "gone.json"), JSON.stringify({ items: goneMk, left: goneLeft }));
   fs.writeFileSync(path.join(out, "genres.json"), JSON.stringify({ items: genreGuess([...cache.items, ...pubArch]) }));
   // for the admin page (Gezondheid, 18 December 2026): only counts and times. Never names, addresses or errors of sources: the source list stays private
   { const st = Array.isArray(status) ? status : [], okN = st.filter((x) => x && x.ok).length;
