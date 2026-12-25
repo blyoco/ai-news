@@ -7,7 +7,7 @@
     ok: "Thank you! Your channel is in. It will be checked by hand first.", known: "This video or channel was already submitted. Thank you!",
     listed: "Your channel is already on Ainevia. Your new videos appear by themselves, so there is no need to send them.",
     banned: "This channel was removed from Ainevia because it showed other work than AI. It cannot be sent in again.",
-    declined: "Sorry, this channel was sent in before and did not get through. Ainevia only shows work that is made with AI. Do you have a question, or do you think this is a mistake? Just mail me:",
+    declined: "Sorry, this channel was sent in before and did not get through. Ainevia is for people who create with AI themselves, big or small, not for channels full of automatically mass-produced videos. Do you have a question, or do you think this is a mistake? Just mail me:",
     waiting: "Your channel is already waiting to be checked. Once it is approved, all your videos come along.",
     full: "There are too many submissions waiting right now. Please try again in a few days.",
     link: "This is not a link to a YouTube channel, playlist or video, or to a Vimeo profile, showcase or video. Example: https://www.youtube.com/@YourName or https://vimeo.com/YourName",

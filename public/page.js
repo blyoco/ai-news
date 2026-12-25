@@ -121,7 +121,7 @@
     if (!mp || typeof mp.p !== "string" || mp.p.toLowerCase() !== m[1].toLowerCase()) return;
     h.id = "loH"; h.removeAttribute("data-i"); h.textContent = aiT("mpNoH", "Your work was not added this time");
     const p = document.createElement("p"), a = document.createElement("a"), ad = ["info", "bassfactor.com"].join("@");
-    p.style.cssText = "column-span:all; max-width:62ch; font-size:17px; line-height:1.6;"; a.href = "mailto:" + ad; a.textContent = ad; p.append(aiT("mpNo", "Thank you for sending in your work. This time it was not added to Ainevia: we only show work that is made with AI, and every channel is checked by hand. Questions? Just mail me:") + " ", a);
+    p.style.cssText = "column-span:all; max-width:62ch; font-size:17px; line-height:1.6;"; a.href = "mailto:" + ad; a.textContent = ad; p.append(aiT("mpNo", "Thank you for sending in your work. This time it was not added to Ainevia: we only show work that is made with AI, and every channel is checked by hand. Ainevia is for people who create with AI themselves, big or small, not for channels full of automatically mass-produced videos. Questions? Just mail me:") + " ", a);
     const old = h.nextElementSibling; if (old && old.tagName === "P") old.replaceWith(p); else h.after(p);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", notAdded); else notAdded();   // page.js runs in the <head>, before the page is there

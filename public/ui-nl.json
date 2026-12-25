@@ -961,9 +961,9 @@
  "swSoon": "Binnenkort",
  "swNotYet": "Is dit jouw kanaal en heb je je werk nog niet ingestuurd?",
  "swAsk": "Vragen? Mail me gerust:",
- "mpNo": "Bedankt voor het insturen van je werk. Deze keer is het niet toegevoegd aan Ainevia: we tonen alleen werk dat met AI is gemaakt, en elk kanaal wordt met de hand bekeken. Vragen? Mail me gerust:",
+ "mpNo": "Bedankt voor het insturen van je werk. Deze keer is het niet toegevoegd aan Ainevia: we tonen alleen werk dat met AI is gemaakt, en elk kanaal wordt met de hand bekeken. Ainevia is voor mensen die zelf iets maken met AI, groot of klein, niet voor kanalen vol automatisch gemaakte massaproductie. Vragen? Mail me gerust:",
  "mpNoH": "Je werk is deze keer niet toegevoegd",
- "sj:declined": "Sorry, dit kanaal is al eerder ingestuurd en is toen niet toegelaten. Ainevia toont alleen werk dat met AI is gemaakt. Heb je een vraag, of denk je dat dit een vergissing is? Mail me gerust:",
+ "sj:declined": "Sorry, dit kanaal is al eerder ingestuurd en is toen niet toegelaten. Ainevia is voor mensen die zelf iets maken met AI, groot of klein, niet voor kanalen vol automatisch gemaakte massaproductie. Heb je een vraag, of denk je dat dit een vergissing is? Mail me gerust:",
  "sMyPage": "Mijn pagina",
  "myInvite": "Maak je dingen met AI? Laat je werk zien op Ainevia en krijg je eigen pagina.",
  "myWaitH": "Je pagina wordt bekeken",
@@ -1062,5 +1062,6 @@
  "sbTgTap": "Tik op een tag om hem te kopiëren, of kopieer ze allemaal in één keer.",
  "sbTgAll": "Alles kopiëren",
  "t:Meta Muse": "AI-video en -beeld van Meta (Muse Video 2, Muse Image 2)",
- "t:Gemini Omni": "AI-video van Google DeepMind"
+ "t:Gemini Omni": "AI-video van Google DeepMind",
+ "sbT7": "Groot of klein, iedereen die iets maakt met AI is welkom. Een kanaal dat vooral een dumpplek is voor automatisch gemaakte massaproductie niet."
 }

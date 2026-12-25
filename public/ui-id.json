@@ -950,9 +950,9 @@
  "swSoon": "Segera hadir",
  "swNotYet": "Ini kanalmu dan kamu belum mengirim karyamu?",
  "swAsk": "Ada pertanyaan? Kirim email ke saya:",
- "mpNo": "Terima kasih sudah mengirim karyamu. Kali ini karyamu belum ditambahkan ke Ainevia: kami hanya menampilkan karya yang dibuat dengan AI, dan setiap kanal diperiksa secara manual. Ada pertanyaan? Kirim email saja ke saya:",
+ "mpNo": "Terima kasih sudah mengirim karyamu. Kali ini karyamu belum ditambahkan ke Ainevia: kami hanya menampilkan karya yang dibuat dengan AI, dan setiap kanal diperiksa secara manual. Ainevia adalah untuk orang yang berkarya sendiri dengan AI, besar atau kecil, bukan untuk kanal yang penuh video otomatis hasil produksi massal. Ada pertanyaan? Kirim email saja ke saya:",
  "mpNoH": "Kali ini karyamu belum ditambahkan",
- "sj:declined": "Maaf, kanal ini sudah pernah dikirim dan tidak lolos. Ainevia hanya menampilkan karya yang dibuat dengan AI. Ada pertanyaan, atau menurutmu ini keliru? Kirim email saja ke saya:",
+ "sj:declined": "Maaf, kanal ini sudah pernah dikirim dan tidak lolos. Ainevia adalah untuk orang yang berkarya sendiri dengan AI, besar atau kecil, bukan untuk kanal yang penuh video otomatis hasil produksi massal. Ada pertanyaan, atau menurutmu ini keliru? Kirim email saja ke saya:",
  "sMyPage": "Halaman saya",
  "myInvite": "Membuat karya dengan AI? Tampilkan karyamu di Ainevia dan dapatkan halamanmu sendiri.",
  "myWaitH": "Halamanmu sedang diperiksa",
@@ -1050,5 +1050,6 @@
  "sbTgTap": "Ketuk tag untuk menyalinnya, atau salin semuanya sekaligus.",
  "sbTgAll": "Salin semua",
  "t:Meta Muse": "Video dan gambar AI dari Meta (Muse Video 2, Muse Image 2)",
- "t:Gemini Omni": "Video AI dari Google DeepMind"
+ "t:Gemini Omni": "Video AI dari Google DeepMind",
+ "sbT7": "Besar atau kecil, semua yang berkarya dengan AI diterima. Kanal yang sebagian besar hanya tempat menumpuk video otomatis hasil produksi massal tidak diterima."
 }

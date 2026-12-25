@@ -950,9 +950,9 @@
  "swSoon": "Sắp ra mắt",
  "swNotYet": "Đây là kênh của bạn và bạn chưa gửi tác phẩm?",
  "swAsk": "Có câu hỏi? Cứ email cho mình:",
- "mpNo": "Cảm ơn bạn đã gửi tác phẩm. Lần này tác phẩm chưa được thêm vào Ainevia: chúng tôi chỉ giới thiệu tác phẩm làm bằng AI, và mỗi kênh đều được kiểm tra thủ công. Có câu hỏi? Cứ gửi email cho tôi:",
+ "mpNo": "Cảm ơn bạn đã gửi tác phẩm. Lần này tác phẩm chưa được thêm vào Ainevia: chúng tôi chỉ giới thiệu tác phẩm làm bằng AI, và mỗi kênh đều được kiểm tra thủ công. Ainevia dành cho những người tự mình sáng tạo với AI, dù lớn hay nhỏ, không dành cho các kênh đầy video tự động sản xuất hàng loạt. Có câu hỏi? Cứ gửi email cho tôi:",
  "mpNoH": "Lần này tác phẩm của bạn chưa được thêm",
- "sj:declined": "Rất tiếc, kênh này đã được gửi trước đây và không được chấp nhận. Ainevia chỉ giới thiệu tác phẩm làm bằng AI. Bạn có câu hỏi, hoặc nghĩ đây là nhầm lẫn? Cứ gửi email cho tôi:",
+ "sj:declined": "Rất tiếc, kênh này đã được gửi trước đây và không được chấp nhận. Ainevia dành cho những người tự mình sáng tạo với AI, dù lớn hay nhỏ, không dành cho các kênh đầy video tự động sản xuất hàng loạt. Bạn có câu hỏi, hoặc nghĩ đây là nhầm lẫn? Cứ gửi email cho tôi:",
  "sMyPage": "Trang của tôi",
  "myInvite": "Bạn sáng tạo với AI? Hãy giới thiệu tác phẩm trên Ainevia và có trang riêng của bạn.",
  "myWaitH": "Trang của bạn đang được xem xét",
@@ -1050,5 +1050,6 @@
  "sbTgTap": "Chạm vào một thẻ để sao chép, hoặc sao chép tất cả cùng lúc.",
  "sbTgAll": "Sao chép tất cả",
  "t:Meta Muse": "Video và hình ảnh AI của Meta (Muse Video 2, Muse Image 2)",
- "t:Gemini Omni": "Video AI của Google DeepMind"
+ "t:Gemini Omni": "Video AI của Google DeepMind",
+ "sbT7": "Dù lớn hay nhỏ, ai sáng tạo với AI cũng được chào đón. Kênh chủ yếu là nơi đổ video tự động sản xuất hàng loạt thì không."
 }

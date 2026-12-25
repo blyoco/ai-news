@@ -961,9 +961,9 @@
  "swSoon": "Çok yakında",
  "swNotYet": "Bu senin kanalın ve çalışmanı henüz göndermedin mi?",
  "swAsk": "Sorun mu var? Bana e-posta at:",
- "mpNo": "Çalışmanı gönderdiğin için teşekkürler. Bu sefer Ainevia'ya eklenmedi: yalnızca yapay zekâ ile yapılmış işleri gösteriyoruz ve her kanal elle kontrol ediliyor. Sorun mu var? Bana e-posta at:",
+ "mpNo": "Çalışmanı gönderdiğin için teşekkürler. Bu sefer Ainevia'ya eklenmedi: yalnızca yapay zekâ ile yapılmış işleri gösteriyoruz ve her kanal elle kontrol ediliyor. Ainevia, büyük ya da küçük, yapay zekâ ile kendisi üreten insanlar içindir; otomatik olarak seri üretilmiş videolarla dolu kanallar için değil. Sorun mu var? Bana e-posta at:",
  "mpNoH": "Çalışman bu sefer eklenmedi",
- "sj:declined": "Üzgünüm, bu kanal daha önce gönderildi ve kabul edilmedi. Ainevia yalnızca yapay zekâ ile yapılmış işleri gösterir. Bir sorun mu var ya da bunun bir hata olduğunu mu düşünüyorsun? Bana e-posta at:",
+ "sj:declined": "Üzgünüm, bu kanal daha önce gönderildi ve kabul edilmedi. Ainevia, büyük ya da küçük, yapay zekâ ile kendisi üreten insanlar içindir; otomatik olarak seri üretilmiş videolarla dolu kanallar için değil. Bir sorun mu var ya da bunun bir hata olduğunu mu düşünüyorsun? Bana e-posta at:",
  "sMyPage": "Sayfam",
  "myInvite": "Yapay zekâ ile bir şeyler mi üretiyorsun? İşini Ainevia'da göster ve kendi sayfanı al.",
  "myWaitH": "Sayfan inceleniyor",
@@ -1061,5 +1061,6 @@
  "sbTgTap": "Kopyalamak için bir etikete dokun ya da hepsini tek seferde kopyala.",
  "sbTgAll": "Tümünü kopyala",
  "t:Meta Muse": "Meta'nın yapay zeka video ve görsel modelleri (Muse Video 2, Muse Image 2)",
- "t:Gemini Omni": "Google DeepMind'ın yapay zeka video modeli"
+ "t:Gemini Omni": "Google DeepMind'ın yapay zeka video modeli",
+ "sbT7": "Büyük ya da küçük, yapay zekâ ile üreten herkes hoş gelir. Daha çok otomatik seri üretim videoların yığıldığı bir yer olan kanallar ise kabul edilmez."
 }

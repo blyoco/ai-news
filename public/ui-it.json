@@ -969,9 +969,9 @@
  "swSoon": "In arrivo",
  "swNotYet": "È il tuo canale e non hai ancora inviato il tuo lavoro?",
  "swAsk": "Domande? Scrivimi:",
- "mpNo": "Grazie per aver inviato il tuo lavoro. Questa volta non è stato aggiunto ad Ainevia: mostriamo solo lavori fatti con l'IA, e ogni canale viene controllato a mano. Domande? Scrivimi:",
+ "mpNo": "Grazie per aver inviato il tuo lavoro. Questa volta non è stato aggiunto ad Ainevia: mostriamo solo lavori fatti con l'IA, e ogni canale viene controllato a mano. Ainevia è per chi crea in prima persona con l'IA, grande o piccolo, non per canali pieni di video automatici prodotti in massa. Domande? Scrivimi:",
  "mpNoH": "Questa volta il tuo lavoro non è stato aggiunto",
- "sj:declined": "Mi dispiace, questo canale è già stato inviato e non è stato accettato. Ainevia mostra solo lavori fatti con l'IA. Hai una domanda o pensi che sia un errore? Scrivimi:",
+ "sj:declined": "Mi dispiace, questo canale è già stato inviato e non è stato accettato. Ainevia è per chi crea in prima persona con l'IA, grande o piccolo, non per canali pieni di video automatici prodotti in massa. Hai una domanda o pensi che sia un errore? Scrivimi:",
  "sMyPage": "La mia pagina",
  "myInvite": "Crei con l'IA? Mostra il tuo lavoro su Ainevia e ottieni la tua pagina.",
  "myWaitH": "Stiamo controllando la tua pagina",
@@ -1070,5 +1070,6 @@
  "sbTgTap": "Tocca un tag per copiarlo, oppure copiali tutti insieme.",
  "sbTgAll": "Copia tutti",
  "t:Meta Muse": "Video e immagini IA di Meta (Muse Video 2, Muse Image 2)",
- "t:Gemini Omni": "Video IA di Google DeepMind"
+ "t:Gemini Omni": "Video IA di Google DeepMind",
+ "sbT7": "Grande o piccolo, chiunque crei con l'IA è benvenuto. Un canale che è soprattutto una discarica di video automatici prodotti in massa, no."
 }
