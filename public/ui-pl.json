@@ -1079,5 +1079,9 @@
  "sjBackM": "Nowe filmy z tej playlisty pojawiają się same. Kolejna playlista jest zawsze mile widziana. Pytania? Napisz do mnie:",
  "sjWk": "Twoja strona w tym tygodniu",
  "sjLw": "Twoja strona w zeszłym tygodniu",
- "pvBr3": "Jeśli później dodasz kolejną playlistę, ta przeglądarka zachowa też dla niej losowy kod, aby twoja strona mogła pokazać, czy została zatwierdzona. Serwer przechowuje ten kod tylko w nierozpoznawalnej postaci przy zgłoszeniu, a nie to, kim jesteś."
+ "pvBr3": "Jeśli później dodasz kolejną playlistę, ta przeglądarka zachowa też dla niej losowy kod, aby twoja strona mogła pokazać, czy została zatwierdzona. Serwer przechowuje ten kod tylko w nierozpoznawalnej postaci przy zgłoszeniu, a nie to, kim jesteś.",
+ "sbTgTap": "Dotknij tagu, aby go skopiować, albo skopiuj wszystkie naraz.",
+ "sbTgAll": "Kopiuj wszystkie",
+ "t:Meta Muse": "Wideo i obrazy AI od Meta (Muse Video 2, Muse Image 2)",
+ "t:Gemini Omni": "Wideo AI od Google DeepMind"
 }

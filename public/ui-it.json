@@ -1066,5 +1066,9 @@
  "sjBackM": "I nuovi video di questa playlist appaiono da soli. Un'altra playlist è sempre benvenuta. Domande? Scrivimi:",
  "sjWk": "La tua pagina questa settimana",
  "sjLw": "La tua pagina la settimana scorsa",
- "pvBr3": "Se più avanti aggiungi un'altra playlist, questo browser conserva anche un codice casuale per quella playlist, così la tua pagina può mostrarti se è approvata. Il server conserva quel codice solo in forma irriconoscibile insieme all'invio, non chi sei."
+ "pvBr3": "Se più avanti aggiungi un'altra playlist, questo browser conserva anche un codice casuale per quella playlist, così la tua pagina può mostrarti se è approvata. Il server conserva quel codice solo in forma irriconoscibile insieme all'invio, non chi sei.",
+ "sbTgTap": "Tocca un tag per copiarlo, oppure copiali tutti insieme.",
+ "sbTgAll": "Copia tutti",
+ "t:Meta Muse": "Video e immagini IA di Meta (Muse Video 2, Muse Image 2)",
+ "t:Gemini Omni": "Video IA di Google DeepMind"
 }

@@ -16,6 +16,8 @@
   "Hunyuan": ["AI video and 3D by Tencent","","Video",1],
   "Moonvalley": ["Licensed AI video (Marey)","https://moonvalley.com","Video"],
   "Dreamina": ["AI image and video by CapCut","https://dreamina.capcut.com","Video"],
+  "Meta Muse": ["AI video and images by Meta (Muse Video 2, Muse Image 2)","https://research.meta.ai/blog/muse-video2-and-image2","Video"],
+  "Gemini Omni": ["AI video by Google DeepMind","https://deepmind.google/models/gemini-omni/","Video"],
   "Midjourney": ["AI image and video generator","https://www.midjourney.com","Images"],
   "Nano Banana": ["AI image model by Google (Gemini)","https://gemini.google.com","Images"],
   "Flux": ["AI image models by Black Forest Labs","https://bfl.ai","Images",1],

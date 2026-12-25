@@ -1046,5 +1046,9 @@
  "sjBackM": "Video mới trong danh sách phát này sẽ tự xuất hiện. Luôn hoan nghênh thêm danh sách phát khác. Có câu hỏi? Email cho mình:",
  "sjWk": "Trang của bạn tuần này",
  "sjLw": "Trang của bạn tuần trước",
- "pvBr3": "Nếu sau này bạn thêm một danh sách phát nữa, trình duyệt này cũng giữ một mã ngẫu nhiên cho danh sách đó, để trang của bạn có thể cho biết nó đã được duyệt chưa. Máy chủ chỉ lưu mã đó ở dạng không thể nhận ra cùng với bài gửi, không lưu bạn là ai."
+ "pvBr3": "Nếu sau này bạn thêm một danh sách phát nữa, trình duyệt này cũng giữ một mã ngẫu nhiên cho danh sách đó, để trang của bạn có thể cho biết nó đã được duyệt chưa. Máy chủ chỉ lưu mã đó ở dạng không thể nhận ra cùng với bài gửi, không lưu bạn là ai.",
+ "sbTgTap": "Chạm vào một thẻ để sao chép, hoặc sao chép tất cả cùng lúc.",
+ "sbTgAll": "Sao chép tất cả",
+ "t:Meta Muse": "Video và hình ảnh AI của Meta (Muse Video 2, Muse Image 2)",
+ "t:Gemini Omni": "Video AI của Google DeepMind"
 }

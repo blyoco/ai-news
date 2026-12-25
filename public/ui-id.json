@@ -1046,5 +1046,9 @@
  "sjBackM": "Video baru di playlist ini muncul sendiri. Playlist lain selalu diterima dengan senang hati. Ada pertanyaan? Kirim email ke saya:",
  "sjWk": "Halamanmu minggu ini",
  "sjLw": "Halamanmu minggu lalu",
- "pvBr3": "Jika nanti kamu menambahkan playlist lagi, browser ini juga menyimpan kode acak untuknya, agar halamanmu bisa menunjukkan apakah playlist itu disetujui. Server menyimpan kode itu hanya dalam bentuk yang tidak dapat dikenali bersama kirimannya, bukan siapa dirimu."
+ "pvBr3": "Jika nanti kamu menambahkan playlist lagi, browser ini juga menyimpan kode acak untuknya, agar halamanmu bisa menunjukkan apakah playlist itu disetujui. Server menyimpan kode itu hanya dalam bentuk yang tidak dapat dikenali bersama kirimannya, bukan siapa dirimu.",
+ "sbTgTap": "Ketuk tag untuk menyalinnya, atau salin semuanya sekaligus.",
+ "sbTgAll": "Salin semua",
+ "t:Meta Muse": "Video dan gambar AI dari Meta (Muse Video 2, Muse Image 2)",
+ "t:Gemini Omni": "Video AI dari Google DeepMind"
 }

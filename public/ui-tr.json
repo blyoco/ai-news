@@ -1057,5 +1057,9 @@
  "sjBackM": "Bu listedeki yeni videolar kendiliğinden görünür. Başka bir oynatma listesi her zaman beklerim. Sorun mu var? Bana e-posta at:",
  "sjWk": "Bu hafta sayfan",
  "sjLw": "Geçen hafta sayfan",
- "pvBr3": "Daha sonra bir oynatma listesi daha eklersen, bu tarayıcı onun için rastgele bir kod da saklar; böylece sayfan onaylanıp onaylanmadığını gösterebilir. Sunucu bu kodu gönderiyle birlikte yalnızca tanınmaz biçimde saklar, kim olduğunu değil."
+ "pvBr3": "Daha sonra bir oynatma listesi daha eklersen, bu tarayıcı onun için rastgele bir kod da saklar; böylece sayfan onaylanıp onaylanmadığını gösterebilir. Sunucu bu kodu gönderiyle birlikte yalnızca tanınmaz biçimde saklar, kim olduğunu değil.",
+ "sbTgTap": "Kopyalamak için bir etikete dokun ya da hepsini tek seferde kopyala.",
+ "sbTgAll": "Tümünü kopyala",
+ "t:Meta Muse": "Meta'nın yapay zeka video ve görsel modelleri (Muse Video 2, Muse Image 2)",
+ "t:Gemini Omni": "Google DeepMind'ın yapay zeka video modeli"
 }

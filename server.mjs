@@ -43,7 +43,7 @@ const TOOLS = [
   ["Runway", /\brunway(ml)?\b(?! (to|for|of|through|into|until|show|model|walk)\b)/i], ["MAGI", /\bmagi[- ]?\d\b/i], ["Luma", /\b(luma|dream machine)\b/i],
   ["Hailuo", /\b(hailuo|minimax)\b/i], ["Wan", /\b(happy ?wan|wan ?2(\.\d)?|wan2gp|wan video|alibaba wan)\b/i], ["Higgsfield", /\bhiggsfield\b/i],
   ["Pika", /\bpika\b/i], ["LTX", /\bltx/i], ["Vidu", /\bvidu\b/i], ["PixVerse", /\bpixverse\b/i], ["Hunyuan", /\bhunyuan/i],
-  ["Moonvalley", /\b(moonvalley|marey)\b/i], ["Dreamina", /\bdreamina\b/i],
+  ["Meta Muse", /\bmuse[- ]?(video|image)[- ]?\d?(\.\d)?\b|\bmuse 2\b(?!\.\d|:? (headband|eeg))|#metamuse\b/i], ["Gemini Omni", /\b(gemini|google)[- ]?omni\b/i], ["Moonvalley", /\b(moonvalley|marey)\b/i], ["Dreamina", /\bdreamina\b/i],
   ["Midjourney", /\b(midjourney|niji ?\d?)\b/i], ["Nano Banana", /\bnano banana\b/i], ["Flux", /\b(?<!in |of )flux\b/i],
   ["Seedream", /\bseedream\b/i], ["GPT Image", /\b(gpt[- ]image|chatgpt images?|dall-?e)\b/i], ["Ideogram", /\bideogram\b/i],
   ["Krea", /\bkrea\b/i], ["Recraft", /\brecraft\b/i], ["Firefly", /\bfirefly\b/i], ["Magnific", /\b(magnific|freepik)\b/i],
@@ -97,7 +97,7 @@ const TOPICS = [
 ];
 const TOOL_CRAFT = {
   Kling: "Video", Seedance: "Video", Veo: "Video", Sora: "Video", Runway: "Video", MAGI: "Video", Luma: "Video", Hailuo: "Video", Wan: "Video",
-  Higgsfield: "Video", Pika: "Video", LTX: "Video", Vidu: "Video", PixVerse: "Video", Moonvalley: "Video", Dreamina: "Video",
+  Higgsfield: "Video", Pika: "Video", LTX: "Video", Vidu: "Video", PixVerse: "Video", Moonvalley: "Video", Dreamina: "Video", "Meta Muse": "Video", "Gemini Omni": "Video",
   Midjourney: "Image", "Nano Banana": "Image", Flux: "Image", Seedream: "Image", "GPT Image": "Image", Ideogram: "Image", Krea: "Image",
   Recraft: "Image", Firefly: "Image", Magnific: "Image", Leonardo: "Image", "Stable Diffusion": "Image", "Qwen Image": "Image",
   Suno: "Audio & Music", Udio: "Audio & Music", ElevenLabs: "Audio & Music", Lyria: "Audio & Music", Moises: "Audio & Music",

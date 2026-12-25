@@ -33,6 +33,14 @@
     if (at < s.length) out.push(document.createTextNode(s.slice(at)));
     el.replaceChildren(...out);
   }
+  // the example tags (seo.mjs, tagBox): a tap copies one, "Copy all" copies the whole row
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest?.(".tgc"); if (!b) return;
+    const s = b.closest(".tgs").nextElementSibling.querySelector("[role=status]"), one = b.classList.contains("all") ? "" : b.dataset.tag + " ";
+    let ok = true; try { await navigator.clipboard.writeText(b.dataset.tag); } catch { ok = false; }
+    s.textContent = ok ? one + window.aiT("shCopied", "Copied ✓") : b.dataset.tag;   // no copying here: then the text itself, to select by hand
+    b.classList.add("on"); setTimeout(() => b.classList.remove("on"), 2500);
+  });
   function paint() {
     if (!lang) return;
     root.lang = lang;

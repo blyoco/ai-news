@@ -1058,5 +1058,9 @@
  "sjBackM": "Neue Videos in dieser Playlist erscheinen von selbst. Eine weitere Playlist ist immer willkommen. Fragen? Schreib mir:",
  "sjWk": "Deine Seite diese Woche",
  "sjLw": "Deine Seite letzte Woche",
- "pvBr3": "Wenn du später noch eine Playlist hinzufügst, merkt sich dieser Browser dafür auch einen zufälligen Code, damit deine Seite zeigen kann, ob sie freigegeben ist. Der Server speichert diesen Code nur unkenntlich bei der Einsendung, nicht wer du bist."
+ "pvBr3": "Wenn du später noch eine Playlist hinzufügst, merkt sich dieser Browser dafür auch einen zufälligen Code, damit deine Seite zeigen kann, ob sie freigegeben ist. Der Server speichert diesen Code nur unkenntlich bei der Einsendung, nicht wer du bist.",
+ "sbTgTap": "Tippe auf einen Tag, um ihn zu kopieren, oder kopiere alle auf einmal.",
+ "sbTgAll": "Alle kopieren",
+ "t:Meta Muse": "KI-Video und -Bilder von Meta (Muse Video 2, Muse Image 2)",
+ "t:Gemini Omni": "KI-Video von Google DeepMind"
 }

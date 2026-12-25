@@ -136,7 +136,8 @@
         // one more playlist: this browser keeps its code, so the maker's page can say how it goes (index.html, sentBox)
         if (back && /^[0-9a-f]{32}$/.test(j.rc || "")) try { let l = JSON.parse(localStorage.getItem("mySent") || "[]"); if (!Array.isArray(l)) l = []; l.push({ p: j.page, r: j.rc, at: Date.now() }); localStorage.setItem("mySent", JSON.stringify(l.slice(-8))); } catch {}
         let had = ""; try { had = JSON.parse(localStorage.getItem("myPage") || "null")?.p || ""; } catch {}
-        if (typeof j.page === "string" && !(back && String(had).toLowerCase() === j.page.toLowerCase())) { try { localStorage.setItem("myPage", JSON.stringify({ p: j.page, at: Date.now() })); localStorage.removeItem("myPageX"); localStorage.removeItem("myPageOff"); } catch {} } }   // this browser remembers the maker's page, so the site can tell them when it is live else say(M(MSG[j.result] ? j.result : MSG[r.status] ? r.status : MSG[j.error] ? j.error : "fail"));
+        if (typeof j.page === "string" && j.own !== true && !(back && String(had).toLowerCase() === j.page.toLowerCase())) { try { localStorage.setItem("myPage", JSON.stringify({ p: j.page, at: Date.now() })); localStorage.removeItem("myPageX"); localStorage.removeItem("myPageOff"); } catch {} } }   // this browser remembers the maker's page, so the site can tell them when it is live
+      else say(M(MSG[j.result] ? j.result : MSG[r.status] ? r.status : MSG[j.error] ? j.error : "fail"));
       if (j.result === "declined") { say(M("declined")); declined($("subMsg")); }
       if (["ok", "known", "listed", "waiting", "banned", "declined"].includes(j.result)) $("sub").reset();
     } catch { say(M("fail")); }

@@ -1066,5 +1066,9 @@
  "sjBackM": "Los vídeos nuevos de esta lista aparecen solos. Otra lista siempre es bienvenida. ¿Preguntas? Escríbeme:",
  "sjWk": "Tu página esta semana",
  "sjLw": "Tu página la semana pasada",
- "pvBr3": "Si más adelante añades otra lista de reproducción, este navegador también guarda un código aleatorio para ella, para que tu página pueda mostrarte si está aprobada. El servidor guarda ese código solo de forma irreconocible junto al envío, no quién eres."
+ "pvBr3": "Si más adelante añades otra lista de reproducción, este navegador también guarda un código aleatorio para ella, para que tu página pueda mostrarte si está aprobada. El servidor guarda ese código solo de forma irreconocible junto al envío, no quién eres.",
+ "sbTgTap": "Toca una etiqueta para copiarla, o cópialas todas a la vez.",
+ "sbTgAll": "Copiar todas",
+ "t:Meta Muse": "Vídeo e imágenes con IA de Meta (Muse Video 2, Muse Image 2)",
+ "t:Gemini Omni": "Vídeo con IA de Google DeepMind"
 }

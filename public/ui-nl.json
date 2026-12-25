@@ -1058,5 +1058,9 @@
  "sjBackM": "Nieuwe video's in deze afspeellijst verschijnen vanzelf. Nog een afspeellijst is altijd welkom. Vragen? Mail me:",
  "sjWk": "Je pagina deze week",
  "sjLw": "Je pagina vorige week",
- "pvBr3": "Voeg je later nog een afspeellijst toe, dan bewaart deze browser daar ook een willekeurige code voor, zodat je pagina kan laten zien of hij is goedgekeurd. De server bewaart die code alleen onherkenbaar bij de inzending, niet wie je bent."
+ "pvBr3": "Voeg je later nog een afspeellijst toe, dan bewaart deze browser daar ook een willekeurige code voor, zodat je pagina kan laten zien of hij is goedgekeurd. De server bewaart die code alleen onherkenbaar bij de inzending, niet wie je bent.",
+ "sbTgTap": "Tik op een tag om hem te kopiëren, of kopieer ze allemaal in één keer.",
+ "sbTgAll": "Alles kopiëren",
+ "t:Meta Muse": "AI-video en -beeld van Meta (Muse Video 2, Muse Image 2)",
+ "t:Gemini Omni": "AI-video van Google DeepMind"
 }

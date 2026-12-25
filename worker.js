@@ -1358,7 +1358,7 @@ async function visits(request, env, url) {
 const sameSite = (request, url) => request.headers.get("origin") === url.origin;
 
 async function submit(request, env, url) {
-  const mine = async () => (await isOwner(request, env)) && !(await mkOn(env));   // Rodney sends in someone else's work: no page for his browser to remember
+  const mine = async () => (await isOwner(request, env)) && !(await mkOn(env));   // Rodney sends in someone else's work: his browser goes to the page like every maker's (25 December 2026), but does not remember it (own: true)
   if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
   if (!env.TR) return json({ error: "not set up" }, 503);
   if (!sameSite(request, url) || !/^application\/json\b/i.test(request.headers.get("content-type") || "")) return json({ error: "not allowed" }, 403);
@@ -1376,7 +1376,8 @@ async function submit(request, env, url) {
   const put = async (n, author, only) => {
     const store = trStore(env), had = only && n.handle ? await store.subHas(n.handle) : "", rc = had ? randomKey().slice(0, 32) : "";
     const res = await store.subAdd(n.vid, n.title, author, craft, via, n.handle, only, tools, n.img || "", rc ? await fingerprint("rc|" + rc) : "", only ? n.alts || [] : []);
-    if (res !== "ok" || !n.handle || (await mine())) return json({ result: res, what: only ? "list" : "all" }, res === "full" ? 503 : 200);
+    if (res !== "ok" || !n.handle) return json({ result: res, what: only ? "list" : "all" }, res === "full" ? 503 : 200);
+    if (await mine()) return json({ result: res, what: only ? "list" : "all", page: n.handle, own: true });
     let live = false; if (had === "ok") try { live = (await env.ASSETS.fetch(new Request(url.origin + "/maker/" + n.handle.toLowerCase() + "/", { method: "HEAD" }))).ok; } catch {}
     return json({ result: res, what: only ? "list" : "all", page: n.handle, ...(had && { back: live ? "page" : "wait", rc }) });
   };
@@ -1402,7 +1403,7 @@ async function submit(request, env, url) {
   const o = JSON.parse((await r.text()).slice(0, 20000)), title = tidy(o?.title, 200), author = tidy(o?.author_name, 100);
   if (!title || !author) return json({ error: "video" }, 422);
   const handle = await handleOf(o.author_url), res = await store.subAdd(vid, title, author, craft, via, handle, "", tools);
-  return json({ result: res, what: "all", ...(res === "ok" && handle && !(await mine()) ? { page: handle } : {}) });
+  return json({ result: res, what: "all", ...(res === "ok" && handle && { page: handle, ...((await mine()) && { own: true }) }) });
 }
 
 // POST /api/sent {r: [codes]}: how it goes with the extra playlists this browser sent in (new, ok, no or ""). Without the code nobody can ask; nothing is kept
