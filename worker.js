@@ -1820,9 +1820,9 @@ textarea { width:100%; font:inherit; font-size:15px; border:1px solid #c9cdd6; b
 .flt { display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 0; } .flt a { padding:6px 14px; border-radius:999px; border:1px solid var(--line); text-decoration:none; font-weight:600; font-size:14.5px; color:var(--body); } .flt a.on { background:var(--orbg); border-color:var(--or); color:var(--text); }
 .tile small { display:block; margin-top:2px; font-size:13px; color:var(--mute); } .tile small.up { color:var(--okt); } .tile small.dn { color:var(--badt); }
 .gch { display:grid; grid-template-columns:auto minmax(0, 1fr); grid-template-rows:200px auto; column-gap:10px; padding-top:16px; }
-.gy { position:relative; min-width:18px; } .gy span { position:absolute; right:0; transform:translateY(50%); font-size:12.5px; line-height:1; color:var(--mute); font-variant-numeric:tabular-nums; }
+.gy { position:relative; min-width:26px; } .gy span { position:absolute; right:0; white-space:nowrap; transform:translateY(50%); font-size:12.5px; line-height:1; color:var(--mute); font-variant-numeric:tabular-nums; }
 .gp { position:relative; } .gl { position:absolute; left:0; right:0; border-top:1px solid var(--line); }
-.gcol { position:absolute; inset:0; display:flex; gap:2px; } .gcol li { flex:1 1 0; min-width:0; position:relative; display:flex; align-items:flex-end; justify-content:center; }
+.gcol { position:absolute; inset:0; margin:0; padding:0; list-style:none; display:flex; gap:2px; } .gcol li { flex:1 1 0; min-width:0; position:relative; display:flex; align-items:flex-end; justify-content:center; }
 .gcol b { width:100%; max-width:24px; background:var(--or); border-radius:4px 4px 0 0; } .gcol li.td b { opacity:.45; } .gcol li:hover b { filter:brightness(1.12); }
 .gcol em, .gen { position:absolute; font-style:normal; font-size:12.5px; font-weight:700; line-height:1; color:var(--text); white-space:nowrap; } .gcol em { left:50%; transform:translate(-50%, -5px); }
 .gavg { position:absolute; left:0; right:0; border-top:1.5px dashed var(--mute); }
