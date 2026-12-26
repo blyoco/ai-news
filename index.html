@@ -2912,7 +2912,9 @@ function render() {
       // the work you see: pickWork, like the big picture (old and new the same chance; the same while the page loads and when the archive comes in, 18 December 2026)
       // newest: from their work in the news (or the older work the build sent), so the order holds too when the archive comes in
       const nl = l.filter((i) => !i.fromAr), apL = apPin.get(l.find((i) => i.m)?.m)?.link, al = l.filter((i) => i.link === apL), base = nl.length ? nl : al.length ? al : l;
-      return [pickWork(l), ord.has(k) ? ord.get(k) : 1e6 + n, sc ? Math.max(...l.map(score)) : Math.max(...base.map(nw))];
+      // Newest shows the newest work itself: a random older one there made the list look mixed up (26 December 2026)
+      const top = comSort === "new" ? base.reduce((a, b) => ((Date.parse(b.date) || 0) > (Date.parse(a.date) || 0) ? b : a)) : pickWork(l);
+      return [top, ord.has(k) ? ord.get(k) : 1e6 + n, sc ? Math.max(...l.map(score)) : Math.max(...base.map(nw))];
     }).sort((a, b) => b[2] - a[2] || a[1] - b[1]).map((x) => x[0]);
     const h = `<p><b><span class="st">✦</span> ${esc(L("rateH"))}</b> ${esc(L("rateP"))}</p><div class="rseg">${[["week", "sortWeek"], ["all", "sortAll"], ["new", "sortNew"]].map(([k, t]) => `<button data-csort="${k}" class="${comSort === k ? "on" : ""}" aria-pressed="${comSort === k}">${esc(L(t))}</button>`).join("")}</div>${extra}`;
     if (rb.dataset.h !== h) { rb.innerHTML = h; rb.dataset.h = h; }
