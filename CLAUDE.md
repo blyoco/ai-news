@@ -95,7 +95,9 @@ Live: https://ainevia.com (oud adres, werkt nog: https://ainews.rodneybalai.work
 
 ## What's new (10 december 2026, gekozen ontwerp "A + B")
 - Wat er op de site veranderd is staat in `public/updates.json` (nieuwste bovenaan): `["upd_JJMMDDx", "JJJJ-MM-DD", titel, twee zinnen, pad op de site]`, Engels, wordt automatisch vertaald. Elke verbetering die bezoekers of makers merken komt erbij, ook een kleine (26 december 2026, Rodney: "dan weten mensen dat er echt aan gewerkt wordt"); niet de beheerpagina en niets over beveiliging. Zet een regel bovenaan bij (de id is altijd 11 tekens: `upd_` + datum + een letter).
-- Op alle schermen een strookje met de nieuwste update tot je het wegklikt, en onderaan de link "What's new". Op een telefoon geen knop (dan wordt het zoekveld te smal). De browser onthoudt de laatst geziene update (`wnSeen`).
+- Op alle schermen een strookje met de nieuwste update tot je het wegklikt, en onderaan de link "What's new". De browser onthoudt de laatst geziene update (`wnSeen`).
+- Belletje (26 december 2026, Rodneys wens: "een plekje naast het zoek-icoontje ... dat het langzaam knippert"): op elke pagina bovenin, links van het vergrootglas (`#wnBtn` in de kop van `index.html`). Het gloeit langzaam oranje met een stip zolang de nieuwste regel uit `updates.json` niet gezien is (`wnSeen`), en een tik opent de lijst. Op de tekstpagina's doet `public/page.js` dat (`data-u`, ingevuld door de bouw) en opent de lijst op de startpagina via `/#site-updates`. Zoek je, dan ligt het zoekveld eroverheen. Op elke makerpagina staat onder "See all makers" ook de knop "See the latest news about Ainevia" (`.mknews`).
+- Bericht van Rodney zelf: een regel in `updates.json` met als zesde waarde `"me"`: dan staan zijn foto en "From Rodney" erbij. Met pad `/` krijgt het bericht geen link. Rodney stuurt de tekst aan Claude (Nederlands mag), er is bewust geen invulveld op de beheerpagina. Verzin nooit zelf een bericht uit zijn naam.
 - "👍 Useful" telt via `/api/rate` (dezelfde beveiliging als ✦ Great work); de aantallen staan op de goedkeurpagina onder "Updates".
 
 ## Eigen werk insturen (8 december 2026)

@@ -500,10 +500,10 @@ function textPage(html, p, body, browse) {
   // one menu for the whole site: the <header> of the main page and its CSS block (/* MENU */ in index.html), as they are
   const menu = html.match(/<header><div class="wrap">[\s\S]*?<\/header>/)?.[0], menuCss = html.match(/ {2}\/\* MENU:[\s\S]*?\/\* \/MENU \*\//)?.[0];
   if (!menu || !menuCss) throw new Error("seo.mjs: the menu (<header> or /* MENU */ in index.html) was not found");
-  // the same footer as the main page (21 December 2026, Rodney: "overal hetzelfde"): taken from index.html, with this page's links; without the app button and Site updates, which need the main page's script
+  // the same footer as the main page (21 December 2026, Rodney: "overal hetzelfde"): taken from index.html, with this page's links; without the app button, which needs the main page's script; Site updates opens on the main page
   const fm = html.match(/<footer>([\s\S]*?)<\/footer>/)?.[1];
   if (!fm || !fm.includes("<!--BROWSE--><!--/BROWSE-->")) throw new Error("seo.mjs: the footer (<footer> with <!--BROWSE--> in index.html) was not found");
-  const foot = fm.replace("<!--BROWSE--><!--/BROWSE-->", () => browse).replace(/ <button class="lnk" id="installBtn"[^>]*>[^<]*<\/button>/, "").replace(/ · <a href="#" id="wnFoot"[^>]*>[^<]*<\/a>/, "");
+  const foot = fm.replace("<!--BROWSE--><!--/BROWSE-->", () => browse).replace(/ <button class="lnk" id="installBtn"[^>]*>[^<]*<\/button>/, "").replace('<a href="#" id="wnFoot"', () => '<a href="/#site-updates"');
   return `<!doctype html>
 <html lang="en"${v ? ` data-v="${esc(v)}"` : ""}>
 <head>

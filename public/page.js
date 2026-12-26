@@ -75,6 +75,13 @@
   document.addEventListener("DOMContentLoaded", () => {
     const $ = (s) => document.querySelector(s), t = $("#themeBtn");
     $("#qBtn")?.addEventListener("click", () => { location.href = "/#search"; });
+    // the bell: glows while the newest update (data-u, filled in by the build) has not been seen; the list itself opens on the main page
+    const wb = $("#wnBtn");
+    if (wb) {
+      let seen = ""; try { seen = localStorage.getItem("wnSeen") || ""; } catch {}
+      wb.classList.toggle("new", /^upd_\w{7}$/.test(wb.dataset.u || "") && seen !== wb.dataset.u);
+      wb.addEventListener("click", () => { location.href = "/#site-updates"; });
+    }
     $("#favBtn")?.addEventListener("click", () => { location.href = "/#favorites"; });
     if (t) {
       showTheme(t);

@@ -618,7 +618,7 @@ const page = () => {
   const src = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), v = JSON.stringify(pageVersion());
   // what changed on the site (public/updates.json): the newest first, in the page for the strip and the What's new panel
   const updates = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, "public", "updates.json"), "utf8"))).replace(/</g, "\\u003c");
-  const html = src.replace("/*TOOLS*/{}", () => tools).replace("/*UPDATES*/[]", () => updates).replace("/*FIRST*/null", () => first).replace('/*V*/""', () => v);
+  const html = src.replace("/*TOOLS*/{}", () => tools).replace("/*UPDATES*/[]", () => updates).replace("/*NEWEST*/", () => (/^upd_\w{7}$/.test(JSON.parse(updates)[0]?.[0] || "") ? JSON.parse(updates)[0][0] : "")).replace("/*FIRST*/null", () => first).replace('/*V*/""', () => v);
   // safety net: the news may never add or split a script block (then its fingerprint would be allowed too); stop the build instead
   const blocks = (h) => (h.match(/<script\b/gi) || []).length + ":" + (h.match(/<\/script/gi) || []).length;
   if (blocks(html) !== blocks(src)) throw new Error("page check failed: the script blocks changed while filling in the news");
