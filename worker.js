@@ -1698,6 +1698,9 @@ function growthHTML(g, days, H) {
     + H("Goedgekeurde makers, opgeteld", "wie je later van de site haalde, telt niet meer mee") + `<div class="card"><div class="gch" role="img" aria-label="Goedgekeurde makers opgeteld: ${rows[last].tot} nu">${yax(t2)}<div class="gp">${grid(t2)}<svg class="gsv" viewBox="0 0 ${n} 100" preserveAspectRatio="none" aria-hidden="true"><path class="ar" d="M0.5,100L${pts.join("L")}L${last + 0.5},100Z"/><path class="ln" d="M${pts.join("L")}"/></svg><i class="gdt" style="left:${endL}%;bottom:${endB}%"></i><em class="gen" style="left:${endL}%;bottom:${endB}%">${rows[last].tot}</em><ol class="gcol">${hits}</ol></div>${xax}</div></div>`
     + `<details class="edit"><summary>Bekijk als tabel</summary><div class="card" style="margin-top:10px"><table class="gt"><thead><tr><th>Dag</th><th>Aanmeldingen</th><th>Goedgekeurd</th><th>Opgeteld</th></tr></thead><tbody>${rows.slice().reverse().map((r) => `<tr><td>${long(r.d)}</td><td>${r.n}</td><td>${r.ok}</td><td>${r.tot}</td></tr>`).join("")}</tbody></table></div></details>`;
 }
+// a click that did not arrive must say so (26 December 2026, Rodney approved two makers on his phone and they were still waiting on his PC): never only a logo or an English error
+const notSaved = (status, why, href, text) => new Response(`<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Niet opgeslagen</title><style>${REV_CSS}</style></head><body><main class="wrap"><div class="card danger" role="alert"><h1 style="font-size:22px">Je klik is niet opgeslagen</h1><p style="margin:8px 0 16px">${why}</p><a class="btn ok" href="${href}">${text}</a></div></main></body></html>`,
+  { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", "x-robots-tag": "noindex", "referrer-policy": "same-origin", "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'" } });
 const REV_CSS = `@font-face { font-family:"Familjen Grotesk"; font-style:normal; font-display:swap; font-weight:400 700; src:url(/font-familjen-latin.woff2) format("woff2"); }
 :root { color-scheme:light dark; --bg:#f3f4f6; --card:#fff; --raise:#eceef2; --text:#101216; --body:#3b404b; --mute:#5b6170; --line:#dfe2e8; --or:#e96b22; --orbg:#fdeee4; --ok:#187a3c; --okt:#187a3c; --bad:#b42318; --badt:#b42318; --yel:#a86f00; --yelt:#8a5a00; --warnbg:#fffaf0; --warnln:#f0c36d; }
 @media (prefers-color-scheme:dark) { :root { --bg:#0b0c0f; --card:#14161b; --raise:#1d2027; --text:#eef0f4; --body:#c2c6cf; --mute:#8b91a0; --line:#2a2e37; --orbg:#2a1a10; --okt:#4cc38a; --badt:#ff7b6e; --yelt:#e0b04a; --warnbg:#211a0b; --warnln:#5c4513; } }
@@ -1747,7 +1750,7 @@ textarea { width:100%; font:inherit; font-size:15px; border:1px solid #c9cdd6; b
 .bars.src li { grid-template-columns:150px minmax(0, 1fr) 50px; } .bars.src li:first-child { margin-top:10px; }
 .ytl li { align-items:center; justify-content:space-between; } .ytl .yn { flex:1 1 220px; min-width:0; overflow-wrap:anywhere; } .ytl .yb { display:flex; gap:8px; flex-wrap:wrap; } .ytl .yt:link { background:#c4302b; border-color:#c4302b; color:#fff; } .ytl .yt:visited { background:#6b7280; border-color:#6b7280; color:#fff; }
 .list li { padding:10px 0; border-top:1px solid var(--line); display:flex; gap:12px; align-items:baseline; flex-wrap:wrap; } .list li:first-child { border-top:0; padding-top:0; } .list li:last-child { padding-bottom:0; } .list time { color:var(--mute); font-size:13.5px; min-width:130px; }
-.empty { color:var(--mute); }
+.empty { color:var(--mute); } .saved { border:2px solid var(--ok); font-size:16.5px; }
 .flt { display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 0; } .flt a { padding:6px 14px; border-radius:999px; border:1px solid var(--line); text-decoration:none; font-weight:600; font-size:14.5px; color:var(--body); } .flt a.on { background:var(--orbg); border-color:var(--or); color:var(--text); }
 .tile small { display:block; margin-top:2px; font-size:13px; color:var(--mute); } .tile small.up { color:var(--okt); } .tile small.dn { color:var(--badt); }
 .gch { display:grid; grid-template-columns:auto minmax(0, 1fr); grid-template-rows:200px auto; column-gap:10px; padding-top:16px; }
@@ -1788,7 +1791,7 @@ async function review(request, env, url) {
   // the site asks this only in a browser that remembers a maker page (index.html, ownerCheck); for everyone else it says no, without reading anything
   if (url.pathname === "/api/review/me") return request.method !== "GET" ? deny(405) : (await isOwner(request, env)) ? json({ o: 1, mk: await mkOn(env) }) : json({ o: 0 });
   if (url.pathname !== "/api/review") return ownerLogin(request, env, url, deny);
-  if (!(await isOwner(request, env))) return deny(403);
+  if (!(await isOwner(request, env))) return request.method === "POST" && sameSite(request, url) ? notSaved(403, "Je bent niet meer ingelogd op dit apparaat. Log opnieuw in en klik daarna nog een keer op dezelfde knop.", "/api/review/login", "Opnieuw inloggen") : deny(403);
   const store = trStore(env);
   const log = (act, who, note = "") => store.logAdd(act, who, note).catch(() => {});
   if (request.method === "POST") {
@@ -1881,7 +1884,9 @@ async function review(request, env, url) {
       const hold = await watchHold(env), h = hold[wm.toLowerCase()];
       if (h) { h.note = why; await env.FAVS.put("watch:hold", JSON.stringify(hold)); await log("why", (h.name || h.m) + " (@" + h.m + ")", why); }
     }
-    return new Response(null, { status: 303, headers: { location: "/api/review" + back, "cache-control": "no-store" } });
+    // Goedkeuren, Afwijzen, Intrekken: the page that follows says what was saved (it reads that from the list itself, see "saved" below)
+    const sv = okId && (st === "ok" || st === "no" || st === "drop") ? (back ? "&" : "?") + "did=" + st + "&v=" + encodeURIComponent(id) : "";
+    return new Response(null, { status: 303, headers: { location: "/api/review" + back + sv, "cache-control": "no-store" } });
   }
   if (request.method !== "GET") return new Response(null, { status: 405, headers: head });
   const t0 = url.searchParams.get("tab") || "", tab = t0 === "historie" ? "site" : REV_KEYS.has(t0) ? t0 : "";
@@ -1960,6 +1965,14 @@ async function review(request, env, url) {
   const kOn = (m) => kG.get(String(m || "").toLowerCase()) || [];
 
   let body = "";
+  // "saved": after a click on Goedkeuren, Afwijzen or Intrekken. Not what was clicked but what the list says now, so a click that got lost is never called saved
+  const did = url.searchParams.get("did") || "", dv = url.searchParams.get("v") || "";
+  if (/^(ok|no|drop)$/.test(did) && (VID.test(dv) || VM_VID.test(dv))) {
+    const at = (l) => l.find((i) => i.vid === dv), w = at(wait), a = at(live), n = at(no), nm = (i) => `<b dir="auto">${esc(i.author)}</b>`;
+    const okT = did === "ok" && a ? `${nm(a)} is goedgekeurd en opgeslagen (${day(a.done)}).${a.handle ? ` Over ongeveer 20 minuten staat het op ${page(a.handle)}.` : " Over ongeveer 20 minuten staat het op de site."}` : did === "no" && n ? `${nm(n)} is afgewezen en opgeslagen.` : did === "drop" && !w && !a && !n ? "De inzending is ingetrokken en opgeslagen." : "";
+    if (okT) body += `<div class="card saved" role="status">✓ ${okT}</div>`;
+    else if (w) body += `<div class="card danger" role="alert"><b>Niet opgeslagen:</b> ${nm(w)} wacht nog op jou. Probeer het hieronder nog een keer.</div>`;
+  }
   if (tab === "") {
     // Te doen: what waits for him, the warnings first
     const subW = env.FAVS ? (await watchSubs(env, wait, 3).catch(() => ({ subs: {} }))).subs : {};
@@ -2170,7 +2183,7 @@ export default {
     if (p === "/api/approved") { try { return await approved(request, env); } catch (e) { return fail(e); } }
     if (p === "/api/plist") { try { return await plist(request, env, url); } catch (e) { return fail(e); } }
     if (p === "/api/chapters") { try { return await chapters(request, env, url); } catch (e) { return fail(e); } }
-    if (p === "/api/review" || p.startsWith("/api/review/")) { try { return await review(request, env, url); } catch (e) { return fail(e); } }
+    if (p === "/api/review" || p.startsWith("/api/review/")) { try { return await review(request, env, url); } catch (e) { const r = fail(e); return request.method === "POST" && p === "/api/review" ? notSaved(r.status, "Er ging iets mis op de site. Ga terug en probeer het opnieuw.", "/api/review", "Terug naar Te doen") : r; } }
     return env.ASSETS.fetch(request);
   },
 
