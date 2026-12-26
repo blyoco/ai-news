@@ -877,7 +877,7 @@ async function find(request, env, url) {
 //   So nothing a visitor types is ever stored or shown. Who sent it is not kept (only counted per day, like the other limits).
 // GET /api/approved: the approved videos, read by the build (server.mjs).
 // /api/review: the page where Rodney approves. Login with GitHub, only for the account OWNER_GH (wrangler.jsonc) and only on the address SITE.
-//   Without the Worker secrets GH_LOGIN_ID and GH_LOGIN_SECRET the page stays closed. No scripts on that page.
+//   Without the Worker secrets GH_LOGIN_ID and GH_LOGIN_SECRET the page stays closed. No scripts on that page, except the copy button (REV_JS).
 const TOOL_NAME = /^[A-Za-z0-9][A-Za-z0-9 .-]{0,23}$/;
 const SUB_CRAFTS = ["Audio & Music", "Music video", "Video", "Animation", "3D & VFX", "Design", "Image", "Tutorial"], SUB_WAIT = 200, SUB_LIVE = 3000, SUB_KEEP = 90 * 864e5;
 const SUB_VIA = { search: "Google of andere zoekmachine", youtube: "YouTube", social: "Social media", ai: "ChatGPT, Claude of andere AI", site: "Andere website", friend: "Vriend of andere maker", other: "Ergens anders" };   // where the maker found the site (optional, only from this list)
@@ -1629,7 +1629,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeA
 // ---- the admin page (/api/review) ----
 // 18 December 2026, Rodney's choice "B": a menu at the side, every part on its own page (?tab=...); on a phone one "Menu" button at the top.
 // Everything about the site in one place: what waits for him, the makers (on the site, temporarily out, turned down, kept out, each with his own reason),
-// the health of the site, notices (errors, the daily check, the watcher, mails), a log of what happened, and the numbers. No scripts: links, forms and <details> only.
+// the health of the site, notices (errors, the daily check, the watcher, mails), a log of what happened, and the numbers. Links, forms and <details> only; the one script is the copy button (REV_JS).
 const REV_TABS = [["", "Te doen", "Werk"], ["laten", "Makers laten weten", "Werk"], ["site", "Op de site", "Makers"], ["genre", "Genres", "Makers"], ["volg", "Volgen op YouTube", "Makers"], ["oog", "In de gaten", "Makers"], ["eruit", "Tijdelijk eruit", "Makers"], ["af", "Afgewezen", "Makers"], ["geweerd", "Geweerd", "Makers"],
   ["groei", "Groei", "Groei"], ["gezond", "Gezondheid", "Site"], ["meld", "Meldingen", "Site"], ["log", "Logboek", "Site"], ["cijfers", "Cijfers", "Site"], ["inst", "Instellingen", "Instellingen"]];
 const REV_KEYS = new Set(REV_TABS.map((t) => t[0]));
@@ -1646,7 +1646,7 @@ const toldLists = async (env) => ((await env.FAVS?.get("told:list", { type: "jso
 // a reason Rodney writes himself: one line, at most 300 characters (only he sees it, and it is always escaped when shown)
 const revWhy = (s) => String(s || "").replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 300);
 // the welcome Rodney puts under a video of a new maker himself (26 December 2026, his wish; he read the first one and asked for more, with the tip about their socials).
-// Several versions, because YouTube may hide the same text posted again and again; a maker always gets the same one. n = their name, u = their page, v = how new videos get there
+// Several versions, because YouTube may hide the same text posted again and again; the copy button takes the next one every time (REV_JS). n = their name, u = their page, v = how new videos get there
 const WELCOME = [
   (n, u, v) => `Hi ${n}, congratulations, your work is now on Ainevia! 🎉\n\nThank you for joining us. You don't have to do anything else. Your videos stay on your own channel, and ${v} show up on your Ainevia page by themselves.\n\nThis is your page: ${u}\n\nA little tip: put that link in your bio on Instagram, TikTok or wherever people follow you. Then they find all your AI work in one place.\n\nAny questions? Just reply here, I read everything myself.\n\nWelcome, I'm really happy you're here!\nRodney`,
   (n, u, v) => `Welcome to Ainevia, ${n}! 👋\n\nI just put your work online and you now have a page of your own: ${u}\n\nThere is nothing left for you to do, ${v} appear there automatically. If you share your page on your socials now and then, more people get to see what you make.\n\nThank you for trusting me with your work. If you have a question, leave it here and I'll answer.\nRodney`,
@@ -1654,17 +1654,59 @@ const WELCOME = [
   (n, u, v) => `Hey ${n}, thank you for signing up for Ainevia! 🧡\n\nGood news, your videos are on the site. You can see them here: ${u}\n\nThat page is yours. Save the link, share it with friends and put it on your socials if you like, every visitor you bring gets to know the rest of your work too. And ${v} will be there without you lifting a finger.\n\nSomething not right, or just a question? Tell me here.\nRodney`,
   (n, u, v) => `Hi ${n}! Your work is live on Ainevia and I'm proud to have you with us. 🙏\n\nYour own page: ${u}\n\nEverything runs by itself from here, also for ${v}. One thing that really helps: link to your page from your other socials. It brings people to your work, and other makers get discovered along the way.\n\nQuestions are always welcome, just write them below.\nRodney`,
   (n, u, v) => `Congratulations ${n}, you now have your own spot on Ainevia! ✨\n\n${u}\n\nThank you for being part of it. Your videos simply stay where they are, and ${v} find their way to your page on their own. Would you like more people to see them? Share the link in your bio or in a post.\n\nIf there is anything you want to know, I'm right here.\nWarm wishes, Rodney`,
+  (n, u, v) => `Hello ${n}, thanks for sending in your work! It's on Ainevia now. 🎬\n\nYou can find it here: ${u}\n\nI look at every maker myself before they go on the site, so I've seen what you do. From now on ${v} are added on their own. Got a bio on Instagram or TikTok? That's a good place for your link.\n\nIf you want something changed, let me know here.\nRodney`,
+  (n, u, v) => `${n}, your page is ready! 🙌\n\n${u}\n\nAll your AI work is together there, and people can watch it and give it a "Great work". You can leave it as it is, ${v} come in automatically. Tell your followers about it when you have a moment, that helps a lot.\n\nThank you for joining, and see you on Ainevia!\nRodney`,
+  (n, u, v) => `Hi ${n}, Rodney here from Ainevia. 👋 I just added you to the site.\n\nThis is your link: ${u}\n\nAinevia is a free place for people who make things with AI, big or small, and I'm glad you're one of them. Your channel stays yours and ${v} show up without any extra work. Feel free to use the link anywhere you like.\n\nWant to know more? Ask me here.`,
+  (n, u, v) => `Good news ${n}, you're on Ainevia! 🧡 Have a look at your page: ${u}\n\nVisitors can follow you there, and ${v} will appear by themselves. The more places you share that link, the easier it is for new people to find you.\n\nThanks a lot for being part of this. Is something missing or wrong? Write it here and I'll fix it.\nRodney`,
 ];
 // for makers who have been on the site for more than two weeks
 const WELCOME_OLD = [
   (n, u, v) => `Hi ${n}, your work is on Ainevia and I never told you properly that you have a page of your own there: ${u}\n\nYou don't have to do anything for it, ${v} show up by themselves. If you like, put the link in your bio or share it on your socials, so people find all your AI work in one place.\n\nThank you for being part of it! Questions? Just ask me here.\nRodney`,
   (n, u, v) => `Hey ${n}, a small thank you from Ainevia! 🧡 Your videos have been with us for a while, all together on your own page: ${u}\n\nFeel free to share it on Instagram, TikTok or anywhere else, it helps new people discover you. And ${v} are added automatically.\n\nIf you have a question or an idea, I'd love to hear it.\nRodney`,
   (n, u, v) => `${n}, did you know you have your own page on Ainevia? Here it is: ${u}\n\nAll your work is there, and ${v} join it by themselves. A link to it from your socials is a nice way to show everything you make with AI at once.\n\nThanks for making the site better with your work!\nRodney`,
+  (n, u, v) => `Hi ${n}, Rodney from Ainevia here. 👋 You've been on the site for a while now, so I wanted to say thank you.\n\nYour page is here: ${u}\n\nPeople can follow you there, and ${v} are added without you doing anything. It would be great if you put the link somewhere your followers can see it.\n\nAnything you'd like to change? Write it here.`,
+  (n, u, v) => `Hello ${n}! Have you seen your own page on Ainevia yet? 🎬\n\n${u}\n\nAll your AI work is together there and ${v} come in automatically. You can use the link in your bio or in a post, whatever you like.\n\nThank you for being with us.\nRodney`,
+  (n, u, v) => `Thank you for being on Ainevia, ${n}! 🙏\n\nI should have sent you this earlier, it's the link to your own page: ${u}\n\nVisitors can watch your work there and give it a "Great work". You don't need to keep anything up to date, ${v} appear on their own. Sharing the link helps people find you.\n\nIf you have a question, I read everything here.\nRodney`,
+  (n, u, v) => `Hey ${n}, quick message from Ainevia. ✨ Your videos have their own page with us: ${u}\n\nUse it wherever you want, for example on Instagram, TikTok or Facebook. And ${v} will be there by themselves.\n\nI'm happy you joined us early on. Tell me if something isn't right.\nRodney`,
+  (n, u, v) => `${n}, your AI work has a home on Ainevia and I'd like you to have the link: ${u} 🧡\n\nIt's free and it stays free. There is nothing to keep up, ${v} find their way to your page. A link from your socials brings more people to it.\n\nThanks for your trust, and keep going!\nRodney`,
+  (n, u, v) => `Hi ${n}! A late but sincere welcome to Ainevia. 🙌\n\nThis page is all yours: ${u}\n\nNothing to set up, ${v} are picked up automatically. Would you share it with your followers one day? Then they can see all your AI work in one go.\n\nQuestions or ideas are welcome here.\nRodney`,
+  (n, u, v) => `Hi ${n}, I still owe you the link to your page on Ainevia. Here it is: ${u} 🎉\n\nIt shows all your work, and ${v} are added for you. Put it in your bio if you like, so people who enjoy one video can find the rest.\n\nThank you for sharing your work with us!\nRodney`,
 ];
+const welcomeArgs = (i, plOnly) => { const m = String(i.handle); return [/^(?:m-[0-9a-f]{8}$|vimeo\.)/.test(m) ? i.author : "@" + m, "ainevia.com/@" + m, plOnly ? "new videos in your playlist" : "new videos"]; };
 const welcomeText = (i, plOnly, old) => {
-  const m = String(i.handle), list = old ? WELCOME_OLD : WELCOME; let h = 0; for (const c of m.toLowerCase()) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return list[h % list.length](/^(?:m-[0-9a-f]{8}$|vimeo\.)/.test(m) ? i.author : "@" + m, "ainevia.com/@" + m, plOnly ? "new videos in your playlist" : "new videos");
+  const list = old ? WELCOME_OLD : WELCOME; let h = 0; for (const c of String(i.handle).toLowerCase()) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return list[h % list.length](...welcomeArgs(i, plOnly));
 };
+// the only script of the admin page (26 December 2026, Rodney's wish: one tap on a copy button instead of selecting on his phone). It copies text and nothing else: it sends nothing,
+// loads nothing and changes nothing on the site. The CSP allows exactly this text by its hash (REV_JS_CSP), so any other script stays blocked, and the names it fills in are only ever text.
+// A button with data-k takes the next of the texts in #cpT (remembered per device, starting at a random one); any other .cp copies the textarea right before it.
+const REV_TPL = () => `<script type="application/json" id="cpT">${JSON.stringify({ new: WELCOME.map((f) => f("{n}", "{u}", "{v}")), old: WELCOME_OLD.map((f) => f("{n}", "{u}", "{v}")) }).replace(/</g, "\\u003c")}</script>`;
+const REV_JS = `(() => {
+  const all = JSON.parse(document.getElementById("cpT").textContent), mem = {};
+  const next = (k, n) => {
+    let i = mem[k];
+    if (i === undefined) try { i = parseInt(localStorage.getItem("cp:" + k), 10); } catch {}
+    i = i >= 0 ? (i + 1) % n : Math.floor(Math.random() * n);
+    mem[k] = i; try { localStorage.setItem("cp:" + k, i); } catch {}
+    return i;
+  };
+  const old = (t) => {
+    const a = document.createElement("textarea"); a.value = t; a.readOnly = true; a.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.append(a);
+    a.select(); a.setSelectionRange(0, t.length); let ok = false; try { ok = document.execCommand("copy"); } catch {} a.remove(); return ok;
+  };
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("button.cp"); if (!b) return;
+    const d = b.dataset, box = b.closest(".cpw"), list = all[d.k], show = box.querySelector(".cptxt"), area = box.querySelector("textarea");
+    const t = list ? list[next(d.k, list.length)].replace(/\\{([nuv])\\}/g, (x, c) => d[c]) : area.value;
+    if (list) show.textContent = t;
+    let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch { ok = old(t); }
+    b.dataset.t ||= b.textContent; b.textContent = ok ? "Gekopieerd ✓" : "Kopiëren lukte niet"; b.classList.toggle("done", ok);
+    if (!ok) { const f = box.querySelector("details"); if (f) f.open = true; }
+    clearTimeout(b.tm); b.tm = setTimeout(() => { b.textContent = b.dataset.t; b.classList.remove("done"); }, 4000);
+  });
+})();`;
+let revHash = "";
+const REV_JS_CSP = async () => (revHash ||= `script-src 'sha256-${btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(REV_JS)))))}'`);
 // makers whose videos YouTube no longer shows (private or removed): the site hides them itself (server.mjs, gone.json)
 async function goneList(env) { try { return ((await asset(env, "/gone.json")).items || []).filter((x) => x && typeof x.m === "string"); } catch { return []; } }
 // and how many videos of such a maker can still be seen ({ maker: number }); missing in a file from before 25 December 2026
@@ -1766,7 +1808,7 @@ form { margin:0; } button, .btn { font:inherit; font-weight:600; font-size:15px;
 details.edit { margin-top:10px; } details.edit summary { cursor:pointer; color:var(--mute); font-size:14px; font-weight:600; }
 textarea { width:100%; font:inherit; font-size:15px; border:1px solid #c9cdd6; border-radius:10px; padding:10px; margin:8px 0; background:var(--card); color:var(--text); } input[type=search] { font:inherit; font-size:15px; width:100%; max-width:360px; padding:9px 14px; border-radius:999px; border:1px solid #c9cdd6; background:var(--card); color:var(--text); }
 .soft { display:flex; align-items:center; gap:10px; flex-wrap:wrap; color:var(--body); } .soft a { margin-left:auto; color:var(--or); font-weight:700; text-decoration:none; }
-.cptxt { white-space:pre-wrap; overflow-wrap:anywhere; -webkit-user-select:all; user-select:all; border:1px solid #c9cdd6; border-radius:10px; padding:12px; margin:8px 0; font-size:15px; line-height:1.45; cursor:copy; } .tell summary { cursor:pointer; } .tell textarea { font:15px/1.45 system-ui, sans-serif; }
+.cptxt { white-space:pre-wrap; overflow-wrap:anywhere; -webkit-user-select:all; user-select:all; border:1px solid #c9cdd6; border-radius:10px; padding:12px; margin:8px 0; font-size:15px; line-height:1.45; cursor:copy; } .cp { background:var(--or); border-color:var(--or); color:#fff; min-width:9.5em; } .cp.done { background:var(--ok); border-color:var(--ok); } .tell summary { cursor:pointer; } .tell textarea { font:15px/1.45 system-ui, sans-serif; }
 .hl { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:2px 14px; align-items:center; padding:12px 0; border-top:1px solid var(--line); } .hl:first-child { border-top:0; padding-top:0; } .hl:last-child { padding-bottom:0; }
 .hl b { font-weight:600; } .hl .s { font-weight:700; font-size:14px; text-align:right; } .hl .s.l0 { color:var(--okt); } .hl .s.l1 { color:var(--yelt); } .hl .s.l2 { color:var(--badt); } .hl .p { grid-column:1 / -1; color:var(--mute); font-size:14px; }
 .tiles { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin-bottom:8px; } .tile { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; } .tile b { display:block; font-size:28px; letter-spacing:-.02em; line-height:1.2; } .tile span { color:var(--mute); font-size:14px; }
@@ -1980,9 +2022,10 @@ async function review(request, env, url) {
   const ext = (m) => `<a href="${chan(m)}" target="_blank" rel="noopener noreferrer">${/^vimeo\./.test(m) ? "profiel" : "kanaal"} ↗</a>`;
   // "Volg op YouTube": YouTube itself asks whether he wants to subscribe; the button next to it only ticks the maker off here
   const isNew = (i) => Date.now() - (+i.done || 0) < 14 * 864e5;
-  // the text to copy (no script on this page: hold your finger on it and everything is selected), the video to put it under, and "Verstuurd"
+  // one tap copies a welcome, a different one every time (REV_JS); the text itself is folded away, for when copying fails. Then the video to put it under, and "Verstuurd"
   const welcome = (i) => { const k = i.handle.toLowerCase(), v = anyVid(i.handle);
-    return `<p class="m">Houd je vinger op de tekst (of klik erop met de muis): alles is dan geselecteerd. Kies daarna Kopiëren.</p>${Date.now() - (+i.done || 0) < 30 * 6e4 ? `<p class="m"><b>Wacht nog even:</b> net goedgekeurd, de pagina staat over ongeveer 20 minuten online.</p>` : ""}<div class="cptxt" dir="ltr">${esc(welcomeText(i, live.filter((x) => String(x.handle || "").toLowerCase() === k).every((x) => x.pl), !isNew(i)))}</div><p>${page(i.handle)} · ${ext(i.handle)}</p><div class="b">${v ? `<a class="btn" href="${esc(vLink(v))}" target="_blank" rel="noopener noreferrer">Open hun video ↗</a>` : ""}${mbtn(i.handle, "told", "Verstuurd ✓", "ok")}</div>`; };
+    const pl = live.filter((x) => String(x.handle || "").toLowerCase() === k).every((x) => x.pl), [n, u, w] = welcomeArgs(i, pl);
+    return `<div class="cpw">${Date.now() - (+i.done || 0) < 30 * 6e4 ? `<p class="m"><b>Wacht nog even:</b> net goedgekeurd, de pagina staat over ongeveer 20 minuten online.</p>` : ""}<div class="b"><button type="button" class="cp" data-k="${isNew(i) ? "new" : "old"}" data-n="${esc(n)}" data-u="${esc(u)}" data-v="${esc(w)}" aria-live="polite">Kopieer tekst</button>${v ? `<a class="btn" href="${esc(vLink(v))}" target="_blank" rel="noopener noreferrer">Open hun video ↗</a>` : ""}${mbtn(i.handle, "told", "Verstuurd ✓", "ok")}</div><p style="margin-top:10px">${page(i.handle)} · ${ext(i.handle)}</p><details class="edit"><summary>Tekst bekijken</summary><div class="cptxt" dir="ltr">${esc(welcomeText(i, pl, !isNew(i)))}</div></details></div>`; };
   const ytRows = (list, back) => `<form method="post" action="/api/review"><input type="hidden" name="back" value="${back}"><input type="hidden" name="st" value="ytfol"><ul class="list ytl">${list.map((i) => { const code = /^m-[0-9a-f]{8}$/.test(i.handle);
     return `<li><input type="hidden" name="ms" value="${esc(i.handle)}"><span class="yn"><b dir="auto">${esc(i.author)}</b> <span class="meta">${atLink(i.handle)}${code ? " · opent hun video, tik daar op Abonneren" : ""}</span></span><span class="yb"><a class="btn yt" href="${chan(i.handle)}${code ? "" : "?sub_confirmation=1"}" target="_blank" rel="noopener noreferrer">Volg op YouTube ↗</a><button name="one" value="${esc(i.handle)}" aria-label="${esc(i.author)} afstrepen">Gedaan ✓</button></span></li>`; }).join("")}</ul>${list.length > 1 ? `<div class="b"><button class="ok">Alle ${list.length} gedaan ✓</button></div>` : ""}</form>`;
   const rbox = (t, label = "Waarom (alleen voor jou)") => (t ? `<div class="reason"><small>${label}</small><span dir="auto">${esc(t)}</span></div>` : "");
@@ -2032,7 +2075,7 @@ async function review(request, env, url) {
     }).join("");
     // just approved: the welcome for under their video is ready right here (26 December 2026); the rest is under Makers laten weten
     const hi = tell.filter((i) => Date.now() - (+i.done || 0) < 3 * 864e5).sort((a, b) => (+b.done || 0) - (+a.done || 0));
-    if (hi.length) body += H("Heet ze welkom", hi.length === 1 ? "1 nieuwe maker" : hi.length + " nieuwe makers") + hi.slice(0, 3).map((i) => `<details class="card tell"><summary>👋 <b dir="auto">${esc(i.author)}</b> <span class="meta">· goedgekeurd ${day(i.done)}</span></summary>${welcome(i)}</details>`).join("") + (hi.length > 3 ? `<p class="meta"><a href="/api/review?tab=laten">Alle ${hi.length} nieuwe makers →</a></p>` : "");
+    if (hi.length) body += H("Heet ze welkom", hi.length === 1 ? "1 nieuwe maker" : hi.length + " nieuwe makers") + hi.slice(0, 3).map((i) => `<details class="card tell" open><summary>👋 <b dir="auto">${esc(i.author)}</b> <span class="meta">· goedgekeurd ${day(i.done)}</span></summary>${welcome(i)}</details>`).join("") + (hi.length > 3 ? `<p class="meta"><a href="/api/review?tab=laten">Alle ${hi.length} nieuwe makers →</a></p>` : "");
     // just approved: follow them right away; the rest is on its own page (Volgen op YouTube)
     const ytNew = ytOpen.filter((i) => Date.now() - (+i.done || 0) < 3 * 864e5);
     if (ytNew.length) body += H("Al goedgekeurd ✓ Nog volgen op YouTube?") + `<p class="m">Deze makers zijn klaar, je hoeft ze niet opnieuw goed te keuren.</p><div class="card">${ytRows(ytNew.slice(0, 3), "")}${ytOpen.length > Math.min(3, ytNew.length) ? `<p class="meta" style="margin-top:10px"><a href="/api/review?tab=volg">Alle ${ytOpen.length} makers die je nog niet volgt →</a></p>` : ""}</div>`;
@@ -2045,15 +2088,15 @@ async function review(request, env, url) {
     if (tell.length) body += `<div class="card soft"><span>📣</span><span><b>${tell.length === 1 ? "1 maker weet" : tell.length + " makers weten"}</b> nog niet dat ${tell.length === 1 ? "hij" : "ze"} een eigen pagina ${tell.length === 1 ? "heeft" : "hebben"}.</span><a href="/api/review?tab=laten">Bekijken →</a></div>`;
   } else if (tab === "laten") {
     // pas goedgekeurd (15 december 2026, Rodneys wens: makers weten niet dat ze een pagina hebben): per maker een kant-en-klaar bericht om zelf te sturen
-    // (reactie onder hun nieuwste video, Instagram of mail), met "Verstuurd" om ze af te strepen (KV "told"). Geen script: selecteer en kopieer het bericht zelf.
+    // (reactie onder hun nieuwste video, Instagram of mail), met "Verstuurd" om ze af te strepen (KV "told"). Kopiëren gaat met de knop (REV_JS).
     const since = (i) => (+i.done ? new Date(+i.done).toLocaleDateString("en-GB", { month: "long", year: "numeric" }) : "");
     const msg = (i) => isNew(i)
       ? `Hi ${i.author},\n\nGood news, your work is now live on Ainevia, with a page of your own:\nhttps://ainevia.com/@${i.handle}\n\nNew videos you post appear there by themselves. If you like, put this line in the description of your videos or in your bio so your viewers can find it:\nMore of my AI work on Ainevia: https://ainevia.com/@${i.handle}\n\nOn your page you'll also find a free "Featured on Ainevia" badge for your website.\n\nThanks for sharing your work!\nRodney`
       : `Hi ${i.author},\n\nYour AI work has been on Ainevia${since(i) ? " since " + since(i) : " for a while"}, and you have a page of your own there:\nhttps://ainevia.com/@${i.handle}\n\nAll your new videos appear on it by themselves, and visitors can watch them and give them a "Great work". If you like, put this line in your video descriptions or your bio so your viewers can find it:\nMore of my AI work on Ainevia: https://ainevia.com/@${i.handle}\n\nOn your page you'll also find a free "Featured on Ainevia" badge for your website.\n\nThanks for being part of it!\nRodney`;
     const msgX = (i) => `Hi ${i.author},\n\nWelcome back! Your new playlist is now live on Ainevia too. Its videos are on the page you already have:\nhttps://ainevia.com/@${i.handle}\n\nThank you for adding more of your work, and for your trust in Ainevia. New videos you add to the playlist appear there by themselves. If you like, put this line in the description of your videos or in your bio so your viewers can find it all in one place:\nMore of my AI work on Ainevia: https://ainevia.com/@${i.handle}\n\nEvery link helps new people find you, and helps the other makers too. Another playlist is always welcome.\n\nThanks again!\nRodney`;
-    if (tellX.length) body += H("Bedankt voor de extra afspeellijst", `${tellX.length} nog niet gestuurd`) + `<p class="m">Deze makers hadden al een pagina en stuurden er een afspeellijst bij. Kopieer het bericht, stuur het zelf, en tik daarna op "Verstuurd".</p>` + tellX.map((i) => `<details class="card tell"><summary>💛 <b dir="auto">${esc(i.author)}</b> · ainevia.com/@${esc(i.handle)} <span class="meta">· extra lijst goedgekeurd ${day(i.done)}</span></summary><textarea readonly rows="16" dir="auto">${esc(msgX(i))}</textarea><p>${page(i.handle)} · ${ext(i.handle)}</p><div class="b">${btn(i, "toldl", "Verstuurd ✓", "ok")}</div></details>`).join("");
-    body += H("Makers laten weten", tell.length ? `${tell.length} nog niet gestuurd` : "") + `<p class="m">Makers weten niet vanzelf dat ze een eigen pagina hebben. Open een maker, kopieer de tekst, open de video en plak hem daar als reactie. Daarna "Verstuurd", dan verdwijnt hij uit deze lijst. Er zijn verschillende versies die elkaar afwisselen. Plaats er niet te veel achter elkaar: YouTube kan reacties met een link verbergen. Nieuwste makers bovenaan.</p>`;
-    body += tell.length ? tell.map((i) => `<details class="card tell"><summary>${isNew(i) ? "🆕 " : ""}<b dir="auto">${esc(i.author)}</b> · ainevia.com/@${esc(i.handle)}${+i.done ? ` <span class="meta">· goedgekeurd ${day(i.done)}</span>` : ""}</summary>${welcome(i)}<details class="edit"><summary>Langere tekst, voor mail of Instagram</summary><textarea readonly rows="14" dir="auto">${esc(msg(i))}</textarea></details></details>`).join("") : empty("Iedereen weet het. ✓");
+    if (tellX.length) body += H("Bedankt voor de extra afspeellijst", `${tellX.length} nog niet gestuurd`) + `<p class="m">Deze makers hadden al een pagina en stuurden er een afspeellijst bij. Kopieer het bericht, stuur het zelf, en tik daarna op "Verstuurd".</p>` + tellX.map((i) => `<details class="card tell"><summary>💛 <b dir="auto">${esc(i.author)}</b> · ainevia.com/@${esc(i.handle)} <span class="meta">· extra lijst goedgekeurd ${day(i.done)}</span></summary><div class="cpw"><textarea readonly rows="16" dir="auto">${esc(msgX(i))}</textarea><p>${page(i.handle)} · ${ext(i.handle)}</p><div class="b"><button type="button" class="cp" aria-live="polite">Kopieer tekst</button>${btn(i, "toldl", "Verstuurd ✓", "ok")}</div></div></details>`).join("");
+    body += H("Makers laten weten", tell.length ? `${tell.length} nog niet gestuurd` : "") + `<p class="m">Makers weten niet vanzelf dat ze een eigen pagina hebben. Open een maker, tik op "Kopieer tekst", open de video en plak hem daar als reactie. Daarna "Verstuurd", dan verdwijnt hij uit deze lijst. Je krijgt elke keer een andere tekst. Plaats er niet te veel achter elkaar: YouTube kan reacties met een link verbergen. Nieuwste makers bovenaan.</p>`;
+    body += tell.length ? tell.map((i) => `<details class="card tell"><summary>${isNew(i) ? "🆕 " : ""}<b dir="auto">${esc(i.author)}</b> · ainevia.com/@${esc(i.handle)}${+i.done ? ` <span class="meta">· goedgekeurd ${day(i.done)}</span>` : ""}</summary>${welcome(i)}<details class="edit"><summary>Langere tekst, voor mail of Instagram</summary><div class="cpw"><textarea readonly rows="14" dir="auto">${esc(msg(i))}</textarea><div class="b"><button type="button" class="cp" aria-live="polite">Kopieer tekst</button></div></div></details></details>`).join("") : empty("Iedereen weet het. ✓");
     if (toldX.length) body += `<details class="card tell"><summary>Extra afspeellijst, al bedankt (${toldX.length})</summary>${toldX.map((i) => `<p style="margin-top:12px"><b dir="auto">${esc(i.author)}</b> · @${esc(i.handle)}</p>${btn(i, "untoldl", "Terug in de lijst")}`).join("")}</details>`;
     if (toldList.length) body += `<details class="card tell"><summary>Al verstuurd (${toldList.length})</summary>${toldList.map((i) => `<p style="margin-top:12px"><b dir="auto">${esc(i.author)}</b> · @${esc(i.handle)}</p>${mbtn(i.handle, "untold", "Terug in de lijst")}`).join("")}</details>`;
   } else if (tab === "site") {
@@ -2163,10 +2206,11 @@ async function review(request, env, url) {
     body += H("Instellingen") + `<div class="card">${await mkBox(env)}</div>` + `<div class="card"><h2 style="font-size:18px">Uitloggen</h2><p class="m" style="margin-top:4px">Je blijft 30 dagen ingelogd op een apparaat. Hiermee log je overal tegelijk uit.</p><form method="post" action="/api/review"><button name="st" value="out">Uitloggen op al je apparaten</button></form></div>`;
   }
 
+  const copies = body.includes('class="cp"');   // only a page with a copy button gets the script
   return new Response(`<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} · Ainevia beheer</title><style>${REV_CSS}</style></head><body>
 <header class="top"><div class="in tb"><a class="logo" href="/api/review">Ainevia<i>.</i><span>beheer</span></a><nav class="gnav" aria-label="Beheer">${gnav}</nav><a class="go" href="${env.SITE}/" target="_blank" rel="noopener">Naar de site ↗</a></div>${snav ? `<nav class="snav" aria-label="${cur.name}"><div class="in">${snav}</div></nav>` : ""}</header>
 <main class="wrap">${body}</main>
-</body></html>`, { headers: head });
+${copies ? REV_TPL() + "<script>" + REV_JS + "</script>" : ""}</body></html>`, { headers: copies ? { ...head, "content-security-policy": head["content-security-policy"] + "; " + await REV_JS_CSP() } : head });
 }
 
 export default {
