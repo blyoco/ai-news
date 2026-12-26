@@ -1,4 +1,5 @@
 [
+ ["upd_261226f", "2026-12-26", "Search finds makers now", "Type the name of a maker in the search field and their page is right at the top, with all their work below it. Capitals, accents and spaces do not matter.", "/"],
  ["upd_261226e", "2026-12-26", "News about Ainevia, always in sight", "There is a bell at the top of every page now. It glows softly when something is new, and one tap shows you what. Maker pages have a button for it too.", "/"],
  ["upd_261226d", "2026-12-26", "New makers at the top", "The first 3 days after joining, makers get extra attention: two places next to the big video on the Community are now kept for them, with a New label. Every visit shows other new makers.", "/"],
  ["upd_261226c", "2026-12-26", "Newest now really shows the newest", "Choose Newest on the Community and you see the latest video of every maker, newest first.", "/"],
