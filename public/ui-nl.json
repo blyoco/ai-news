@@ -646,6 +646,8 @@
  "fa:home:2": "Ja. Ainevia toont geen reclame, gebruikt geen cookies, volgt je niet en je hebt geen account nodig. Je kunt het in 18 talen lezen. De enige uitzondering: één klein cookie met je synccode, alleen als je er zelf om vraagt op Mijn pagina.",
  "fq:home:3": "Kan ik alleen het AI-nieuws krijgen dat mij interesseert?",
  "fa:home:3": "Ja. Kies onder “Mijn feed” wat je maakt, welke tools je gebruikt en wat je wilt zien, en de site toont alleen dat. Het blijft in je eigen browser.",
+ "fq:home:4": "Is werk over geloof of overtuiging welkom?",
+ "fa:home:4": "Ja. Iedereen mag laten zien waar hij in gelooft, wat dat ook is, zolang het met AI gemaakt is. Vertel wat het voor jou betekent, maar haal nooit een ander naar beneden. Ainevia is een plek om te maken, niet om te strijden.",
  "fq:beginners:0": "Hoe maak ik mijn eerste AI-video?",
  "fa:beginners:0": "Open “Leren” op Ainevia, kies een stijl (realistisch, cartoon, anime, 3D-animatie, muziekvideo of productvideo) en volg vijf eenvoudige stappen. Bij elke stap staan tutorials die je meteen kunt afspelen.",
  "fq:beginners:1": "Moet ik technisch zijn om dingen met AI te maken?",
@@ -1065,5 +1067,6 @@
  "sbTgAll": "Alles kopiëren",
  "t:Meta Muse": "AI-video en -beeld van Meta (Muse Video 2, Muse Image 2)",
  "t:Gemini Omni": "AI-video van Google DeepMind",
- "sbT7": "Groot of klein, iedereen die iets maakt met AI is welkom. Een kanaal dat vooral een dumpplek is voor automatisch gemaakte massaproductie niet."
+ "sbT7": "Groot of klein, iedereen die iets maakt met AI is welkom. Een kanaal dat vooral een dumpplek is voor automatisch gemaakte massaproductie niet.",
+ "sbT8": "Je werk mag gaan over waar je in gelooft. Vertel wat het voor jou betekent, maar haal nooit een ander naar beneden. Ainevia is een plek om te maken, niet om te strijden."
 }

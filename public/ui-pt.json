@@ -654,6 +654,8 @@
  "fa:home:2": "Sim. A Ainevia não mostra anúncios, não usa cookies, não rastreia você e não precisa de conta. Dá para ler em 18 idiomas. A única exceção: um pequeno cookie com seu código de sincronização, só se você mesmo pedir em Minha página.",
  "fq:home:3": "Posso receber só as notícias de IA que me interessam?",
  "fa:home:3": "Sim. Escolha em “Meu feed” o que você cria, as ferramentas que usa e o que quer ver, e o site mostra só isso. Tudo fica no seu próprio navegador.",
+ "fq:home:4": "Trabalhos sobre fé ou crenças são bem-vindos?",
+ "fa:home:4": "Sim. Cada pessoa pode mostrar no que acredita, seja o que for, desde que seja feito com IA. Conte o que isso significa para você, mas nunca rebaixe os outros. O Ainevia é um lugar para criar, não para brigar.",
  "fq:beginners:0": "Como faço meu primeiro vídeo com IA?",
  "fa:beginners:0": "Abra “Aprender” na Ainevia, escolha um estilo (realista, desenho animado, anime, animação 3D, videoclipe ou vídeo de produto) e siga cinco passos simples. Cada passo tem tutoriais que você pode assistir na hora.",
  "fq:beginners:1": "Preciso entender de tecnologia para criar com IA?",
@@ -1073,5 +1075,6 @@
  "sbTgAll": "Copiar todas",
  "t:Meta Muse": "Vídeo e imagens com IA da Meta (Muse Video 2, Muse Image 2)",
  "t:Gemini Omni": "Vídeo com IA do Google DeepMind",
- "sbT7": "Grande ou pequeno, todo mundo que cria com IA é bem-vindo. Um canal que é principalmente um depósito de vídeos automáticos produzidos em massa, não."
+ "sbT7": "Grande ou pequeno, todo mundo que cria com IA é bem-vindo. Um canal que é principalmente um depósito de vídeos automáticos produzidos em massa, não.",
+ "sbT8": "Seu trabalho pode falar daquilo em que você acredita. Conte o que isso significa para você, mas nunca rebaixe os outros. O Ainevia é um lugar para criar, não para brigar."
 }

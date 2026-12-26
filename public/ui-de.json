@@ -646,6 +646,8 @@
  "fa:home:2": "Ja. Ainevia zeigt keine Werbung, nutzt keine Cookies, verfolgt dich nicht und braucht kein Konto. Du kannst es in 18 Sprachen lesen. Die einzige Ausnahme: ein kleines Cookie mit deinem Sync-Code, nur wenn du selbst auf Meine Seite darum bittest.",
  "fq:home:3": "Kann ich nur die KI-News bekommen, die mich interessieren?",
  "fa:home:3": "Ja. Wähle unter „Mein Feed“, was du machst, welche Tools du nutzt und was du sehen willst, dann zeigt die Seite nur das. Es bleibt in deinem eigenen Browser.",
+ "fq:home:4": "Sind Werke über Glauben oder Überzeugungen willkommen?",
+ "fa:home:4": "Ja. Alle dürfen zeigen, woran sie glauben, was auch immer das ist, solange es mit KI gemacht ist. Erzähl, was es dir bedeutet, aber mach niemals andere schlecht. Ainevia ist ein Ort zum Gestalten, nicht zum Streiten.",
  "fq:beginners:0": "Wie mache ich mein erstes KI-Video?",
  "fa:beginners:0": "Öffne „Lernen“ auf Ainevia, wähle einen Stil (realistisch, Cartoon, Anime, 3D-Animation, Musikvideo oder Produktvideo) und folge fünf einfachen Schritten. Zu jedem Schritt gibt es Tutorials, die du sofort abspielen kannst.",
  "fq:beginners:1": "Muss ich technisch sein, um mit KI etwas zu machen?",
@@ -1065,5 +1067,6 @@
  "sbTgAll": "Alle kopieren",
  "t:Meta Muse": "KI-Video und -Bilder von Meta (Muse Video 2, Muse Image 2)",
  "t:Gemini Omni": "KI-Video von Google DeepMind",
- "sbT7": "Ob groß oder klein: Alle, die mit KI kreativ sind, sind willkommen. Ein Kanal, der vor allem eine Ablage für automatisch erzeugte Massenware ist, nicht."
+ "sbT7": "Ob groß oder klein: Alle, die mit KI kreativ sind, sind willkommen. Ein Kanal, der vor allem eine Ablage für automatisch erzeugte Massenware ist, nicht.",
+ "sbT8": "Deine Arbeit darf davon handeln, woran du glaubst. Erzähl, was es dir bedeutet, aber mach niemals andere schlecht. Ainevia ist ein Ort zum Gestalten, nicht zum Streiten."
 }

@@ -662,6 +662,8 @@
  "fa:home:2": "Tak. Ainevia nie pokazuje reklam, nie używa ciasteczek, nie śledzi cię i nie wymaga konta. Można ją czytać w 18 językach. Jedyny wyjątek: jedno małe ciasteczko z twoim kodem synchronizacji, tylko jeśli sam o to poprosisz na Mojej stronie.",
  "fq:home:3": "Czy mogę dostawać tylko te wiadomości o AI, które mnie interesują?",
  "fa:home:3": "Tak. Wybierz w „Mój feed”, co tworzysz, jakich narzędzi używasz i co chcesz widzieć, a strona pokaże tylko to. Wszystko zostaje w twojej przeglądarce.",
+ "fq:home:4": "Czy prace o wierze lub przekonaniach są mile widziane?",
+ "fa:home:4": "Tak. Każdy może pokazać, w co wierzy, cokolwiek to jest, o ile praca powstała z pomocą AI. Opowiedz, co to dla ciebie znaczy, ale nigdy nie poniżaj innych. Ainevia to miejsce do tworzenia, nie do walki.",
  "fq:beginners:0": "Jak zrobić mój pierwszy film z AI?",
  "fa:beginners:0": "Otwórz „Ucz się” na Ainevia, wybierz styl (realistyczny, kreskówka, anime, animacja 3D, teledysk lub film produktowy) i przejdź pięć prostych kroków. Każdy krok ma poradniki, które od razu obejrzysz.",
  "fq:beginners:1": "Czy muszę znać się na technice, żeby tworzyć z AI?",
@@ -1086,5 +1088,6 @@
  "sbTgAll": "Kopiuj wszystkie",
  "t:Meta Muse": "Wideo i obrazy AI od Meta (Muse Video 2, Muse Image 2)",
  "t:Gemini Omni": "Wideo AI od Google DeepMind",
- "sbT7": "Duzi czy mali, wszyscy, którzy tworzą z AI, są mile widziani. Kanał, który jest głównie składowiskiem automatycznych filmów produkowanych masowo, nie."
+ "sbT7": "Duzi czy mali, wszyscy, którzy tworzą z AI, są mile widziani. Kanał, który jest głównie składowiskiem automatycznych filmów produkowanych masowo, nie.",
+ "sbT8": "Twoja praca może mówić o tym, w co wierzysz. Opowiedz, co to dla ciebie znaczy, ale nigdy nie poniżaj innych. Ainevia to miejsce do tworzenia, nie do walki."
 }

@@ -638,6 +638,8 @@
  "fa:home:2": "Có. Ainevia không hiển thị quảng cáo, không dùng cookie, không theo dõi bạn và không cần tài khoản. Bạn có thể đọc bằng 18 ngôn ngữ. Ngoại lệ duy nhất: một cookie nhỏ chứa mã đồng bộ của bạn, chỉ khi chính bạn yêu cầu ở Trang của tôi.",
  "fq:home:3": "Tôi có thể chỉ nhận tin AI mà mình quan tâm không?",
  "fa:home:3": "Có. Chọn trong “Feed của tôi” những gì bạn làm, công cụ bạn dùng và điều bạn muốn xem, trang sẽ chỉ hiển thị những thứ đó. Mọi lựa chọn nằm trong trình duyệt của bạn.",
+ "fq:home:4": "Tác phẩm về đức tin hoặc niềm tin có được chào đón không?",
+ "fa:home:4": "Có. Ai cũng có thể thể hiện điều mình tin, dù đó là gì, miễn là được làm bằng AI. Hãy kể điều đó có ý nghĩa gì với bạn, nhưng đừng bao giờ hạ thấp người khác. Ainevia là nơi để sáng tạo, không phải để tranh đấu.",
  "fq:beginners:0": "Làm sao để làm video AI đầu tiên?",
  "fa:beginners:0": "Mở “Học” trên Ainevia, chọn một phong cách (chân thực, hoạt hình, anime, hoạt hình 3D, video ca nhạc hoặc video sản phẩm) và làm theo năm bước đơn giản. Mỗi bước đều có hướng dẫn bạn xem được ngay.",
  "fq:beginners:1": "Tôi có cần giỏi công nghệ để sáng tạo với AI không?",
@@ -1053,5 +1055,6 @@
  "sbTgAll": "Sao chép tất cả",
  "t:Meta Muse": "Video và hình ảnh AI của Meta (Muse Video 2, Muse Image 2)",
  "t:Gemini Omni": "Video AI của Google DeepMind",
- "sbT7": "Dù lớn hay nhỏ, ai sáng tạo với AI cũng được chào đón. Kênh chủ yếu là nơi đổ video tự động sản xuất hàng loạt thì không."
+ "sbT7": "Dù lớn hay nhỏ, ai sáng tạo với AI cũng được chào đón. Kênh chủ yếu là nơi đổ video tự động sản xuất hàng loạt thì không.",
+ "sbT8": "Tác phẩm của bạn có thể nói về điều bạn tin. Hãy kể điều đó có ý nghĩa gì với bạn, nhưng đừng bao giờ hạ thấp người khác. Ainevia là nơi để sáng tạo, không phải để tranh đấu."
 }

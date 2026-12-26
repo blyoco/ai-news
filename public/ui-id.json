@@ -638,6 +638,8 @@
  "fa:home:2": "Ya. Ainevia tidak menampilkan iklan, tidak memakai cookie, tidak melacak Anda, dan tidak perlu akun. Situs ini bisa dibaca dalam 18 bahasa. Satu-satunya pengecualian: satu cookie kecil berisi kode sinkronisasimu, hanya jika kamu sendiri memintanya di Halaman saya.",
  "fq:home:3": "Bisakah saya hanya menerima berita AI yang saya minati?",
  "fa:home:3": "Bisa. Pilih di “Feed Saya” apa yang Anda buat, alat yang Anda pakai, dan apa yang ingin Anda lihat, maka situs hanya menampilkan itu. Pilihan Anda tetap di browser Anda sendiri.",
+ "fq:home:4": "Apakah karya tentang iman atau keyakinan diterima?",
+ "fa:home:4": "Ya. Setiap orang boleh menunjukkan apa yang dipercayainya, apa pun itu, asalkan dibuat dengan AI. Ceritakan artinya bagimu, tetapi jangan pernah merendahkan orang lain. Ainevia adalah tempat berkarya, bukan bertengkar.",
  "fq:beginners:0": "Bagaimana cara membuat video AI pertama saya?",
  "fa:beginners:0": "Buka “Belajar” di Ainevia, pilih gaya (realistis, kartun, anime, animasi 3D, video musik, atau video produk), lalu ikuti lima langkah sederhana. Setiap langkah punya tutorial yang bisa langsung Anda putar.",
  "fq:beginners:1": "Apakah saya perlu paham teknologi untuk berkarya dengan AI?",
@@ -1053,5 +1055,6 @@
  "sbTgAll": "Salin semua",
  "t:Meta Muse": "Video dan gambar AI dari Meta (Muse Video 2, Muse Image 2)",
  "t:Gemini Omni": "Video AI dari Google DeepMind",
- "sbT7": "Besar atau kecil, semua yang berkarya dengan AI diterima. Kanal yang sebagian besar hanya tempat menumpuk video otomatis hasil produksi massal tidak diterima."
+ "sbT7": "Besar atau kecil, semua yang berkarya dengan AI diterima. Kanal yang sebagian besar hanya tempat menumpuk video otomatis hasil produksi massal tidak diterima.",
+ "sbT8": "Karyamu boleh tentang apa yang kamu percayai. Ceritakan artinya bagimu, tetapi jangan pernah merendahkan orang lain. Ainevia adalah tempat berkarya, bukan bertengkar."
 }
