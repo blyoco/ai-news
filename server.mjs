@@ -497,7 +497,7 @@ async function load() {
     const fromCh = (await channels(JSON.parse(text).items, chans)).filter((i) => !have.has(vid(i)));
     for (const i of fromCh) have.add(vid(i));
     news.push(...fromCh, ...own.filter((i) => !have.has(vid(i))));
-    // wanneer een maker is goedgekeurd (mj): Community "Newest" zet nieuwe makers bovenaan, ook als hun video's ouder zijn
+    // wanneer een maker is goedgekeurd (mj): de eerste 3 dagen een vaste plek in de hoofdblokken van de Community, ook als hun video's ouder zijn (paintComHero)
     const joined = new Map();
     for (const i of JSON.parse(text).items) if (i.done > 0 && i.author) { const k = makerKey(i.handle, String(i.author)); joined.set(k, Math.max(joined.get(k) || 0, i.done)); }
     for (const i of news) if (i.m && joined.has(i.m)) i.mj = new Date(joined.get(i.m)).toISOString();

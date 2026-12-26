@@ -526,7 +526,7 @@
   .nmv { display:flex; flex-direction:column; gap:4px; font-size:13.5px; line-height:1.3; min-width:0; }
   .nmt { position:relative; display:block; overflow:hidden; border-radius:12px; } .nmt img { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; background:var(--raise); transition:transform .2s; } .nmv:hover img { transform:scale(1.04); }
   .nmt i { position:absolute; right:8px; bottom:8px; width:30px; height:30px; border-radius:50%; background:rgba(0,0,0,.6); color:#fff; font-style:normal; font-size:12px; display:grid; place-items:center; } .nmv:hover .nmt i { background:#e96b22; }
-  .nmt .nmn { position:absolute; left:8px; top:8px; background:#e96b22; color:#fff; font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:999px; }
+  .nmt .nmn, .mks .mkn { position:absolute; left:8px; top:8px; background:#e96b22; color:#fff; font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:999px; } .mks .mkn { font-style:normal; }
   .nmv .t { font-weight:600; color:var(--text); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-top:3px; } .nmv:hover .t { color:#e96b22; }
   .nmv small { color:var(--mute); font-size:12.5px; } .nmv small b { color:var(--body); font-weight:600; }
   @media (max-width:1100px) { .nmg { grid-template-columns:repeat(3, minmax(0, 1fr)); } .nmg > :nth-child(n+4) { display:none; } }
@@ -2407,7 +2407,10 @@ function paintComHero(show) {
   // of the archive, and drawn again only when the pick itself changes: so the big picture stays the same while the page loads (18 December 2026)
   const by = new Map();
   for (const i of data.items) if (i.m && (!i.fromAr || apPin.get(i.m)?.link === i.link) && playable(i) && (vidOf(i.link) || /^https:\/\//.test(i.img || ""))) (by.get(i.m) || by.set(i.m, []).get(i.m)).push(i);
-  const list = [...by].map(([k, l]) => [hashStr(k + comSeed + "h"), pickWork(l)]).sort((a, b) => a[0] - b[0]).map(([, i]) => i).slice(0, 7);
+  // the first two small ones are for makers who joined in the last 3 days, with a "New" label (26 December 2026, Rodney's wish); nobody new: everyone has the same chance, as before
+  const joined = (l) => Math.max(...l.map((i) => Date.parse(i.mj || "") || 0)) > Date.now() - 3 * 864e5;
+  const mix = [...by].map(([k, l]) => [hashStr(k + comSeed + "h"), pickWork(l), joined(l)]).sort((a, b) => a[0] - b[0]);
+  const nws = mix.slice(1).filter((x) => x[2]).slice(0, 2), list = [...mix.slice(0, 1), ...nws, ...mix.slice(1).filter((x) => !nws.includes(x))].slice(0, 7).map((x) => x[1]), newM = new Set(mix.filter((x) => x[2]).map((x) => x[1].m));
   const key = list.map((i) => i.link).join(" ") + "|" + lang + "|" + heroK + "|" + homeView;
   if (heroKey === key) return; heroKey = key; heroList = list;
   if (!heroList.length) { el.innerHTML = ""; return; }
@@ -2418,7 +2421,7 @@ function paintComHero(show) {
     <p class="mkl"><a href="/makers/">${esc(L("spotAll"))} →</a></p>
     <div class="fy"><label for="fyQ">${esc(L("fyH"))}</label><input id="fyQ" type="search" autocomplete="off" placeholder="${esc(L("fyPh"))}"><div id="fyR" aria-live="polite"></div></div></div>
     <a class="mkpic chp" href="${esc(big.link)}" target="_blank" rel="noopener" data-hero="${esc(big.link)}"><img src="${vmOf(big.link) ? esc(big.img) : `https://i.ytimg.com/vi_webp/${vidOf(big.link)}/maxresdefault.webp`}" data-lo="${yt(big, "hqdefault")}" fetchpriority="high" alt="" referrerpolicy="no-referrer"><i class="chplay" aria-hidden="true">▶</i><span><b data-tt="${esc(tk(big))}">${esc(T(big))}</b><small>${esc(L("spotBy", { name: who(big) }))}</small></span></a>
-    <div class="mkst" role="group" aria-label="${esc(L("spotH"))}">${heroList.map((i, n) => n === heroK ? "" : `<button class="mks" data-herok="${n}"><img src="${yt(i, "mqdefault")}" alt="" loading="lazy" referrerpolicy="no-referrer"><span>${esc(who(i))}</span></button>`).join("")}</div></div>`;
+    <div class="mkst" role="group" aria-label="${esc(L("spotH"))}">${heroList.map((i, n) => n === heroK ? "" : `<button class="mks" data-herok="${n}"><img src="${yt(i, "mqdefault")}" alt="" loading="lazy" referrerpolicy="no-referrer">${newM.has(i.m) ? `<em class="mkn">${esc(L("nmNew"))}</em>` : ""}<span>${esc(who(i))}</span></button>`).join("")}</div></div>`;
   queueTr();
 }
 $("#comHero")?.addEventListener("load", (e) => { const im = e.target; if (im.dataset?.lo && im.naturalWidth < 200) { im.src = im.dataset.lo; delete im.dataset.lo; } }, true);   // no big picture on YouTube for this video: the normal one
@@ -2901,11 +2904,11 @@ function render() {
     // one card per maker (their best, or their newest), so the feed is not one channel after another; the rest is on their own page
     // one card per maker, so the feed is not one channel after another; the rest is on their own page.
     // Which of their works you see is picked at random on every visit (the same while you stay), so you meet a different one each time;
-    // the order still goes by the maker's best work (this week or ever) or by their newest work / when they joined
+    // the order still goes by the maker's best work (this week or ever) or by their newest work
     const groups = new Map(); comMore = {};
     for (const i of all) { const k = who(i); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); comMore[k] = (comMore[k] || 0) + 1; }
     comGroups = groups;
-    const nw = (i) => Math.max(Date.parse(i.date) || 0, Date.parse(i.mj || "") || 0);
+    const nw = (i) => Date.parse(i.date) || 0;   // only the date of the video (26 December 2026, Rodney: "newest moet op nieuwst blijven"); makers who just joined get their place in paintComHero
     // equal makers keep the order of their newest work in the news, so a newer work in the archive does not move them up when it comes in
     const ord = new Map(); for (const i of all) if (!i.fromAr) { const k = who(i); if (!ord.has(k)) ord.set(k, ord.size); }
     all = [...groups].map(([k, l], n) => {
@@ -2913,7 +2916,7 @@ function render() {
       // newest: from their work in the news (or the older work the build sent), so the order holds too when the archive comes in
       const nl = l.filter((i) => !i.fromAr), apL = apPin.get(l.find((i) => i.m)?.m)?.link, al = l.filter((i) => i.link === apL), base = nl.length ? nl : al.length ? al : l;
       // Newest shows the newest work itself: a random older one there made the list look mixed up (26 December 2026)
-      const top = comSort === "new" ? base.reduce((a, b) => ((Date.parse(b.date) || 0) > (Date.parse(a.date) || 0) ? b : a)) : pickWork(l);
+      const top = comSort === "new" ? base.reduce((a, b) => (nw(b) > nw(a) ? b : a)) : pickWork(l);
       return [top, ord.has(k) ? ord.get(k) : 1e6 + n, sc ? Math.max(...l.map(score)) : Math.max(...base.map(nw))];
     }).sort((a, b) => b[2] - a[2] || a[1] - b[1]).map((x) => x[0]);
     const h = `<p><b><span class="st">✦</span> ${esc(L("rateH"))}</b> ${esc(L("rateP"))}</p><div class="rseg">${[["week", "sortWeek"], ["all", "sortAll"], ["new", "sortNew"]].map(([k, t]) => `<button data-csort="${k}" class="${comSort === k ? "on" : ""}" aria-pressed="${comSort === k}">${esc(L(t))}</button>`).join("")}</div>${extra}`;

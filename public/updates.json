@@ -1,5 +1,6 @@
 [
- ["upd_261226c", "2026-12-26", "Newest now really shows the newest", "Choose Newest on the Community and you see the latest video of every maker. Makers who just joined are near the top too, even if their video is a little older.", "/"],
+ ["upd_261226d", "2026-12-26", "New makers at the top", "The first 3 days after joining, makers get extra attention: two places next to the big video on the Community are now kept for them, with a New label. Every visit shows other new makers.", "/"],
+ ["upd_261226c", "2026-12-26", "Newest now really shows the newest", "Choose Newest on the Community and you see the latest video of every maker, newest first.", "/"],
  ["upd_261226b", "2026-12-26", "Shorts in big view: easier to get out", "On a phone you can make a Short bigger with the button at the top right. The close button now always stays in reach, and the back button first makes the video small again.", "/"],
  ["upd_261226a", "2026-12-26", "Makers: made a video private?", "Then it disappears from Ainevia within about an hour. Make it public again and it comes back by itself, you do not have to send in anything.", "/submit/"],
  ["upd_261225a", "2026-12-25", "Copy the tags with one tap", "When you send in your work, tap an example tag to copy it, or copy them all at once. Meta Muse and Gemini Omni are now in the list of tools too.", "/submit/"],
