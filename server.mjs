@@ -497,10 +497,10 @@ async function load() {
     const fromCh = (await channels(JSON.parse(text).items, chans)).filter((i) => !have.has(vid(i)));
     for (const i of fromCh) have.add(vid(i));
     news.push(...fromCh, ...own.filter((i) => !have.has(vid(i))));
-    // wanneer een maker is goedgekeurd (mj): de eerste 3 dagen een vaste plek in de hoofdblokken van de Community, ook als hun video's ouder zijn (paintComHero)
+    // wanneer een maker voor het EERST is goedgekeurd (mj; een extra afspeellijst maakt niemand opnieuw nieuw, 26 december 2026): de eerste 3 dagen een vaste plek in de hoofdblokken van de Community, ook als hun video's ouder zijn (paintComHero)
     const joined = new Map();
-    for (const i of JSON.parse(text).items) if (i.done > 0 && i.author) { const k = makerKey(i.handle, String(i.author)); joined.set(k, Math.max(joined.get(k) || 0, i.done)); }
-    for (const i of news) if (i.m && joined.has(i.m)) i.mj = new Date(joined.get(i.m)).toISOString();
+    for (const i of JSON.parse(text).items) if (i.done > 0 && i.author) { const k = makerKey(i.handle, String(i.author)).toLowerCase(); joined.set(k, Math.min(joined.get(k) || Infinity, i.done)); }
+    for (const i of news) if (i.m && joined.has(i.m.toLowerCase())) i.mj = new Date(joined.get(i.m.toLowerCase())).toISOString();
     for (const i of news) if (i.m) setGn(setTy(i));
     status.push({ name: "Submitted by makers", ok: true, n: own.length + fromCh.length }); chanIds = chans;
   }

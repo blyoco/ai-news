@@ -2408,7 +2408,7 @@ function paintComHero(show) {
   const by = new Map();
   for (const i of data.items) if (i.m && (!i.fromAr || apPin.get(i.m)?.link === i.link) && playable(i) && (vidOf(i.link) || /^https:\/\//.test(i.img || ""))) (by.get(i.m) || by.set(i.m, []).get(i.m)).push(i);
   // the first two small ones are for makers who joined in the last 3 days, with a "New" label (26 December 2026, Rodney's wish); nobody new: everyone has the same chance, as before
-  const joined = (l) => Math.max(...l.map((i) => Date.parse(i.mj || "") || 0)) > Date.now() - 3 * 864e5;
+  const joined = (l) => { const j = l.map((i) => Date.parse(i.mj || "")).filter(Boolean); return j.length > 0 && Math.min(...j) > Date.now() - 3 * 864e5; };   // the first approval: an extra playlist does not make a maker new again
   const mix = [...by].map(([k, l]) => [hashStr(k + comSeed + "h"), pickWork(l), joined(l)]).sort((a, b) => a[0] - b[0]);
   const nws = mix.slice(1).filter((x) => x[2]).slice(0, 2), list = [...mix.slice(0, 1), ...nws, ...mix.slice(1).filter((x) => !nws.includes(x))].slice(0, 7).map((x) => x[1]), newM = new Set(mix.filter((x) => x[2]).map((x) => x[1].m));
   const key = list.map((i) => i.link).join(" ") + "|" + lang + "|" + heroK + "|" + homeView;
