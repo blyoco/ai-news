@@ -1069,12 +1069,14 @@ async function mailNew(env) {
 const XMAS = /\b(christmas|xmas|x-mas|carols?|nativity|noel|noël|navidad|natal|weihnacht\w*|kerst\w*|holy night|silent night|advent|bethlehem|easter|pasen|ostern|santa|merry)\b/i;
 // Rood = de maker gaat vanzelf tijdelijk opzij, dus alleen woorden die bijna nooit onschuldig zijn. Twijfelwoorden (ook in gewone liedjestitels:
 // "Sexy", "Poker Face", "Hate Me", "Church Bells", "A Minor") staan bij geel: dan komt er wel een mailtje, maar gaat er niets van de site.
+// "mail" (26 december 2026, Rodneys keuze na een christelijk kanaal: "iedereen moet het gewoon zelf weten"): bij een nieuwe inzending rood, zodat hij goed kijkt;
+// bij een maker die hij al goedkeurde geel: wel een mailtje, nooit vanzelf van de site. Geldt voor elk geloof hetzelfde.
 const WATCH_RED = [
   [/\b(teens?|teenagers?|teenage|underage|schoolgirls?|schoolboys?|(?:cute|hot|sexy) (?:boys?|girls?|guys?|kids?|teens?)|(?:boys?|girls?|guys?|kids?|children) (?:photos?|pics|slideshow))\b/i, "tieners of kinderen in foto's"],
   [/\b(nsfw|18\+|nude|naked|onlyfans|porn\w*|xxx|hentai)\b/i, "voor volwassenen"],
   [/\b(casinos?|gambl\w*|betting|apuestas?|apostas?|roulette|brazino\w*|1xbet|stake\.com|slot machines?|online slots?)\b/i, "gokken of casino"],
   [/\b(crypto\w*|bitcoin|forex|trading signals?|get rich|make money fast|airdrop)\b/i, "geld, crypto of beleggen"],
-  [/\b(islam\w*|muslims?|allah|qur'?an|koran|bible|christianity|jesus|religions?|atheis\w*|hindu\w*|jews?|jewish)\b/i, "geloof", XMAS],
+  [/\b(islam\w*|muslims?|allah|qur'?an|koran|bible|christianity|jesus|religions?|atheis\w*|hindu\w*|jews?|jewish)\b/i, "geloof", XMAS, "mail"],
   [/\b(trump|biden|putin|election|politic\w*|gaza|palestin\w*|hamas|nazis?|hitler|isis|terroris\w*|propaganda)\b/i, "politiek of oorlog"],
   [/\b(racis\w*|kill (?:all|them)|suicide|self[- ]harm|cocaine)\b/i, "haat, drugs of geweld"]];
 const WATCH_YEL = [
@@ -1092,7 +1094,8 @@ const WATCH_YEL = [
 const WATCH_DAY = 8;   // hooguit zoveel mailtjes van de wachter per dag
 const watchKey = (m, t) => String(m).toLowerCase() + "\n" + String(t).slice(0, 200);
 // per maker: rood/geel, de redenen en de opvallende titels (nieuwste eerst). ok: Set van watchKey's die Rodney "in orde" vond
-function watchFlags(items, ok = new Set()) {
+// sub: nieuwe inzendingen, dan telt een "mail"-regel ook als rood
+function watchFlags(items, ok = new Set(), sub = false) {
   const per = new Map(), seen = new Set();
   for (const i of items) {
     if (!i?.m || typeof i.title !== "string" || seen.has(watchKey(i.m, i.title))) continue;
@@ -1101,8 +1104,8 @@ function watchFlags(items, ok = new Set()) {
     per.set(i.m.toLowerCase(), p); p.n++;
     if (Date.now() - Date.parse(i.date) < 864e5) p.day++;
     if (ok.has(watchKey(i.m, i.title))) continue;
-    const red = WATCH_RED.filter(([re, , skip]) => re.test(i.title) && !skip?.test(i.title)).map(([, why]) => why), yel = WATCH_YEL.filter(([re]) => re.test(i.title)).map(([, why]) => why);
-    if (red.length || yel.length) p.hits.push({ t: i.title, d: i.date || "", red: !!red.length, why: [...red, ...yel] });
+    const hit = WATCH_RED.filter(([re, , skip]) => re.test(i.title) && !skip?.test(i.title)), red = hit.map(([, why]) => why), hard = hit.some(([, , , soft]) => sub || !soft), yel = WATCH_YEL.filter(([re]) => re.test(i.title)).map(([, why]) => why);
+    if (red.length || yel.length) p.hits.push({ t: i.title, d: i.date || "", red: hard, why: [...red, ...yel] });
   }
   const out = [];
   for (const p of per.values()) {
@@ -1211,7 +1214,7 @@ async function watchSubs(env, wait, max) {
     const titles = await subTitles(i).catch(() => null);
     if (!titles) { if (old) now[i.vid] = old; continue; }   // YouTube gaf niets: volgende ronde opnieuw
     const all = [i.title, ...titles], m = i.handle || i.vid;
-    const f = watchFlags(all.map((t) => ({ m, title: t, source: i.author, date: "" })))[0];
+    const f = watchFlags(all.map((t) => ({ m, title: t, source: i.author, date: "" })), undefined, true)[0];
     now[i.vid] = f ? { v: 2, red: f.red, why: f.why, titles: f.titles.slice(0, 60), n: f.titles.length } : { v: 2, red: false, why: [], titles: [], n: 0 };
     if (f && !old?.why?.length) fresh.push({ ...f, name: i.author, sub: true });
   }
