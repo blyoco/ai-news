@@ -4,7 +4,7 @@
 
 Ainevia is non-commercial and made by Rodney Balai. It collects headlines from public feeds of AI companies, trade press, newsletters and YouTube channels of AI creators, sorts them by craft (video, animation, image, audio and music, 3D, design), kind (new models, tutorials, tips, showcases, news) and tool, and always links to the original source. The site is in English and can be read in 18 languages.
 
-Makers who create with AI can show their work for free: they send in their YouTube channel or Vimeo profile (or a playlist or showcase), every channel is approved by hand, and approved makers get a page of their own at ainevia.com/@name where new videos appear by themselves. Their rights stay theirs: the videos play from YouTube and nothing is copied.
+Makers who create with AI can show their work for free: they send in their YouTube channel or Vimeo profile (or a playlist or showcase), every channel is approved by hand, and approved makers get a page of their own at ainevia.com/@name where new videos appear by themselves. Their rights stay theirs: the videos play from YouTube or Vimeo and nothing is copied.
 
 ## Main pages
 
