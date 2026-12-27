@@ -9,6 +9,7 @@ Google loopt achter: een wijziging zie je vaak pas na een paar dagen tot weken t
 ## December 2026
 
 **27 december**
+- Community: is er geen maker van de week, dan toont de grote poster een willekeurige maker, bij elk bezoek een ander.
 - Afwijzen met een reden die alleen de maker leest; opnieuw insturen kan met een afspeellijst.
 - Het formulier wacht hooguit 30 seconden en zegt dan dat het niet lukte.
 
