@@ -150,7 +150,8 @@
     e.preventDefault();
     const go = $("subGo"); go.disabled = true; say(t("sjWait", "One moment…"));
     try {
-      const r = await fetch("/api/submit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ link: $("subLink").value.trim(), craft: $("subCraft").value, via: $("subVia").value, own: $("subOwn").checked, tools: [...document.querySelectorAll("input[name=subTool]:checked")].map((x) => x.value).slice(0, 8), whole: document.querySelector("input[name=subWhole]:checked")?.value === "all" }) });
+      // never wait forever: after 30 seconds without an answer the message says so. Did it arrive after all, then a second try says the channel is already waiting
+      const r = await fetch("/api/submit", { signal: AbortSignal.timeout?.(3e4), method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ link: $("subLink").value.trim(), craft: $("subCraft").value, via: $("subVia").value, own: $("subOwn").checked, tools: [...document.querySelectorAll("input[name=subTool]:checked")].map((x) => x.value).slice(0, 8), whole: document.querySelector("input[name=subWhole]:checked")?.value === "all" }) });
       const j = await r.json().catch(() => ({}));
       if (j.result === "ok") { const back = typeof j.page === "string" && (j.back === "page" || j.back === "wait") ? j.back : "", vs = back === "page" ? await visitsOf(j.page) : null; say(""); done(j.page, j.what === "list", back, vs);
         // one more playlist: this browser keeps its code, so the maker's page can say how it goes (index.html, sentBox)
