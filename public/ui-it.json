@@ -1076,5 +1076,21 @@
  "t:Meta Muse": "Video e immagini IA di Meta (Muse Video 2, Muse Image 2)",
  "t:Gemini Omni": "Video IA di Google DeepMind",
  "sbT7": "Grande o piccolo, chiunque crei con l'IA è benvenuto. Un canale che è soprattutto una discarica di video automatici prodotti in massa, no.",
- "sbT8": "Il tuo lavoro può parlare di ciò in cui credi. Racconta cosa significa per te, ma non sminuire mai gli altri. Ainevia è un posto per creare, non per litigare."
+ "sbT8": "Il tuo lavoro può parlare di ciò in cui credi. Racconta cosa significa per te, ma non sminuire mai gli altri. Ainevia è un posto per creare, non per litigare.",
+ "nrP": "Grazie per aver inviato il tuo lavoro. L'ho guardato a mano e questa volta non è stato aggiunto ad Ainevia. Ecco perché:",
+ "nr:noai": "Non ci ho visto l'IA. Le immagini o la musica devono essere fatte con l'IA, del tutto o in parte. Solo una voce IA non basta.",
+ "nr:little": "Solo una piccola parte di questo canale è fatta con l'IA.",
+ "nr:clips": "Mostra clip di altri, per esempio da film, TV, sport o musica. Ainevia è per il tuo lavoro.",
+ "nr:mass": "Sembra una produzione di massa automatica. Ainevia è per chi crea qualcosa in prima persona con l'IA, in grande o in piccolo.",
+ "nr:ads": "Serve a fare pubblicità o a vendere qualcosa. Ainevia non ha pubblicità né lavori sponsorizzati.",
+ "nr:harm": "Mostra violenza fine a se stessa, o incoraggia a fare del male a qualcuno.",
+ "nr:hate": "Sminuisce altre persone. Tutti devono sentirsi benvenuti su Ainevia.",
+ "nr:adult": "Mostra sesso o nudità. Non è adatto ad Ainevia.",
+ "nrOk": "Hai altri lavori fatti con l'IA? Puoi inviarli subito. Metti solo quei lavori in una playlist su YouTube, o in uno showcase su Vimeo, e invia quel link.",
+ "nrGo": "Invia una playlist",
+ "nrQ": "Hai una domanda o pensi che sia un errore? Scrivimi:",
+ "nrWhy": "Leggi perché",
+ "sj:again": "Questo canale è già stato inviato e non è stato accettato per intero. Ci sono lavori fatti con l'IA? Metti solo quelli in una playlist su YouTube, o in uno showcase su Vimeo, e incolla qui quel link. Domande? Scrivimi:",
+ "sbN5": "Non aggiunto? Puoi leggere perché all'indirizzo della tua pagina, per 14 giorni, nel browser con cui l'hai inviato. Nessun altro lo vede.",
+ "pvWhy": "Conserva anche un codice casuale per ciò che hai inviato. Con quel codice solo questo browser può leggere perché il tuo lavoro non è stato aggiunto, per 14 giorni. Il nostro server conserva il codice solo in forma illeggibile."
 }

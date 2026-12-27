@@ -1068,5 +1068,21 @@
  "t:Meta Muse": "AI-video en -beeld van Meta (Muse Video 2, Muse Image 2)",
  "t:Gemini Omni": "AI-video van Google DeepMind",
  "sbT7": "Groot of klein, iedereen die iets maakt met AI is welkom. Een kanaal dat vooral een dumpplek is voor automatisch gemaakte massaproductie niet.",
- "sbT8": "Je werk mag gaan over waar je in gelooft. Vertel wat het voor jou betekent, maar haal nooit een ander naar beneden. Ainevia is een plek om te maken, niet om te strijden."
+ "sbT8": "Je werk mag gaan over waar je in gelooft. Vertel wat het voor jou betekent, maar haal nooit een ander naar beneden. Ainevia is een plek om te maken, niet om te strijden.",
+ "nrP": "Bedankt voor het insturen van je werk. Ik heb het met de hand bekeken, en deze keer is het niet toegevoegd aan Ainevia. Dit is waarom:",
+ "nr:noai": "Ik zag er geen AI in. Het beeld of de muziek moet met AI zijn gemaakt, helemaal of voor een deel. Alleen een AI-stem is niet genoeg.",
+ "nr:little": "Slechts een klein deel van dit kanaal is met AI gemaakt.",
+ "nr:clips": "Er staan clips van anderen op, bijvoorbeeld uit films, tv, sport of muziek. Ainevia is voor je eigen werk.",
+ "nr:mass": "Het lijkt op automatische massaproductie. Ainevia is voor mensen die zelf iets maken met AI, groot of klein.",
+ "nr:ads": "Het is bedoeld om reclame te maken of iets te verkopen. Ainevia heeft geen advertenties en geen gesponsord werk.",
+ "nr:harm": "Er is geweld te zien om het geweld, of het moedigt aan om iemand pijn te doen.",
+ "nr:hate": "Het haalt andere mensen naar beneden. Iedereen moet zich welkom voelen op Ainevia.",
+ "nr:adult": "Er is seks of naakt te zien. Dat hoort niet op Ainevia.",
+ "nrOk": "Heb je ander werk dat met AI is gemaakt? Dat mag je meteen insturen. Zet alleen dat werk in een afspeellijst op YouTube, of in een showcase op Vimeo, en stuur die link in.",
+ "nrGo": "Stuur een afspeellijst in",
+ "nrQ": "Heb je een vraag, of denk je dat dit een vergissing is? Mail me:",
+ "nrWhy": "Lees waarom",
+ "sj:again": "Dit kanaal is al eerder ingestuurd en is toen niet in zijn geheel toegelaten. Staat er werk op dat met AI is gemaakt? Zet alleen dat werk in een afspeellijst op YouTube, of in een showcase op Vimeo, en plak die link hier. Vragen? Mail me:",
+ "sbN5": "Niet toegevoegd? Dan lees je op het adres van je pagina waarom, 14 dagen lang, in de browser waarmee je het hebt ingestuurd. Niemand anders ziet het.",
+ "pvWhy": "Hij bewaart ook een willekeurige code voor wat je hebt ingestuurd. Met die code kan alleen deze browser 14 dagen lang lezen waarom je werk niet is toegevoegd. Onze server bewaart de code alleen onleesbaar."
 }

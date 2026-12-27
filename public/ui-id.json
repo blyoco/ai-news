@@ -1056,5 +1056,21 @@
  "t:Meta Muse": "Video dan gambar AI dari Meta (Muse Video 2, Muse Image 2)",
  "t:Gemini Omni": "Video AI dari Google DeepMind",
  "sbT7": "Besar atau kecil, semua yang berkarya dengan AI diterima. Kanal yang sebagian besar hanya tempat menumpuk video otomatis hasil produksi massal tidak diterima.",
- "sbT8": "Karyamu boleh tentang apa yang kamu percayai. Ceritakan artinya bagimu, tetapi jangan pernah merendahkan orang lain. Ainevia adalah tempat berkarya, bukan bertengkar."
+ "sbT8": "Karyamu boleh tentang apa yang kamu percayai. Ceritakan artinya bagimu, tetapi jangan pernah merendahkan orang lain. Ainevia adalah tempat berkarya, bukan bertengkar.",
+ "nrP": "Terima kasih sudah mengirim karyamu. Aku sudah melihatnya sendiri, dan kali ini belum ditambahkan ke Ainevia. Ini alasannya:",
+ "nr:noai": "Aku tidak melihat AI di dalamnya. Gambar atau musiknya harus dibuat dengan AI, seluruhnya atau sebagian. Suara AI saja tidak cukup.",
+ "nr:little": "Hanya sebagian kecil dari channel ini yang dibuat dengan AI.",
+ "nr:clips": "Ada klip buatan orang lain, misalnya dari film, TV, olahraga, atau musik. Ainevia adalah tempat untuk karyamu sendiri.",
+ "nr:mass": "Ini terlihat seperti produksi massal otomatis. Ainevia untuk orang yang membuat sendiri sesuatu dengan AI, besar atau kecil.",
+ "nr:ads": "Ini dibuat untuk beriklan atau menjual sesuatu. Ainevia tidak punya iklan dan karya bersponsor.",
+ "nr:harm": "Ini menampilkan kekerasan demi kekerasan, atau mendorong orang untuk menyakiti orang lain.",
+ "nr:hate": "Ini merendahkan orang lain. Semua orang harus merasa diterima di Ainevia.",
+ "nr:adult": "Ini menampilkan seks atau ketelanjangan. Itu tidak punya tempat di Ainevia.",
+ "nrOk": "Punya karya lain yang dibuat dengan AI? Kamu boleh langsung mengirimnya. Masukkan hanya karya itu ke playlist di YouTube, atau showcase di Vimeo, lalu kirim tautannya.",
+ "nrGo": "Kirim playlist",
+ "nrQ": "Ada pertanyaan, atau menurutmu ini keliru? Email aku:",
+ "nrWhy": "Baca alasannya",
+ "sj:again": "Channel ini pernah dikirim dan tidak diterima secara keseluruhan. Ada karya di dalamnya yang dibuat dengan AI? Masukkan hanya karya itu ke playlist di YouTube, atau showcase di Vimeo, lalu tempel tautannya di sini. Pertanyaan? Email aku:",
+ "sbN5": "Tidak ditambahkan? Kamu bisa membaca alasannya di alamat halamanmu selama 14 hari, di browser yang kamu pakai untuk mengirim. Tidak ada orang lain yang melihatnya.",
+ "pvWhy": "Browser juga menyimpan kode acak untuk karya yang kamu kirim. Dengan kode itu, hanya browser ini yang bisa membaca mengapa karyamu tidak ditambahkan, selama 14 hari. Server kami menyimpan kode itu hanya dalam bentuk yang tidak terbaca."
 }

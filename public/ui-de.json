@@ -1068,5 +1068,21 @@
  "t:Meta Muse": "KI-Video und -Bilder von Meta (Muse Video 2, Muse Image 2)",
  "t:Gemini Omni": "KI-Video von Google DeepMind",
  "sbT7": "Ob groß oder klein: Alle, die mit KI kreativ sind, sind willkommen. Ein Kanal, der vor allem eine Ablage für automatisch erzeugte Massenware ist, nicht.",
- "sbT8": "Deine Arbeit darf davon handeln, woran du glaubst. Erzähl, was es dir bedeutet, aber mach niemals andere schlecht. Ainevia ist ein Ort zum Gestalten, nicht zum Streiten."
+ "sbT8": "Deine Arbeit darf davon handeln, woran du glaubst. Erzähl, was es dir bedeutet, aber mach niemals andere schlecht. Ainevia ist ein Ort zum Gestalten, nicht zum Streiten.",
+ "nrP": "Danke, dass du deine Arbeit eingeschickt hast. Ich habe sie von Hand angesehen, und diesmal wurde sie nicht zu Ainevia hinzugefügt. Das ist der Grund:",
+ "nr:noai": "Ich konnte darin keine KI erkennen. Die Bilder oder die Musik müssen mit KI gemacht sein, ganz oder teilweise. Nur eine KI-Stimme reicht nicht.",
+ "nr:little": "Nur ein kleiner Teil dieses Kanals ist mit KI gemacht.",
+ "nr:clips": "Es zeigt Clips von anderen, zum Beispiel aus Filmen, TV, Sport oder Musik. Ainevia ist für deine eigenen Arbeiten.",
+ "nr:mass": "Es sieht nach automatischer Massenproduktion aus. Ainevia ist für Menschen, die selbst etwas mit KI erschaffen, groß oder klein.",
+ "nr:ads": "Es soll für etwas werben oder etwas verkaufen. Ainevia hat keine Werbung und keine gesponserten Arbeiten.",
+ "nr:harm": "Es zeigt Gewalt um der Gewalt willen oder ermutigt dazu, jemanden zu verletzen.",
+ "nr:hate": "Es macht andere Menschen herunter. Alle sollen sich auf Ainevia willkommen fühlen.",
+ "nr:adult": "Es zeigt Sex oder Nacktheit. Das gehört nicht auf Ainevia.",
+ "nrOk": "Hast du andere Arbeiten, die mit KI gemacht sind? Du kannst sie gern sofort einschicken. Lege nur diese Arbeiten in eine Playlist auf YouTube oder in einen Showcase auf Vimeo und schicke diesen Link ein.",
+ "nrGo": "Playlist einschicken",
+ "nrQ": "Hast du eine Frage oder denkst du, das ist ein Irrtum? Schreib mir:",
+ "nrWhy": "Warum? Hier lesen",
+ "sj:again": "Dieser Kanal wurde schon einmal eingeschickt und als Ganzes nicht aufgenommen. Gibt es darauf Arbeiten, die mit KI gemacht sind? Lege nur diese in eine Playlist auf YouTube oder in einen Showcase auf Vimeo und füge den Link hier ein. Fragen? Schreib mir:",
+ "sbN5": "Nicht hinzugefügt? Dann kannst du unter der Adresse deiner Seite 14 Tage lang lesen, warum, in dem Browser, mit dem du es eingeschickt hast. Niemand sonst sieht es.",
+ "pvWhy": "Er merkt sich auch einen zufälligen Code für das, was du eingeschickt hast. Mit diesem Code kann nur dieser Browser 14 Tage lang lesen, warum deine Arbeit nicht hinzugefügt wurde. Unser Server speichert den Code nur in unlesbarer Form."
 }

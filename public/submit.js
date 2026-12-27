@@ -8,6 +8,7 @@
     listed: "Your channel is already on Ainevia. Your new videos appear by themselves, so there is no need to send them.",
     banned: "This channel was removed from Ainevia because it showed other work than AI. It cannot be sent in again.",
     declined: "Sorry, this channel was sent in before and did not get through. Ainevia is for people who create with AI themselves, big or small, not for channels full of automatically mass-produced videos. Do you have a question, or do you think this is a mistake? Just mail me:",
+    again: "This channel was sent in before and did not get through as a whole. Do you have work on it that is made with AI? Put only that work in a playlist on YouTube, or in a showcase on Vimeo, and paste that link here. Questions? Mail me:",
     waiting: "Your channel is already waiting to be checked. Once it is approved, all your videos come along.",
     full: "There are too many submissions waiting right now. Please try again in a few days.",
     link: "This is not a link to a YouTube channel, playlist or video, or to a Vimeo profile, showcase or video. Example: https://www.youtube.com/@YourName or https://vimeo.com/YourName",
@@ -31,7 +32,7 @@
     svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); p.setAttribute("d", "M4 6.5h16v11H4zM4 7l8 6 8-6"); svg.append(p); ck.append(svg);
     if (document.documentElement.lang === "ar") d.dir = "rtl";
     b.type = "button"; m.className = "ml"; m.dir = "ltr";
-    d.append(ck, ...(k === "declined" ? [el("h2", t("myNoH", "Your work was not added this time"))] : []), el("p", M(k)), m, b);   // taken off the site: the sentence says it all
+    d.append(ck, ...(k === "declined" || k === "again" ? [el("h2", t("myNoH", "Your work was not added this time"))] : []), el("p", M(k)), m, b);   // taken off the site: the sentence says it all
     b.addEventListener("click", () => d.close());
     d.addEventListener("click", (e) => { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); });
     d.addEventListener("close", () => d.remove());
@@ -50,11 +51,11 @@
     // only a real problem with the link is shown as a warning; when YouTube does not answer, the preview just stays away (sending still works)
     if (!j.items) { const bad = ["link", "playlist", "channel", "empty", "video"].includes(j.error); box.replaceChildren(bad ? el("p", M(j.error), "warn") : el("p", M("noPrev"))); return; }
     // it cannot be sent in (again): only say that, not also which videos "will appear"
-    const no = { ok: "listed", new: "waiting", ban: "banned", no: "declined" }[j.state];
+    const no = { ok: "listed", new: "waiting", ban: "banned", no: "declined", again: "again" }[j.state];
     if (no) {
-      const p = el("p", M(no), "warn"); if (no === "declined" || no === "banned") declined(p);
+      const p = el("p", M(no), "warn"); if (no === "declined" || no === "banned" || no === "again") declined(p);
       if (no === "listed" && /^[\w][\w.-]{1,59}$/.test(j.page || "")) { const a = el("a", t("mpOpen", "See your page")); a.href = "/@" + encodeURIComponent(j.page); p.append(" ", a); }
-      box.replaceChildren(p); if (no === "declined" || no === "banned") sorry(no); return;
+      box.replaceChildren(p); if (no === "declined" || no === "banned" || no === "again") sorry(no); return;
     }
     const parts = [];
     if (j.kind === "playlist") {   // a playlist: ask what the maker wants, only this list or the whole channel
@@ -155,9 +156,9 @@
         // one more playlist: this browser keeps its code, so the maker's page can say how it goes (index.html, sentBox)
         if (back && /^[0-9a-f]{32}$/.test(j.rc || "")) try { let l = JSON.parse(localStorage.getItem("mySent") || "[]"); if (!Array.isArray(l)) l = []; l.push({ p: j.page, r: j.rc, at: Date.now() }); localStorage.setItem("mySent", JSON.stringify(l.slice(-8))); } catch {}
         let had = ""; try { had = JSON.parse(localStorage.getItem("myPage") || "null")?.p || ""; } catch {}
-        if (typeof j.page === "string" && j.own !== true && !(back && String(had).toLowerCase() === j.page.toLowerCase())) { try { localStorage.setItem("myPage", JSON.stringify({ p: j.page, at: Date.now() })); localStorage.removeItem("myPageX"); localStorage.removeItem("myPageOff"); } catch {} } }   // this browser remembers the maker's page, so the site can tell them when it is live
+        if (typeof j.page === "string" && j.own !== true && !(back && String(had).toLowerCase() === j.page.toLowerCase())) { try { localStorage.setItem("myPage", JSON.stringify({ p: j.page, at: Date.now(), ...(!back && /^[0-9a-f]{32}$/.test(j.rc || "") && { r: j.rc }) })); localStorage.removeItem("myPageX"); localStorage.removeItem("myPageOff"); } catch {} } }   // this browser remembers the maker's page, so the site can tell them when it is live; r: the code to ask why when it is not added
       else say(M(MSG[j.result] ? j.result : MSG[r.status] ? r.status : MSG[j.error] ? j.error : "fail"));
-      if (j.result === "declined" || j.result === "banned") { say(M(j.result)); declined($("subMsg")); sorry(j.result); }
+      if (j.result === "declined" || j.result === "banned" || j.result === "again") { say(M(j.result)); declined($("subMsg")); sorry(j.result); }
       if (["ok", "known", "listed", "waiting", "banned", "declined"].includes(j.result)) $("sub").reset();
     } catch { say(M("fail")); }
     go.disabled = false;

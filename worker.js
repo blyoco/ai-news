@@ -408,7 +408,7 @@ export class Translations extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS alog (at INTEGER NOT NULL, act TEXT NOT NULL, who TEXT NOT NULL, note TEXT NOT NULL)");
     // errors of the worker for the admin page: when, where (the path) and a short message. Never an address or what a visitor sent
     this.sql.exec("CREATE TABLE IF NOT EXISTS errs (at INTEGER NOT NULL, p TEXT NOT NULL, e TEXT NOT NULL)");
-    for (const c of ["via", "handle", "pl", "tools", "img", "why", "rc"]) try { this.sql.exec("ALTER TABLE vids ADD COLUMN " + c + " TEXT NOT NULL DEFAULT ''"); } catch {}   // added later; fails when it is already there
+    for (const c of ["via", "handle", "pl", "tools", "img", "why", "rc", "rs", "tries"]) try { this.sql.exec("ALTER TABLE vids ADD COLUMN " + c + " TEXT NOT NULL DEFAULT ''"); } catch {}   // added later; fails when it is already there
   }
   // may this visitor write once more today (kind: new code, update, alert sign-up)? Counted right away.
   async allow(kind, ip, mine, all) {
@@ -503,24 +503,45 @@ export class Translations extends DurableObject {
   subAdd(vid, title, author, craft, via, handle, pl = "", tools = "", img = "", rc = "", alts = []) {
     // one channel, one place: approved = the whole channel is on the site (server.mjs); waiting or turned down = not again.
     // One maker may have several playlists on the site (14 December 2026, Rodney's wish): another playlist of the same channel is a new submission, under the same maker
-    if (handle) { const st = this.subState(handle, pl); if (st) return { ok: "listed", new: "waiting", ban: "banned", no: "declined" }[st]; }
+    this.sql.exec("DELETE FROM vids WHERE st = 'no' AND done < ?", Date.now() - SUB_KEEP);
+    if (handle) { const st = this.subState(handle, pl); if (st) return { ok: "listed", new: "waiting", ban: "banned", no: "declined", again: "again" }[st]; }
     let before = this.subCheck(vid);
     if (before === "known" && pl && handle) for (const a of alts) { const c = this.subCheck(a.vid); if (c === "known") continue; before = c; if (!c) ({ vid, title, img = "" } = a); break; }
+    // a playlist after a no to something else (subState let it through), with only a video we already have: the old row becomes this new submission.
+    // Rodney's note and the reasons stay on it until he decides again, and it still counts as turned down once (tries)
+    if (before === "known" && pl && handle) {
+      const o = this.sql.exec("SELECT handle, st, pl, rs, tries FROM vids WHERE vid = ?", vid).toArray()[0];
+      if (o && o.st === "no" && o.pl !== pl && o.handle.toLowerCase() === handle.toLowerCase() && noAgain(o.rs)) {
+        if (this.sql.exec("SELECT COUNT(*) AS n FROM vids WHERE st = 'new'").one().n >= SUB_WAIT) return "full";
+        this.sql.exec("UPDATE vids SET title = ?, author = ?, craft = ?, via = ?, pl = ?, tools = ?, img = ?, rc = ?, tries = ?, at = ?, st = 'new', done = 0 WHERE vid = ?", title, author, craft, via, pl, tools, img, rc, String((+o.tries || 0) + 1), Date.now(), vid);
+        return "ok";
+      }
+    }
     if (before) return before;
     this.sql.exec("INSERT INTO vids (vid, title, author, craft, via, handle, pl, tools, img, rc, at, st, done) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', 0)", vid, title, author, craft, via, handle, pl, tools, img, rc, Date.now());
     return "ok";
   }
   // one more playlist (23 December 2026, Rodney's wish: welcome them back): is this maker already on the site ("ok") or waiting ("new")?
   subHas(handle) { const r = this.sql.exec("SELECT st FROM vids WHERE lower(handle) = lower(?)", handle).toArray(); return ["ok", "new"].find((s) => r.some((x) => x.st === s)) || ""; }
-  // how it goes with those playlists, only for the browser that holds the code: new, ok or no; "" = withdrawn or forgotten
-  subSent(codes) { return codes.map((c) => { const st = c ? this.sql.exec("SELECT st FROM vids WHERE rc = ?", c).toArray()[0]?.st : ""; return st === "ban" ? "no" : st || ""; }); }
+  // how it goes with what this browser sent in, only for the browser that holds the code: new, ok, no, or "old" (a no of more than 14 days ago); "" = withdrawn or forgotten.
+  // rs: the reasons Rodney ticked (codes, never his own note "why"); ag: may this maker send in a playlist with other work? Kept out for good: no reasons
+  subSent(codes) {
+    const out = { st: [], rs: [], ag: [] };
+    for (const c of codes) {
+      const r = c ? this.sql.exec("SELECT st, rs, done, handle FROM vids WHERE rc = ?", c).toArray()[0] : null, no = r && (r.st === "no" || r.st === "ban"), old = no && Date.now() - +r.done > NO_SHOW, rs = no && !old && r.st === "no" ? noR(r.rs) : [];
+      out.st.push(!r ? "" : old ? "old" : no ? "no" : r.st); out.rs.push(rs); out.ag.push(rs.length > 0 && !!r.handle && this.subState(r.handle) === "again");
+    }
+    return out;
+  }
   // for the preview: is this maker already on the site, waiting, or kept out?
   // with a playlist: only the whole channel or this same playlist counts; another playlist of a maker who is on the site with playlists may be sent in
+  // "again": turned down, with a reason (27 December 2026): such a playlist may come right away, the same thing not
   subState(handle, pl = "") {
-    const rows = this.sql.exec("SELECT st, pl FROM vids WHERE lower(handle) = lower(?)", handle).toArray();
+    const rows = this.sql.exec("SELECT st, pl, rs, tries FROM vids WHERE lower(handle) = lower(?)", handle).toArray();
     if (rows.some((r) => r.st === "ban")) return "ban";
-    const same = pl ? rows.filter((r) => !r.pl || r.pl === pl) : rows;
-    return ["ok", "new", "no"].find((s) => same.some((r) => r.st === s)) || "";
+    const no = rows.filter((r) => r.st === "no"), free = no.length > 0 && no.every((r) => noAgain(r.rs)), max = no.reduce((n, r) => n + 1 + (+r.tries || 0), 0) >= NO_TRIES && !rows.some((r) => r.st === "ok");
+    const same = pl ? rows.filter((r) => r.pl === pl || (!r.pl && !(free && r.st === "no")) || (max && r.st === "no")) : rows, st = ["ok", "new", "no"].find((s) => same.some((r) => r.st === s)) || "";
+    return st === "no" && !pl && free && !max ? "again" : st;
   }
   // "Intrekken" (21 December 2026, Rodney's wish): a waiting submission is removed as if it was never sent, no decline left behind,
   // so the maker can send in again right away (for instance one playlist instead of the whole channel). Only rows that still wait
@@ -552,6 +573,12 @@ export class Translations extends DurableObject {
     else this.sql.exec("UPDATE vids SET why = ? WHERE vid = ?", String(why).slice(0, 300), vid);
     return { author: r.author, handle: r.handle };
   }
+  // the reasons for the maker, on this one submission (codes of NO_R)
+  subRs(vid, rs) {
+    const r = this.sql.exec("SELECT author, handle FROM vids WHERE vid = ? AND st = 'no'", vid).toArray()[0]; if (!r) return null;
+    this.sql.exec("UPDATE vids SET rs = ? WHERE vid = ?", noR(rs).join(","), vid);
+    return r;
+  }
   // Groei: per maker (same handle; without a handle one video) the time of the first submission, and of the first approval. Only times, no names
   subFirsts() {
     const k = "lower(CASE WHEN handle != '' THEN handle ELSE vid END)";
@@ -577,7 +604,7 @@ export class Translations extends DurableObject {
   }
   errList(n = 60) { return this.sql.exec("SELECT at, p, e FROM errs ORDER BY at DESC LIMIT ?", n).toArray().reverse(); }
   subList() {
-    const get = (st, order, n) => this.sql.exec("SELECT vid, title, author, craft, via, handle, pl, tools, img, at, done, why FROM vids WHERE st = ? ORDER BY " + order + " LIMIT ?", st, n).toArray();
+    const get = (st, order, n) => this.sql.exec("SELECT vid, title, author, craft, via, handle, pl, tools, img, at, done, why, rs, tries, rc != '' AS seen FROM vids WHERE st = ? ORDER BY " + order + " LIMIT ?", st, n).toArray();
     return { wait: get("new", "at", SUB_WAIT), live: get("ok", "done DESC", SUB_LIVE), no: get("no", "done DESC", 20), ban: get("ban", "done DESC", 100), via: this.sql.exec("SELECT via, COUNT(*) AS n FROM vids WHERE via != '' GROUP BY via ORDER BY n DESC").toArray() };
   }
   // for the mail to Rodney: how many are waiting, and when the newest one came in
@@ -880,6 +907,12 @@ async function find(request, env, url) {
 // /api/review: the page where Rodney approves. Login with GitHub, only for the account OWNER_GH (wrangler.jsonc) and only on the address SITE.
 //   Without the Worker secrets GH_LOGIN_ID and GH_LOGIN_SECRET the page stays closed. No scripts on that page, except the copy button (REV_JS).
 const TOOL_NAME = /^[A-Za-z0-9][A-Za-z0-9 .-]{0,23}$/;
+// why a submission was not added, for the maker (27 December 2026, Rodney's wish): he ticks one or more, the browser that sent it in reads them in its own language
+// ("nr:<code>" in index.html, page.js and ui-*.json). What Rodney sees. Never about quality.
+// Whoever gets a reason may send in a playlist with other work right away (Rodney, the same day)
+const NO_R = { noai: "Niet met AI gemaakt", little: "Te weinig AI op dit kanaal", clips: "Clips van anderen", mass: "Automatische massaproductie of spam", ads: "Reclame, sponsoring of verkoop", harm: "Geweld of aanzetten tot pijn doen", hate: "Haat of anderen naar beneden halen", adult: "Seks of naakt" };
+const noR = (v) => [...new Set(String(v || "").split(","))].filter((k) => Object.hasOwn(NO_R, k)), NO_SHOW = 14 * 864e5, NO_TRIES = 3;   // the reason can be read for 14 days; turned down 3 times: no more other playlists
+const noAgain = (v) => noR(v).length > 0;
 const SUB_CRAFTS = ["Audio & Music", "Music video", "Video", "Animation", "3D & VFX", "Design", "Image", "Tutorial"], SUB_WAIT = 200, SUB_LIVE = 3000, SUB_KEEP = 90 * 864e5;
 const SUB_VIA = { search: "Google of andere zoekmachine", youtube: "YouTube", social: "Social media", ai: "ChatGPT, Claude of andere AI", site: "Andere website", friend: "Vriend of andere maker", other: "Ergens anders" };   // where the maker found the site (optional, only from this list)
 const VID = /^[\w-]{11}$/;
@@ -1408,14 +1441,14 @@ async function submit(request, env, url) {
   await mayWrite(env, request, "vid");
   // what: only this playlist, or the whole channel; the thank-you window says which (public/submit.js). page: their own address ainevia.com/@Name (from YouTube)
   // back: a maker we know already sends in one more playlist (23 December 2026, Rodney's wish): "page" when their page is live, "wait" when it is not (yet).
-  // rc: a random code for that browser only, so their page can say how it goes with this playlist (/api/sent); here only kept scrambled
+  // rc: a random code for that browser only, so it can ask how it goes and why something was not added (/api/sent; since 27 December 2026 for every submission); here only kept scrambled
   const put = async (n, author, only) => {
-    const store = trStore(env), had = only && n.handle ? await store.subHas(n.handle) : "", rc = had ? randomKey().slice(0, 32) : "";
-    const res = await store.subAdd(n.vid, n.title, author, craft, via, n.handle, only, tools, n.img || "", rc ? await fingerprint("rc|" + rc) : "", only ? n.alts || [] : []);
+    const store = trStore(env), had = only && n.handle ? await store.subHas(n.handle) : "", own = await mine(), rc = own ? "" : randomKey().slice(0, 32);
+    const res = await store.subAdd(n.vid, n.title, author, craft, via, n.handle, only, tools, n.img || "", rc && (await fingerprint("rc|" + rc)), only ? n.alts || [] : []);
     if (res !== "ok" || !n.handle) return json({ result: res, what: only ? "list" : "all" }, res === "full" ? 503 : 200);
-    if (await mine()) return json({ result: res, what: only ? "list" : "all", page: n.handle, own: true });
+    if (own) return json({ result: res, what: only ? "list" : "all", page: n.handle, own: true });
     let live = false; if (had === "ok") try { live = (await env.ASSETS.fetch(new Request(url.origin + "/maker/" + n.handle.toLowerCase() + "/", { method: "HEAD" }))).ok; } catch {}
-    return json({ result: res, what: only ? "list" : "all", page: n.handle, ...(had && { back: live ? "page" : "wait", rc }) });
+    return json({ result: res, what: only ? "list" : "all", page: n.handle, rc, ...(had && { back: live ? "page" : "wait" }) });
   };
   if (vm) {   // Vimeo: a profile, a showcase or a video; a video brings its whole profile, like on YouTube
     const n = await vmFirst(vm, j.whole === true);
@@ -1438,11 +1471,11 @@ async function submit(request, env, url) {
   if (!r.ok) throw new Error("oembed " + r.status);
   const o = JSON.parse((await r.text()).slice(0, 20000)), title = tidy(o?.title, 200), author = tidy(o?.author_name, 100);
   if (!title || !author) return json({ error: "video" }, 422);
-  const handle = await handleOf(o.author_url), res = await store.subAdd(vid, title, author, craft, via, handle, "", tools);
-  return json({ result: res, what: "all", ...(res === "ok" && handle && { page: handle, ...((await mine()) && { own: true }) }) });
+  const handle = await handleOf(o.author_url), own = await mine(), rc = own ? "" : randomKey().slice(0, 32), res = await store.subAdd(vid, title, author, craft, via, handle, "", tools, "", rc && (await fingerprint("rc|" + rc)));
+  return json({ result: res, what: "all", ...(res === "ok" && handle && { page: handle, ...(own ? { own: true } : { rc }) }) });
 }
 
-// POST /api/sent {r: [codes]}: how it goes with the extra playlists this browser sent in (new, ok, no or ""). Without the code nobody can ask; nothing is kept
+// POST /api/sent {r: [codes]}: how it goes with what this browser sent in, and why something was not added (subSent). Without the code nobody can ask, a name is not enough; nothing is kept
 async function sent(request, env, url) {
   if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
   if (!env.TR) return json({ error: "not set up" }, 503);
@@ -1450,7 +1483,7 @@ async function sent(request, env, url) {
   let j; try { j = JSON.parse(await readText(request, 1000)); } catch (e) { if (e instanceof TooBig) throw e; throw new BadRequest("no json"); }
   const r = Array.isArray(j?.r) ? j.r : [];
   if (!r.length || r.length > 8 || !r.every((c) => typeof c === "string" && /^[0-9a-f]{32}$/.test(c))) throw new BadRequest("bad");
-  return json({ st: await trStore(env).subSent(await Promise.all(r.map((c) => fingerprint("rc|" + c)))) });
+  return json(await trStore(env).subSent(await Promise.all(r.map((c) => fingerprint("rc|" + c)))));
 }
 
 // Rate the work: "Great work" on a maker's video (index.html). POST gives a rating, DELETE takes it back; the page sends it only after the video was watched.
@@ -1648,6 +1681,7 @@ const LOG_ACT = { drop: "Ingetrokken (kan opnieuw insturen)", ok: "Goedgekeurd",
 // extra playlists Rodney already thanked the maker for (KV "told:list", the video that stands for the list); from 23 December 2026 on, older ones do not come up
 const toldLists = async (env) => ((await env.FAVS?.get("told:list", { type: "json" })) || []).filter((x) => typeof x === "string"), TOLD_FROM = Date.UTC(2026, 11, 23);
 // a reason Rodney writes himself: one line, at most 300 characters (only he sees it, and it is always escaped when shown)
+const rsT = (v) => noR(v).map((k) => NO_R[k]).join(", ");
 const revWhy = (s) => String(s || "").replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 300);
 // the welcome Rodney puts under a video of a new maker himself (26 December 2026, his wish; he read the first one and asked for more, with the tip about their socials).
 // Several versions, because YouTube may hide the same text posted again and again; the copy button takes the next one every time (REV_JS). n = their name, u = their page, v = how new videos get there
@@ -1809,7 +1843,7 @@ form { margin:0; } button, .btn { font:inherit; font-weight:600; font-size:15px;
 .sw { margin:8px 0; padding:8px 12px; border:1px solid var(--warnln); background:var(--warnbg); border-radius:10px; } .sw p { margin:0; } .okline { color:var(--okt); font-size:14px; }
 .tt { list-style:disc; padding-left:20px; margin:6px 0; } .tt li { padding:2px 0; }
 .reason { margin-top:10px; background:var(--raise); border-radius:10px; padding:9px 12px; font-size:14.5px; } .reason small { display:block; color:var(--mute); font-size:12.5px; }
-.nowhy summary { list-style:none; font-weight:600; font-size:15px; padding:9px 16px; border-radius:10px; border:1px solid #c9cdd6; cursor:pointer; } .nowhy summary::-webkit-details-marker { display:none; } .nowhy[open] { flex-basis:100%; } .nowhy[open] summary { display:inline-block; margin-bottom:12px; } .nowhy label { display:block; font-size:14.5px; } @media (prefers-color-scheme:dark) { .nowhy summary { border-color:#3a3f4a; } }
+.nowhy summary { list-style:none; font-weight:600; font-size:15px; padding:9px 16px; border-radius:10px; border:1px solid #c9cdd6; cursor:pointer; } .nowhy summary::-webkit-details-marker { display:none; } .nowhy[open] { flex-basis:100%; } .nowhy[open] summary { display:inline-block; margin-bottom:12px; } .nowhy > label { display:block; font-size:14.5px; margin-top:14px; } @media (prefers-color-scheme:dark) { .nowhy summary { border-color:#3a3f4a; } }
 details.edit { margin-top:10px; } details.edit summary { cursor:pointer; color:var(--mute); font-size:14px; font-weight:600; }
 textarea { width:100%; font:inherit; font-size:15px; border:1px solid #c9cdd6; border-radius:10px; padding:10px; margin:8px 0; background:var(--card); color:var(--text); } input[type=search] { font:inherit; font-size:15px; width:100%; max-width:360px; padding:9px 14px; border-radius:999px; border:1px solid #c9cdd6; background:var(--card); color:var(--text); }
 .soft { display:flex; align-items:center; gap:10px; flex-wrap:wrap; color:var(--body); } .soft a { margin-left:auto; color:var(--or); font-weight:700; text-decoration:none; }
@@ -1867,7 +1901,7 @@ async function review(request, env, url) {
   const log = (act, who, note = "") => store.logAdd(act, who, note).catch(() => {});
   if (request.method === "POST") {
     if (!sameSite(request, url)) return new Response("Niet toegestaan", { status: 403, headers: head });
-    const q = new URLSearchParams(await readText(request, 4000)), id = q.get("id") || "", st0 = q.get("st"), st = st0 === "okeye" ? "ok" : st0, why = revWhy(q.get("why")), b0 = q.get("back") || "";
+    const q = new URLSearchParams(await readText(request, 4000)), id = q.get("id") || "", st0 = q.get("st"), st = st0 === "okeye" ? "ok" : st0, why = revWhy(q.get("why")), rs = noR(q.getAll("rs").join(",")).join(","), b0 = q.get("back") || "";
     const back = b0 === "historie" ? "?tab=site" : b0 && REV_KEYS.has(b0) ? "?tab=" + b0 : "";
     if (st === "out") await store.sessEnd();
     if ((st === "mkon" || st === "mkoff") && env.FAVS) { await env.FAVS.put("own:mk", st === "mkon" ? "on" : "off"); await log(st, ""); }
@@ -1887,10 +1921,11 @@ async function review(request, env, url) {
       if (r && st === "ok" && r.handle) await setKind(r.handle);
       if (r && st0 === "okeye" && r.handle && (await store.eyeAdd(r.handle.toLowerCase()))) await log("eyeon", who(r));
       if (r && st === "ban" && r.handle) await store.eyeDel(r.handle.toLowerCase());
-      if (r && r.was !== st) { if (st === "ban") await store.subWhy(id, why); if (st === "no") await store.subWhy(id, why, true); await log(st === "ok" ? (r.was === "ban" ? "unban" : r.was === "no" ? "okafter" : "ok") : st, who(r), st === "ok" ? "" : why); }
+      if (r && r.was !== st) { if (st === "ban") await store.subWhy(id, why); if (st === "no") { await store.subWhy(id, why, true); await store.subRs(id, rs); } await log(st === "ok" ? (r.was === "ban" ? "unban" : r.was === "no" ? "okafter" : "ok") : st, who(r), st === "ok" ? "" : st === "no" ? [rsT(rs), why].filter(Boolean).join(". ") : why); }
     }
     if (okId && st === "drop") { const r = await store.subDrop(id); if (r) await log("drop", who(r)); }
     if (okId && st === "wipe") { const r = await store.subWipe(id); if (r) await log("wipe", who(r)); }
+    if (okId && st === "rs") { const r = await store.subRs(id, rs); if (r) await log("why", who(r), rsT(rs) || "geen reden voor de maker"); }
     if (okId && st === "why") { const r = await store.subWhy(id, why); if (r) await log("why", who(r), why); }
     // "Not right?": Rodney kiest de soort van deze ene video, laat hem zo, of draait zijn keuze terug
     if (okId && /^vt-(?:sf|an|mv|mu|keep|undo)$/.test(st || "")) {
@@ -2034,7 +2069,9 @@ async function review(request, env, url) {
   const ytRows = (list, back) => `<form method="post" action="/api/review"><input type="hidden" name="back" value="${back}"><input type="hidden" name="st" value="ytfol"><ul class="list ytl">${list.map((i) => { const code = /^m-[0-9a-f]{8}$/.test(i.handle);
     return `<li><input type="hidden" name="ms" value="${esc(i.handle)}"><span class="yn"><b dir="auto">${esc(i.author)}</b> <span class="meta">${atLink(i.handle)}${code ? " · opent hun video, tik daar op Abonneren" : ""}</span></span><span class="yb"><a class="btn yt" href="${chan(i.handle)}${code ? "" : "?sub_confirmation=1"}" target="_blank" rel="noopener noreferrer">Volg op YouTube ↗</a><button name="one" value="${esc(i.handle)}" aria-label="${esc(i.author)} afstrepen">Gedaan ✓</button></span></li>`; }).join("")}</ul>${list.length > 1 ? `<div class="b"><button class="ok">Alle ${list.length} gedaan ✓</button></div>` : ""}</form>`;
   const rbox = (t, label = "Waarom (alleen voor jou)") => (t ? `<div class="reason"><small>${label}</small><span dir="auto">${esc(t)}</span></div>` : "");
-  const wform = (hidden, st, cur) => `<details class="edit"><summary>${cur ? "Reden aanpassen" : "Reden toevoegen"}</summary><form method="post" action="/api/review">${hidden}<input type="hidden" name="back" value="${tab}"><textarea name="why" maxlength="300" rows="3" placeholder="Waarom? Alleen jij ziet dit.">${esc(cur || "")}</textarea><button name="st" value="${st}">Bewaren</button></form></details>`;
+  const wform = (hidden, st, cur, w = "Reden") => `<details class="edit"><summary>${w} ${cur ? "aanpassen" : "toevoegen"}</summary><form method="post" action="/api/review">${hidden}<input type="hidden" name="back" value="${tab}"><textarea name="why" maxlength="300" rows="3" placeholder="Waarom? Alleen jij ziet dit.">${esc(cur || "")}</textarea><button name="st" value="${st}">Bewaren</button></form></details>`;
+  // the reasons for the maker, to tick (no typing); the same boxes when he wants to change them later
+  const rsF = (cur) => `<fieldset class="kf"><legend>Reden voor de maker (alleen de maker leest dit, 14 dagen)</legend><div>${Object.entries(NO_R).map(([k, n]) => `<label><input type="checkbox" name="rs" value="${k}"${noR(cur).includes(k) ? " checked" : ""}><span>${n}</span></label>`).join("")}</div></fieldset>`;
   const empty = (t) => `<div class="card empty">${t}</div>`;
   const what = (i) => (VM_SC.test(i.pl || "") ? "de showcase van " : i.pl ? "de afspeellijst van " : "") + esc(i.author);
 
@@ -2048,7 +2085,7 @@ async function review(request, env, url) {
   const did = url.searchParams.get("did") || "", dv = url.searchParams.get("v") || "";
   if (/^(ok|no|drop)$/.test(did) && (VID.test(dv) || VM_VID.test(dv))) {
     const at = (l) => l.find((i) => i.vid === dv), w = at(wait), a = at(live), n = at(no), nm = (i) => `<b dir="auto">${esc(i.author)}</b>`;
-    const okT = did === "ok" && a ? `${nm(a)} is goedgekeurd en opgeslagen (${day(a.done)}).${a.handle ? ` Over ongeveer 20 minuten staat het op ${page(a.handle)}.` : " Over ongeveer 20 minuten staat het op de site."}` : did === "no" && n ? `${nm(n)} is afgewezen en opgeslagen.${n.why ? ` Jouw reden: <span dir="auto">${esc(n.why)}</span>` : ""}` : did === "drop" && !w && !a && !n ? "De inzending is ingetrokken en opgeslagen." : "";
+    const okT = did === "ok" && a ? `${nm(a)} is goedgekeurd en opgeslagen (${day(a.done)}).${a.handle ? ` Over ongeveer 20 minuten staat het op ${page(a.handle)}.` : " Over ongeveer 20 minuten staat het op de site."}` : did === "no" && n ? `${nm(n)} is afgewezen en opgeslagen.${n.rs ? ` De maker leest: ${esc(rsT(n.rs))}.` : ""}${n.why ? ` Jouw notitie: <span dir="auto">${esc(n.why)}</span>` : ""}` : did === "drop" && !w && !a && !n ? "De inzending is ingetrokken en opgeslagen." : "";
     const hiA = did === "ok" && a?.handle && tab === "" && tell.some((i) => i.vid === a.vid);
     if (okT) body += `<div class="card saved" role="status">✓ ${okT}${hiA ? ` <a href="#welkom">Heet welkom ↓</a>` : ""}</div>`;
     else if (w) body += `<div class="card danger" role="alert"><b>Niet opgeslagen:</b> ${nm(w)} wacht nog op jou. Probeer het hieronder nog een keer.</div>`;
@@ -2069,11 +2106,12 @@ async function review(request, env, url) {
         out += `<p class="extra">${h ? `⏸ <b>Heeft al een pagina, maar staat tijdelijk eruit</b> sinds ${day(h.at)} (${h.by === "jij" ? "door jou" : "door de wachter"}, zie <a href="/api/review?tab=eruit">Tijdelijk eruit</a>): ${page(i.handle)}, ${has}.` : `✓ <b>Staat al op de site</b> met ${has}: ${page(i.handle)}.`} ${i.pl ? `Dit is een extra ${what}: goedkeuren zet deze video's op dezelfde makerpagina, er komt geen tweede account.` : ""}</p>`;
       } else out += `<p class="who">🆕 <b>Nieuwe maker</b>, staat nog niet op de site. Goedkeuren zet ${i.pl ? "alleen deze " + what : what} op een eigen pagina: ainevia.com/@${esc(i.handle)}.</p>`;
       if (others.length) out += `<p class="who">⏳ Nog ${others.length === 1 ? "1 andere inzending" : others.length + " andere inzendingen"} van deze maker in de wachtrij${others.length === 1 ? `: <span dir="auto">${esc(others[0].title)}</span>` : ""}.</p>`;
+      if (+i.tries) out += `<p class="who">↩ <b>Nieuwe poging na een afwijzing</b>, nu met ${what === "afspeellijst" || what === "showcase" ? "een " + what : what}.${i.rs ? ` Toen gaf je de maker als reden: ${esc(rsT(i.rs))}.` : ""}${i.why ? ` Jouw notitie: <span dir="auto">${esc(i.why)}</span>` : ""}</p>`;
       if (before.length) { const last = before.reduce((a, b) => (+b.done > +a.done ? b : a)), why = before.filter((b) => b.why).reduce((a, b) => (!a || +b.done > +a.done ? b : a), null)?.why; out += `<p class="who">Eerder afgewezen: ${before.length === 1 ? "1 inzending" : before.length + " inzendingen"} van deze maker, laatst op ${day(+last.done || Date.now())}${why ? `, reden: <span dir="auto">${esc(why)}</span>` : ""} (zie <a href="/api/review?tab=af">Afgewezen</a>).</p>`; }
       return out;
     };
     const subBox = (w) => !w ? "" : w.why.length ? `<div class="sw"><p><span class="lab ${w.red ? "red" : ""}">${w.red ? "Rood" : "Geel"}</span> <b>Kijk het kanaal goed na.</b> Waarom: ${esc(w.why.join(", "))}.</p><ul class="tt">${w.titles.slice(0, 5).map((t) => `<li dir="auto">${esc(t)}</li>`).join("")}${w.n > 5 ? `<li>en nog ${w.n - 5}</li>` : ""}</ul></div>` : `<p class="okline">✓ Titels van het kanaal nagekeken: niets opvallends.</p>`;
-    const row = (i) => `<li class="card sub">${pic(i)}<div><b class="t" dir="auto">${esc(i.title)}</b><p class="meta" dir="auto">${esc(i.author)}${i.handle ? " · @" + esc(i.handle) : ""}</p><div class="chips"><span class="chip">${esc(i.craft)}</span><span class="chip">ingestuurd ${day(i.at)}</span>${SUB_VIA[i.via] ? `<span class="chip">vond de site via ${SUB_VIA[i.via]}</span>` : ""}${i.tools ? `<span class="chip">${esc(String(i.tools).split(",").join(", "))}</span>` : ""}</div>${whoBox(i)}${subBox(subW[i.vid])}${VM_SC.test(i.pl || "") ? `<p><b>Alleen deze showcase op Vimeo</b>, niet het hele profiel: <a href="https://vimeo.com/showcase/${esc(i.pl.slice(3))}" target="_blank" rel="noopener noreferrer">bekijk de showcase ↗</a> (staat er alleen eigen AI-werk in?)</p>` : i.pl ? `<p><b>Alleen deze afspeellijst</b>, niet het hele kanaal: <a href="https://www.youtube.com/playlist?list=${esc(i.pl)}" target="_blank" rel="noopener noreferrer">bekijk de lijst ↗</a> (staat er alleen eigen AI-werk in?)</p>` : ""}<p class="yt"><a href="${esc(vLink(i.vid))}" target="_blank" rel="noopener noreferrer">Bekijk op ${VM_VID.test(i.vid) ? "Vimeo" : "YouTube"} ↗</a>${i.handle ? ` · <a href="${chan(i.handle)}" target="_blank" rel="noopener noreferrer">${VM_VID.test(i.vid) ? "profiel" : "kanaal"} ↗</a>` : ""}</p><form method="post" action="/api/review"><input type="hidden" name="id" value="${esc(i.vid)}"><input type="hidden" name="back" value="${tab}">${i.handle ? tyF(i.handle) + gnF(kOn(i.handle)) : ""}<div class="b"><button name="st" value="ok" class="ok">Goedkeuren</button>${i.handle && !eyeOn.has(i.handle.toLowerCase()) ? `<button name="st" value="okeye">Goedkeuren en in de gaten houden</button>` : ""}<button name="st" value="drop">Intrekken</button><details class="nowhy"><summary>Afwijzen…</summary><label>Waarom? Mag leeg blijven, alleen jij ziet dit.<textarea name="why" maxlength="300" rows="3"></textarea></label><button name="st" value="no" class="bad">Ja, afwijzen</button></details></div></form></div></li>`;
+    const row = (i) => `<li class="card sub">${pic(i)}<div><b class="t" dir="auto">${esc(i.title)}</b><p class="meta" dir="auto">${esc(i.author)}${i.handle ? " · @" + esc(i.handle) : ""}</p><div class="chips"><span class="chip">${esc(i.craft)}</span><span class="chip">ingestuurd ${day(i.at)}</span>${SUB_VIA[i.via] ? `<span class="chip">vond de site via ${SUB_VIA[i.via]}</span>` : ""}${i.tools ? `<span class="chip">${esc(String(i.tools).split(",").join(", "))}</span>` : ""}</div>${whoBox(i)}${subBox(subW[i.vid])}${VM_SC.test(i.pl || "") ? `<p><b>Alleen deze showcase op Vimeo</b>, niet het hele profiel: <a href="https://vimeo.com/showcase/${esc(i.pl.slice(3))}" target="_blank" rel="noopener noreferrer">bekijk de showcase ↗</a> (staat er alleen eigen AI-werk in?)</p>` : i.pl ? `<p><b>Alleen deze afspeellijst</b>, niet het hele kanaal: <a href="https://www.youtube.com/playlist?list=${esc(i.pl)}" target="_blank" rel="noopener noreferrer">bekijk de lijst ↗</a> (staat er alleen eigen AI-werk in?)</p>` : ""}<p class="yt"><a href="${esc(vLink(i.vid))}" target="_blank" rel="noopener noreferrer">Bekijk op ${VM_VID.test(i.vid) ? "Vimeo" : "YouTube"} ↗</a>${i.handle ? ` · <a href="${chan(i.handle)}" target="_blank" rel="noopener noreferrer">${VM_VID.test(i.vid) ? "profiel" : "kanaal"} ↗</a>` : ""}</p><form method="post" action="/api/review"><input type="hidden" name="id" value="${esc(i.vid)}"><input type="hidden" name="back" value="${tab}">${i.handle ? tyF(i.handle) + gnF(kOn(i.handle)) : ""}<div class="b"><button name="st" value="ok" class="ok">Goedkeuren</button>${i.handle && !eyeOn.has(i.handle.toLowerCase()) ? `<button name="st" value="okeye">Goedkeuren en in de gaten houden</button>` : ""}<button name="st" value="drop">Intrekken</button><details class="nowhy"><summary>Afwijzen…</summary>${rsF("")}<label>Notitie voor jezelf (mag leeg blijven, alleen jij ziet dit)<textarea name="why" maxlength="300" rows="3"></textarea></label><button name="st" value="no" class="bad">Ja, afwijzen</button></details></div></form></div></li>`;
     if (autoHeld.length) body += `<div class="card alert soft"><span>⏸</span><span><b>${autoHeld.length === 1 ? "1 maker" : autoHeld.length + " makers"}</b> tijdelijk eruit gezet door de wachter. Kijk of ${autoHeld.length === 1 ? "hij" : "ze"} terug mag${autoHeld.length === 1 ? "" : "en"}.</span><a href="/api/review?tab=eruit">Bekijken →</a></div>`;
     if (flags.length) body += H("Let op", (flags.length === 1 ? "1 maker" : flags.length + " makers") + " · laatst nagekeken " + ago(watchNow.at)) + flags.map((f) => {
       const li = liveOf(f.m);
@@ -2081,7 +2119,7 @@ async function review(request, env, url) {
     }).join("");
     // new submissions first (26 December 2026, Rodney's wish: he had to scroll past the welcomes and the follow list every time); only a warning goes before them
     body += H("Wacht op jou", wait.length ? (wait.length === 1 ? "1 inzending" : wait.length + " inzendingen") : "");
-    body += wait.length ? `<p class="m">Bekijk het kanaal even. Goedkeuren: het hele kanaal (of alleen die afspeellijst) staat binnen ongeveer 20 minuten op de site, en nieuwe video's komen er vanzelf bij. Twijfel je? Met "Goedkeuren en in de gaten houden" komt de maker ook gewoon op de site, en onthoudt je lijst "In de gaten" hem voor je. Afwijzen: je kunt er meteen een reden bij schrijven, alleen voor jou. Het komt niet op de site; na 90 dagen mag het kanaal het opnieuw proberen. Intrekken: de inzending gaat weg alsof hij nooit is ingestuurd, zonder afwijzing; de maker kan meteen opnieuw insturen (bijvoorbeeld één afspeellijst in plaats van het hele kanaal).</p><ul>${wait.map(row).join("")}</ul>` : empty("Er zijn geen nieuwe inzendingen. Alles is bijgewerkt. ✓");
+    body += wait.length ? `<p class="m">Bekijk het kanaal even. Goedkeuren: het hele kanaal (of alleen die afspeellijst) staat binnen ongeveer 20 minuten op de site, en nieuwe video's komen er vanzelf bij. Twijfel je? Met "Goedkeuren en in de gaten houden" komt de maker ook gewoon op de site, en onthoudt je lijst "In de gaten" hem voor je. Afwijzen: tik aan waarom, dan leest de maker dat 14 dagen op zijn eigen adres, in zijn eigen taal. Het komt niet op de site; na 90 dagen mag het kanaal het opnieuw proberen. Geef je een reden, dan mag de maker meteen een afspeellijst met ander werk insturen (na drie keer nee niet meer). Intrekken: de inzending gaat weg alsof hij nooit is ingestuurd, zonder afwijzing; de maker kan meteen opnieuw insturen (bijvoorbeeld één afspeellijst in plaats van het hele kanaal).</p><ul>${wait.map(row).join("")}</ul>` : empty("Er zijn geen nieuwe inzendingen. Alles is bijgewerkt. ✓");
     // just approved: the welcome for under their video is ready right here (26 December 2026); the rest is under Makers laten weten
     const hi = tell.filter((i) => Date.now() - (+i.done || 0) < 3 * 864e5).sort((a, b) => (+b.done || 0) - (+a.done || 0));
     if (hi.length) body += `<span id="welkom"></span>` + H("Heet ze welkom", hi.length === 1 ? "1 nieuwe maker" : hi.length + " nieuwe makers") + hi.slice(0, 3).map((i) => `<details class="card tell" open><summary>👋 <b dir="auto">${esc(i.author)}</b> <span class="meta">· goedgekeurd ${day(i.done)}</span></summary>${welcome(i)}</details>`).join("") + (hi.length > 3 ? `<p class="meta"><a href="/api/review?tab=laten">Alle ${hi.length} nieuwe makers →</a></p>` : "");
@@ -2139,8 +2177,8 @@ async function review(request, env, url) {
     body += H("Video's niet meer te zien", goneBy.size ? `${gone.length} video's van ${goneBy.size === 1 ? "1 maker" : goneBy.size + " makers"}` : "") + `<p class="m">Deze makers hebben video's privé gezet of verwijderd. Dat is hun keuze: de site laat ze tijdelijk niet zien, maar bewaart alles. Zetten ze het weer openbaar, dan staat het binnen ongeveer een uur vanzelf terug. Is er niets meer te zien, dan is ook hun pagina tijdelijk uit de lucht. Je hoeft hier niets te doen.</p>`;
     body += goneBy.size ? `<div class="card"><ul class="list">${[...goneBy].sort((a, b) => (gLeft[a[0]] === 0 ? 0 : 1) - (gLeft[b[0]] === 0 ? 0 : 1)).map(([m, n]) => `<li><a href="${chan(m)}" target="_blank" rel="noopener noreferrer">@${esc(m)}</a><span class="meta">${page(m)}</span><span class="meta">${n} video${n === 1 ? "" : "'s"} niet te zien${gLeft[m] === 0 ? ", <b>niets meer over: pagina tijdelijk dicht</b>" : gLeft[m] > 0 ? `, nog ${+gLeft[m]} wel` : ""}</span></li>`).join("")}</ul></div>` : empty("Alle video's zijn te zien. ✓");
   } else if (tab === "af") {
-    body += H("Afgewezen", no.length ? `${no.length}` : "") + `<p class="m">Komt niet op de site. Na 90 dagen wordt het gewist; daarna mag het kanaal het opnieuw proberen. Met “Wissen” kan dat meteen.</p>`;
-    body += no.length ? `<ul>${no.map((i) => `<li class="card mrow">${pic(i)}<div><b dir="auto">${esc(i.author)}</b>${i.handle ? ` · <a href="${chan(i.handle)}" target="_blank" rel="noopener noreferrer">@${esc(i.handle)}</a>` : ""}<p class="meta" dir="auto">${esc(i.title)}</p><p class="meta">${esc(i.craft)} · afgewezen ${day(i.done)}</p>${rbox(i.why)}${wform(`<input type="hidden" name="id" value="${esc(i.vid)}">`, "why", i.why)}<div class="b">${btn(i, "ok", "Toch goedkeuren")}${btn(i, "wipe", "Wissen, mag opnieuw insturen")}</div></div></li>`).join("")}</ul>` : empty("Niets afgewezen.");
+    body += H("Afgewezen", no.length ? `${no.length}` : "") + `<p class="m">Komt niet op de site. Na 90 dagen wordt het gewist; daarna mag het kanaal het opnieuw proberen. Gaf je een reden, dan mag de maker meteen een afspeellijst met ander werk insturen. Met “Wissen” mag alles meteen opnieuw.</p>`;
+    body += no.length ? `<ul>${no.map((i) => `<li class="card mrow">${pic(i)}<div><b dir="auto">${esc(i.author)}</b>${i.handle ? ` · <a href="${chan(i.handle)}" target="_blank" rel="noopener noreferrer">@${esc(i.handle)}</a>` : ""}<p class="meta" dir="auto">${esc(i.title)}</p><p class="meta">${esc(i.craft)} · afgewezen ${day(i.done)}</p>${rbox(rsT(i.rs), !+i.seen ? "Reden voor de maker (die kan dit niet lezen: ingestuurd vóór 27 december, of door jou)" : Date.now() - +i.done > NO_SHOW ? "Reden voor de maker (stond er 14 dagen)" : `Dit leest de maker tot ${day(+i.done + NO_SHOW)}`)}<details class="edit"><summary>${i.rs ? "Reden voor de maker aanpassen" : "Reden voor de maker toevoegen"}</summary><form method="post" action="/api/review"><input type="hidden" name="id" value="${esc(i.vid)}"><input type="hidden" name="back" value="${tab}">${rsF(i.rs)}<button name="st" value="rs">Bewaren</button></form></details>${rbox(i.why, "Notitie (alleen voor jou)")}${wform(`<input type="hidden" name="id" value="${esc(i.vid)}">`, "why", i.why, "Notitie")}<div class="b">${btn(i, "ok", "Toch goedkeuren")}${btn(i, "wipe", "Wissen, mag opnieuw insturen")}</div></div></li>`).join("")}</ul>` : empty("Niets afgewezen.");
   } else if (tab === "geweerd") {
     body += H("Geweerd", bans.length ? (bans.length === 1 ? "1 maker" : bans.length + " makers") : "") + `<p class="m">Makers die je van de site hebt gehaald. Ze kunnen zich niet opnieuw aanmelden, tenzij je ze hier wist.</p>`;
     body += bans.length ? `<ul>${bans.map((i) => `<li class="card mrow">${pic(i)}<div><b dir="auto">${esc(i.author)}</b>${i.handle ? ` · <a href="${chan(i.handle)}" target="_blank" rel="noopener noreferrer">@${esc(i.handle)}</a>` : ""}<p class="meta">Geweerd op ${day(i.done)}</p>${rbox(i.why)}${wform(`<input type="hidden" name="id" value="${esc(i.vid)}">`, "why", i.why)}<div class="b">${btn(i, "ok", "Toch weer toelaten")}${btn(i, "wipe", "Wissen, mag opnieuw insturen")}</div></div></li>`).join("")}</ul>` : empty("Niemand.");
@@ -2232,12 +2270,13 @@ export default {
       const name = p.match(/^\/(?:@|%40)(\w[\w.-]{2,59})\/?$/)?.[1].toLowerCase() || "-";
       const res = await env.ASSETS.fetch(new Request(new URL("/maker/" + name + "/", url), request));
       if (res.status !== 404 || name === "-") return res;
-      // sent in and turned down (or kept out for good): the normal "page not found", not the welcome page (16 December 2026, Rodney's wish)
-      let gone = false; try { gone = ["no", "ban"].includes(await trStore(env).subState(name)); } catch {}
-      if (gone) { const h = new Headers(res.headers); h.set("x-ainevia-page", "none"); return new Response(res.body, { status: 404, headers: h }); }
       // all their videos private or deleted for now (gone.json, server.mjs): the page is out for a while, so the normal "page not found", not "your page is coming"
       let away = false; try { away = ((await asset(env, "/gone.json")).items || []).some((x) => String(x?.m || "").toLowerCase() === name); } catch {}
       if (away) return res;
+      // turned down, kept out or never sent in: all the same normal "page not found" (16 December 2026, Rodney's wish), so nobody can tell from the address
+      // who was turned down (27 December 2026). Only the browser that sent it in finds out more, with its own code (/api/sent)
+      let st = "new"; try { st = await trStore(env).subState(name); } catch {}
+      if (st !== "new" && st !== "ok") { const h = new Headers(res.headers); h.set("x-ainevia-page", "none"); return new Response(res.body, { status: 404, headers: h }); }
       // no page (yet): the friendly "not live yet" page for makers who just sent in their work, still a 404 for search engines
       const soon = await env.ASSETS.fetch(new Request(new URL("/maker-soon/", url), request));
       return soon.ok ? new Response(soon.body, { status: 404, headers: soon.headers }) : res;

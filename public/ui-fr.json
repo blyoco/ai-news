@@ -1076,5 +1076,21 @@
  "t:Meta Muse": "Vidéo et images IA de Meta (Muse Video 2, Muse Image 2)",
  "t:Gemini Omni": "Vidéo IA de Google DeepMind",
  "sbT7": "Petit ou grand, toute personne qui crée avec l'IA est la bienvenue. Une chaîne qui sert surtout de dépotoir à des vidéos automatiques produites en masse ne l'est pas.",
- "sbT8": "Ton travail peut parler de ce en quoi tu crois. Raconte ce que cela représente pour toi, mais ne rabaisse jamais les autres. Ainevia est un lieu pour créer, pas pour se battre."
+ "sbT8": "Ton travail peut parler de ce en quoi tu crois. Raconte ce que cela représente pour toi, mais ne rabaisse jamais les autres. Ainevia est un lieu pour créer, pas pour se battre.",
+ "nrP": "Merci d'avoir envoyé ton travail. Je l'ai regardé à la main, et cette fois il n'a pas été ajouté à Ainevia. Voici pourquoi :",
+ "nr:noai": "Je n'y ai pas vu d'IA. Les images ou la musique doivent être faites avec l'IA, en entier ou en partie. Une voix IA seule ne suffit pas.",
+ "nr:little": "Seule une petite partie de cette chaîne est faite avec l'IA.",
+ "nr:clips": "On y voit des extraits faits par d'autres, par exemple de films, de télé, de sport ou de musique. Ainevia est fait pour ton propre travail.",
+ "nr:mass": "Cela ressemble à une production de masse automatique. Ainevia est fait pour les personnes qui créent elles-mêmes avec l'IA, petites ou grandes.",
+ "nr:ads": "Le but est de faire de la publicité ou de vendre quelque chose. Ainevia n'a ni publicité ni contenu sponsorisé.",
+ "nr:harm": "On y voit de la violence gratuite, ou cela encourage à faire du mal à quelqu'un.",
+ "nr:hate": "Cela rabaisse d'autres personnes. Tout le monde doit se sentir bienvenu sur Ainevia.",
+ "nr:adult": "On y voit du sexe ou de la nudité. Cela n'a pas sa place sur Ainevia.",
+ "nrOk": "As-tu d'autres créations faites avec l'IA ? Tu peux les envoyer tout de suite. Mets seulement ces créations dans une playlist sur YouTube, ou dans une vitrine (showcase) sur Vimeo, et envoie ce lien.",
+ "nrGo": "Envoyer une playlist",
+ "nrQ": "Tu as une question, ou tu penses que c'est une erreur ? Écris-moi :",
+ "nrWhy": "Lire pourquoi",
+ "sj:again": "Cette chaîne a déjà été envoyée et n'a pas été acceptée dans son ensemble. Y a-t-il dessus des créations faites avec l'IA ? Mets seulement celles-ci dans une playlist sur YouTube, ou dans une vitrine (showcase) sur Vimeo, et colle ce lien ici. Des questions ? Écris-moi :",
+ "sbN5": "Pas ajouté ? Tu peux lire pourquoi à l'adresse de ta page, pendant 14 jours, dans le navigateur avec lequel tu l'as envoyé. Personne d'autre ne le voit.",
+ "pvWhy": "Il garde aussi un code aléatoire pour ce que tu as envoyé. Avec ce code, seul ce navigateur peut lire pourquoi ton travail n'a pas été ajouté, pendant 14 jours. Notre serveur ne garde ce code que sous une forme illisible."
 }

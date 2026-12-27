@@ -1056,5 +1056,21 @@
  "t:Meta Muse": "Video và hình ảnh AI của Meta (Muse Video 2, Muse Image 2)",
  "t:Gemini Omni": "Video AI của Google DeepMind",
  "sbT7": "Dù lớn hay nhỏ, ai sáng tạo với AI cũng được chào đón. Kênh chủ yếu là nơi đổ video tự động sản xuất hàng loạt thì không.",
- "sbT8": "Tác phẩm của bạn có thể nói về điều bạn tin. Hãy kể điều đó có ý nghĩa gì với bạn, nhưng đừng bao giờ hạ thấp người khác. Ainevia là nơi để sáng tạo, không phải để tranh đấu."
+ "sbT8": "Tác phẩm của bạn có thể nói về điều bạn tin. Hãy kể điều đó có ý nghĩa gì với bạn, nhưng đừng bao giờ hạ thấp người khác. Ainevia là nơi để sáng tạo, không phải để tranh đấu.",
+ "nrP": "Cảm ơn bạn đã gửi tác phẩm. Tôi đã tự xem, và lần này tác phẩm chưa được thêm vào Ainevia. Lý do là:",
+ "nr:noai": "Tôi không thấy AI trong đó. Hình ảnh hoặc âm nhạc phải được tạo bằng AI, toàn bộ hoặc một phần. Chỉ có giọng nói AI là chưa đủ.",
+ "nr:little": "Chỉ một phần nhỏ của kênh này được tạo bằng AI.",
+ "nr:clips": "Có các đoạn clip của người khác, ví dụ từ phim, truyền hình, thể thao hoặc âm nhạc. Ainevia dành cho tác phẩm của chính bạn.",
+ "nr:mass": "Trông giống như sản xuất hàng loạt tự động. Ainevia dành cho những người tự mình sáng tạo với AI, dù lớn hay nhỏ.",
+ "nr:ads": "Nội dung nhằm quảng cáo hoặc bán một thứ gì đó. Ainevia không có quảng cáo và không có tác phẩm được tài trợ.",
+ "nr:harm": "Nội dung có bạo lực vô cớ, hoặc khuyến khích làm đau người khác.",
+ "nr:hate": "Nội dung hạ thấp người khác. Mọi người đều nên cảm thấy được chào đón trên Ainevia.",
+ "nr:adult": "Nội dung có cảnh tình dục hoặc khỏa thân. Điều đó không phù hợp với Ainevia.",
+ "nrOk": "Bạn có tác phẩm khác được tạo bằng AI không? Bạn có thể gửi ngay. Chỉ đưa những tác phẩm đó vào một danh sách phát trên YouTube, hoặc một showcase trên Vimeo, rồi gửi liên kết đó.",
+ "nrGo": "Gửi danh sách phát",
+ "nrQ": "Bạn có câu hỏi, hay nghĩ đây là nhầm lẫn? Hãy gửi email cho tôi:",
+ "nrWhy": "Đọc lý do",
+ "sj:again": "Kênh này đã được gửi trước đây và không được chấp nhận toàn bộ. Trên kênh có tác phẩm nào được tạo bằng AI không? Chỉ đưa những tác phẩm đó vào một danh sách phát trên YouTube, hoặc một showcase trên Vimeo, rồi dán liên kết vào đây. Có câu hỏi? Hãy gửi email cho tôi:",
+ "sbN5": "Không được thêm? Bạn có thể đọc lý do tại địa chỉ trang của mình trong 14 ngày, trên trình duyệt bạn đã dùng để gửi. Không ai khác thấy được.",
+ "pvWhy": "Trình duyệt cũng giữ một mã ngẫu nhiên cho những gì bạn đã gửi. Với mã đó, chỉ trình duyệt này đọc được lý do tác phẩm của bạn không được thêm, trong 14 ngày. Máy chủ của chúng tôi chỉ giữ mã ở dạng không đọc được."
 }

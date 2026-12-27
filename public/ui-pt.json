@@ -1076,5 +1076,21 @@
  "t:Meta Muse": "Vídeo e imagens com IA da Meta (Muse Video 2, Muse Image 2)",
  "t:Gemini Omni": "Vídeo com IA do Google DeepMind",
  "sbT7": "Grande ou pequeno, todo mundo que cria com IA é bem-vindo. Um canal que é principalmente um depósito de vídeos automáticos produzidos em massa, não.",
- "sbT8": "Seu trabalho pode falar daquilo em que você acredita. Conte o que isso significa para você, mas nunca rebaixe os outros. O Ainevia é um lugar para criar, não para brigar."
+ "sbT8": "Seu trabalho pode falar daquilo em que você acredita. Conte o que isso significa para você, mas nunca rebaixe os outros. O Ainevia é um lugar para criar, não para brigar.",
+ "nrP": "Obrigado por enviares o teu trabalho. Vi-o à mão e desta vez não foi adicionado ao Ainevia. Este é o motivo:",
+ "nr:noai": "Não vi IA nele. As imagens ou a música têm de ser feitas com IA, no todo ou em parte. Só uma voz de IA não chega.",
+ "nr:little": "Só uma pequena parte deste canal é feita com IA.",
+ "nr:clips": "Mostra clipes de outras pessoas, por exemplo de filmes, televisão, desporto ou música. O Ainevia é para o teu próprio trabalho.",
+ "nr:mass": "Parece produção em massa automática. O Ainevia é para pessoas que criam elas próprias com IA, grandes ou pequenas.",
+ "nr:ads": "Serve para fazer publicidade ou vender algo. O Ainevia não tem anúncios nem trabalhos patrocinados.",
+ "nr:harm": "Mostra violência gratuita ou incentiva a magoar alguém.",
+ "nr:hate": "Rebaixa outras pessoas. Todos devem sentir-se bem-vindos no Ainevia.",
+ "nr:adult": "Mostra sexo ou nudez. Isso não tem lugar no Ainevia.",
+ "nrOk": "Tens outros trabalhos feitos com IA? Podes enviá-los já. Põe só esses trabalhos numa playlist no YouTube, ou num showcase no Vimeo, e envia esse link.",
+ "nrGo": "Enviar uma playlist",
+ "nrQ": "Tens uma pergunta ou achas que é um engano? Escreve-me:",
+ "nrWhy": "Ler porquê",
+ "sj:again": "Este canal já foi enviado antes e não foi aceite como um todo. Há nele trabalhos feitos com IA? Põe só esses numa playlist no YouTube, ou num showcase no Vimeo, e cola esse link aqui. Perguntas? Escreve-me:",
+ "sbN5": "Não foi adicionado? Podes ler porquê no endereço da tua página, durante 14 dias, no navegador com que o enviaste. Mais ninguém o vê.",
+ "pvWhy": "Também guarda um código aleatório do que enviaste. Com esse código, só este navegador pode ler porque é que o teu trabalho não foi adicionado, durante 14 dias. O nosso servidor guarda o código apenas de forma ilegível."
 }
