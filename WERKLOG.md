@@ -1,0 +1,77 @@
+# Werklog
+
+Wat er per dag aan de site veranderde, om naast de grafieken van Google Search Console en de beheerpagina te leggen. Nieuwste bovenaan. Alleen wat bezoekers, makers of zoekmachines kunnen merken; elke losse wijziging staat in de geschiedenis op GitHub.
+
+**[Google]** = kan invloed hebben op hoe vaak de site in Google staat.
+
+Google loopt achter: een wijziging zie je vaak pas na een paar dagen tot weken terug. Valt een piek of dip samen met een regel hieronder, dan is dat een aanwijzing, geen bewijs.
+
+## December 2026
+
+**27 december**
+- Afwijzen met een reden die alleen de maker leest; opnieuw insturen kan met een afspeellijst.
+- Het formulier wacht hooguit 30 seconden en zegt dan dat het niet lukte.
+
+**26 december**
+- Zoeken vindt ook makers. Belletje bovenin met nieuws over Ainevia, en een knop op elke makerpagina.
+- Community: Newest toont echt het nieuwste werk; nieuwe makers staan drie dagen bovenaan.
+- Bericht aan de eerste 150 makers. Regel over geloof op de aanmeldpagina en de startpagina.
+
+**25 december**
+- Insturen: foutmeldingen weer zichtbaar (die waren sinds 15 december weg), tags kopiëren met een tik, regel over massaproductie.
+- Privévideo's van makers binnen ongeveer een uur verborgen.
+
+**24 december**
+- Muziek per genre. Bezoekers kunnen de soort van een video rechtzetten. Volgen vanuit de speler.
+
+**23 december**
+- Nog een afspeellijst insturen: eigen welkom-terug-venster.
+
+**22 december**
+- **[Google]** Startpagina: tot de pagina getekend is, staat alleen de kop op het scherm.
+- Bevriezing bij series opgelost. Maker van de week: hooguit één keer per vier weken dezelfde maker.
+
+**21 december**
+- **[Google]** Menu: Make heet nu Learn. Eén korte footer op elke pagina.
+- Community: bladeren per soort. Series kijken vanaf aflevering 1. Uitleg over tags bij insturen.
+
+**20 december**
+- Makers volgen.
+
+**19 december**
+- Telefoon: vegen naar de volgende video en groot beeld voor Shorts. Zoekveld komt uit het vergrootglas.
+
+**18 december**
+- **[Google]** Startpagina sneller en meteen compleet.
+- Maker van de week als poster, eregalerij, nieuwkomer van de week.
+
+**17 december**
+- **[Google]** Elke makerpagina met minstens één video staat open voor zoekmachines en in de sitemap (eerst vanaf vijf video's).
+
+**16 december**
+- My page in het menu. Welkomstpagina voor wie net instuurde. Lichte papierachtergrond.
+
+**15 december**
+- **[Google]** Grote verbouwing (19:53): de startpagina ging van AI-nieuws naar de Community. De titel voor Google werd "AI makers community and creative AI news" (was "Creative AI news, new models and tutorials"). Het nieuws kreeg een eigen pagina: /whats-new/.
+- **[Google]** Pagina met prijzen van tools na één dag weer weggehaald.
+- Makerpagina's met groot beeld bovenaan, nieuwe videospeler op de computer.
+
+**14 december**
+- **[Google]** Elke pagina in de taal van de bezoeker. Makerpagina's met eigen titel, beschrijving en al hun werk.
+- Makers op Vimeo, meer afspeellijsten per maker, New from makers.
+
+**13 december**
+- **[Google]** Startpagina ook in het Spaans, Portugees, Duits, Frans en Hindi. Sitemap voor video's, eigen RSS, nieuwe pagina's meteen gemeld bij Bing.
+
+**12 december**
+- **[Google]** Vragen en antwoorden op de belangrijkste pagina's. Aangemeld bij Bing. Eén menu voor de hele site.
+
+**11 december**
+- **[Google]** Startpagina in het Japans, Koreaans en Chinees. Rustiger menu met vijf delen, nieuwe slogan.
+- Video's blijven een jaar bewaard.
+
+**10 december**
+- **[Google]** Veel nieuwe pagina's: toolgids, alle makers, Open source, AI Asia, Beginners. Kanalen en afspeellijsten insturen, waarderen, stappen onder tutorials.
+
+**8 december**
+- Makers kunnen hun werk insturen.

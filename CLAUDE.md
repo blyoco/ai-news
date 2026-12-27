@@ -14,6 +14,8 @@ Live: https://ainevia.com (oud adres, werkt nog: https://ainews.rodneybalai.work
 - Daarna de live site controleren: wacht tot `v` in `https://ainevia.com/news.json` de nieuwe PAGE_V is (sha1 van `index.html` + `public/ui-*.json` + `public/tools.json` + `public/updates.json`, eerste 10 tekens; `python3 -I tools/check.py version --wait` rekent hem uit en wacht tot hij live staat; na een lokale build staat hij ook als `v` in `dist/news.json`). Poll niet de GitHub-API (zonder login maar 60 vragen per uur).
 - Elke 15 minuten geeft de Cloudflare-cron (`worker.js`) de GitHub Action het startsein. Er draait niets op Rodneys computer.
 
+- Werklog (27 december 2026, Rodneys idee: "daarna kunnen we het vergelijken met de grafieken"): `WERKLOG.md`, per dag in gewone taal wat er veranderde, nieuwste bovenaan. Bij elke wijziging die bezoekers, makers of zoekmachines merken meteen een regel erbij, in dezelfde commit; `**[Google]**` ervoor als het invloed kan hebben op Google (titel, tekst, menu, adressen, sitemap, snelheid). Openbaar, dus geen bezoekcijfers, namen van makers of iets over beveiliging.
+
 ## Privacy: openbare repo, altijd extra controleren
 - Commits alleen met het adres `268465102+blyoco@users.noreply.github.com`. Na een nieuwe clone eerst in de map: `git config user.email "268465102+blyoco@users.noreply.github.com"` en `git config user.name "Rodney Balai"`. Controleer vóór elke commit `git config user.email`.
 - Controleer elke diff: Rodneys privé-mailadres mag nergens staan (bestanden, commits, berichten), net als een Cloudflare-account-ID of een ander mailadres. Wel openbaar: het zakelijke contactadres in de footer, maar alleen in delen in de code (tegen spambots), nooit voluit.
