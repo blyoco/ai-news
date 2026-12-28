@@ -9,6 +9,7 @@ import zlib from "node:zlib";
 import path from "node:path";
 import { buildSeo, slug } from "./seo.mjs";
 import { AI, CR, GEN, T, loadFeeds } from "./feeds.mjs";
+import { guessLangs } from "./langs.mjs";
 import { ARCH_CHECK, CH_ASK, mergeArchive, toCheck, applyChecks, chToAsk, chDue, applySteps, tooSmall, slim } from "./archive.mjs";
 
 const PORT = 3333, ROOT = import.meta.dirname, CACHE_MIN = 15;
@@ -524,7 +525,7 @@ async function load() {
   items.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
   cluster(items);
   if (items.length < 50 && cache) return cache;   // mislukte ronde: oude houden
-  cache = { updated: new Date().toISOString(), ms: Date.now() - t0, count: items.length, items, status, chans: chanIds || cache?.chans || {}, mty: MTY, vty: VTY, mgn: MGN, mkN: MK_N ?? cache?.mkN ?? 0, mkLow: MK_LOW ?? cache?.mkLow ?? 0 }; cacheAt = Date.now();
+  cache = { updated: new Date().toISOString(), ms: Date.now() - t0, count: items.length, items, status, chans: chanIds || cache?.chans || {}, mty: MTY, vty: VTY, mgn: MGN, mkN: MK_N ?? cache?.mkN ?? 0, mkLow: MK_LOW ?? cache?.mkLow ?? 0, vl: cache?.vl || {} }; cacheAt = Date.now();
   console.log(`${items.length} berichten uit ${status.filter((s) => s.ok).length}/${FEEDS.length} bronnen (${cache.ms} ms)`);
   fs.writeFileSync(CACHE_FILE, JSON.stringify(cache));
   return cache;
@@ -611,7 +612,7 @@ const uiCheck = (pages) => {
 const page = () => {
   let c = 0;
   const firstItems = cache ? cache.items.filter((i, n) => (i.cr && c++ < 16) || n < 16) : [];
-  const { status: _st, hold: _ho, mkN: _mn, mkLow: _ml, pls: _pl, vty: _vt, mgn: _mg, ...pubC } = cache || {};   // the same as news.json leaves out
+  const { status: _st, hold: _ho, mkN: _mn, mkLow: _ml, pls: _pl, vty: _vt, mgn: _mg, vl: _vl, ...pubC } = cache || {};   // the same as news.json leaves out
   const first = cache ? JSON.stringify({ ...pubC, items: firstItems, partial: true }).replace(/</g, "\\u003c") : "null";
   const tools = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, "public", "tools.json"), "utf8"))).replace(/</g, "\\u003c");
   // always replace with a function: with a plain string, JavaScript would treat $` $' $& in a headline as "paste a piece of the page here"
@@ -717,6 +718,29 @@ async function archSteps(items, now) {
   }
   STEPS_RUN = [asked, found, left - asked, code];
   console.log(`hoofdstukken: ${asked} van ${ask.length} archiefvideo's nagekeken, ${found} met stappen${err ? " (gestopt: " + err + ")" : ""}`);
+}
+// The language of a maker's work (28 December 2026): a proposal per maker for the admin page (dist/langs.json, langs.mjs), from their titles and texts and from the spoken language
+// YouTube gives (the same question to the Worker as archSteps). Only the 10 newest videos per maker; remembered in cache.json (vl: video -> [language, when]), asked again after 27 days
+// (rules of YouTube). No answer: the proposal rests on titles and texts, and the next build tries again.
+async function makerLangs(items, now) {
+  const by = new Map(), had = new Set();
+  for (const i of items) { const id = i.m && (i.id || slim(i)?.id || i.link); if (!id || had.has(id)) continue; had.add(id); const k = String(i.m).toLowerCase(); (by.get(k) || by.set(k, []).get(k)).push({ id, title: i.title, text: i.text, date: String(i.date || "") }); }
+  for (const [k, l] of by) by.set(k, l.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10));
+  const old = cache.vl && typeof cache.vl === "object" && !Array.isArray(cache.vl) ? cache.vl : {}, vl = {}, all = [...by.values()].flat().filter((v) => /^[\w-]{11}$/.test(v.id)).map((v) => v.id);
+  for (const id of all) if (Object.hasOwn(old, id) && Array.isArray(old[id]) && now - +old[id][1] < 27 * 864e5) vl[id] = old[id];
+  const ask = all.filter((id) => !vl[id]).slice(0, 500); let asked = 0, err = process.env.APPROVED_KEY ? "" : "geen sleutel voor de Worker";
+  for (let n = 0; n < ask.length && !err; n += 50) {
+    const part = ask.slice(n, n + 50);
+    try {
+      const r = await fetch(CHAPTERS + "?ids=" + part.join(","), { headers: { "User-Agent": UA, "x-approved-key": process.env.APPROVED_KEY }, signal: AbortSignal.timeout(30000) }), d = r.ok ? await r.json() : null;
+      if (!d?.lang || typeof d.lang !== "object") { err = "HTTP " + r.status; break; }
+      for (const id of part) vl[id] = [String(d.lang[id] || "").slice(0, 20), now];
+      asked += part.length;
+    } catch (e) { err = String(e.message || e).slice(0, 80); }
+  }
+  cache.vl = vl;
+  console.log(`talen: ${by.size} makers, ${asked} van ${ask.length} video's nagevraagd${err ? " (gestopt: " + err + ")" : ""}`);
+  return Object.fromEntries([...by].map(([k, l]) => [k, guessLangs(l.map((v) => ({ ...v, a: vl[v.id]?.[0] || "" })))]));
 }
 // Makers who are on the site with playlists only (21 December 2026, Rodney: a video taken out of the playlist must leave Ainevia too, also from the archive).
 // The feed of a list gives only its top 15, so the build asks the Worker for all codes of those lists (/api/plist, with APPROVED_KEY), at most every 6 hours per list.
@@ -854,7 +878,9 @@ if (process.argv.includes("--build")) {
   const apLot = (r) => crypto.createHash("sha256").update(String(cache.updated) + r.id).digest().readUInt32BE(0);
   const aps = [...apBy.values()].map((l) => ({ ...l.reduce((b, r) => (apLot(r) < apLot(b) ? r : b)), an: l.length }));
   console.log(`ouder werk op de Community: ${aps.length} makers, ${aps.reduce((n, r) => n + r.an, 0)} werken alleen in het archief`);
-  const { status, hold: _hold, mkN: _mkN, mkLow: _mkLow, pls: _pls, vty: _vty, mgn: _mgn, ...pub } = cache;
+  // before news.json is made: vl stays in cache.json only
+  try { fs.writeFileSync(path.join(out, "langs.json"), JSON.stringify({ items: await makerLangs([...cache.items, ...pubArch], Date.now()) })); } catch (e) { console.error("talen niet gelukt, de bouw gaat door:", e.message); }
+  const { status, hold: _hold, mkN: _mkN, mkLow: _mkLow, pls: _pls, vty: _vty, mgn: _mgn, vl: _vl, ...pub } = cache;
   fs.writeFileSync(path.join(out, "news.json"), JSON.stringify({ ...pub, aps, ar: arch.items.length, v: pageVersion() }));
   fs.writeFileSync(path.join(out, "archive.json"), JSON.stringify({ at: arch.at, items: pubArch }));
   fs.writeFileSync(path.join(out, "gone.json"), JSON.stringify({ items: goneMk, left: goneLeft }));
@@ -899,7 +925,7 @@ if (process.argv.includes("--build")) {
   uiCheck([html, ...uiPages]);
   favCheck(html);
   // de pagina zelf altijd even nagaan bij de server (dan zie je na een update meteen de nieuwe versie); het nieuws mag 5 minuten bewaard worden, de letters een week
-  fs.writeFileSync(path.join(out, "_headers"), securityHeaders(html) + "/news.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/health.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/gone.json\n  X-Robots-Tag: noindex\n/genres.json\n  X-Robots-Tag: noindex\n/steps/*\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/glossary.json\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/today.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/archive.json\n  Cache-Control: public, max-age=600\n  X-Robots-Tag: noindex\n/launches.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/tk.txt\n  X-Robots-Tag: noindex\n/\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/font-*\n  Cache-Control: public, max-age=604800\n/bg/*\n  Cache-Control: public, max-age=604800\n");
+  fs.writeFileSync(path.join(out, "_headers"), securityHeaders(html) + "/news.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/health.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/gone.json\n  X-Robots-Tag: noindex\n/genres.json\n  X-Robots-Tag: noindex\n/langs.json\n  X-Robots-Tag: noindex\n/steps/*\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/glossary.json\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/today.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/archive.json\n  Cache-Control: public, max-age=600\n  X-Robots-Tag: noindex\n/launches.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/tk.txt\n  X-Robots-Tag: noindex\n/\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/font-*\n  Cache-Control: public, max-age=604800\n/bg/*\n  Cache-Control: public, max-age=604800\n");
   // the meter on the admin page (22 December 2026, Rodney: "knelpunten ... in een grafiek ... tijdig ingrijpen"): how big the files are that visitors download
   // (packed, as they travel), the biggest file (Cloudflare puts nothing live above 25 MiB) and how many files there are (20,000 on the free plan).
   // Only sizes and one count, never a file name. Last, so every file is there; a mistake here never stops the build.

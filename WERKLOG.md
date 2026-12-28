@@ -8,6 +8,9 @@ Google loopt achter: een wijziging zie je vaak pas na een paar dagen tot weken t
 
 ## December 2026
 
+**28 december**
+- Insturen: de vraag "Hoe heb je ons gevonden?" staat nu vlak voor de verstuurknop, met een zin waarom het helpt en preciezere keuzes (ChatGPT, Gemini, Claude en een reactie onder een YouTube-video apart). Vanaf vandaag zijn de cijfers per AI dus los te zien.
+
 **27 december**
 - Community: is er geen maker van de week, dan toont de grote poster een willekeurige maker, bij elk bezoek een ander.
 - Afwijzen met een reden die alleen de maker leest; opnieuw insturen kan met een afspeellijst.

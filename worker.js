@@ -396,6 +396,7 @@ export class Translations extends DurableObject {
     // per maker what Rodney chose on the admin page (24 December 2026): the type (ty: "-" not chosen here, "" the site works it out) and the music genres (g: "-" not looked at yet, "" none, or "jaz,lof").
     // In here and not in KV: a list of quick clicks after each other would lose some there
     this.sql.exec("CREATE TABLE IF NOT EXISTS mkind (m TEXT PRIMARY KEY, ty TEXT NOT NULL, g TEXT NOT NULL, at INTEGER NOT NULL)");
+    try { this.sql.exec("ALTER TABLE mkind ADD COLUMN lg TEXT NOT NULL DEFAULT '-'"); } catch {}   // the language of their work (28 December 2026): "-" not looked at yet, "" not clear, or "ru,en"
     // makers whose YouTube channel Rodney follows with the channel of Ainevia, or skipped (24 December 2026): only what he ticked off himself, the site never touches his YouTube account
     this.sql.exec("CREATE TABLE IF NOT EXISTS ytfol (m TEXT PRIMARY KEY, at INTEGER NOT NULL)");
     // makers who are on the site, but Rodney keeps an eye on them (26 December 2026, his idea): since when, his own note, and what the cron counted (st, JSON). Only for the admin page
@@ -679,6 +680,14 @@ export class Translations extends DurableObject {
     if (ty !== null) this.sql.exec("UPDATE mkind SET ty = ?, at = ? WHERE m = ?", ty, Date.now(), m);
     if (g !== null) this.sql.exec("UPDATE mkind SET g = ?, at = ? WHERE m = ?", g, Date.now(), m);
   }
+  lgSet(list) {   // [[maker, "ru,en"], ...]; gives back the ones that really changed
+    const ch = [];
+    for (const [m, lg] of list) {
+      this.sql.exec("INSERT OR IGNORE INTO mkind (m, ty, g, at) VALUES (?, '-', '-', 0)", m);
+      if (this.sql.exec("SELECT lg FROM mkind WHERE m = ?", m).one().lg !== lg) { this.sql.exec("UPDATE mkind SET lg = ?, at = ? WHERE m = ?", lg, Date.now(), m); ch.push(m); }
+    }
+    return ch;
+  }
   ytAdd(list) { for (const m of list) this.sql.exec("INSERT OR IGNORE INTO ytfol (m, at) VALUES (?, ?)", m, Date.now()); }
   ytDel(m) { this.sql.exec("DELETE FROM ytfol WHERE m = ?", m); }
   ytAll() { return this.sql.exec("SELECT m FROM ytfol ORDER BY at DESC").toArray().map((r) => r.m); }
@@ -687,7 +696,7 @@ export class Translations extends DurableObject {
   eyeNote(m, note) { this.sql.exec("UPDATE eye SET note = ? WHERE m = ?", note, m); }
   eyeStats(list) { for (const [m, st] of list) this.sql.exec("UPDATE eye SET st = ? WHERE m = ? AND st != ?", st, m, st); }
   eyeAll() { return this.sql.exec("SELECT m, at, note, st FROM eye ORDER BY at DESC").toArray(); }
-  mkAll() { return this.sql.exec("SELECT m, ty, g FROM mkind").toArray(); }
+  mkAll() { return this.sql.exec("SELECT m, ty, g, lg FROM mkind").toArray(); }
   tyTypes() { return Object.fromEntries(this.sql.exec("SELECT vid, ty FROM tyvid WHERE ty IN ('sf', 'an', 'mv', 'mu') ORDER BY at DESC LIMIT 3000").toArray().map((r) => [r.vid, r.ty])); }
   visits(m) {
     const out = { week: {}, last: 0, lastPlay: 0, fol: this.sql.exec("SELECT COUNT(*) AS n FROM fol WHERE m = ?", m).one().n };
@@ -914,7 +923,7 @@ const NO_R = { noai: "Niet met AI gemaakt", little: "Te weinig AI op dit kanaal"
 const noR = (v) => [...new Set(String(v || "").split(","))].filter((k) => Object.hasOwn(NO_R, k)), NO_SHOW = 14 * 864e5, NO_TRIES = 3;   // the reason can be read for 14 days; turned down 3 times: no more other playlists
 const noAgain = (v) => noR(v).length > 0;
 const SUB_CRAFTS = ["Audio & Music", "Music video", "Video", "Animation", "3D & VFX", "Design", "Image", "Tutorial"], SUB_WAIT = 200, SUB_LIVE = 3000, SUB_KEEP = 90 * 864e5;
-const SUB_VIA = { search: "Google of andere zoekmachine", youtube: "YouTube", social: "Social media", ai: "ChatGPT, Claude of andere AI", site: "Andere website", friend: "Vriend of andere maker", other: "Ergens anders" };   // where the maker found the site (optional, only from this list)
+const SUB_VIA = { search: "Google of andere zoekmachine", chatgpt: "ChatGPT", gemini: "Gemini", claude: "Claude", aio: "Een andere AI", ytc: "Reactie onder een YouTube-video", youtube: "YouTube", social: "Social media", ai: "AI (tot 28 december, alle AI's samen)", site: "Andere website", friend: "Vriend of andere maker", other: "Ergens anders" };   // where the maker found the site (optional, only from this list)
 const VID = /^[\w-]{11}$/;
 function vidOf(link) {
   let u; try { u = new URL(/^https?:\/\//i.test(link) ? link : "https://" + link); } catch { return ""; }
@@ -1214,6 +1223,17 @@ async function typeSay(request, env, url) {
 // music genres: the same codes as GENRES in server.mjs and MGN in index.html
 const M_GN = { pop: "Pop", rock: "Rock & metal", hip: "Hiphop & R&B", ele: "Elektronisch", jaz: "Jazz & blues", lof: "Lo-fi & rustig", cla: "Klassiek & filmisch", fol: "Folk & country", wor: "Wereldmuziek" };
 const gnOf = (s) => String(s || "").split(",").filter((x) => Object.hasOwn(M_GN, x)).slice(0, 2);
+// the language of a maker's work (28 December 2026, Rodney's idea; first only on the admin page): the same codes as LANGS in langs.mjs. The first ones are always in sight, the rest under "Meer talen"
+const M_LG = { en: "Engels", xx: "Geen woorden", nl: "Nederlands", de: "Duits", fr: "Frans", es: "Spaans", pt: "Portugees", it: "Italiaans", ru: "Russisch", tr: "Turks", ar: "Arabisch", hi: "Hindi", ja: "Japans", ko: "Koreaans", zh: "Chinees",
+  af: "Afrikaans", hy: "Armeens", az: "Azerbeidzjaans", bn: "Bengaals", bg: "Bulgaars", ca: "Catalaans", da: "Deens", et: "Estisch", tl: "Filipijns", fi: "Fins", ka: "Georgisch", el: "Grieks", he: "Hebreeuws", hu: "Hongaars", id: "Indonesisch", hr: "Kroatisch", lv: "Lets", lt: "Litouws", ms: "Maleis", no: "Noors", uk: "Oekraïens", fa: "Perzisch", pl: "Pools", pa: "Punjabi", ro: "Roemeens", sr: "Servisch", sl: "Sloveens", sk: "Slowaaks", sw: "Swahili", ta: "Tamil", te: "Telugu", th: "Thai", cs: "Tsjechisch", ur: "Urdu", vi: "Vietnamees", sv: "Zweeds" };
+const LG_TOP = 15, lgOf = (s) => [...new Set(String(s || "").split(","))].filter((x) => Object.hasOwn(M_LG, x)).slice(0, 3), lgSay = (l) => l.map((x) => M_LG[x]).join(" en ") || "niet duidelijk";
+// what a proposal is based on (langs.mjs guessLangs), in plain words; everything from outside is escaped where it is shown
+const lgWhy = (w) => {
+  const [k, c, n, tot, ex] = Array.isArray(w) ? w : [], L = M_LG[c]; if (!L || !(+n > 0)) return null;
+  const of = +tot === 1 ? "de enige video die ik kon bekijken" : `${+n} van de ${+tot} video's`;
+  const t = k === "a" ? `YouTube zelf geeft ${c === "xx" ? '"geen gesproken taal"' : L} op bij ${of}` : k === "n" ? `De maker noemt zelf ${L}, bij ${of}` : k === "t" ? `Titel en tekst zijn ${L} bij ${of}${c === "en" ? " (veel makers schrijven Engels, ook als ze anders zingen)" : ""}` : k === "i" ? `Woorden als "instrumental" of "ambient" bij ${of}` : "";
+  return t ? { t, ex: String(ex || "").slice(0, 90) } : null;
+};
 const watchHold = async (env) => (env.FAVS ? (await env.FAVS.get("watch:hold", { type: "json" })) || {} : {});
 const watchOk = async (env) => new Set(((await env.FAVS.get("watch:ok", { type: "json" })) || []).filter((k) => typeof k === "string"));
 // Nieuwe inzendingen (15 december 2026, Rodneys wens: "dan weet je al gelijk dat je op je hoede moet zijn"): de titels van het hele kanaal
@@ -1596,8 +1616,10 @@ async function chapters(request, env, url) {
   const r = await ytApi("videos?part=snippet&id=" + ids.join(","), {}), d = r?.ok ? await r.json().catch(() => null) : null;
   if (!Array.isArray(d?.items)) return json({ error: "youtube did not answer" }, 503);
   const items = {};
-  for (const v of d.items) { const id = String(v?.id || ""); if (ids.includes(id)) items[id] = String(v?.snippet?.description || "").slice(0, 6000); }
-  return json({ items });
+  // lang (28 December 2026): the spoken language YouTube gives for each video ("" none), for the proposal under Talen (langs.mjs)
+  const lang = {};
+  for (const v of d.items) { const id = String(v?.id || ""); if (!ids.includes(id)) continue; items[id] = String(v?.snippet?.description || "").slice(0, 6000); lang[id] = String(v?.snippet?.defaultAudioLanguage || "").slice(0, 20); }
+  return json({ items, lang });
 }
 // Also only for the build (21 December 2026, Rodney: a video a maker takes out of their playlist must leave Ainevia too, not stay in the archive):
 // all video codes of at most 10 playlists, from the official YouTube API (1 unit per 50 videos, at most 20 pages per list).
@@ -1667,7 +1689,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeA
 // 18 December 2026, Rodney's choice "B": a menu at the side, every part on its own page (?tab=...); on a phone one "Menu" button at the top.
 // Everything about the site in one place: what waits for him, the makers (on the site, temporarily out, turned down, kept out, each with his own reason),
 // the health of the site, notices (errors, the daily check, the watcher, mails), a log of what happened, and the numbers. Links, forms and <details> only; the one script is the copy button (REV_JS).
-const REV_TABS = [["", "Te doen", "Werk"], ["laten", "Makers laten weten", "Werk"], ["site", "Op de site", "Makers"], ["genre", "Genres", "Makers"], ["volg", "Volgen op YouTube", "Makers"], ["oog", "In de gaten", "Makers"], ["eruit", "Tijdelijk eruit", "Makers"], ["af", "Afgewezen", "Makers"], ["geweerd", "Geweerd", "Makers"],
+const REV_TABS = [["", "Te doen", "Werk"], ["laten", "Makers laten weten", "Werk"], ["site", "Op de site", "Makers"], ["genre", "Genres", "Makers"], ["taal", "Talen", "Makers"], ["volg", "Volgen op YouTube", "Makers"], ["oog", "In de gaten", "Makers"], ["eruit", "Tijdelijk eruit", "Makers"], ["af", "Afgewezen", "Makers"], ["geweerd", "Geweerd", "Makers"],
   ["groei", "Groei", "Groei"], ["gezond", "Gezondheid", "Site"], ["meld", "Meldingen", "Site"], ["log", "Logboek", "Site"], ["cijfers", "Cijfers", "Site"], ["inst", "Instellingen", "Instellingen"]];
 const REV_KEYS = new Set(REV_TABS.map((t) => t[0]));
 // the languages of the site (TR_LANGS) in Dutch, for the review page
@@ -1677,7 +1699,7 @@ const TR_NL = { nl: "Nederlands", fr: "Frans", de: "Duits", es: "Spaans", it: "I
 const VS_NAME = { di: "Direct", yt: "YouTube", ig: "Instagram", tt: "TikTok", fb: "Facebook, Threads", x: "X", se: "Zoekmachine", ai: "AI-chat", ot: "Andere site" };
 const LOG_ACT = { drop: "Ingetrokken (kan opnieuw insturen)", ok: "Goedgekeurd", okafter: "Toch goedgekeurd", no: "Afgewezen", ban: "Van de site gehaald", unban: "Weer toegelaten", hold: "Tijdelijk eruit gehaald", "hold-auto": "Tijdelijk eruit gezet door de wachter",
   unhold: "Teruggezet", why: "Reden aangepast", reset: "Stemmen op nul gezet", told: "Bericht verstuurd", untold: "Terug in Makers laten weten", toldl: "Bedankt voor extra afspeellijst", untoldl: "Extra afspeellijst terug in Makers laten weten", watchok: "In orde gevonden", wipe: "Gewist, mag opnieuw insturen", mkon: "Makergroet aangezet", mkoff: "Makergroet uitgezet",
-  eyeon: "In de gaten houden", eyeoff: "Van de lijst In de gaten", ytfol: "Gevolgd op YouTube", ytun: "Terug in Volgen op YouTube", kind: "Soort of genre gekozen", vtype: "Soort van een video gekozen", vkeep: "Soort van een video zo gelaten", vundo: "Soort van een video teruggedraaid", motw: "Maker van de week gekozen", "motw-none": "Geen maker van de week deze week" };
+  eyeon: "In de gaten houden", eyeoff: "Van de lijst In de gaten", ytfol: "Gevolgd op YouTube", ytun: "Terug in Volgen op YouTube", kind: "Soort of genre gekozen", lang: "Taal gekozen", vtype: "Soort van een video gekozen", vkeep: "Soort van een video zo gelaten", vundo: "Soort van een video teruggedraaid", motw: "Maker van de week gekozen", "motw-none": "Geen maker van de week deze week" };
 // extra playlists Rodney already thanked the maker for (KV "told:list", the video that stands for the list); from 23 December 2026 on, older ones do not come up
 const toldLists = async (env) => ((await env.FAVS?.get("told:list", { type: "json" })) || []).filter((x) => typeof x === "string"), TOLD_FROM = Date.UTC(2026, 11, 23);
 // a reason Rodney writes himself: one line, at most 300 characters (only he sees it, and it is always escaped when shown)
@@ -1982,6 +2004,13 @@ async function review(request, env, url) {
       }
     }
     if (st === "kind" && okM) await setKind(wm);
+    // the language: one maker (the boxes that are ticked), or all the fairly certain ones that were in sight ("all", each "maker:ru,en")
+    if (st === "lang" || st === "langall") {
+      const list = (st === "lang" ? [[wm, q.getAll("lg").join(",")]] : q.getAll("all").slice(0, 20).map((x) => { const n = x.lastIndexOf(":"); return [x.slice(0, n), x.slice(n + 1)]; }))
+        .filter(([m]) => /^[\w.-]{1,100}$/.test(m)).map(([m, l]) => [m.toLowerCase(), lgOf(l).join(",")]);
+      const ch = list.length ? await store.lgSet(list) : [];
+      if (ch.length) await log("lang", ch.length === 1 ? "@" + ch[0] : ch.length + " makers", ch.length === 1 ? lgSay(lgOf(list.find(([m]) => m === ch[0])[1])) : "");
+    }
     // in de gaten houden: op de lijst, eraf, of een notitie erbij (de maker blijft gewoon op de site)
     if (st === "eyeon" && okM && (await store.subList()).live.some((x) => String(x.handle || "").toLowerCase() === wm.toLowerCase()) && (await store.eyeAdd(wm.toLowerCase()))) await log("eyeon", "@" + wm);
     if (st === "eyeoff" && okM && (await store.eyeDel(wm.toLowerCase()))) await log("eyeoff", "@" + wm);
@@ -2005,6 +2034,8 @@ async function review(request, env, url) {
   // what every page needs (the counts in the menu)
   const kinds = await store.mkAll().catch(() => []), kTy = await mTypes(env, kinds), kG = new Map(kinds.filter((r) => r.g !== "-").map((r) => [r.m, gnOf(r.g)]));
   let gGuess = {}; try { gGuess = (await asset(env, "/genres.json")).items || {}; } catch {}   // made by the build (server.mjs genreGuess)
+  let lGuess = {}; try { lGuess = (await asset(env, "/langs.json")).items || {}; } catch {}   // made by the build (langs.mjs)
+  const kL = new Map(kinds.filter((r) => typeof r.lg === "string" && r.lg !== "-").map((r) => [r.m, lgOf(r.lg)])), lG = (i) => { const k = String(i.handle || "").toLowerCase(); return Object.hasOwn(lGuess, k) ? lGuess[k] : null; };
   const tys = await store.tyList().catch(() => ({ wait: [], done: [] }));
   const { wait, live, no, ban, via } = await store.subList();
   const watchNow = env.FAVS ? await env.FAVS.get("watch:now", { type: "json" }) : null;
@@ -2017,6 +2048,9 @@ async function review(request, env, url) {
   const makers = group(live), bans = group(ban);
   // makers with music whose genre Rodney has not looked at yet; the ones with a proposal first, then the most music
   const gOpen = makers.filter((i) => { const k = String(i.handle || "").toLowerCase(); return k && Object.hasOwn(gGuess, k) && !kG.has(k); }).sort((a, b) => { const x = gGuess[a.handle.toLowerCase()], y = gGuess[b.handle.toLowerCase()]; return (y.g?.length ? 1 : 0) - (x.g?.length ? 1 : 0) || (+y.n || 0) - (+x.n || 0); });
+  // makers whose language Rodney has not looked at yet: other languages first, then the ones without a proposal, English last
+  const lRank = (i) => { const l = lgOf((lG(i)?.l || []).join(",")); return !l.length ? 1 : l.every((x) => x === "en") ? 2 : 0; };
+  const lOpen = makers.filter((i) => i.handle && lG(i) && !kL.has(i.handle.toLowerCase())).sort((a, b) => lRank(a) - lRank(b) || (+b.done || 0) - (+a.done || 0)), lHad = makers.filter((i) => i.handle && kL.has(i.handle.toLowerCase()));
   // makers on YouTube Rodney does not follow yet with the channel of Ainevia, newest first (not the ones who are out for now, and not Vimeo)
   const ytDone = new Set(await store.ytAll().catch(() => [])), ytMk = makers.filter((i) => i.handle && !/^vimeo\./i.test(i.handle) && !VM_VID.test(i.vid));
   const ytOpen = ytMk.filter((i) => { const k = i.handle.toLowerCase(); return !ytDone.has(k) && !hold[k]; }).sort((a, b) => (+b.done || 0) - (+a.done || 0)), ytHad = ytMk.filter((i) => ytDone.has(i.handle.toLowerCase()));
@@ -2036,7 +2070,7 @@ async function review(request, env, url) {
   // growth (18 December 2026, Fable's report): the limits of the build (makers it fetches, rows of approved work) and the 10 minutes a build may take
   const gMk = (+site?.mk || 0) / (+site?.cm || 2000), gRows = live.length / SUB_LIVE, gRun = +site?.run || 0, grow = gMk > 0.9 || gRows > 0.9 || gRun > 480 ? 2 : gMk > 0.7 || gRows > 0.7 || gRun > 360 ? 1 : 0;
   const szW = Math.max(0, ...szLevels(site?.sz)), level = Math.max(grow, szW, ageMin > 120 || hlBad ? 2 : ageMin > 45 || err24.length || (site && site.bad > Math.max(5, site.ok * 0.15)) ? 1 : 0);
-  const cnt = { "": wait.length + flags.length + autoHeld.length + tys.wait.length, laten: tell.length + tellX.length, site: makers.length, oog: eyes.length, eruit: held.length + goneBy.size, af: no.length, genre: gOpen.length, volg: ytOpen.length, geweerd: bans.length, meld: err24.length + hlBad };
+  const cnt = { "": wait.length + flags.length + autoHeld.length + tys.wait.length, laten: tell.length + tellX.length, site: makers.length, oog: eyes.length, eruit: held.length + goneBy.size, af: no.length, genre: gOpen.length, taal: lOpen.length, volg: ytOpen.length, geweerd: bans.length, meld: err24.length + hlBad };
   const badge = (k) => (k === "gezond" ? `<span class="dot l${level}" aria-label="${["alles in orde", "even kijken", "er is iets mis"][level]}"></span>` : cnt[k] ? `<span class="cnt${k === "" || k === "meld" ? "" : " g"}">${cnt[k]}</span>` : "");
   const groups = []; for (const [k, , grp] of REV_TABS) { let g = groups.find((x) => x.name === grp); if (!g) groups.push((g = { name: grp, tabs: [] })); g.tabs.push(k); }
   const href = (k) => "/api/review" + (k ? "?tab=" + k : ""), cur = groups.find((g) => g.tabs.includes(tab));
@@ -2161,6 +2195,23 @@ async function review(request, env, url) {
     body += H("Genres", gOpen.length ? `nog ${gOpen.length}` : "") + `<p class="m">Makers met muziek waarvan je het genre nog niet bekeek. Staat er al iets aangetikt, dan is dat een voorstel uit hun eigen titels en teksten: klopt het, tik dan op "Klopt". Anders tik je iets anders aan. Past er niets, tik dan alles uit en bewaar; dan komt de maker niet meer terug in deze lijst. Noemt een video zelf een genre in de titel, dan gaat dat voor. Later aanpassen kan bij Op de site.</p>`;
     body += gOpen.length ? `<ul>${gOpen.slice(0, 30).map((i) => { const x = gGuess[i.handle.toLowerCase()], g = gnOf((x.g || []).join(",")); return `<li class="card mrow">${pic(i)}<div><b dir="auto">${esc(i.author)}</b> · ${atLink(i.handle)} · ${ext(i.handle)}<p class="meta">${+x.n === 1 ? "1 muziekwerk" : (+x.n || 0) + " muziekwerken"} op de site${g.length ? "" : " · geen voorstel, even luisteren"}</p><form method="post" action="/api/review"><input type="hidden" name="m" value="${esc(i.handle)}"><input type="hidden" name="back" value="genre">${gnF(g, g.length ? "voorstel, hooguit 2" : "hooguit 2")}<div class="b"><button name="st" value="kind" class="ok">${g.length ? "Klopt" : "Bewaren"}</button></div></form></div></li>`; }).join("")}</ul>` : empty("Je hebt ze allemaal bekeken. ✓");
     if (gOpen.length > 30) body += `<p class="m">En nog ${gOpen.length - 30}. Die komen vanzelf in beeld als je deze hebt gedaan.</p>`;
+  } else if (tab === "taal") {
+    const lgF = (on) => { const all = Object.keys(M_LG), first = [...new Set([...on, ...all.slice(0, LG_TOP)])], box = (v) => `<label><input type="checkbox" name="lg" value="${v}"${on.includes(v) ? " checked" : ""}><span>${esc(M_LG[v])}</span></label>`;
+      return `<fieldset class="kf"><legend>Taal (hooguit 3)</legend><div>${first.map(box).join("")}</div><details class="edit"><summary>Meer talen</summary><div style="margin-top:8px">${all.filter((v) => !first.includes(v)).map(box).join("")}</div></details></fieldset>`; };
+    const whyL = (x, short) => { const w = (x?.w || []).filter((r) => +r?.[2] >= +r?.[3] * 0.2).sort((p, q) => (x.l || []).includes(q[1]) - (x.l || []).includes(p[1])).map(lgWhy).filter(Boolean).slice(0, 3); return !w.length ? `<p class="meta">Niets gevonden om op af te gaan. Even luisteren.</p>` : (short ? w.slice(0, 1) : w).map((r) => `<p class="meta">${esc(r.t)}${r.ex && !short ? `, zoals <span dir="auto">"${esc(r.ex)}"</span>` : ""}</p>`).join(""); };
+    const card = (i, on, had) => { const x = lG(i); return `<li class="card mrow">${pic(i)}<div><b dir="auto">${esc(i.author)}</b> · ${atLink(i.handle)} · ${ext(i.handle)}<p><b>${had ? "Gekozen" : "Mijn voorstel"}: ${esc(on.length ? lgSay(on) : had ? "niet duidelijk" : "geen, even luisteren")}</b></p>${whyL(x)}<form method="post" action="/api/review"><input type="hidden" name="m" value="${esc(i.handle)}"><input type="hidden" name="back" value="taal">${lgF(on)}<div class="b"><button name="st" value="lang" class="ok">${on.length && !had ? "Klopt" : "Bewaren"}</button></div></form></div></li>`; };
+    const lOn = (i) => lgOf((lG(i)?.l || []).join(",")), edit = (i, t) => `<a href="/api/review?tab=taal&amp;m=${esc(i.handle)}">${t}</a>`;
+    const one = String(url.searchParams.get("m") || "").toLowerCase(), oneI = one && makers.find((i) => String(i.handle || "").toLowerCase() === one);
+    if (oneI) body += H("Taal aanpassen") + `<ul>${card(oneI, kL.get(one) || lOn(oneI), kL.has(one))}</ul><p><a href="/api/review?tab=taal">← Terug naar de lijst</a></p>`;
+    else {
+      const sure = lOpen.filter((i) => lG(i).s === 1 && lOn(i).length), look = lOpen.filter((i) => !sure.includes(i));
+      body += H("Talen", lOpen.length ? `nog ${lOpen.length}` : "") + `<p class="m">In welke taal is het werk? Bij elke maker staat een voorstel en waarom. Bezoekers zien hier nog niets van.</p>`;
+      if (sure.length) { const s = sure.slice(0, 15); body += H("Vrij zeker", String(sure.length)) + `<div class="card"><form method="post" action="/api/review"><input type="hidden" name="back" value="taal">${s.map((i) => `<div style="padding:9px 0;border-bottom:1px solid var(--line)"><input type="hidden" name="all" value="${esc(i.handle)}:${lOn(i).join(",")}"><b dir="auto">${esc(i.author)}</b> · ${atLink(i.handle)} · <b>${esc(lgSay(lOn(i)))}</b> · ${edit(i, "Anders…")}${whyL(lG(i), true)}</div>`).join("")}<div class="b"><button name="st" value="langall" class="ok">${s.length === 1 ? "Klopt" : `Deze ${s.length} kloppen`}</button></div></form></div>`; }
+      if (look.length) body += H("Even kijken", String(look.length)) + `<ul>${look.slice(0, 20).map((i) => card(i, lOn(i), false)).join("")}</ul>`;
+      if (look.length > 20) body += `<p class="m">En nog ${look.length - 20}. Die komen vanzelf in beeld als je deze hebt gedaan.</p>`;
+      if (!lOpen.length) body += empty("Je hebt ze allemaal bekeken. ✓");
+      if (lHad.length) body += `<details class="card tell"><summary>Al bekeken (${lHad.length})</summary><ul class="list">${lHad.map((i) => `<li><span dir="auto">${esc(i.author)}</span><span style="margin-left:auto">${esc(lgSay(kL.get(i.handle.toLowerCase())))} · ${edit(i, "aanpassen")}</span></li>`).join("")}</ul></details>`;
+    }
   } else if (tab === "volg") {
     body += H("Volgen op YouTube", ytOpen.length ? `nog ${ytOpen.length}` : "") + `<p class="m">Tik bij een maker op "Volg op YouTube" en daarna op YouTube op "Abonneren". Kom terug en doe de volgende. Klaar met dit rijtje? Tik onderaan op "Alle ... gedaan", dan komen de volgende. Wil je iemand niet volgen, streep hem dan gewoon af met "Gedaan".</p><p class="m">Let op: zorg dat je op YouTube bent ingelogd met het kanaal van Ainevia, niet met je eigen account. YouTube laat ongeveer 75 nieuwe abonnementen per dag toe.</p>`;
     body += ytOpen.length ? `<div class="card">${ytRows(ytOpen.slice(0, 10), "volg")}</div>` : empty("Je hebt ze allemaal gehad. ✓");
