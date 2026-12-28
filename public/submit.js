@@ -153,8 +153,9 @@
     $("subGnB").hidden = !isMus(); for (const x of gns) { x.disabled = !x.checked && n >= 2; x.setCustomValidity(""); }
     if (isMus() && !n) gns[0].setCustomValidity(t("nbGnN", "Choose at least one style of music."));
     $("subLang2B").hidden = !l || l === "xx"; if ($("subLang2B").hidden) $("subLang2").value = "";
+    for (const s of document.querySelectorAll(".st1, .st3")) s.classList.toggle("dn", !s.querySelector("input:invalid, select:invalid"));   // the number of a block that is filled in becomes a tick
   };
-  $("sub").addEventListener("change", need); $("sub").addEventListener("reset", () => setTimeout(need)); need();
+  $("sub").addEventListener("input", need); $("sub").addEventListener("change", need); $("sub").addEventListener("reset", () => setTimeout(need)); need();
   $("sub").addEventListener("submit", async (e) => {
     e.preventDefault();
     const go = $("subGo"); go.disabled = true; say(t("sjWait", "One moment…"));
