@@ -87,6 +87,6 @@ export function guessLangs(vids) {
   else if (aB.length && !odd) l = aB;
   else l = nB.length ? nB : tB.some((k) => k !== "en") ? tB.filter((k) => k !== "en") : tB;
   l = [...new Set(l)].slice(0, 3);
-  const share = A ? top(a)[0][1] / A : 0, s = !odd && !inst && A >= 2 && share >= 0.8 && l.length === 1 && l[0] === top(a)[0][0] && nB.every((k) => k === l[0]) && (!tB.length || tB.includes(l[0]) || tB.every((k) => k === "en"));
+  const share = A ? top(a)[0][1] / A : 0, s = !odd && !inst && A >= 2 && share >= 0.8 && l.length === 1 && l[0] === top(a)[0][0] && nB.every((k) => k === l[0]) && (!tB.length || tB.includes(l[0]) || nB.includes(l[0]));
   return { n: N, l, s: s ? 1 : 0, w };
 }
