@@ -348,14 +348,26 @@ async function hfTrending() {
 // De kanaalcode (UC...) komt van de Worker (/api/chan, met APPROVED_KEY), die hem via de officiële YouTube API opzoekt; onthouden in cache.json, dus één keer per maker (28 december 2026).
 const CHAN_MAX = 2000, CHAN_PAR = 4, CHAN_ID = /^UC[\w-]{22}$/, PL_ID = /^PL[\w-]{10,64}$/, VM_HANDLE = /^vimeo\.([a-z0-9_]{2,50})$/, VM_SC = /^sc:\d{3,12}$/, VM_VID = /^vm:\d{5,12}$/;
 const CHANCODE = process.env.CHANCODE || "https://ainevia.com/api/chan";
+// chAt (cache.json): when a code was last confirmed. After 27 days it is asked again (YouTube: refresh or delete API data within 30 days); codes from before get a random age, so they are not all asked in one build
+const DAY27 = 27 * 864e5, DAY30 = 30 * 864e5;
+let CH_AT = null;
 async function channelOf(handle, chans, vid = "") {
-  if (CHAN_ID.test(chans[handle] || "")) return chans[handle];
+  CH_AT ??= { ...(cache?.chAt || {}) };
+  const now = Date.now(), old = CHAN_ID.test(chans[handle] || "") ? chans[handle] : "";
+  if (old && !(CH_AT[handle] > 0)) CH_AT[handle] = now - Math.floor(Math.random() * DAY27);
+  if (old && now - CH_AT[handle] < DAY27) return old;
+  try {
+    const id = await askChan(handle, vid, old);
+    if (CHAN_ID.test(id)) { CH_AT[handle] = now; return (chans[handle] = id); }
+  } catch (e) { if (old && now - CH_AT[handle] < DAY30) return old; delete chans[handle]; throw e; }   // YouTube does not answer: the code stays until day 30
+  delete chans[handle]; delete CH_AT[handle];
+  throw new Error("no channel id");
+}
+async function askChan(handle, vid, old) {
   if (!process.env.APPROVED_KEY) throw new Error("no APPROVED_KEY");
-  const r = await fetch(CHANCODE + "?h=" + encodeURIComponent(handle) + "&v=" + encodeURIComponent(vid), { headers: { "User-Agent": UA, "x-approved-key": process.env.APPROVED_KEY }, signal: AbortSignal.timeout(20000) });
+  const r = await fetch(CHANCODE + "?h=" + encodeURIComponent(handle) + "&v=" + encodeURIComponent(vid) + (old ? "&c=" + old : ""), { headers: { "User-Agent": UA, "x-approved-key": process.env.APPROVED_KEY }, signal: AbortSignal.timeout(20000) });
   if (!r.ok) throw new Error("HTTP " + r.status);
-  const id = String((await r.json())?.id || "");
-  if (!CHAN_ID.test(id)) throw new Error("no channel id");
-  return (chans[handle] = id);
+  return String((await r.json())?.id || "");
 }
 // "Made with": the AI tools a maker ticked on /submit/ (worker.js), per maker (handle); only names the site knows
 function makerTools(list) {
@@ -371,6 +383,7 @@ async function channels(list, chans) {
   // per maker: the whole channel (an approved row without a playlist), or every playlist Rodney approved (one maker, several playlists: 14 December 2026)
   const by = new Map(), isPl = (i) => PL_ID.test(i.pl || "") || VM_SC.test(i.pl || "");
   for (const i of list) if (/^\w[\w.-]{2,59}$/.test(i.handle || "")) (by.get(i.handle) || by.set(i.handle, []).get(i.handle)).push(i);
+  for (const h of Object.keys(chans)) if (by.size && !(by.get(h) || []).some((i) => !isPl(i))) { delete chans[h]; if (CH_AT) delete CH_AT[h]; }   // a maker who left the site, or only has playlists: no code to keep
   const out = [], have = new Set(), todo = [...by].slice(0, CHAN_MAX);
   // CHAN_PAR makers at a time (18 December 2026, from Fable's report: one by one, a few hundred makers no longer fit in the 10 minutes a build may take)
   const one = async ([handle, rows]) => {
@@ -527,7 +540,7 @@ async function load() {
   items.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
   cluster(items);
   if (items.length < 50 && cache) return cache;   // mislukte ronde: oude houden
-  cache = { updated: new Date().toISOString(), ms: Date.now() - t0, count: items.length, items, status, chans: chanIds || cache?.chans || {}, mty: MTY, vty: VTY, mgn: MGN, mkN: MK_N ?? cache?.mkN ?? 0, mkLow: MK_LOW ?? cache?.mkLow ?? 0, vl: cache?.vl || {} }; cacheAt = Date.now();
+  cache = { updated: new Date().toISOString(), ms: Date.now() - t0, count: items.length, items, status, chans: chanIds || cache?.chans || {}, chAt: CH_AT || cache?.chAt || {}, mty: MTY, vty: VTY, mgn: MGN, mkN: MK_N ?? cache?.mkN ?? 0, mkLow: MK_LOW ?? cache?.mkLow ?? 0, vl: cache?.vl || {} }; cacheAt = Date.now();
   console.log(`${items.length} berichten uit ${status.filter((s) => s.ok).length}/${FEEDS.length} bronnen (${cache.ms} ms)`);
   fs.writeFileSync(CACHE_FILE, JSON.stringify(cache));
   return cache;
@@ -614,7 +627,7 @@ const uiCheck = (pages) => {
 const page = () => {
   let c = 0;
   const firstItems = cache ? cache.items.filter((i, n) => (i.cr && c++ < 16) || n < 16) : [];
-  const { status: _st, hold: _ho, mkN: _mn, mkLow: _ml, pls: _pl, vty: _vt, mgn: _mg, vl: _vl, ...pubC } = cache || {};   // the same as news.json leaves out
+  const { status: _st, hold: _ho, mkN: _mn, mkLow: _ml, pls: _pl, vty: _vt, mgn: _mg, vl: _vl, chAt: _ca, ...pubC } = cache || {};   // the same as news.json leaves out
   const first = cache ? JSON.stringify({ ...pubC, items: firstItems, partial: true }).replace(/</g, "\\u003c") : "null";
   const tools = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, "public", "tools.json"), "utf8"))).replace(/</g, "\\u003c");
   // always replace with a function: with a plain string, JavaScript would treat $` $' $& in a headline as "paste a piece of the page here"
@@ -882,7 +895,7 @@ if (process.argv.includes("--build")) {
   console.log(`ouder werk op de Community: ${aps.length} makers, ${aps.reduce((n, r) => n + r.an, 0)} werken alleen in het archief`);
   // before news.json is made: vl stays in cache.json only
   try { fs.writeFileSync(path.join(out, "langs.json"), JSON.stringify({ items: await makerLangs([...cache.items, ...pubArch], Date.now()) })); } catch (e) { console.error("talen niet gelukt, de bouw gaat door:", e.message); }
-  const { status, hold: _hold, mkN: _mkN, mkLow: _mkLow, pls: _pls, vty: _vty, mgn: _mgn, vl: _vl, ...pub } = cache;
+  const { status, hold: _hold, mkN: _mkN, mkLow: _mkLow, pls: _pls, vty: _vty, mgn: _mgn, vl: _vl, chAt: _chAt, ...pub } = cache;
   fs.writeFileSync(path.join(out, "news.json"), JSON.stringify({ ...pub, aps, ar: arch.items.length, v: pageVersion() }));
   fs.writeFileSync(path.join(out, "archive.json"), JSON.stringify({ at: arch.at, items: pubArch }));
   fs.writeFileSync(path.join(out, "gone.json"), JSON.stringify({ items: goneMk, left: goneLeft }));

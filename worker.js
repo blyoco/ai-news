@@ -1642,6 +1642,12 @@ async function chanCode(request, env, url) {
   if (request.method !== "GET") return json({ error: "method not allowed" }, 405);
   if (!env.APPROVED_KEY || !(await sameKey(request.headers.get("x-approved-key") || "", String(env.APPROVED_KEY)))) return json({ error: "not found" }, 404);
   const handle = String(url.searchParams.get("h") || ""), vid = String(url.searchParams.get("v") || "");
+  // c: a code the build already has. YouTube wants what comes from its API refreshed or deleted within 30 days: does the channel still exist?
+  const code = String(url.searchParams.get("c") || "");
+  if (/^UC[\w-]{22}$/.test(code)) {
+    const r = await ytApi("channels?part=id&id=" + code, { signal: AbortSignal.timeout(8000) }), d = r?.ok ? await r.json().catch(() => null) : null;
+    return d ? json({ id: d.items?.[0]?.id === code ? code : "" }) : json({ error: "youtube did not answer" }, 503);
+  }
   if (!HANDLE.test(handle)) return json({ error: "a handle" }, 400);
   const id = await subChan({ handle, vid }, { headers: { "user-agent": "Mozilla/5.0 (ai-news-reader/1.0)", "accept-language": "en" }, signal: AbortSignal.timeout(8000) }).catch(() => null);
   return id === null ? json({ error: "youtube did not answer" }, 503) : json({ id });
