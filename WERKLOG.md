@@ -9,6 +9,7 @@ Google loopt achter: een wijziging zie je vaak pas na een paar dagen tot weken t
 ## December 2026
 
 **28 december**
+- Een hartje geven of weghalen: de pagina verspringt niet meer, je blijft bij het bericht waar je was. Hetzelfde geldt voor "Great work".
 - Onderaan elke pagina en op de privacypagina staat nu dat de site de officiële YouTube-dienst gebruikt, met links naar de voorwaarden van YouTube en het privacybeleid van Google.
 - Insturen: een kanaallink met een naam in een ander schrift (bijvoorbeeld Koreaans of Arabisch) werkt nu ook, en van die makers komen nieuwe video's nu vanzelf mee.
 - Insturen: het zoekvak "Find your page" is ingeklapt, zodat niemand daar per ongeluk zijn link in plakt. Op een telefoon begint het formulier nu direct onder de titel.

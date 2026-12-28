@@ -1189,6 +1189,7 @@ const wide = matchMedia("(min-width: 701px)");
 // A story you take out is remembered for 30 days as "removed", so your other devices hear about it too when you sync.
 let favAll = [], favs = [], favLinks = new Set();
 let ghosts = [];   // links taken out while looking at Favorites: they stay visible with an empty heart, so a mis-tap is easy to undo
+const favPos = new Map();   // and they keep their place in the list when the heart comes back
 const stamp = (x) => x.removed || x.saved || "";
 // per story the newest action wins (saved or removed); the same rule as on the sync server
 function mergeFavs(a = [], b = []) {
@@ -1218,7 +1219,7 @@ function toggleFav(link, item) {
   const now = new Date().toISOString();
   if (favLinks.has(link)) {
     setFavs(favAll.map((x) => (x.link === link ? { ...x, removed: now } : x)));
-    if (f.scope === FAV) ghosts.push(link);
+    if (f.scope === FAV) { ghosts.push(link); favPos.set(link, favAll.find((x) => x.link === link)?.saved || ""); }
   } else {
     const i = data.items.find((y) => y.link === link) || favAll.find((y) => y.link === link) || allWeb().find((y) => y.link === link) || (item?.link === link ? item : null); if (!i) return;
     const { title, text, img, source, feed, date, kind, crafts, tools, topics, cr, yt } = i;
@@ -1226,12 +1227,19 @@ function toggleFav(link, item) {
     ghosts = ghosts.filter((y) => y !== link);
     if (!sync) { firstTip(); safeTip(); }
   }
-  render(); syncSoon();
+  paintFav(link); syncSoon();
+}
+// a heart changes only the heart (28 December 2026): drawing the whole list again made the page jump on a phone, away from the card you had just tapped
+function paintFav(link) {
+  if (f.scope === FAV) return render();   // My page: the numbers and the box on top change too
+  const bs = [...document.querySelectorAll("#list [data-fav]")].filter((b) => b.dataset.fav === link), on = favLinks.has(link), t = L(on ? "unfav" : "fav");
+  for (const b of bs) { b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", t); b.title = t; }
+  const n = document.querySelector(`#scope [data-scope="${FAV}"] span`); if (n) n.textContent = favs.length;
 }
 // newest saved first; the latest version of the story when it is still in the news
 function favItems() {
-  const by = new Map(data.items.map((i) => [i.link, i]));
-  return favAll.filter((x) => !x.removed || ghosts.includes(x.link)).sort((a, b) => (b.saved || "").localeCompare(a.saved || ""))
+  const by = new Map(data.items.map((i) => [i.link, i])), at = (x) => favPos.get(x.link) || x.saved || "";
+  return favAll.filter((x) => !x.removed || ghosts.includes(x.link)).sort((a, b) => at(b).localeCompare(at(a)))
     .map((x) => ({ ...(by.get(x.link) || x), saved: x.saved }));
 }
 
@@ -3027,6 +3035,10 @@ function render() {
   $("#strip").innerHTML = rel.map((i) => { const t = toolsOf(i).find((x) => !GENERAL.includes(x)) || toolsOf(i)[0] || i.source.replace(/ · (?:YouTube|Vimeo)$/, ""); return `<a class="rc" href="${esc(linkOf(i))}" target="_blank" rel="noopener"><span class="top"><span class="badge k-new">${esc(tx("b:", "New"))}</span><b>${esc(t)}</b></span><span class="rt" data-tt="${esc(tk(i))}">${esc(T(i))}</span><span class="rm">${esc(i.source)} · ${ago(i.date)}</span></a>`; }).join("");
 
   const items = all.slice(0, shown);
+  if (!fav) favPos.clear();
+  // the list is drawn again (sync, translations, "Show more"): every card that stays keeps the height it had, because cards out of view are only a guess (content-visibility) and the page would jump
+  const was = scrollY > 0 && $("#list").className === view ? [...$("#list").querySelectorAll(".item")] : [], pad = was[0] ? parseFloat(getComputedStyle(was[0]).paddingTop) * 2 || 0 : 0;
+  const tall = new Map(was.map((a) => [a.querySelector("[data-fav]")?.dataset.fav, a.clientHeight - pad]));
   $("#list").className = view;
   document.querySelectorAll(".view button").forEach((b) => b.classList.toggle("on", b.dataset.v === view));
   $("#list").innerHTML = items.length ? items.map(card).join("") + (all.length > shown ? `<div class="end"><button id="moreBtn">${esc(L("loadMore", { n: all.length - shown }))}</button></div>` : "")
@@ -3034,6 +3046,7 @@ function render() {
       : mf && !mine.items.length ? esc(L("chooseAbove"))
       : mineHide && !q ? `✓ ${esc(L("caughtUp"))} <button id="hideMine" class="lnk">${esc(L("showOpened"))}</button>`
       : data.partial && !fav ? esc(L("loading")) : `${esc(L("nothing"))}<button id="clearBtn">${esc(L("clear"))}</button>`}</div>`;
+  if (tall.size) for (const a of $("#list").querySelectorAll(".item")) { const h = tall.get(a.querySelector("[data-fav]")?.dataset.fav); if (h) a.style.containIntrinsicSize = `auto ${h}px`; }
 
   // "Add to My feed" for what you are looking at now (the most specific choice: craft, topic, kind; a tool has its own page above)
   let pick = f.tool && !showTool() && f.tool !== slug(BOTH) ? "t:" + f.tool : f.craft ? "c:" + f.craft : f.topic ? "p:" + f.topic : f.kind !== "all" && f.kind !== LEARN && f.kind !== BEG ? "k:" + f.kind : "";
