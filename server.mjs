@@ -345,13 +345,15 @@ async function hfTrending() {
 }
 
 // een goedgekeurde maker: zijn hele kanaal komt erbij (de nieuwste video's uit de feed van YouTube), niet alleen de ingestuurde video.
-// De kanaalcode (UC...) staat op de kanaalpagina van zijn @naam; die wordt onthouden in cache.json, zodat hij maar één keer wordt opgezocht.
+// De kanaalcode (UC...) komt van de Worker (/api/chan, met APPROVED_KEY), die hem via de officiële YouTube API opzoekt; onthouden in cache.json, dus één keer per maker (28 december 2026).
 const CHAN_MAX = 2000, CHAN_PAR = 4, CHAN_ID = /^UC[\w-]{22}$/, PL_ID = /^PL[\w-]{10,64}$/, VM_HANDLE = /^vimeo\.([a-z0-9_]{2,50})$/, VM_SC = /^sc:\d{3,12}$/, VM_VID = /^vm:\d{5,12}$/;
-async function channelOf(handle, chans) {
+const CHANCODE = process.env.CHANCODE || "https://ainevia.com/api/chan";
+async function channelOf(handle, chans, vid = "") {
   if (CHAN_ID.test(chans[handle] || "")) return chans[handle];
-  const r = await fetch("https://www.youtube.com/@" + encodeURIComponent(handle), { headers: { "User-Agent": UA, "Accept-Language": "en" }, signal: AbortSignal.timeout(12000) });
+  if (!process.env.APPROVED_KEY) throw new Error("no APPROVED_KEY");
+  const r = await fetch(CHANCODE + "?h=" + encodeURIComponent(handle) + "&v=" + encodeURIComponent(vid), { headers: { "User-Agent": UA, "x-approved-key": process.env.APPROVED_KEY }, signal: AbortSignal.timeout(20000) });
   if (!r.ok) throw new Error("HTTP " + r.status);
-  const id = (await r.text()).match(/"externalId":"(UC[\w-]{22})"/)?.[1] || "";
+  const id = String((await r.json())?.id || "");
   if (!CHAN_ID.test(id)) throw new Error("no channel id");
   return (chans[handle] = id);
 }
@@ -377,7 +379,7 @@ async function channels(list, chans) {
       // a playlist: only that list (the maker's AI work), otherwise the whole channel. On Vimeo: a showcase, otherwise the whole profile (its own RSS)
       const vmu = handle.match(VM_HANDLE)?.[1];
       const xml = await get(vmu ? (VM_SC.test(i.pl || "") ? "https://vimeo.com/album/" + i.pl.slice(3) + "/rss" : "https://vimeo.com/" + vmu + "/videos/rss")
-        : "https://www.youtube.com/feeds/videos.xml?" + (PL_ID.test(i.pl || "") ? "playlist_id=" + i.pl : "channel_id=" + (await channelOf(handle, chans))));
+        : "https://www.youtube.com/feeds/videos.xml?" + (PL_ID.test(i.pl || "") ? "playlist_id=" + i.pl : "channel_id=" + (await channelOf(handle, chans, i.vid))));
       const tut = i.craft === "Tutorial", src = (vmu ? "VM " : "YT ") + String(i.author).slice(0, 100);
       out.push(...parse(xml, src, 0, 15, {}).map((x) => {
         const crafts = x.crafts.length ? x.crafts : tut ? [] : subCrafts(i.craft), kind = tut || /^(Tutorials|Tips & prompts)$/.test(x.kind) ? (tut && x.kind !== "Tips & prompts" ? "Tutorials" : x.kind) : "Showcases";

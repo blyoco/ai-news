@@ -933,12 +933,16 @@ function vidOf(link) {
   return VID.test(id) ? id : "";
 }
 // a link to a channel (youtube.com/@Name, /channel/UC..., /c/..., /user/..., also with /videos after it) or just "@Name": the address of that channel page
+const OTHER_AT = /^@[\p{L}\p{M}\p{N}_.\-·]{3,60}$/u;   // an @name in another script (Korean, Arabic ...), 28 December 2026
 function chanOf(link) {
   const t = link.trim(); if (/^@?[\w.-]{3,60}$/.test(t) && !/^https?$/i.test(t)) return "https://www.youtube.com/@" + t.replace(/^@/, "");
+  if (OTHER_AT.test(t)) return "https://www.youtube.com/" + encodeURI(t);
   let u; try { u = new URL(/^https?:\/\//i.test(t) ? t : "https://" + t); } catch { return ""; }
   if (!/^https?:$/.test(u.protocol) || !/^((www|m)\.)?youtube\.com$/i.test(u.hostname)) return "";
   const m = u.pathname.match(/^\/(@[\w.-]{3,60}|channel\/UC[\w-]{22}|c\/[\w.-]{1,100}|user\/[\w.-]{1,100})(\/|$)/);
-  return m ? "https://www.youtube.com/" + m[1] : "";
+  if (m) return "https://www.youtube.com/" + m[1];
+  let at = ""; try { at = decodeURIComponent(u.pathname.split("/")[1] || ""); } catch {}
+  return OTHER_AT.test(at) ? "https://www.youtube.com/" + encodeURI(at) : "";
 }
 // a link to a playlist (youtube.com/playlist?list=PL...): only that list goes on the site, for makers whose channel has more than AI work
 const PL = /^PL[\w-]{10,64}$/;
@@ -996,15 +1000,19 @@ async function vmFirst(t, whole) {
 // channel's or the playlist's own page (newest or top first), with titles and name from oEmbed, written out the way the feed does
 const xmlEsc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 // The official YouTube Data API (key YT_KEY, a Worker secret Rodney pasted himself; free, 1 unit per question) comes first.
-// Without the key, or when it fails, the public feed, and after that the page itself.
-let YT_KEY = "", VIA = "";   // VIA: which way the last list came (api, feed or page), shown in the preview answer
+// When it fails, the public feed. Never the channel page itself (28 December 2026, Rodney: only the official way): YouTube does not allow reading pages by a program.
+let YT_KEY = "", VIA = "";   // VIA: which way the last list came (api or feed), shown in the preview answer
 const ytApi = async (path, yt) => { if (!YT_KEY) return null; const r = await fetch("https://www.googleapis.com/youtube/v3/" + path + "&key=" + encodeURIComponent(YT_KEY), yt).catch(() => null); return r; };
-async function chanId(page, yt) {   // https://www.youtube.com/@Name: the channel code, from the API
-  const h = page.match(/^https:\/\/www\.youtube\.com\/@([\w.-]{3,60})$/)?.[1];
-  if (!h) return "";
-  const r = await ytApi("channels?part=id&forHandle=" + encodeURIComponent("@" + h), yt);
-  if (!r?.ok) return "";
-  return (await r.json().catch(() => ({})))?.items?.[0]?.id?.match(/^UC[\w-]{22}$/)?.[0] || "";
+// the channel code (UC...) of a channel address, from the API: /channel/UC..., /@Name (also in another script) or /user/Name. "" = no such channel (or an old /c/ address,
+// which the API does not know: the form then asks for the @name); no answer from YouTube = an error, so nobody is told that a channel does not exist while YouTube is down
+async function chanId(page, yt) {
+  let path; try { const u = new URL(page); if (u.hostname !== "www.youtube.com") return ""; path = decodeURIComponent(u.pathname); } catch { return ""; }
+  const uc = path.match(/^\/channel\/(UC[\w-]{22})$/)?.[1]; if (uc) return uc;
+  const h = path.match(/^\/(@[^\/\s]{1,60})$/)?.[1], user = path.match(/^\/user\/([\w.-]{1,100})$/)?.[1];
+  if (!h && !user) return "";
+  const r = await ytApi("channels?part=id&" + (h ? "forHandle=" + encodeURIComponent(h) : "forUsername=" + encodeURIComponent(user)), yt), d = r?.ok ? await r.json().catch(() => null) : null;
+  if (!d) throw new Error("youtube api " + (r ? r.status : "no answer"));
+  return d.items?.[0]?.id?.match(/^UC[\w-]{22}$/)?.[0] || "";
 }
 async function apiFeed(q, yt, n = 8) {
   const [k, id] = q.split("="), list = k === "playlist_id" ? id : "UU" + id.slice(2);   // a channel's uploads are its list UU...
@@ -1028,33 +1036,12 @@ async function feedOf(q, yt, n = 8) {
   VIA = "feed";
   const f = await fetch("https://www.youtube.com/feeds/videos.xml?" + q, yt);
   if (f.ok || f.status === 404) return f;
-  const [k, id] = q.split("="), page = k === "playlist_id" ? "https://www.youtube.com/playlist?list=" + id : "https://www.youtube.com/channel/" + id + "/videos";
-  const r = await fetch(page, yt);
-  if (r.status === 404) return r;
-  if (!r.ok) throw new Error("feed " + f.status + " page " + r.status);
-  VIA = "page";
-  const vids = [...new Set([...(await r.text()).slice(0, 3e6).matchAll(/"videoId":"([\w-]{11})"/g)].map((m) => m[1]))].slice(0, 6);
-  let author = "", out = "";
-  for (const v of vids) {
-    const o = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + v), yt);
-    if (!o.ok) continue;
-    const j = JSON.parse((await o.text()).slice(0, 20000));
-    author ||= tidy(j?.author_name, 100);
-    out += `<entry><yt:videoId>${v}</yt:videoId><title>${xmlEsc(tidy(j?.title, 200))}</title></entry>`;
-  }
-  return new Response(`<feed><author><name>${xmlEsc(author)}</name></author>${out}</feed>`);
+  throw new Error("feed " + f.status);
 }
 async function newestOf(chan, pl = "") {
   const yt = { headers: { "user-agent": "Mozilla/5.0 (ai-news-reader/1.0)", "accept-language": "en" }, signal: AbortSignal.timeout(8000) };
-  let id = chan.match(/\/channel\/(UC[\w-]{22})$/)?.[1];
-  if (!id && !pl) id = await chanId(chan, yt);
-  if (!id && !pl) {   // @Name, /c/ or /user/: the channel code is on its page
-    const r = await fetch(chan, yt);
-    if (r.status === 404) return null;
-    if (!r.ok) throw new Error("channel " + r.status);
-    id = (await r.text()).slice(0, 3e6).match(/"externalId":"(UC[\w-]{22})"/)?.[1];
-    if (!id) return null;
-  }
+  const id = pl ? "" : await chanId(chan, yt);
+  if (!id && !pl) return null;
   const f = await feedOf(pl ? "playlist_id=" + pl : "channel_id=" + id, yt);
   if (!f.ok) return f.status === 404 ? null : Promise.reject(new Error("feed " + f.status));
   const xml = (await f.text()).slice(0, 5e5), vid = xml.match(/<entry>[\s\S]*?<yt:videoId>([\w-]{11})<\/yt:videoId>/)?.[1] || "";
@@ -1244,8 +1231,7 @@ async function subChan(i, yt) {
   if (!id && VID.test(i.vid)) {
     const o = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + i.vid), yt);
     const page = o.ok ? String(JSON.parse((await o.text()).slice(0, 20000))?.author_url || "") : "";
-    id = page.match(/\/channel\/(UC[\w-]{22})$/)?.[1] || (await chanId(page, yt));
-    if (!id && /^https:\/\/www\.youtube\.com\//.test(page)) { const r = await fetch(page, yt); if (r.ok) id = (await r.text()).slice(0, 3e6).match(/"externalId":"(UC[\w-]{22})"/)?.[1] || ""; }
+    id = await chanId(page, yt);
   }
   return /^UC[\w-]{22}$/.test(id) ? id : "";
 }
@@ -1595,9 +1581,7 @@ async function preview(request, env, url) {
   if (!feed) {
     let page = chan;
     if (vid) { const o = await oembed(vid); if (!o) return json({ error: "video" }, 422); page = String(o.author_url || ""); }
-    let id = page.match(/\/channel\/(UC[\w-]{22})$/)?.[1];
-    if (!id) id = await chanId(page, yt);
-    if (!id && /^https:\/\/www\.youtube\.com\//.test(page)) { const r = await fetch(page, yt); if (r.ok) id = (await r.text()).slice(0, 3e6).match(/"externalId":"(UC[\w-]{22})"/)?.[1]; else if (r.status !== 404) throw new Error("channel " + r.status); }
+    const id = await chanId(page, yt);
     if (!id) return json({ error: "channel" }, 422);
     feed = "channel_id=" + id;
   }
@@ -1651,6 +1635,16 @@ async function plist(request, env, url) {
     if (whole) items[pl] = ids;
   }
   return json({ items });
+}
+// Also only for the build (28 December 2026): the channel code of one maker (h: the @name, v: a video of theirs, for a name in another script), from the official YouTube API.
+// The build asks once per new maker and remembers it. id "" = YouTube does not know the channel. Like /api/chapters it does not exist without APPROVED_KEY.
+async function chanCode(request, env, url) {
+  if (request.method !== "GET") return json({ error: "method not allowed" }, 405);
+  if (!env.APPROVED_KEY || !(await sameKey(request.headers.get("x-approved-key") || "", String(env.APPROVED_KEY)))) return json({ error: "not found" }, 404);
+  const handle = String(url.searchParams.get("h") || ""), vid = String(url.searchParams.get("v") || "");
+  if (!HANDLE.test(handle)) return json({ error: "a handle" }, 400);
+  const id = await subChan({ handle, vid }, { headers: { "user-agent": "Mozilla/5.0 (ai-news-reader/1.0)", "accept-language": "en" }, signal: AbortSignal.timeout(8000) }).catch(() => null);
+  return id === null ? json({ error: "youtube did not answer" }, 503) : json({ id });
 }
 async function approved(request, env) {
   if (request.method !== "GET") return json({ error: "method not allowed" }, 405);
@@ -2401,6 +2395,7 @@ export default {
     if (p === "/api/health") { try { return await healthGet(request, env); } catch (e) { return fail(e); } }
     if (p === "/api/approved") { try { return await approved(request, env); } catch (e) { return fail(e); } }
     if (p === "/api/plist") { try { return await plist(request, env, url); } catch (e) { return fail(e); } }
+    if (p === "/api/chan") { try { return await chanCode(request, env, url); } catch (e) { return fail(e); } }
     if (p === "/api/chapters") { try { return await chapters(request, env, url); } catch (e) { return fail(e); } }
     if (p === "/api/review" || p.startsWith("/api/review/")) { try { return await review(request, env, url); } catch (e) { const r = fail(e); return request.method === "POST" && p === "/api/review" ? notSaved(r.status, "Er ging iets mis op de site. Ga terug en probeer het opnieuw.", "/api/review", "Terug naar Te doen") : r; } }
     return env.ASSETS.fetch(request);

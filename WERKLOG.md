@@ -9,6 +9,7 @@ Google loopt achter: een wijziging zie je vaak pas na een paar dagen tot weken t
 ## December 2026
 
 **28 december**
+- Insturen: een kanaallink met een naam in een ander schrift (bijvoorbeeld Koreaans of Arabisch) werkt nu ook, en van die makers komen nieuwe video's nu vanzelf mee.
 - Insturen: het zoekvak "Find your page" is ingeklapt, zodat niemand daar per ongeluk zijn link in plakt. Op een telefoon begint het formulier nu direct onder de titel.
 - Insturen: het formulier staat nu in vijf gekleurde, genummerde blokken (uitleg, je link, extra, verplicht, versturen), elk met een label info, verplicht of optioneel; dubbele uitleg is weg en het nummer wordt een vinkje als een blok klaar is.
 - Insturen: een vak "Help people find your work" met verplichte keuzes: soort, taal en bij muziek de stijl (1 of 2).
