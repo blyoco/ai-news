@@ -1102,7 +1102,7 @@ async function handleOf(link) {
 // ---- Mailtje naar Rodney als er een nieuwe inzending wacht ----
 // Loopt mee met het startsein van elke 15 minuten. In de mail staan alleen een aantal en de link naar de goedkeurpagina, niets van de inzender.
 // Het adres staat in de Worker-secret MAIL_TO, nooit in de code; het moet bij Cloudflare bevestigd zijn (Email Service > Destination addresses). Zonder MAIL_TO gebeurt er niets.
-const MAIL_DAY = 12;   // hooguit zoveel mailtjes per dag, zodat niemand de mailbox kan volspammen
+const MAIL_DAY = 12, MAIL_GAP = 58 * 6e4;   // na zoveel mailtjes op een dag nog hooguit één per uur, zodat niemand de mailbox kan volspammen (28 december 2026: eerst werd het dan stil tot de volgende dag)
 async function mailNew(env) {
   if (!env.EMAIL || !env.MAIL_TO || !env.TR || !env.FAVS) return;
   const was = (await env.FAVS.get("mail:last", { type: "json" })) || { at: 0, day: "", n: 0 };
@@ -1110,9 +1110,9 @@ async function mailNew(env) {
   if (!wait || last <= was.at) return;
   // what happened with each mail (the last 15), shown on the review page, so a late or missing mail can be explained (16 December 2026)
   const note = async (res) => { try { const l = ((await env.FAVS.get("mail:log", { type: "json" })) || []).slice(-14); l.push({ at: Date.now(), sub: last, wait, res }); await env.FAVS.put("mail:log", JSON.stringify(l)); } catch {} };
-  if (n >= MAIL_DAY) { if (was.full !== day) { await env.FAVS.put("mail:last", JSON.stringify({ ...was, full: day })); await note("daglimiet"); } return; }
+  if (n >= MAIL_DAY && Date.now() - (was.t || 0) < MAIL_GAP) return;   // niets onthouden: een volgende ronde stuurt het alsnog
   // eerst onthouden, dan sturen: gaat het onthouden mis, dan komt er geen mailtje (en niet elke 15 minuten hetzelfde)
-  await env.FAVS.put("mail:last", JSON.stringify({ at: last, day, n: n + 1 }));
+  await env.FAVS.put("mail:last", JSON.stringify({ at: last, day, n: n + 1, t: Date.now() }));
   try {
     await env.EMAIL.send({
       to: env.MAIL_TO, from: { email: "melding@ainevia.com", name: "Ainevia" },
