@@ -1472,12 +1472,13 @@ async function setLang(v, announce) {
 
 // the overview in your language: titles and intros translated on the server (Cloudflare's translation model), once for everybody,
 // and kept in this browser too. Shown as plain text, like everything else. Dutch news stays as it is for Dutch readers.
-let tr = new Map(), trFail = new Set(), trBusy = false, trPause = 0, trT = 0;
+let tr = new Map(), trFail = new Set(), trMiss = new Map(), trBusy = false, trPause = 0, trT = 0;
 // news in Chinese, Japanese or Korean (ol) is translated for everybody: into English when you read the site as it is
 const trLang = () => lang || "en", OLN = { zh: "中文", ja: "日本語", ko: "한국어", th: "ไทย", id: "Indonesia", vi: "Tiếng Việt", hi: "हिन्दी" };
-const trKey = () => "tr2:" + trLang();
+const trKey = () => "tr3:" + trLang();   // tr3 (28 December 2026): the older ones could hold nonsense from Korean
 function loadTr() {
-  tr = new Map(); trFail = new Set(); trPause = 0;
+  tr = new Map(); trFail = new Set(); trMiss = new Map(); trPause = 0;
+  try { localStorage.removeItem("tr2:" + trLang()); } catch {}
   try { tr = new Map(JSON.parse(localStorage.getItem(trKey()) || "[]")); } catch {}
   // a page in another language brings its translated headlines along (seo.mjs), so its cards are in that language at once
   try { const e = $("#hl"); if (e && e.dataset.l === trLang()) for (const [k, v] of JSON.parse(e.textContent || "[]")) if (typeof k === "string" && Array.isArray(v) && !tr.has(k)) tr.set(k, [String(v[0]), String(v[1] || "")]); } catch {}
@@ -1489,16 +1490,28 @@ const trOf = (i) => (lang || i.ol ? tr.get(tk(i)) : null);
 const T = (i) => trOf(i)?.[0] || i.title;
 const X = (i) => (trOf(i)?.[1] || i.text || "").replace(/(?:https?:\/\/|www\.)\S+/gi, " ").replace(/\s+/g, " ").trim();   // older stories (archive) may still hold links: never shown
 const isDutch = (i) => topicsOf(i).includes("Dutch");
-// after a render: ask for what is on screen, top of the page first
-function queueTr() { clearTimeout(trT); trT = setTimeout(pumpTr, 250); }
+// after a render and while scrolling: ask for what is on screen first, then what comes just below it (28 December 2026: it used to go from the top
+// of the page down and stop after about a hundred, so further down nothing was ever translated)
+function queueTr(ms = 250) { clearTimeout(trT); trT = setTimeout(pumpTr, ms); }
+addEventListener("scroll", () => { if (data && Date.now() >= trPause) queueTr(200); }, { passive: true });
+function trNear() {
+  const H = innerHeight, out = [];
+  for (const el of document.querySelectorAll("[data-tt]")) {
+    const r = (el.closest("article") || el).getBoundingClientRect();
+    if (!r.width && !r.height) continue;   // not shown
+    const far = r.top > H ? r.top - H : r.bottom < 0 ? 2 * H - r.bottom : 0;   // on screen: 0; below comes before above
+    if (far < 4 * H) out.push([far, el]);
+  }
+  return out.sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+}
 async function pumpTr() {
   if (trBusy || Date.now() < trPause || !data) return;
   trBusy = true;
   const want = trLang(), by = new Map([...favItems(), ...data.items, ...allWeb(), ...begItems, ...pickItems, ...stepItems, ...glossItems, ...wnItems].map((i) => [tk(i), i]));
   try {
-    for (let round = 0; round < 16 && trLang() === want; round++) {
+    for (let round = 0; round < 40 && trLang() === want; round++) {
       const seen = new Set(), batch = [];
-      for (const el of document.querySelectorAll("[data-tt]")) {
+      for (const el of trNear()) {
         const i = by.get(el.dataset.tt);
         if (!i || seen.has(tk(i)) || trOf(i) || trFail.has(tk(i)) || (lang === "nl" && isDutch(i)) || (!lang && !i.ol) || (i.ol && want.slice(0, 2) === i.ol)) continue;
         seen.add(tk(i)); batch.push(i); if (batch.length === 40) break;
@@ -1507,11 +1520,12 @@ async function pumpTr() {
       const r = await fetch("/api/translate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lang: want, items: batch.map((i) => [i.title, i.text || ""]) }) });
       if (!r.ok) { trPause = Date.now() + 10 * 60e3; break; }
       const d = await r.json(); let got = 0;
-      batch.forEach((i, n) => { const x = d.tr?.[n]; if (x === 0) trFail.add(tk(i)); else if (Array.isArray(x)) { tr.set(tk(i), [String(x[0]), String(x[1] || "")]); got++; } });
+      batch.forEach((i, n) => { const x = d.tr?.[n]; if (x === 0) trFail.add(tk(i)); else if (x === -1) { const m = (trMiss.get(tk(i)) || 0) + 1; trMiss.set(tk(i), m); if (m > 2) trFail.add(tk(i)); } else if (Array.isArray(x)) { tr.set(tk(i), [String(x[0]), String(x[1] || "")]); got++; } });
       if (trLang() !== want) break;
       if (got) { saveTr(); applyTr(); }
-      if (d.wait) { trPause = Date.now() + 15 * 60e3; break; }   // the daily maximum is reached, or the service is busy: English for now
-      if (!got) break;
+      if (d.wait) { trPause = Date.now() + 15 * 60e3; break; }   // the daily maximum is reached: English for now
+      if (d.busy) { trPause = Date.now() + 20e3; setTimeout(queueTr, 21e3); break; }   // the service did not answer: again in a moment
+      if (!got && !d.tr?.some((x) => x === 0 || x === -1)) break;
     }
   } catch { trPause = Date.now() + 60e3; }
   trBusy = false;

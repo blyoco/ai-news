@@ -14,6 +14,7 @@
 // - Voorbeeld op /submit/: /api/preview laat zien welke video's op de site komen, vóór het insturen (er wordt niets bewaard).
 
 import { DurableObject } from "cloudflare:workers";
+import { textLang } from "./langs.mjs";
 
 const ABC = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";      // geen 0/O en 1/I/L: makkelijk over te tikken
 const CODE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{10}$/;
@@ -773,6 +774,11 @@ export class Translations extends DurableObject {
     this.sql.exec("DELETE FROM rates WHERE vid = ?", vid);
     if (was) { this.sql.exec("DELETE FROM motw WHERE wk = ? AND vid = ?", wk, vid); this.sql.exec("DELETE FROM motwm WHERE wk = ?", wk); }
   }
+  // what is already translated into this language, nothing counted (the English step in between, see viaEn)
+  have(lang, keys) {
+    keys = keys.slice(0, TR_ASK);
+    return keys.length ? this.sql.exec(`SELECT k, t, x FROM tr WHERE lang = ? AND k IN (${keys.map(() => "?").join(",")})`, lang, ...keys).toArray().map((r) => [r.k, r.t, r.x]) : [];
+  }
   save(lang, rows) {
     const now = Date.now();
     for (const [k, t, x] of rows.slice(0, TR_ASK)) this.sql.exec("INSERT OR REPLACE INTO tr (lang, k, t, x, at) VALUES (?, ?, ?, ?, ?)", lang, k, t, x, now);
@@ -780,10 +786,26 @@ export class Translations extends DurableObject {
 }
 const trStore = (env) => env.TR.get(env.TR.idFromName("all"));
 
-// one piece of text; null when it did not work (then nothing is kept and the site shows the original)
+// the model can get stuck and say the same words over and over (28 December 2026, mostly from Korean straight into Dutch): the same five words three times
+function stuck(t) {
+  const w = t.toLowerCase().split(/\s+/), n = new Map();
+  for (let i = 0; i + 5 <= w.length; i++) { const k = w.slice(i, i + 5).join(" "), c = (n.get(k) || 0) + 1; if (c > 2) return true; n.set(k, c); }
+  return false;
+}
+// the language of a story the build calls English: only languages the model knows, and in our own alphabet only without English words in it
+const TR_SCRIPT = new Set(["ko", "ja", "zh", "th", "ar", "ru", "uk", "bg", "he", "hi", "bn", "el", "fa", "ur", "ta"]), TR_LATIN = new Set(["nl", "de", "fr", "es", "pt", "it", "pl", "tr", "id", "vi", "ro"]);
+function storyLang(title, text) {
+  const l = textLang(title, text);
+  if (TR_SCRIPT.has(l)) return l;
+  return TR_LATIN.has(l) && ((title + " " + text).match(/\b(?:the|and|with|for|of|your|you|this|that|is|are|from|it|has|by|at|its|how|what|into|new)\b/gi) || []).length < 3 ? l : "en";
+}
+// one piece of text; null when it did not work (then nothing is kept and the site shows the original). One more try when the service is busy for a moment
 async function translateText(env, text, from, to) {
   if (!text) return "";
   if (!env.AI) return env.FAKE_AI ? `[${to}] ${text}` : null;   // FAKE_AI: only in the local test setup
+  return (await translateOnce(env, text, from, to)) ?? (await translateOnce(env, text, from, to));
+}
+async function translateOnce(env, text, from, to) {
   try {
     const r = await env.AI.run(TR_MODEL, { text, source_lang: from, target_lang: to.startsWith("zh") ? "zh" : to });
     const t = typeof r?.translated_text === "string" ? r.translated_text.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim() : "";
@@ -791,7 +813,7 @@ async function translateText(env, text, from, to) {
   } catch { return null; }
 }
 
-// POST {lang, items: [[title, intro], ...], only?: true = make nothing new} -> {tr: [[title, intro] | null (not yet, ask again) | 0 (never: not from the site, or already that language)]}
+// POST {lang, items: [[title, intro], ...], only?: true = make nothing new} -> {tr: [[title, intro] | null (not yet, ask again) | 0 (never: not from the site, or already that language) | -1 (did not work this time)], wait: the daily maximum is reached, busy: the service did not answer at all}
 async function translate(request, env) {
   if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
   if (!env.TR) return json({ error: "translation is not set up" }, 503);
@@ -808,27 +830,41 @@ async function translate(request, env) {
   // stories that Search online found for a visitor count too: the server fetched those itself (English news)
   const unknown = [...new Set(keys.filter((k, n) => !from[n]))];
   if (unknown.length) { const kn = new Set(await trStore(env).known(unknown)); keys.forEach((k, n) => { if (!from[n] && kn.has(k)) from[n] = "en"; }); }
+  // many blogs and channels are not in English, while the build only knows that of a few sources: look at the words themselves.
+  // A story in another language gets its own key, so a translation made from the wrong language is never used again
+  from.forEach((f, n) => { if (f === "en") { const l = storyLang(...items[n]); if (l !== "en") { from[n] = l; } } if (from[n] && from[n] !== "en" && from[n] !== "nl") keys[n] += "~" + from[n]; });
   const can = (n) => from[n] && from[n] !== to;
   const ask = [...new Set(keys.filter((k, n) => can(n)))];
   const done = new Map();
-  let wait = false;
+  const miss = new Set();
+  let wait = false, busy = false;
   if (ask.length) {
     // vis: a visitor, not the build (its pages in other languages) or a test of ours: only those count for Talen on the review page
     const vis = !/ai-news-reader|ainews-/i.test(request.headers.get("user-agent") || "");
     const store = trStore(env), { found, allowed, full } = await store.begin(lang, ask, j?.only === true ? 0 : TR_MAKE, ipOf(request), vis);   // only: what is already translated (the build of the pages in other languages)
-    for (const [k, t, x] of found) done.set(k, [t, x]);
+    for (const [k, t, x] of found) if (!stuck(t)) done.set(k, [t, stuck(x) ? "" : x]);
     wait = full;
     const todo = ask.filter((k) => !done.has(k)).slice(0, allowed);
+    // from another language than English or Dutch: first into English, then on. The model is far better at that (Korean straight into Dutch often made no sense)
+    const viaEn = todo.filter((k) => to !== "en" && !["en", "nl"].includes(from[keys.indexOf(k)])), en = new Map(viaEn.length ? (await store.have("en", viaEn)).map(([k, t, x]) => [k, [t, x]]) : []), enNew = [];
+    const both = async (t, x, a, b) => { const [tt, tx] = await Promise.all([translateText(env, t, a, b), translateText(env, shorten(x, 200), a, b)]); return tt && tx !== null && !stuck(tt) ? [tt, stuck(tx) ? "" : tx] : null; };
     const made = await Promise.all(todo.map(async (k) => {
-      const n = keys.indexOf(k), [t, x] = items[n];
-      const [tt, tx] = await Promise.all([translateText(env, t, from[n], lang), translateText(env, shorten(x, 200), from[n], lang)]);
-      return tt && tx !== null ? [k, tt, tx] : null;
+      const n = keys.indexOf(k); let [t, x] = items[n], a = from[n];
+      if (viaEn.includes(k)) {
+        let e = en.get(k);
+        if (!e || stuck(e[0] + " " + e[1])) { e = await both(t, x, a, "en"); if (!e) return null; enNew.push([k, ...e]); }
+        [t, x] = e; a = "en";
+      }
+      const r = await both(t, x, a, lang);
+      return r ? [k, ...r] : null;
     }));
     const rows = made.filter(Boolean);
-    if (rows.length < todo.length) wait = true;   // the translation service did not answer for some: try again later
+    todo.forEach((k, n) => { if (!made[n]) miss.add(k); });   // one story that does not work never holds up the others
+    busy = todo.length > 0 && !rows.length;
+    if (enNew.length) await store.save("en", enNew);
     if (rows.length) { await store.save(lang, rows); for (const [k, t, x] of rows) done.set(k, [t, x]); }
   }
-  return json({ tr: keys.map((k, n) => done.get(k) || (can(n) ? null : 0)), wait });
+  return json({ tr: keys.map((k, n) => done.get(k) || (!can(n) ? 0 : miss.has(k) ? -1 : null)), wait, busy });
 }
 
 // the daily summary in the chosen language (one translation per summary and language, kept like the stories)
