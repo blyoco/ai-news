@@ -10,7 +10,7 @@ Google loopt achter: een wijziging zie je vaak pas na een paar dagen tot weken t
 
 **28 december**
 - Insturen: het zoekvak "Find your page" is ingeklapt, zodat niemand daar per ongeluk zijn link in plakt. Op een telefoon begint het formulier nu direct onder de titel.
-- Insturen: het formulier staat nu in vier gekleurde, genummerde blokken (je link, extra, verplicht, versturen); dubbele uitleg is weg en het nummer wordt een vinkje als een blok klaar is.
+- Insturen: het formulier staat nu in vijf gekleurde, genummerde blokken (uitleg, je link, extra, verplicht, versturen), elk met een label info, verplicht of optioneel; dubbele uitleg is weg en het nummer wordt een vinkje als een blok klaar is.
 - Insturen: een vak "Help people find your work" met verplichte keuzes: soort, taal en bij muziek de stijl (1 of 2).
 - Insturen: de vraag "Hoe heb je ons gevonden?" staat nu vlak voor de verstuurknop, met een zin waarom het helpt en preciezere keuzes (ChatGPT, Gemini, Claude en een reactie onder een YouTube-video apart). Vanaf vandaag zijn de cijfers per AI dus los te zien.
 
