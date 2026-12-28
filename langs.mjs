@@ -90,3 +90,7 @@ export function guessLangs(vids) {
   const share = A ? top(a)[0][1] / A : 0, s = !odd && !inst && A >= 2 && share >= 0.8 && l.length === 1 && l[0] === top(a)[0][0] && nB.every((k) => k === l[0]) && (!tB.length || tB.includes(l[0]) || nB.includes(l[0]));
   return { n: N, l, s: s ? 1 : 0, w };
 }
+
+// the languages as their own speakers write them, for the choice on /submit/ (seo.mjs): English first, then by alphabet, other scripts after that
+export const NATIVE = { en: "English", af: "Afrikaans", az: "Azərbaycanca", id: "Bahasa Indonesia", ms: "Bahasa Melayu", ca: "Català", cs: "Čeština", da: "Dansk", de: "Deutsch", et: "Eesti", es: "Español", tl: "Filipino", fr: "Français", hr: "Hrvatski", it: "Italiano", sw: "Kiswahili", lv: "Latviešu", lt: "Lietuvių", hu: "Magyar", nl: "Nederlands", no: "Norsk", pl: "Polski", pt: "Português", ro: "Română", sk: "Slovenčina", sl: "Slovenščina", fi: "Suomi", sv: "Svenska", vi: "Tiếng Việt", tr: "Türkçe",
+  el: "Ελληνικά", bg: "Български", ru: "Русский", sr: "Српски", uk: "Українська", hy: "Հայերեն", ka: "ქართული", he: "עברית", ar: "العربية", fa: "فارسی", ur: "اردو", hi: "हिन्दी", bn: "বাংলা", pa: "ਪੰਜਾਬੀ", ta: "தமிழ்", te: "తెలుగు", th: "ไทย", zh: "中文", ja: "日本語", ko: "한국어" };

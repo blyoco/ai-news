@@ -409,7 +409,7 @@ export class Translations extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS alog (at INTEGER NOT NULL, act TEXT NOT NULL, who TEXT NOT NULL, note TEXT NOT NULL)");
     // errors of the worker for the admin page: when, where (the path) and a short message. Never an address or what a visitor sent
     this.sql.exec("CREATE TABLE IF NOT EXISTS errs (at INTEGER NOT NULL, p TEXT NOT NULL, e TEXT NOT NULL)");
-    for (const c of ["via", "handle", "pl", "tools", "img", "why", "rc", "rs", "tries"]) try { this.sql.exec("ALTER TABLE vids ADD COLUMN " + c + " TEXT NOT NULL DEFAULT ''"); } catch {}   // added later; fails when it is already there
+    for (const c of ["via", "handle", "pl", "tools", "img", "why", "rc", "rs", "tries", "lg", "gn"]) try { this.sql.exec("ALTER TABLE vids ADD COLUMN " + c + " TEXT NOT NULL DEFAULT ''"); } catch {}   // added later; fails when it is already there
   }
   // may this visitor write once more today (kind: new code, update, alert sign-up)? Counted right away.
   async allow(kind, ip, mine, all) {
@@ -501,7 +501,7 @@ export class Translations extends DurableObject {
   }
   // rc: the scrambled code of the browser that sent in one more playlist (subSent). alts: the other videos of a playlist: when its first video already stands for
   // an earlier submission, the next free one does (23 December 2026: such a playlist was refused as "already submitted" while it was a new one)
-  subAdd(vid, title, author, craft, via, handle, pl = "", tools = "", img = "", rc = "", alts = []) {
+  subAdd(vid, title, author, craft, via, handle, pl = "", tools = "", img = "", rc = "", alts = [], lg = "", gn = "") {
     // one channel, one place: approved = the whole channel is on the site (server.mjs); waiting or turned down = not again.
     // One maker may have several playlists on the site (14 December 2026, Rodney's wish): another playlist of the same channel is a new submission, under the same maker
     this.sql.exec("DELETE FROM vids WHERE st = 'no' AND done < ?", Date.now() - SUB_KEEP);
@@ -514,12 +514,12 @@ export class Translations extends DurableObject {
       const o = this.sql.exec("SELECT handle, st, pl, rs, tries FROM vids WHERE vid = ?", vid).toArray()[0];
       if (o && o.st === "no" && o.pl !== pl && o.handle.toLowerCase() === handle.toLowerCase() && noAgain(o.rs)) {
         if (this.sql.exec("SELECT COUNT(*) AS n FROM vids WHERE st = 'new'").one().n >= SUB_WAIT) return "full";
-        this.sql.exec("UPDATE vids SET title = ?, author = ?, craft = ?, via = ?, pl = ?, tools = ?, img = ?, rc = ?, tries = ?, at = ?, st = 'new', done = 0 WHERE vid = ?", title, author, craft, via, pl, tools, img, rc, String((+o.tries || 0) + 1), Date.now(), vid);
+        this.sql.exec("UPDATE vids SET title = ?, author = ?, craft = ?, via = ?, pl = ?, tools = ?, img = ?, rc = ?, lg = ?, gn = ?, tries = ?, at = ?, st = 'new', done = 0 WHERE vid = ?", title, author, craft, via, pl, tools, img, rc, lg, gn, String((+o.tries || 0) + 1), Date.now(), vid);
         return "ok";
       }
     }
     if (before) return before;
-    this.sql.exec("INSERT INTO vids (vid, title, author, craft, via, handle, pl, tools, img, rc, at, st, done) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', 0)", vid, title, author, craft, via, handle, pl, tools, img, rc, Date.now());
+    this.sql.exec("INSERT INTO vids (vid, title, author, craft, via, handle, pl, tools, img, rc, lg, gn, at, st, done) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', 0)", vid, title, author, craft, via, handle, pl, tools, img, rc, lg, gn, Date.now());
     return "ok";
   }
   // one more playlist (23 December 2026, Rodney's wish: welcome them back): is this maker already on the site ("ok") or waiting ("new")?
@@ -561,10 +561,10 @@ export class Translations extends DurableObject {
   }
   // a maker is kept out, or let back in, as a whole: every video of that channel (same handle) at once
   subSet(vid, st) {
-    const r = this.sql.exec("SELECT st, handle, author FROM vids WHERE vid = ?", vid).toArray()[0]; if (!r) return null;
+    const r = this.sql.exec("SELECT st, handle, author, lg FROM vids WHERE vid = ?", vid).toArray()[0]; if (!r) return null;
     if (r.handle && (st === "ban" || r.st === "ban")) this.sql.exec("UPDATE vids SET st = ?, done = ? WHERE lower(handle) = lower(?) AND st = ?", st, Date.now(), r.handle, r.st);
     else this.sql.exec("UPDATE vids SET st = ?, done = ? WHERE vid = ? AND st != ?", st, Date.now(), vid, st);
-    return { was: r.st, author: r.author, handle: r.handle };
+    return { was: r.st, author: r.author, handle: r.handle, lg: r.lg };
   }
   // Rodney's own reason (only he sees it): for a maker with a handle on every row of that maker with the same state, like subSet
   // one: only this row (afwijzen), so an earlier rejection of the same maker keeps its own reason
@@ -605,7 +605,7 @@ export class Translations extends DurableObject {
   }
   errList(n = 60) { return this.sql.exec("SELECT at, p, e FROM errs ORDER BY at DESC LIMIT ?", n).toArray().reverse(); }
   subList() {
-    const get = (st, order, n) => this.sql.exec("SELECT vid, title, author, craft, via, handle, pl, tools, img, at, done, why, rs, tries, rc != '' AS seen FROM vids WHERE st = ? ORDER BY " + order + " LIMIT ?", st, n).toArray();
+    const get = (st, order, n) => this.sql.exec("SELECT vid, title, author, craft, via, handle, pl, tools, img, at, done, why, rs, tries, lg, gn, rc != '' AS seen FROM vids WHERE st = ? ORDER BY " + order + " LIMIT ?", st, n).toArray();
     return { wait: get("new", "at", SUB_WAIT), live: get("ok", "done DESC", SUB_LIVE), no: get("no", "done DESC", 20), ban: get("ban", "done DESC", 100), via: this.sql.exec("SELECT via, COUNT(*) AS n FROM vids WHERE via != '' GROUP BY via ORDER BY n DESC").toArray() };
   }
   // for the mail to Rodney: how many are waiting, and when the newest one came in
@@ -1458,13 +1458,15 @@ async function submit(request, env, url) {
   if (!craft || j.own !== true) throw new BadRequest("incomplete");
   // "Made with": the AI tools the maker ticked (names only, at most 8); the build keeps only names it knows (TOOLS in server.mjs)
   const tools = (Array.isArray(j.tools) ? j.tools : []).filter((t) => typeof t === "string" && TOOL_NAME.test(t)).slice(0, 8).join(",");
+  // the language of the work and the style of music (28 December 2026): only from the lists. The form asks for them; without (an old page still open) Rodney chooses, like before
+  const lg = lgOf((Array.isArray(j.lg) ? j.lg : []).slice(0, 3).join(",")).join(","), gn = /^(?:Audio & Music|Music video)$/.test(craft) ? gnOf((Array.isArray(j.gn) ? j.gn : []).slice(0, 3).join(",")).join(",") : "";
   await mayWrite(env, request, "vid");
   // what: only this playlist, or the whole channel; the thank-you window says which (public/submit.js). page: their own address ainevia.com/@Name (from YouTube)
   // back: a maker we know already sends in one more playlist (23 December 2026, Rodney's wish): "page" when their page is live, "wait" when it is not (yet).
   // rc: a random code for that browser only, so it can ask how it goes and why something was not added (/api/sent; since 27 December 2026 for every submission); here only kept scrambled
   const put = async (n, author, only) => {
     const store = trStore(env), had = only && n.handle ? await store.subHas(n.handle) : "", own = await mine(), rc = own ? "" : randomKey().slice(0, 32);
-    const res = await store.subAdd(n.vid, n.title, author, craft, via, n.handle, only, tools, n.img || "", rc && (await fingerprint("rc|" + rc)), only ? n.alts || [] : []);
+    const res = await store.subAdd(n.vid, n.title, author, craft, via, n.handle, only, tools, n.img || "", rc && (await fingerprint("rc|" + rc)), only ? n.alts || [] : [], lg, gn);
     if (res !== "ok" || !n.handle) return json({ result: res, what: only ? "list" : "all" }, res === "full" ? 503 : 200);
     if (own) return json({ result: res, what: only ? "list" : "all", page: n.handle, own: true });
     let live = false; if (had === "ok") try { live = (await env.ASSETS.fetch(new Request(url.origin + "/maker/" + n.handle.toLowerCase() + "/", { method: "HEAD" }))).ok; } catch {}
@@ -1491,7 +1493,7 @@ async function submit(request, env, url) {
   if (!r.ok) throw new Error("oembed " + r.status);
   const o = JSON.parse((await r.text()).slice(0, 20000)), title = tidy(o?.title, 200), author = tidy(o?.author_name, 100);
   if (!title || !author) return json({ error: "video" }, 422);
-  const handle = await handleOf(o.author_url), own = await mine(), rc = own ? "" : randomKey().slice(0, 32), res = await store.subAdd(vid, title, author, craft, via, handle, "", tools, "", rc && (await fingerprint("rc|" + rc)));
+  const handle = await handleOf(o.author_url), own = await mine(), rc = own ? "" : randomKey().slice(0, 32), res = await store.subAdd(vid, title, author, craft, via, handle, "", tools, "", rc && (await fingerprint("rc|" + rc)), [], lg, gn);
   return json({ result: res, what: "all", ...(res === "ok" && handle && { page: handle, ...(own ? { own: true } : { rc }) }) });
 }
 
@@ -1941,6 +1943,8 @@ async function review(request, env, url) {
     if (okId && (st === "ok" || st === "no" || st === "ban")) {
       const r = await store.subSet(id, st);
       if (r && st === "ok" && r.handle) await setKind(r.handle);
+      // the language the maker chose goes along by itself (Talen then has nothing left to ask); one more playlist only adds a language, it never takes one away
+      if (r && st === "ok" && r.handle && lgOf(r.lg).length) { const k = r.handle.toLowerCase(), was = (await store.mkAll()).find((x) => x.m === k); await store.lgSet([[k, lgOf([...lgOf(was?.lg), ...lgOf(r.lg)].join(",")).join(",")]]); }
       if (r && st0 === "okeye" && r.handle && (await store.eyeAdd(r.handle.toLowerCase()))) await log("eyeon", who(r));
       if (r && st === "ban" && r.handle) await store.eyeDel(r.handle.toLowerCase());
       if (r && r.was !== st) { if (st === "ban") await store.subWhy(id, why); if (st === "no") { await store.subWhy(id, why, true); await store.subRs(id, rs); } await log(st === "ok" ? (r.was === "ban" ? "unban" : r.was === "no" ? "okafter" : "ok") : st, who(r), st === "ok" ? "" : st === "no" ? [rsT(rs), why].filter(Boolean).join(". ") : why); }
@@ -2145,7 +2149,7 @@ async function review(request, env, url) {
       return out;
     };
     const subBox = (w) => !w ? "" : w.why.length ? `<div class="sw"><p><span class="lab ${w.red ? "red" : ""}">${w.red ? "Rood" : "Geel"}</span> <b>Kijk het kanaal goed na.</b> Waarom: ${esc(w.why.join(", "))}.</p><ul class="tt">${w.titles.slice(0, 5).map((t) => `<li dir="auto">${esc(t)}</li>`).join("")}${w.n > 5 ? `<li>en nog ${w.n - 5}</li>` : ""}</ul></div>` : `<p class="okline">✓ Titels van het kanaal nagekeken: niets opvallends.</p>`;
-    const row = (i) => `<li class="card sub">${pic(i)}<div><b class="t" dir="auto">${esc(i.title)}</b><p class="meta" dir="auto">${esc(i.author)}${i.handle ? " · @" + esc(i.handle) : ""}</p><div class="chips"><span class="chip">${esc(i.craft)}</span><span class="chip">ingestuurd ${day(i.at)}</span>${SUB_VIA[i.via] ? `<span class="chip">vond de site via ${SUB_VIA[i.via]}</span>` : ""}${i.tools ? `<span class="chip">${esc(String(i.tools).split(",").join(", "))}</span>` : ""}</div>${whoBox(i)}${subBox(subW[i.vid])}${VM_SC.test(i.pl || "") ? `<p><b>Alleen deze showcase op Vimeo</b>, niet het hele profiel: <a href="https://vimeo.com/showcase/${esc(i.pl.slice(3))}" target="_blank" rel="noopener noreferrer">bekijk de showcase ↗</a> (staat er alleen eigen AI-werk in?)</p>` : i.pl ? `<p><b>Alleen deze afspeellijst</b>, niet het hele kanaal: <a href="https://www.youtube.com/playlist?list=${esc(i.pl)}" target="_blank" rel="noopener noreferrer">bekijk de lijst ↗</a> (staat er alleen eigen AI-werk in?)</p>` : ""}<p class="yt"><a href="${esc(vLink(i.vid))}" target="_blank" rel="noopener noreferrer">Bekijk op ${VM_VID.test(i.vid) ? "Vimeo" : "YouTube"} ↗</a>${i.handle ? ` · <a href="${chan(i.handle)}" target="_blank" rel="noopener noreferrer">${VM_VID.test(i.vid) ? "profiel" : "kanaal"} ↗</a>` : ""}</p><form method="post" action="/api/review"><input type="hidden" name="id" value="${esc(i.vid)}"><input type="hidden" name="back" value="${tab}">${i.handle ? tyF(i.handle) + gnF(kOn(i.handle)) : ""}<div class="b"><button name="st" value="ok" class="ok">Goedkeuren</button>${i.handle && !eyeOn.has(i.handle.toLowerCase()) ? `<button name="st" value="okeye">Goedkeuren en in de gaten houden</button>` : ""}<button name="st" value="drop">Intrekken</button><details class="nowhy"><summary>Afwijzen…</summary>${rsF("")}<label>Notitie voor jezelf (mag leeg blijven, alleen jij ziet dit)<textarea name="why" maxlength="300" rows="3"></textarea></label><button name="st" value="no" class="bad">Ja, afwijzen</button></details></div></form></div></li>`;
+    const row = (i) => `<li class="card sub">${pic(i)}<div><b class="t" dir="auto">${esc(i.title)}</b><p class="meta" dir="auto">${esc(i.author)}${i.handle ? " · @" + esc(i.handle) : ""}</p><div class="chips"><span class="chip">${esc(i.craft)}</span><span class="chip">ingestuurd ${day(i.at)}</span>${SUB_VIA[i.via] ? `<span class="chip">vond de site via ${SUB_VIA[i.via]}</span>` : ""}${lgOf(i.lg).length ? `<span class="chip">taal: ${esc(lgSay(lgOf(i.lg)))}</span>` : ""}${i.tools ? `<span class="chip">${esc(String(i.tools).split(",").join(", "))}</span>` : ""}</div>${whoBox(i)}${subBox(subW[i.vid])}${VM_SC.test(i.pl || "") ? `<p><b>Alleen deze showcase op Vimeo</b>, niet het hele profiel: <a href="https://vimeo.com/showcase/${esc(i.pl.slice(3))}" target="_blank" rel="noopener noreferrer">bekijk de showcase ↗</a> (staat er alleen eigen AI-werk in?)</p>` : i.pl ? `<p><b>Alleen deze afspeellijst</b>, niet het hele kanaal: <a href="https://www.youtube.com/playlist?list=${esc(i.pl)}" target="_blank" rel="noopener noreferrer">bekijk de lijst ↗</a> (staat er alleen eigen AI-werk in?)</p>` : ""}<p class="yt"><a href="${esc(vLink(i.vid))}" target="_blank" rel="noopener noreferrer">Bekijk op ${VM_VID.test(i.vid) ? "Vimeo" : "YouTube"} ↗</a>${i.handle ? ` · <a href="${chan(i.handle)}" target="_blank" rel="noopener noreferrer">${VM_VID.test(i.vid) ? "profiel" : "kanaal"} ↗</a>` : ""}</p><form method="post" action="/api/review"><input type="hidden" name="id" value="${esc(i.vid)}"><input type="hidden" name="back" value="${tab}">${i.handle ? tyF(i.handle) + gnF(kOn(i.handle).length ? kOn(i.handle) : gnOf(i.gn), gnOf(i.gn).length && !kOn(i.handle).length ? "de maker koos dit" : undefined) : ""}<div class="b"><button name="st" value="ok" class="ok">Goedkeuren</button>${i.handle && !eyeOn.has(i.handle.toLowerCase()) ? `<button name="st" value="okeye">Goedkeuren en in de gaten houden</button>` : ""}<button name="st" value="drop">Intrekken</button><details class="nowhy"><summary>Afwijzen…</summary>${rsF("")}<label>Notitie voor jezelf (mag leeg blijven, alleen jij ziet dit)<textarea name="why" maxlength="300" rows="3"></textarea></label><button name="st" value="no" class="bad">Ja, afwijzen</button></details></div></form></div></li>`;
     if (autoHeld.length) body += `<div class="card alert soft"><span>⏸</span><span><b>${autoHeld.length === 1 ? "1 maker" : autoHeld.length + " makers"}</b> tijdelijk eruit gezet door de wachter. Kijk of ${autoHeld.length === 1 ? "hij" : "ze"} terug mag${autoHeld.length === 1 ? "" : "en"}.</span><a href="/api/review?tab=eruit">Bekijken →</a></div>`;
     if (flags.length) body += H("Let op", (flags.length === 1 ? "1 maker" : flags.length + " makers") + " · laatst nagekeken " + ago(watchNow.at)) + flags.map((f) => {
       const li = liveOf(f.m);

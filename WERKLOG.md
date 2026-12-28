@@ -9,6 +9,7 @@ Google loopt achter: een wijziging zie je vaak pas na een paar dagen tot weken t
 ## December 2026
 
 **28 december**
+- Insturen: een vak "Help people find your work" met verplichte keuzes: soort, taal en bij muziek de stijl (1 of 2).
 - Insturen: de vraag "Hoe heb je ons gevonden?" staat nu vlak voor de verstuurknop, met een zin waarom het helpt en preciezere keuzes (ChatGPT, Gemini, Claude en een reactie onder een YouTube-video apart). Vanaf vandaag zijn de cijfers per AI dus los te zien.
 
 **27 december**

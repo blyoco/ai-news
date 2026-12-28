@@ -146,12 +146,21 @@
     if (!hits.length) { r.append(el("p", t("fyNo", "Not here yet. Your page appears after your work is approved."))); return; }
     for (const [m, n] of hits) { const a = el("a", String(n) + " "), s2 = el("span", "→"), sm = el("small", "ainevia.com/@" + m); a.href = "/@" + encodeURIComponent(m); a.append(s2, sm); r.append(a); }
   });
+  // what a maker has to choose (28 December 2026): the style of music only for music (at most 2), a second language only once the first is a language
+  const gns = [...document.querySelectorAll("input[name=subGn]")], isMus = () => ["Audio & Music", "Music video"].includes($("subCraft").value);
+  const need = () => {
+    const n = gns.filter((x) => x.checked).length, l = $("subLang").value;
+    $("subGnB").hidden = !isMus(); for (const x of gns) { x.disabled = !x.checked && n >= 2; x.setCustomValidity(""); }
+    if (isMus() && !n) gns[0].setCustomValidity(t("nbGnN", "Choose at least one style of music."));
+    $("subLang2B").hidden = !l || l === "xx"; if ($("subLang2B").hidden) $("subLang2").value = "";
+  };
+  $("sub").addEventListener("change", need); $("sub").addEventListener("reset", () => setTimeout(need)); need();
   $("sub").addEventListener("submit", async (e) => {
     e.preventDefault();
     const go = $("subGo"); go.disabled = true; say(t("sjWait", "One moment…"));
     try {
       // never wait forever: after 30 seconds without an answer the message says so. Did it arrive after all, then a second try says the channel is already waiting
-      const r = await fetch("/api/submit", { signal: AbortSignal.timeout?.(3e4), method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ link: $("subLink").value.trim(), craft: $("subCraft").value, via: $("subVia").value, own: $("subOwn").checked, tools: [...document.querySelectorAll("input[name=subTool]:checked")].map((x) => x.value).slice(0, 8), whole: document.querySelector("input[name=subWhole]:checked")?.value === "all" }) });
+      const r = await fetch("/api/submit", { signal: AbortSignal.timeout?.(3e4), method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ link: $("subLink").value.trim(), craft: $("subCraft").value, via: $("subVia").value, own: $("subOwn").checked, lg: [$("subLang").value, $("subLang2").value].filter(Boolean), gn: isMus() ? gns.filter((x) => x.checked).map((x) => x.value) : [], tools: [...document.querySelectorAll("input[name=subTool]:checked")].map((x) => x.value).slice(0, 8), whole: document.querySelector("input[name=subWhole]:checked")?.value === "all" }) });
       const j = await r.json().catch(() => ({}));
       if (j.result === "ok") { const back = typeof j.page === "string" && (j.back === "page" || j.back === "wait") ? j.back : "", vs = back === "page" ? await visitsOf(j.page) : null; say(""); done(j.page, j.what === "list", back, vs);
         // one more playlist: this browser keeps its code, so the maker's page can say how it goes (index.html, sentBox)
