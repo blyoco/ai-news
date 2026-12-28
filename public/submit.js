@@ -140,7 +140,10 @@
   $("fyQ")?.addEventListener("keydown", (e) => { if (e.key === "Escape") $("fyR")?.replaceChildren(); });
   $("fyQ")?.addEventListener("focus", (e) => { if (!$("fyR")?.firstChild) e.target.dispatchEvent(new Event("input")); });
   $("fyQ")?.addEventListener("input", (e) => {
-    const q = e.target.value.trim().toLowerCase().replace(/^@/, ""), r = $("fyR"); if (!r) return; r.replaceChildren();
+    // a link pasted here was meant for the form: put it there and go there (28 December 2026)
+    const raw = e.target.value.trim();
+    if (/youtu\.?be|vimeo\.com/i.test(raw) && /[/.]/.test(raw)) { e.target.value = ""; $("fyR")?.replaceChildren(); $("subLink").value = raw; $("subLink").dispatchEvent(new Event("input", { bubbles: true })); $("subLink").focus({ preventScroll: true }); $("subLink").scrollIntoView({ block: "center" }); return; }
+    const q = raw.toLowerCase().replace(/^@/, ""), r = $("fyR"); if (!r) return; r.replaceChildren();
     if (q.length < 2) return;
     const hits = mks.filter(([m, n]) => typeof m === "string" && /^[\w][\w.-]{1,59}$/.test(m) && (String(n).toLowerCase().includes(q) || m.toLowerCase().includes(q))).slice(0, 6);
     if (!hits.length) { r.append(el("p", t("fyNo", "Not here yet. Your page appears after your work is approved."))); return; }
