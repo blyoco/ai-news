@@ -9,6 +9,7 @@ Google loopt achter: een wijziging zie je vaak pas na een paar dagen tot weken t
 ## December 2026
 
 **28 december**
+- **[Google]** De startpagina is bijna de helft lichter en opent daardoor sneller, vooral op een telefoon. De korte beschrijving onder een titel verschijnt een tel na het plaatje.
 - Vertalen: wat je op je scherm ziet wordt nu als eerste vertaald, ook als je verder naar beneden scrolt; één bericht dat niet lukt houdt de rest niet meer tegen. Berichten in het Koreaans, Turks, Italiaans en andere talen worden beter herkend en vertaald.
 - Een hartje geven of weghalen: de pagina verspringt niet meer, je blijft bij het bericht waar je was. Hetzelfde geldt voor "Great work".
 - Onderaan elke pagina en op de privacypagina staat nu dat de site de officiële YouTube-dienst gebruikt, met links naar de voorwaarden van YouTube en het privacybeleid van Google.

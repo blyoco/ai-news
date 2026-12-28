@@ -462,6 +462,7 @@
   .title { font-size:16.5px; line-height:1.3; font-weight:700; letter-spacing:-.01em; margin:0 0 6px; }
   .title a { color:var(--text); text-decoration:none; } .title a:hover { color:var(--link); }
   .text { color:var(--body); font-size:14px; margin:0 0 8px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .text.wtx { visibility:hidden; } .notx .text.wtx { display:none; }   /* room for an intro that is still on its way (wtx) */
   .tags { display:flex; gap:5px; flex-wrap:wrap; margin-top:auto; }
   .tg { border:0; background:var(--raise); color:var(--body); border-radius:6px; padding:3px 8px; font-size:12px; font-weight:600; }
   .tg:hover { color:var(--text); }
@@ -1229,6 +1230,12 @@ function toggleFav(link, item) {
   }
   paintFav(link); syncSoon();
 }
+// a favorite saved in the first second, before its intro was in (bare): the intro is added when news.json is there. Only an empty intro is filled, nothing else changes
+function favFill() {
+  const old = new Date(Date.now() - 7 * 864e5).toISOString(), by = new Map(data.items.filter((i) => i.text).map((i) => [i.link, i.text]));
+  const need = (x) => !x.removed && !x.text && x.saved > old && by.has(x.link);
+  if (favAll.some(need)) { setFavs(favAll.map((x) => (need(x) ? { ...x, text: by.get(x.link) } : x))); syncSoon(); }
+}
 // a heart changes only the heart (28 December 2026): drawing the whole list again made the page jump on a phone, away from the card you had just tapped
 function paintFav(link) {
   if (f.scope === FAV) return render();   // My page: the numbers and the box on top change too
@@ -1485,7 +1492,12 @@ function loadTr() {
 }
 function saveTr() { try { localStorage.setItem(trKey(), JSON.stringify([...tr].slice(-600))); } catch {} }
 // a story is known by its link plus the length of its title and intro (two stories can share a link)
-const tk = (i) => i.link + "#" + i.title.length + "#" + (i.text || "").length;
+const tk = (i) => i.link + "#" + i.title.length + "#" + ((i.text || "").length || i.tl || 0);
+// The home page brings the makers' work without the intros (seo.mjs mk0; 28 December 2026: they were almost half of the page), only how long each one is (tl).
+// So a story keeps the same name (tk) and a translation this browser already has shows at once. The intros come with news.json, a moment later. Until then:
+// the card keeps the room free (wtx: blank figures, about as wide as the text), nothing is sent to be translated, and a favorite gets its intro afterwards (favFill).
+const bare = (i) => !!i.tl && !i.text;
+const wtx = (n) => "\u2007\u2007\u2007\u2007\u200b".repeat(Math.min(60, Math.ceil(n * 0.9 / 4)));
 const trOf = (i) => (lang || i.ol ? tr.get(tk(i)) : null);
 const T = (i) => trOf(i)?.[0] || i.title;
 const X = (i) => (trOf(i)?.[1] || i.text || "").replace(/(?:https?:\/\/|www\.)\S+/gi, " ").replace(/\s+/g, " ").trim();   // older stories (archive) may still hold links: never shown
@@ -1513,7 +1525,7 @@ async function pumpTr() {
       const seen = new Set(), batch = [];
       for (const el of trNear()) {
         const i = by.get(el.dataset.tt);
-        if (!i || seen.has(tk(i)) || trOf(i) || trFail.has(tk(i)) || (lang === "nl" && isDutch(i)) || (!lang && !i.ol) || (i.ol && want.slice(0, 2) === i.ol)) continue;
+        if (!i || bare(i) || seen.has(tk(i)) || trOf(i) || trFail.has(tk(i)) || (lang === "nl" && isDutch(i)) || (!lang && !i.ol) || (i.ol && want.slice(0, 2) === i.ol)) continue;
         seen.add(tk(i)); batch.push(i); if (batch.length === 40) break;
       }
       if (!batch.length) break;
@@ -2306,7 +2318,8 @@ function goLoad() { if (loadGo) return; loadGo = true; load(); if (data && !arch
 // the bare home page: the Community, nothing chosen (render, and the start at the bottom)
 const homeHx = () => homeView && !HL_PAGE && f.maker === "*" && f.scope === "creative" && f.kind === "all" && !f.craft && !f.tool && !f.topic && !f.tech && !$("#q").value.trim();
 async function load(q = "") {
-  try { data = await (await fetch("/news.json" + q, { cache: "no-cache" })).json(); } catch { if (!data) $("#info").textContent = L("loadFail"); return; }
+  try { data = await (await fetch("/news.json" + q, { cache: "no-cache" })).json(); } catch { if (!data) $("#info").textContent = L("loadFail"); document.documentElement.classList.add("notx"); return; }
+  document.documentElement.classList.remove("notx");
   // a newer version of the site is out and this browser showed an old copy of the page: load the new one (once)
   // but not when news.json is the older one (kept up to 5 minutes, so just after a new version the page can be newer): then reloading changes nothing
   if (data.v && PAGE_V && data.v !== PAGE_V && !(FIRST?.updated && data.updated && data.updated < FIRST.updated)) {
@@ -2314,7 +2327,7 @@ async function load(q = "") {
     if (done !== data.v) { try { sessionStorage.setItem("reloadedFor", data.v); } catch {} location.reload(); return; }
   }
   addPicks(data);   // the older work per maker (pickWork), the same as before this load
-  mergeArch();
+  mergeArch(); favFill();
   render(); ownerCheck().then(myPageBar);
   if (ownTerms().length) refreshOwn();
   if (data.busy) load("?wait");          // local server is fetching new stories: update when done
@@ -2464,7 +2477,7 @@ function card(i, n) {
     <div class="txt">
       <div class="meta">${f.scope !== FAV && isNew(i) ? `<span class="nd" title="${esc(L("newSince"))}"></span>` : ""}${i.m ? `<a class="mk" href="/@${encodeURIComponent(i.m)}"><b>${esc(i.source)}</b></a>` : `<b>${esc(i.source)}</b>`}${OLN[i.ol] ? ` · <span class="olang" lang="${i.ol}" title="${esc(L("olTitle"))}">${OLN[i.ol]}</span>` : ""} · ${ago(i.date)}${i.n > 1 ? " · " + heat(i) : ""}${i.feed === "Submitted" ? ` · <a href="/submit/#report">${esc(L("report"))}</a>` : ""}</div>
       <h2 class="title"><a href="${esc(linkOf(i))}" target="_blank" rel="noopener" data-tt="${esc(tk(i))}"${yt ? ` data-play="${esc(i.link)}"` : ""}>${esc(T(i))}</a></h2>
-      ${i.text ? `<p class="text" data-tx="${esc(tk(i))}">${esc(X(i))}</p>` : ""}
+      ${i.text || (i.tl && X(i)) ? `<p class="text" data-tx="${esc(tk(i))}">${esc(X(i))}</p>` : i.tl ? `<p class="text wtx" aria-hidden="true">${wtx(i.tl)}</p>` : ""}
       ${tools.length || crafts.length || topics.length ? `<div class="tags">${tools.map((t) => `<button class="tg" data-tool="${slug(t)}">${esc(t)}</button>`).join("")}${crafts.map((c) => `<button class="tg cr" data-craft="${slug(c)}">${esc(N(c))}</button>`).join("")}${topics.map((t) => `<button class="tg cr" data-topic="${slug(t)}">${esc(N(t))}</button>`).join("")}</div>` : ""}
       ${i.m && Array.isArray(i.mt) && i.mt.length ? `<p class="madew">${esc(L("madeWith"))} ${i.mt.map((t) => `<button class="tg" data-tool="${slug(t)}">${esc(t)}</button>`).join("")}</p>` : ""}${i.m && ytId(i.link) ? rateBtn(i) : ""}${f.maker === "*" && i.m && comMore[i.m.toLowerCase()] > 1 ? `<a class="mkall" href="/@${encodeURIComponent(i.m)}">${esc(L("moreFrom", { n: comMore[i.m.toLowerCase()], name: i.source.replace(/ · (?:YouTube|Vimeo)$/, "") }))}</a>` : ""}
       ${begLink(i)}
@@ -3365,6 +3378,7 @@ const FIRST = /*FIRST*/null;
 let PD = null; try { PD = JSON.parse($("#pd")?.textContent || "null"); } catch {}
 // a home page also carries all makers' work (mk0, seo.mjs): the Community is complete at once (18 December 2026, Rodney: "binnen 0.5 sec laden")
 let MK0 = null; try { MK0 = JSON.parse($("#mk0")?.textContent || "null"); } catch {}
+if (Array.isArray(MK0)) for (const i of MK0) if (i && i.tl) i.text = "";   // the intro comes with news.json (bare)
 const add0 = [...(Array.isArray(PD) ? PD : []), ...(Array.isArray(MK0) ? MK0 : [])];
 if (FIRST && add0.length) { const have = new Set(FIRST.items.map((i) => i.link)); FIRST.items = FIRST.items.concat(add0.filter((i) => i && i.link && !have.has(i.link) && have.add(i.link))).sort((a, b) => (b.date || "").localeCompare(a.date || "")); }
 // and on / and /community/ the older work per maker (ap0, seo.mjs): the first pick is already fair (pickWork)

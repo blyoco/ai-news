@@ -726,8 +726,9 @@ export function buildSeo(html, news, tools, general, guides = [], hl = {}, ui = 
     // the page's own stories as data (type application/json is never run, so the CSP and the script check do not change)
     h = between(h, "<!--PD-->", "<!--/PD-->", () => {
       // the home page opens on the Community: all makers' work as data too, so it is complete at once and does not wait for news.json
-      // (18 December 2026, Rodney: "binnen 0.5 sec laden zonder de pagina kapot te maken"; index.html MK0). The same fields as news.json, so cards and translations match.
-      const mk0 = !p.path ? `<script type="application/json" id="mk0">${JSON.stringify((news.items || []).filter((i) => i.m)).replace(/</g, "\\u003c")}</script>` : "";
+      // (18 December 2026, Rodney: "binnen 0.5 sec laden zonder de pagina kapot te maken"; index.html MK0). The same fields as news.json, so cards and translations match,
+      // except the intro: only its length (tl), the text comes with news.json (28 December 2026: 523 to 291 KB packed; index.html "bare")
+      const mk0 = !p.path ? `<script type="application/json" id="mk0">${JSON.stringify((news.items || []).filter((i) => i.m).map(({ text, ...i }) => (text ? { ...i, tl: text.length } : i))).replace(/</g, "\\u003c")}</script>` : "";
       // per maker one older work and how many there are (server.mjs aps, index.html pickWork): the pages that open on the Community choose fairly at once
       const ap0 = !p.path || p.path === "community" ? `<script type="application/json" id="ap0">${JSON.stringify(Array.isArray(news.aps) ? news.aps : []).replace(/</g, "\\u003c")}</script>` : "";
       if (!p.path) return mk0 + ap0;
