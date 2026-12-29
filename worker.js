@@ -1345,7 +1345,7 @@ const HEALTH_CHAN = "UCBR8-60-B28hp2BmDPdntcQ";   // YouTube's own channel: alwa
 const SZ = [
   ["homeGz", "Startpagina", 1048576, "Wat een telefoon binnenhaalt als iemand ainevia.com opent (ingepakt). Hoe groter, hoe trager de eerste keer laden; boven 1 MB merk je het op een telefoon."],
   ["newsGz", "Al het nieuws (news.json)", 4 * 1048576, "Komt binnen na het grote beeld, of zodra je iets doet. Hoe groter, hoe langer het duurt voor zoeken en filters alles hebben."],
-  ["archGz", "Archief (archive.json)", 4 * 1048576, "Alle oudere video's. Laadt alleen bij zoeken, een makerpagina of verder terug kijken."],
+  ["archGz", "Archief (older.json)", 4 * 1048576, "Oudere video's die niet meer in het nieuws staan. Laadt op de Community, bij zoeken en als je verder terug kijkt. Tot 29 december 2026 zaten er ook dubbele in, daarom ging de lijn toen omlaag."],
   ["big", "Grootste bestand", 25 * 1048576, "Cloudflare zet geen bestand boven 25 MB live, ook niet met een betaald account. Komt een bestand daarboven, dan wordt de site niet meer bijgewerkt."],
   ["files", "Aantal bestanden", 20000, "Het gratis Cloudflare-account neemt hooguit 20.000 bestanden (betaald: 100.000). Het meeste zijn de stappen onder video's en de makerpagina's."],
 ];

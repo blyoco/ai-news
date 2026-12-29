@@ -14,7 +14,7 @@ answered here with 204 and not forwarded, except two read-only lookups the page 
 carries the test user-agent, which the Worker leaves out of its counts. By default no video can load (the YouTube and
 Vimeo addresses are made unreachable), so nothing plays sound.
 
-    python3 -I tools/slowsite.py                      live site, news.json and archive.json 10 seconds late
+    python3 -I tools/slowsite.py                      live site, news.json and older.json 10 seconds late
     python3 -I tools/slowsite.py --delay 4            4 seconds
     python3 -I tools/slowsite.py --patch              the live page with your uncommitted changes to index.html laid over
                                                       it: test a fix without a build (each change must match the live
@@ -43,7 +43,7 @@ STATIC = re.compile(r"\.(json|js|css|txt|svg|png|jpe?g|webp|ico|woff2?|xml|webma
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("--port", type=int, default=8801)
 ap.add_argument("--delay", type=float, default=10, help="seconds to hold back the slow paths")
-ap.add_argument("--slow", default="news.json,archive.json")
+ap.add_argument("--slow", default="news.json,older.json,archive.json")
 ap.add_argument("--origin", default="https://ainevia.com")
 ap.add_argument("--patch", action="store_true")
 ap.add_argument("--media", action="store_true")

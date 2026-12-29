@@ -864,8 +864,10 @@ if (process.argv.includes("--build")) {
   console.log(`stappen: ${stepIds.size} video's, waarvan ${pubArch.filter((r) => r.st).length} in het archief`);
   // Makers of the week (worker.js motw, 18 December 2026): every winner with their maker, title and picture, for the hall of fame on /makers/ and the badge on their page.
   // Not readable now: the list of the previous build stays. A winner whose video is no longer on the site (gone, held, maker removed) is left out.
+  let votes = null;   // the videos with a vote (apv, below)
   try {
     const r = await fetch(SITE_URL + "/api/top", { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(20000) }), t = r.ok ? await r.json() : null;
+    if (t) votes = new Set([t.week, t.all].flatMap((x) => Object.keys(x || {})));
     if (Array.isArray(t?.fame)) {
       const by = new Map(); for (const i of pubArch) if (i.m) by.set(i.id, { m: i.m, t: i.title, src: i.source, img: i.img });
       for (const i of cache.items) { const id = i.m && slim(i)?.id; if (id) by.set(id, { m: i.m, t: i.title, src: i.source, img: i.img }); }
@@ -893,11 +895,16 @@ if (process.argv.includes("--build")) {
   const apLot = (r) => crypto.createHash("sha256").update(String(cache.updated) + r.id).digest().readUInt32BE(0);
   const aps = [...apBy.values()].map((l) => ({ ...l.reduce((b, r) => (apLot(r) < apLot(b) ? r : b)), an: l.length }));
   console.log(`ouder werk op de Community: ${aps.length} makers, ${aps.reduce((n, r) => n + r.an, 0)} werken alleen in het archief`);
+  // older work with a vote: whose it is, so the best-rated makers are in their place on the Community at once and nobody moves up when older.json comes in (29 December 2026)
+  if (votes) cache.apv = Object.fromEntries([...apBy.values()].flat().filter((r) => votes.has(r.id)).map((r) => [r.id, r.m]));
   // before news.json is made: vl stays in cache.json only
   try { fs.writeFileSync(path.join(out, "langs.json"), JSON.stringify({ items: await makerLangs([...cache.items, ...pubArch], Date.now()) })); } catch (e) { console.error("talen niet gelukt, de bouw gaat door:", e.message); }
   const { status, hold: _hold, mkN: _mkN, mkLow: _mkLow, pls: _pls, vty: _vty, mgn: _mgn, vl: _vl, chAt: _chAt, ...pub } = cache;
   fs.writeFileSync(path.join(out, "news.json"), JSON.stringify({ ...pub, aps, ar: arch.items.length, v: pageVersion() }));
   fs.writeFileSync(path.join(out, "archive.json"), JSON.stringify({ at: arch.at, items: pubArch }));
+  // what the page downloads (29 December 2026): only the videos that are not in news.json, a quarter of the size. archive.json stays complete: the next build and the Worker read it.
+  // at: the same moment as news.json (updated), so the page sees when the two belong together
+  fs.writeFileSync(path.join(out, "older.json"), JSON.stringify({ at: cache.updated, items: pubArch.filter((r) => !newsIds.has(r.id)) }));
   fs.writeFileSync(path.join(out, "gone.json"), JSON.stringify({ items: goneMk, left: goneLeft }));
   fs.writeFileSync(path.join(out, "genres.json"), JSON.stringify({ items: genreGuess([...cache.items, ...pubArch]) }));
   // for the admin page (Gezondheid, 18 December 2026): only counts and times. Never names, addresses or errors of sources: the source list stays private
@@ -940,7 +947,7 @@ if (process.argv.includes("--build")) {
   uiCheck([html, ...uiPages]);
   favCheck(html);
   // de pagina zelf altijd even nagaan bij de server (dan zie je na een update meteen de nieuwe versie); het nieuws mag 5 minuten bewaard worden, de letters een week
-  fs.writeFileSync(path.join(out, "_headers"), securityHeaders(html) + "/news.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/health.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/gone.json\n  X-Robots-Tag: noindex\n/genres.json\n  X-Robots-Tag: noindex\n/langs.json\n  X-Robots-Tag: noindex\n/steps/*\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/glossary.json\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/today.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/archive.json\n  Cache-Control: public, max-age=600\n  X-Robots-Tag: noindex\n/launches.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/tk.txt\n  X-Robots-Tag: noindex\n/\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/font-*\n  Cache-Control: public, max-age=604800\n/bg/*\n  Cache-Control: public, max-age=604800\n");
+  fs.writeFileSync(path.join(out, "_headers"), securityHeaders(html) + "/news.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/health.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/gone.json\n  X-Robots-Tag: noindex\n/genres.json\n  X-Robots-Tag: noindex\n/langs.json\n  X-Robots-Tag: noindex\n/steps/*\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/glossary.json\n  Cache-Control: public, max-age=3600\n  X-Robots-Tag: noindex\n/today.json\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex\n/archive.json\n  Cache-Control: public, max-age=600\n  X-Robots-Tag: noindex\n/older.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/launches.json\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n/tk.txt\n  X-Robots-Tag: noindex\n/\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/font-*\n  Cache-Control: public, max-age=604800\n/bg/*\n  Cache-Control: public, max-age=604800\n");
   // the meter on the admin page (22 December 2026, Rodney: "knelpunten ... in een grafiek ... tijdig ingrijpen"): how big the files are that visitors download
   // (packed, as they travel), the biggest file (Cloudflare puts nothing live above 25 MiB) and how many files there are (20,000 on the free plan).
   // Only sizes and one count, never a file name. Last, so every file is there; a mistake here never stops the build.
@@ -949,7 +956,7 @@ if (process.argv.includes("--build")) {
     const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (e.name !== "_headers" && e.name !== "_redirects") { files++; big = Math.max(big, fs.statSync(p).size); } } };
     walk(out);
     const raw = (f) => { try { return fs.readFileSync(path.join(out, f)); } catch { return null; } }, gz = (b) => (b ? zlib.gzipSync(b).length : 0);
-    const home = raw("index.html"), nj = raw("news.json"), aj = raw("archive.json"), hp = path.join(out, "health.json"), h = JSON.parse(fs.readFileSync(hp, "utf8"));
+    const home = raw("index.html"), nj = raw("news.json"), aj = raw("older.json"), hp = path.join(out, "health.json"), h = JSON.parse(fs.readFileSync(hp, "utf8"));
     h.sz = { home: home?.length || 0, homeGz: gz(home), news: nj?.length || 0, newsGz: gz(nj), arch: aj?.length || 0, archGz: gz(aj), big, files };
     fs.writeFileSync(hp, JSON.stringify(h));
     console.log(`ruimte: startpagina ${Math.round(h.sz.homeGz / 1024)} KB ingepakt, news.json ${Math.round(h.sz.newsGz / 1024)} KB, grootste bestand ${Math.round(big / 1024)} KB, ${files} bestanden`);

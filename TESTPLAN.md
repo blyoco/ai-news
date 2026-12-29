@@ -51,7 +51,7 @@ Schrijf per geval één regel met wat je verwacht, ook de randgevallen (leeg, é
 python3 -I tools/slowsite.py
 ```
 
-Dan open je http://127.0.0.1:8801/ in de browser. Alles komt van de live site, maar `news.json` en `archive.json` komen 10 seconden later (`--delay 4` voor 4 seconden). Er kan geen video laden, dus er speelt geen geluid. Er telt niets mee op de live site: alles wat de pagina opstuurt (stemmen, bezoek, volgen, sync, vertalen) wordt lokaal beantwoord en niet doorgestuurd, en elke aanvraag draagt de test-user-agent, die de Worker niet meetelt.
+Dan open je http://127.0.0.1:8801/ in de browser. Alles komt van de live site, maar `news.json` en `older.json` (het archief voor de pagina) komen 10 seconden later (`--delay 4` voor 4 seconden). Er kan geen video laden, dus er speelt geen geluid. Er telt niets mee op de live site: alles wat de pagina opstuurt (stemmen, bezoek, volgen, sync, vertalen) wordt lokaal beantwoord en niet doorgestuurd, en elke aanvraag draagt de test-user-agent, die de Worker niet meetelt.
 
 Wat je in de eerste seconden doet, vóór de bestanden binnen zijn:
 

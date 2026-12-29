@@ -2301,10 +2301,10 @@ const mineName = (key) => { if (key[0] === "z") return "🔎 " + key.slice(2); c
 // news in Chinese, Japanese or Korean (ol) only under AI Asia (and in your favorites)
 const ms = (i) => (i.ol && f.topic !== "asia" && f.scope !== FAV ? false : f.scope === "creative" ? isCr(i) : f.scope === MINE ? matchMine(i) : true);
 
-// the video archive (archive.json; archive.mjs on the server): videos the YouTube feeds no longer list (they give only the newest 15), kept for a year.
+// the video archive (older.json: the videos of archive.json that are not in news.json; archive.mjs on the server): videos the YouTube feeds no longer list (they give only the newest 15), kept for a year.
 // Loaded only when it can matter: further back than this week, a search, a maker, Community, Beginners or Learn AI video. Once loaded, it is
-// added to the news again after every load(); a failed fetch is not tried again in this visit.
-let arch = null, archP = null;   // archP: the download of archive.json that is running; whoever asks meanwhile gets that same promise
+// added to the news again after every load(); a failed fetch is tried again at the next load().
+let arch = null, archP = null, archOf = "";   // archOf: the build it came from (the same as updated in news.json); archP: the download that is running; whoever asks meanwhile gets that same promise
 const archItem = (a) => ({ ...a, fromAr: true, ...(a.id.startsWith("vm:") ? { link: "https://vimeo.com/" + a.id.slice(3), img: /^https:\/\/i\.vimeocdn\.com\//.test(a.img || "") ? a.img : "", vm: true } : { link: "https://www.youtube.com/" + (a.s ? "shorts/" : "watch?v=") + a.id, img: `https://i.ytimg.com/vi/${a.id}/hqdefault.jpg`, yt: true }), text: typeof a.text === "string" ? a.text : "",
   crafts: Array.isArray(a.crafts) ? a.crafts : [], tools: Array.isArray(a.tools) ? a.tools : [], topics: Array.isArray(a.topics) ? a.topics : [] });
 function mergeArch() {
@@ -2313,12 +2313,26 @@ function mergeArch() {
   data.items = data.items.concat(add).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   data.arched = true; data.begN = null;
 }
+async function getArch() {
+  for (const u of ["/older.json", "/archive.json"]) try {   // the complete one only when the small one is not there
+    const d = await (await fetch(u, { cache: "no-cache" })).json(); if (!Array.isArray(d.items)) continue;
+    archOf = String(d.at || ""); return d.items.filter((a) => a && /^([\w-]{11}|vm:\d{5,12})$/.test(a.id) && typeof a.title === "string" && typeof a.date === "string").map(archItem);
+  } catch {}
+  return null;
+}
+// a page that stays open: a video that left news.json in a newer build is only in the older.json of that build, so get that one too (load); the list is only drawn again when something was missing
+let archF = false;
+async function freshArch(of) {
+  if (archF || !arch || archOf === of) return; archF = true;
+  const a = await getArch(); archF = false; if (!a) return;
+  arch = a; if (!data || data.partial) return;
+  const n = data.items.length; data.arched = false; mergeArch(); if (data.items.length !== n) render();
+}
 // one download for everyone: a call while it runs gets the same promise (22 December 2026: an answer at once made paintWin ask again and again, and the page froze when you opened an episode while the archive was still loading)
 function needArch() {
   if (arch) return Promise.resolve();
   if (!archP) archP = (async () => {
-    try { const d = await (await fetch("/archive.json")).json(); arch = (Array.isArray(d.items) ? d.items : []).filter((a) => a && /^([\w-]{11}|vm:\d{5,12})$/.test(a.id) && typeof a.title === "string" && typeof a.date === "string").map(archItem); }
-    catch { arch = []; }
+    arch = (await getArch()) || [];
     if (arch.length) { mergeArch(); render(); }
   })();
   return archP;
@@ -2336,7 +2350,11 @@ function goLoad() { if (loadGo) return; loadGo = true; load(); if (data && !arch
 // the bare home page: the Community, nothing chosen (render, and the start at the bottom)
 const homeHx = () => homeView && !HL_PAGE && f.maker === "*" && f.scope === "creative" && f.kind === "all" && !f.craft && !f.tool && !f.topic && !f.tech && !$("#q").value.trim();
 async function load(q = "") {
-  try { data = await (await fetch("/news.json" + q, { cache: "no-cache" })).json(); } catch { if (!data) $("#info").textContent = L("loadFail"); document.documentElement.classList.add("notx"); if (mkWait && data?.partial) loadGo = false; return; }   // on a maker's own page: tried again the next time it is needed
+  try {
+    const d = await (await fetch("/news.json" + q, { cache: "no-cache" })).json();
+    if (arch?.length) await freshArch(d.updated);   // before the new news shows, so nothing is missing in between
+    data = d;
+  } catch { if (!data) $("#info").textContent = L("loadFail"); document.documentElement.classList.add("notx"); if (mkWait && data?.partial) loadGo = false; return; }   // on a maker's own page: tried again the next time it is needed
   document.documentElement.classList.remove("notx");
   // a newer version of the site is out and this browser showed an old copy of the page: load the new one (once)
   // but not when news.json is the older one (kept up to 5 minutes, so just after a new version the page can be newer): then reloading changes nothing
@@ -2347,7 +2365,7 @@ async function load(q = "") {
   }
   addPicks(data);   // the older work per maker (pickWork), the same as before this load
   if (mkOld.length) { const have = new Set(data.items.map((i) => i.link)), add = mkOld.filter((i) => !have.has(i.link)); if (add.length) data.items = data.items.concat(add).sort((a, b) => (b.date || "").localeCompare(a.date || "")); }
-  mergeArch(); favFill(); moreIn();
+  mergeArch(); favFill(); moreIn(); if (arch && !arch.length) freshArch(data.updated);
   render(); ownerCheck().then(myPageBar);
   if (ownTerms().length) refreshOwn();
   if (data.busy) load("?wait");          // local server is fetching new stories: update when done
@@ -3046,13 +3064,15 @@ function render() {
     const nw = (i) => Date.parse(i.date) || 0;   // only the date of the video (26 December 2026, Rodney: "newest moet op nieuwst blijven"); makers who just joined get their place in paintComHero
     // equal makers keep the order of their newest work in the news, so a newer work in the archive does not move them up when it comes in
     const ord = new Map(); for (const i of all) if (!i.fromAr) { const k = who(i); if (!ord.has(k)) ord.set(k, ord.size); }
+    // votes for older work that is still to come (apv, server.mjs), so the order is right from the start; not with a filter on, that work may not belong here then
+    const early = new Map(); if (sc && !data.arched && !q && !f.craft && !f.tool && !f.topic && !f.tech) for (const [id, m] of Object.entries(data.apv || {})) if (typeof m === "string") early.set(m.toLowerCase(), Math.max(early.get(m.toLowerCase()) || 0, sc[id] || 0));
     all = [...groups].map(([k, l], n) => {
       // the work you see: pickWork, like the big picture (old and new the same chance; the same while the page loads and when the archive comes in, 18 December 2026)
       // newest: from their work in the news (or the older work the build sent), so the order holds too when the archive comes in
       const nl = l.filter((i) => !i.fromAr), apL = apPin.get(l.find((i) => i.m)?.m)?.link, al = l.filter((i) => i.link === apL), base = nl.length ? nl : al.length ? al : l;
       // Newest shows the newest work itself: a random older one there made the list look mixed up (26 December 2026)
       const top = comSort === "new" ? base.reduce((a, b) => (nw(b) > nw(a) ? b : a)) : pickWork(l);
-      return [top, ord.has(k) ? ord.get(k) : 1e6 + n, sc ? Math.max(...l.map(score)) : Math.max(...base.map(nw))];
+      return [top, ord.has(k) ? ord.get(k) : 1e6 + n, sc ? Math.max(early.get(k) || 0, ...l.map(score)) : Math.max(...base.map(nw))];
     }).sort((a, b) => b[2] - a[2] || a[1] - b[1]).map((x) => x[0]);
     const h = `<p><b><span class="st">✦</span> ${esc(L("rateH"))}</b> ${esc(L("rateP"))}</p><div class="rseg">${[["week", "sortWeek"], ["all", "sortAll"], ["new", "sortNew"]].map(([k, t]) => `<button data-csort="${k}" class="${comSort === k ? "on" : ""}" aria-pressed="${comSort === k}">${esc(L(t))}</button>`).join("")}</div>${extra}`;
     if (rb.dataset.h !== h) { rb.innerHTML = h; rb.dataset.h = h; }
