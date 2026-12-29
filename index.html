@@ -2426,7 +2426,8 @@ function homeStart(s, items, old) {
   for (const m of s.pool || []) hsPool.add(m); for (const m of s.fresh || []) hsFresh.add(m);
   hsKeep(FIRST);
 }
-function hsKeep(d) { if (!hsOld.length || d.arched) return; const have = new Set(d.items.map((i) => i.link)), add = hsOld.filter((i) => !have.has(i.link)); if (add.length) d.items = d.items.concat(add).sort((a, b) => (b.date || "").localeCompare(a.date || "")); }
+// a maker who is no longer on the site (not in aps) is not put back
+function hsKeep(d) { if (!hsOld.length || d.arched) return; const have = new Set(d.items.map((i) => i.link)), on = Array.isArray(d.aps) ? new Set(d.aps.map((x) => x?.m)) : null, add = hsOld.filter((i) => !have.has(i.link) && (!on || on.has(i.m))); if (add.length) d.items = d.items.concat(add).sort((a, b) => (b.date || "").localeCompare(a.date || "")); }
 const hsPin = (i) => !!wkPin.get(i.m)?.has(ytId(i.link) || i.link);
 const hsNum = () => (HS && data && !data.arched ? HS : null);   // the numbers of the build, until the page has everything itself; newer news can only make them higher
 const isAp = (i) => !i.fromAr || hsPin(i) || (!wkPin.has(i.m) && apPin.get(i.m)?.link === i.link);   // work of the archive only when the build sent it
