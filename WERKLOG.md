@@ -8,6 +8,9 @@ Google loopt achter: een wijziging zie je vaak pas na een paar dagen tot weken t
 
 ## December 2026
 
+**29 december**
+- **[Google]** Makerpagina's zijn veel lichter: ze halen alleen nog het werk van die ene maker op, tot 2 MB minder per bezoek. De rest komt pas als je iets aantikt.
+
 **28 december**
 - **[Google]** De startpagina is bijna de helft lichter en opent daardoor sneller, vooral op een telefoon. De korte beschrijving onder een titel verschijnt een tel na het plaatje.
 - Vertalen: wat je op je scherm ziet wordt nu als eerste vertaald, ook als je verder naar beneden scrolt; één bericht dat niet lukt houdt de rest niet meer tegen. Berichten in het Koreaans, Turks, Italiaans en andere talen worden beter herkend en vertaald.

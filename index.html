@@ -1934,13 +1934,21 @@ function paintPRate() { const it = pl.list[pl.k], r = $("#pRate"); if (r) r.inne
 // after the videos of the part you opened (6 to 9), the player goes on with the work of makers, on a computer and on a phone (19 December 2026, Rodney:
 // "dat je gewoon door kan gaan", "nu heb je eigenlijk een soort van stop in je flow"): makers first, what you have not seen first, newest first, 30 at a time
 function moreVideos() {
-  if (pl.done) return; const have = new Set(pl.list.map((i) => i.link)), t = (i) => +new Date(i.date || 0) || 0;
+  if (pl.done) return;
+  if (mkWait && data?.partial) { pl.wait = true; goLoad(); return; }   // a maker's own page: the others are still to come (moreIn)
+  const have = new Set(pl.list.map((i) => i.link)), t = (i) => +new Date(i.date || 0) || 0;
   const all = (data?.items || []).filter((i) => playable(i) && !have.has(i.link)).sort((a, b) => t(b) - t(a));
   const add = [...all.filter((i) => i.m && !isSeen(i)), ...all.filter((i) => i.m && isSeen(i)), ...all.filter((i) => !i.m && !isSeen(i))].slice(0, 30);
   if (add.length) pl.list.push(...add); else pl.done = true;
 }
+// the news came in while the player is open and its list was nearly at the end: add the rest, the video plays on
+function moreIn() {
+  if (!pl.wait) return; pl.wait = false;
+  if ($("#player").hidden || !pl.list?.[pl.k] || pl.k < pl.list.length - 3) return;
+  moreVideos(); paintPList(); paintSwipe();
+}
 function openPlayer(list, start) {
-  pl.list = list.filter(playable); if (!pl.list.length) return; pl.base = pl.list.length; pl.done = false;
+  pl.list = list.filter(playable); if (!pl.list.length) return; pl.base = pl.list.length; pl.done = false; pl.wait = false;
   pl.k = Math.max(0, pl.list.findIndex((i) => i.link === start));
   $("#player").hidden = false; document.body.classList.add("noscroll"); pushLayer();
   paintMode(); playAt(pl.k);
@@ -1968,27 +1976,33 @@ function paintUp() {
 document.addEventListener("scroll", (e) => { if (e.target instanceof Element && e.target.classList.contains("pwrap")) paintUp(); }, true);
 addEventListener("resize", () => paintUp());
 $("#pUp").addEventListener("click", () => { const w = $("#player .pwrap"); if (!w) return; pPop = { y: w.scrollTop }; $("#player").classList.add("ipop"); paintUp(); });
+// the list next to the video, and what depends on how long it is
+function paintPList() {
+  const k = pl.k, it = pl.list[k];
+  $("#pSrc").textContent = `${it.source.replace(/ · (?:YouTube|Vimeo)$/, "")} · ${ago(it.date)} · ${L("ofN", { k: k + 1, n: pl.list.length })}`;
+  const wins = data?.fame || [], ncV = ytId(pickNewcomer()?.link || "");
+  $("#pList").innerHTML = pl.list.map((i, n) => `${n === pl.base && n > 0 ? `<li class="pmore">${esc(L("pMore"))}</li>` : ""}<li class="${n === k ? "on" : ""}"><button data-pk="${n}"><img src="${esc(i.img || `https://i.ytimg.com/vi/${vidOf(i.link)}/mqdefault.jpg`)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span><b data-tt="${esc(tk(i))}">${esc(T(i))}</b><small>${wins.some((x) => x.id && x.id === ytId(i.link)) ? `<em class="plw">✦ ${esc(L("motw"))}</em>` : ""}${ncV && ncV === ytId(i.link) ? `<em class="plw nc">🌱 ${esc(L("newW"))}</em>` : ""}${esc(i.source.replace(/ · (?:YouTube|Vimeo)$/, ""))} · ${ago(i.date)}</small></span></button></li>`).join("");
+  $("#pPrev").disabled = k === 0; $("#pNext").disabled = k === pl.list.length - 1;
+  const thumb = (i) => (i ? `<img src="${esc(i.img || `https://i.ytimg.com/vi/${vidOf(i.link)}/mqdefault.jpg`)}" alt="" referrerpolicy="no-referrer">` : "");
+  $("#pPeekL").innerHTML = thumb(pl.list[k - 1]); $("#pPeekR").innerHTML = thumb(pl.list[k + 1]);
+}
 async function playAt(k, fromList) {
   if (k < 0 || k >= pl.list.length || $("#player").hidden) return;   // a closed player never starts a video (a timer after an error or the end could do that)
   pAnchor = null;
   if (fromList && !matchMedia("(min-width: 901px)").matches) { const w = $("#player .pwrap"), b = $(`#pList [data-pk="${k}"]`); if (w && b) pAnchor = { y: b.getBoundingClientRect().top - w.getBoundingClientRect().top, at: Date.now() }; }
   if (k >= pl.list.length - 3) moreVideos();
   pl.k = k; const it = pl.list[k], id = vidOf(it.link), vm = vmOf(it.link);
-  $("#pTitle").textContent = T(it); $("#pSrc").textContent = `${it.source.replace(/ · (?:YouTube|Vimeo)$/, "")} · ${ago(it.date)} · ${L("ofN", { k: k + 1, n: pl.list.length })}`; $("#pOpen").href = it.link; $("#pOpen").textContent = (vm ? "Vimeo" : "YouTube") + " ↗";
+  $("#pTitle").textContent = T(it); $("#pOpen").href = it.link; $("#pOpen").textContent = (vm ? "Vimeo" : "YouTube") + " ↗";
   // the maker's own page, from every video of a maker (Rodney's wish, 15 December 2026: always a way to all their work)
   const mk = $("#pMk"); $("#pMkR").hidden = !it.m; paintPFol(); if (it.m) { mk.href = `/@${encodeURIComponent(it.m)}`; mk.textContent = `${L("gMaker")}: ${it.source.replace(/ · (?:YouTube|Vimeo)$/, "")} →`; }
   tyOpen = false; paintTy();
   paintWin(); if (!topList && data?.ncw?.wk !== weekNow()) loadTopQuiet();
-  const wins = data?.fame || [], ncV = ytId(pickNewcomer()?.link || "");
-  $("#pList").innerHTML = pl.list.map((i, n) => `${n === pl.base && n > 0 ? `<li class="pmore">${esc(L("pMore"))}</li>` : ""}<li class="${n === k ? "on" : ""}"><button data-pk="${n}"><img src="${esc(i.img || `https://i.ytimg.com/vi/${vidOf(i.link)}/mqdefault.jpg`)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span><b data-tt="${esc(tk(i))}">${esc(T(i))}</b><small>${wins.some((x) => x.id && x.id === ytId(i.link)) ? `<em class="plw">✦ ${esc(L("motw"))}</em>` : ""}${ncV && ncV === ytId(i.link) ? `<em class="plw nc">🌱 ${esc(L("newW"))}</em>` : ""}${esc(i.source.replace(/ · (?:YouTube|Vimeo)$/, ""))} · ${ago(i.date)}</small></span></button></li>`).join("");
+  paintPList();
   // computer: the list has its own scroll bar, keep the playing one in view. Phone: the list is under the video, so do not jump to it, go back up to the video (Rodney's wish)
   if (matchMedia("(min-width: 901px)").matches) $("#pList .on")?.scrollIntoView({ block: "nearest" }); else if (pAnchor) keepList(); else $("#player .pwrap")?.scrollTo({ top: 0 });
   pPop = null; $("#player").classList.remove("ipop"); requestAnimationFrame(paintUp);
   paintPFav(); markSeen(it.link); paintPRate(); if (it.m && !played.has(it.m.toLowerCase())) { played.add(it.m.toLowerCase()); visitPing(it.m, true); }
-  $("#pPrev").disabled = k === 0; $("#pNext").disabled = k === pl.list.length - 1;
   $("#pGuide").classList.remove("open");
-  const thumb = (i) => (i ? `<img src="${esc(i.img || `https://i.ytimg.com/vi/${vidOf(i.link)}/mqdefault.jpg`)}" alt="" referrerpolicy="no-referrer">` : "");
-  $("#pPeekL").innerHTML = thumb(pl.list[k - 1]); $("#pPeekR").innerHTML = thumb(pl.list[k + 1]);
   $(".pframe").classList.toggle("tall", /\/shorts\//.test(it.link));
   paintBig();
   showGuide(it); paintSwipe();
@@ -2311,23 +2325,29 @@ function needArch() {
 }
 // the first load of news.json, once (see the start at the bottom); load() itself also runs every 10 minutes
 let loadGo = false;
+// A maker's own page (/@Name) brings all of that maker's work, older work too (seo.mjs pd), so it does not download everybody's news and archive (2.3 MB, more with every maker;
+// 29 December 2026). mkWait: that maker. The rest comes when you do something (goLoad); mkOld: the older work, put back after every load(), so archive.json is only needed further on
+let mkWait = "", mkOld = [];
+const mkWhole = () => !!mkWait && f.maker === mkWait && !$("#q").value.trim();
 // older videos are only needed when they can show up (render, and goLoad)
-const archWanted = () => { const days = +$("#when").value; return !days || days > 7 || !!$("#q").value.trim() || !!f.maker || f.kind === BEG || f.kind === LEARN; };
+const archWanted = () => { if (mkWhole()) return false; const days = +$("#when").value; return !days || days > 7 || !!$("#q").value.trim() || !!f.maker || f.kind === BEG || f.kind === LEARN; };
 // no new drawing here: when this runs on your first tap or click, the card under your finger must stay, or the click is lost (Fable, 18 December 2026)
 function goLoad() { if (loadGo) return; loadGo = true; load(); if (data && !arch && archWanted()) needArch(); }
 // the bare home page: the Community, nothing chosen (render, and the start at the bottom)
 const homeHx = () => homeView && !HL_PAGE && f.maker === "*" && f.scope === "creative" && f.kind === "all" && !f.craft && !f.tool && !f.topic && !f.tech && !$("#q").value.trim();
 async function load(q = "") {
-  try { data = await (await fetch("/news.json" + q, { cache: "no-cache" })).json(); } catch { if (!data) $("#info").textContent = L("loadFail"); document.documentElement.classList.add("notx"); return; }
+  try { data = await (await fetch("/news.json" + q, { cache: "no-cache" })).json(); } catch { if (!data) $("#info").textContent = L("loadFail"); document.documentElement.classList.add("notx"); if (mkWait && data?.partial) loadGo = false; return; }   // on a maker's own page: tried again the next time it is needed
   document.documentElement.classList.remove("notx");
   // a newer version of the site is out and this browser showed an old copy of the page: load the new one (once)
   // but not when news.json is the older one (kept up to 5 minutes, so just after a new version the page can be newer): then reloading changes nothing
-  if (data.v && PAGE_V && data.v !== PAGE_V && !(FIRST?.updated && data.updated && data.updated < FIRST.updated)) {
+  // and not in the middle of a video: the next load does it
+  if (data.v && PAGE_V && data.v !== PAGE_V && !(mkWait && !$("#player").hidden) && !(FIRST?.updated && data.updated && data.updated < FIRST.updated)) {
     let done = ""; try { done = sessionStorage.getItem("reloadedFor") || ""; } catch {}
     if (done !== data.v) { try { sessionStorage.setItem("reloadedFor", data.v); } catch {} location.reload(); return; }
   }
   addPicks(data);   // the older work per maker (pickWork), the same as before this load
-  mergeArch(); favFill();
+  if (mkOld.length) { const have = new Set(data.items.map((i) => i.link)), add = mkOld.filter((i) => !have.has(i.link)); if (add.length) data.items = data.items.concat(add).sort((a, b) => (b.date || "").localeCompare(a.date || "")); }
+  mergeArch(); favFill(); moreIn();
   render(); ownerCheck().then(myPageBar);
   if (ownTerms().length) refreshOwn();
   if (data.busy) load("?wait");          // local server is fetching new stories: update when done
@@ -2404,7 +2424,7 @@ function paintWin() {
   const it = pl.list?.[pl.k], pw = $("#pWin"); if (!it || !pw) return;
   const v = ytId(it.link), won = (data?.fame || []).filter((x) => x.id && x.id === v), nc = v && ytId(pickNewcomer()?.link || "") === v;
   // the older episodes may be in the archive: load it once, then look again
-  if (!arch && epOf(it)) needArch().then(() => { if (!$("#player").hidden && pl.list?.[pl.k] === it) paintWin(); });
+  if (!arch && epOf(it) && !(mkWait && it.m?.toLowerCase() === mkWait)) needArch().then(() => { if (!$("#player").hidden && pl.list?.[pl.k] === it) paintWin(); });
   plSer = seriesOf(it);
   pw.innerHTML = (won.length ? `<a class="pw" href="/makers/">✦ ${esc(L("motw"))} · ${won.map((x) => { const [n, y] = isoWeek(x.wk); return esc(L("fameWk", { n, y })); }).join(" · ")}</a>` : "") + (nc ? `<span class="pw nc">🌱 ${esc(L("newW"))}</span>` : "")
     + (!plSer ? "" : inSeries(plSer)   // watching in order (22 December 2026, Rodney: no button that does nothing): say where you are in the series instead
@@ -2881,6 +2901,7 @@ function render() {
   $("#hello")?.toggleAttribute("hidden", !plain || !!hx); paintSpot(plain && !hx);
   const q = $("#q").value.trim().toLowerCase(), days = +$("#when").value, fav = f.scope === FAV;
   const okTime = (i) => !days || (i.date && Date.now() - new Date(i.date) < days * 864e5);
+  if (mkWait && !loadGo && !mkWhole()) goLoad();   // away from the maker's own work: now everything is needed
   if (!arch && loadGo && archWanted()) needArch();   // older videos only when they can show up
   const words = q.split(/\s+/), hasAll = (t) => words.every((w) => t.includes(w));   // every word you type, in any order
   const qm = q && !fav ? qMakers(q) : [], qmS = new Set(qm.map((g) => g.id)); paintQMk(qm, q);
@@ -3072,7 +3093,7 @@ function render() {
     : `<div class="end">${fav && !favs.length && !ghosts.length ? `<span class="empty">${HEART}</span>${esc(L("noFavs"))}`
       : mf && !mine.items.length ? esc(L("chooseAbove"))
       : mineHide && !q ? `✓ ${esc(L("caughtUp"))} <button id="hideMine" class="lnk">${esc(L("showOpened"))}</button>`
-      : data.partial && !fav ? esc(L("loading")) : `${esc(L("nothing"))}<button id="clearBtn">${esc(L("clear"))}</button>`}</div>`;
+      : data.partial && !fav && !mkWhole() ? esc(L("loading")) : `${esc(L("nothing"))}<button id="clearBtn">${esc(L("clear"))}</button>`}</div>`;
   if (tall.size) for (const a of $("#list").querySelectorAll(".item")) { const h = tall.get(a.querySelector("[data-fav]")?.dataset.fav); if (h) a.style.containIntrinsicSize = `auto ${h}px`; }
 
   // "Add to My feed" for what you are looking at now (the most specific choice: craft, topic, kind; a tool has its own page above)
@@ -3082,7 +3103,7 @@ function render() {
   const nf = fav ? all.filter((i) => favLinks.has(i.link)).length : 0, ytN = all.filter(isYT).length;
   const when = new Date(data.updated).toLocaleString(lang || "en-GB", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" });
   $("#info").innerHTML = (fav ? `<span>${esc(L("favCount", { n: nf }))} · ${esc(L("newestSaved"))}</span>${q ? `<button id="favAll" data-scope="creative">${esc(L("searchAll", { q: $("#q").value.trim() }))} →</button>` : ""}`
-    : data.partial ? esc(L("loadingRest"))
+    : data.partial && !mkWhole() ? esc(L("loadingRest"))
     : q ? `<span>${esc(L("stories", { n: all.length }))}<span class="m2"> · ${esc(L("updated", { time: when }))}</span></span>` : "")
       + (newCount || onlyNew ? `<button id="newBtn" class="${onlyNew ? "on" : ""}" title="${esc(L("newTitle"))}">${onlyNew ? "✓ " : '<span class="nd"></span>'}${esc(L("newCount", { n: newCount }))}</button>` : "")
       + (mf && mine.items.length && mineAll.length ? `<button id="hideMine" class="${hideMine ? "on" : ""}" aria-pressed="${hideMine}">${hideMine ? "✓ " : ""}${esc(L("hideSeen"))}</button>`
@@ -3376,6 +3397,8 @@ if (linkCode) writeHash(); else save();   // a sync link: the code is taken out 
 
 const FIRST = /*FIRST*/null;
 let PD = null; try { PD = JSON.parse($("#pd")?.textContent || "null"); } catch {}
+// a maker's page: the older work comes as it is in the archive
+if (Array.isArray(PD)) PD = PD.map((i) => (i && !i.link && /^([\w-]{11}|vm:\d{5,12})$/.test(i.id) ? archItem(i) : i));
 // a home page also carries all makers' work (mk0, seo.mjs): the Community is complete at once (18 December 2026, Rodney: "binnen 0.5 sec laden")
 let MK0 = null; try { MK0 = JSON.parse($("#mk0")?.textContent || "null"); } catch {}
 if (Array.isArray(MK0)) for (const i of MK0) if (i && i.tl) i.text = "";   // the intro comes with news.json (bare)
@@ -3388,7 +3411,8 @@ if (FIRST && Array.isArray(AP0)) addPicks(FIRST, AP0);
 // so on a phone the pictures get the connection first. Everywhere else they load at once, as before.
 const wait0 = !!(FIRST && Array.isArray(MK0) && MK0.length && homeHx());
 if (FIRST) data = FIRST;
-if (!wait0) { loadGo = true; load(); }   // as before: right away
+if (FIRST && START_MK && ownPage && f.maker && f.maker !== "*" && PD?.some((i) => i?.m?.toLowerCase() === f.maker)) { mkWait = f.maker; mkOld = PD.filter((i) => i?.fromAr); }
+if (!wait0 && !mkWait) { loadGo = true; load(); }   // as before: right away
 if (FIRST) render();
 if (wait0) {
   const go = () => goLoad();
@@ -3397,9 +3421,11 @@ if (wait0) {
   // on letting go (not on pressing) or scrolling: if news.json came in while you still pressed, the list would be drawn anew under your finger and the click lost
   setTimeout(go, 6000); for (const t of ["pointerup", "keydown", "scroll", "wheel"]) addEventListener(t, go, { once: true, passive: true });
 }
+// a maker's own page: at your first tap, click or key (not on scrolling); what load() also does right away
+if (mkWait) { for (const t of ["pointerup", "keydown"]) addEventListener(t, () => goLoad(), { once: true, passive: true }); ownerCheck().then(myPageBar); }
 if (linkCode) askConnect(linkCode); else if (!sync && wipesAfterWeek()) keepRestore(); else syncNow();
 setTimeout(suggestLang, 2500);
-setInterval(() => { load(); syncNow(); }, 10 * 60e3);
+setInterval(() => { if (loadGo) load(); syncNow(); }, 10 * 60e3);
 </script>
 </body>
 </html>

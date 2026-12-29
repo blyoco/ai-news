@@ -686,7 +686,8 @@ export function buildSeo(html, news, tools, general, guides = [], hl = {}, ui = 
   const items = [...(news.items || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   // a maker's older work from the archive (archive.json: kept a year), so their page shows everything, not only what is in the news now
   const seenLink = new Set(items.map((i) => i.link));
-  const older = (Array.isArray(archive) ? archive : []).filter((a) => a && a.m && typeof a.title === "string" && /^([\w-]{11}|vm:\d{5,12})$/.test(a.id || "")).map(archItemSeo).filter((i) => !seenLink.has(i.link));
+  const rawOld = new Map();   // link -> the record of the archive, for the data on the maker's page (pd)
+  const older = (Array.isArray(archive) ? archive : []).filter((a) => a && a.m && typeof a.title === "string" && /^([\w-]{11}|vm:\d{5,12})$/.test(a.id || "")).map((a) => { const i = archItemSeo(a); rawOld.set(i.link, a); return i; }).filter((i) => !seenLink.has(i.link));
   const nSrc = new Set(items.map((i) => i.source)).size;
   // news in Chinese, Japanese or Korean (ol) is only on the AI Asia page
   const withOld = [...items, ...older].sort((a, b) => String(b.date).localeCompare(String(a.date)));
@@ -736,11 +737,12 @@ export function buildSeo(html, news, tools, general, guides = [], hl = {}, ui = 
       if (p.hl) return `<script type="application/json" id="hl" data-l="${p.hl.l}">${JSON.stringify(Object.entries(p.tr)).replace(/</g, "\\u003c")}</script>`;
       const now = Date.parse(news.updated) || Date.now(), last = (days) => p.items.filter((i) => !days || Date.parse(i.date) >= now - days * 864e5);
       const view = p.group === "maker" || p.group === "community" || p.group === "beginners" ? 0 : p.group === "learn" ? 30 : [7, 30].find((d) => last(d).length >= VIEW_MIN) || 0;   // the time filter this page opens with (0 = any time; work of makers never disappears by age)
-      const pd = last(view === 7 ? PD_DAYS : view).slice(0, PD_MAX);
+      const pd = last(view === 7 ? PD_DAYS : view).slice(0, p.group === "maker" ? undefined : PD_MAX);   // a maker's page: all of it, nothing else fills it in (index.html mkWait)
       // a tool page also shows its latest launch, however old
       const launch = p.group === "tool" && items.find((i) => i.kind === "New models" && (i.tools || []).includes(p.name));
       if (launch && !pd.includes(launch)) pd.push(launch);
-      return `<script type="application/json" id="pd" data-w="${view}">${JSON.stringify(pd).replace(/</g, "\\u003c")}</script>` + ap0;
+      // a maker's page: the older work complete (with its text and type), as in archive.json, so the page needs nothing else (index.html mkWait, 29 December 2026)
+      return `<script type="application/json" id="pd" data-w="${view}">${JSON.stringify(p.group === "maker" ? pd.map((i) => rawOld.get(i.arch ? i.link : "") || i) : pd).replace(/</g, "\\u003c")}</script>` + ap0;
     });
     if (p.hl) h = inLang(h, ui[p.hl.l]);
     // safety net: the scripts must stay exactly those of the home page (the CSP knows only their fingerprints)
