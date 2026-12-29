@@ -528,6 +528,7 @@
   .nmd { margin:6px 0 16px; } .nmd h3 { font-size:15px; margin:0 0 8px; color:var(--mute); font-weight:600; }
   .nmg { display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:12px; }
   .nmv { display:flex; flex-direction:column; gap:4px; font-size:13.5px; line-height:1.3; min-width:0; }
+  .fwsk { aspect-ratio:16/9; background:var(--raise); }
   .nmt { position:relative; display:block; overflow:hidden; border-radius:12px; } .nmt img { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; background:var(--raise); transition:transform .2s; } .nmv:hover img { transform:scale(1.04); }
   .nmt i { position:absolute; right:8px; bottom:8px; width:30px; height:30px; border-radius:50%; background:rgba(0,0,0,.6); color:#fff; font-style:normal; font-size:12px; display:grid; place-items:center; } .nmv:hover .nmt i { background:#e96b22; }
   .nmt .nmn, .mks .mkn { position:absolute; left:8px; top:8px; background:#e96b22; color:#fff; font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:999px; } .mks .mkn { font-style:normal; }
@@ -1935,7 +1936,7 @@ function paintPRate() { const it = pl.list[pl.k], r = $("#pRate"); if (r) r.inne
 // "dat je gewoon door kan gaan", "nu heb je eigenlijk een soort van stop in je flow"): makers first, what you have not seen first, newest first, 30 at a time
 function moreVideos() {
   if (pl.done) return;
-  if (mkWait && data?.partial) { pl.wait = true; goLoad(); return; }   // a maker's own page: the others are still to come (moreIn)
+  if ((mkWait || HS) && data?.partial) { pl.wait = true; goLoad(); return; }   // a maker's own page: the others are still to come (moreIn)
   const have = new Set(pl.list.map((i) => i.link)), t = (i) => +new Date(i.date || 0) || 0;
   const all = (data?.items || []).filter((i) => playable(i) && !have.has(i.link)).sort((a, b) => t(b) - t(a));
   const add = [...all.filter((i) => i.m && !isSeen(i)), ...all.filter((i) => i.m && isSeen(i)), ...all.filter((i) => !i.m && !isSeen(i))].slice(0, 30);
@@ -1947,8 +1948,16 @@ function moreIn() {
   if ($("#player").hidden || !pl.list?.[pl.k] || pl.k < pl.list.length - 3) return;
   moreVideos(); paintPList(); paintSwipe();
 }
-function openPlayer(list, start) {
-  pl.list = list.filter(playable); if (!pl.list.length) return; pl.base = pl.list.length; pl.done = false; pl.wait = false;
+// the home page starts with a part of the makers' work: a list you opened before the news came in gets the rest, the video plays on
+function fullList() {
+  const src = pl.src; if (!src || data?.partial) return; pl.src = null;
+  const now = pl.list?.[pl.k], l = $("#player").hidden || !now ? [] : (src() || []).filter(playable), k = l.findIndex((i) => i.link === now?.link);
+  if (k < 0 || l.length <= pl.base) return;
+  pl.list = l; pl.base = l.length; pl.done = false; pl.k = k; paintPList(); paintSwipe();
+}
+// src: how to make the same list again (fullList)
+function openPlayer(list, start, src) {
+  pl.list = list.filter(playable); if (!pl.list.length) return; pl.base = pl.list.length; pl.done = false; pl.wait = false; pl.src = (HS && data?.partial && src) || null;
   pl.k = Math.max(0, pl.list.findIndex((i) => i.link === start));
   $("#player").hidden = false; document.body.classList.add("noscroll"); pushLayer();
   paintMode(); playAt(pl.k);
@@ -2354,7 +2363,7 @@ async function load(q = "") {
     const d = await (await fetch("/news.json" + q, { cache: "no-cache" })).json();
     if (arch?.length) await freshArch(d.updated);   // before the new news shows, so nothing is missing in between
     data = d;
-  } catch { if (!data) $("#info").textContent = L("loadFail"); document.documentElement.classList.add("notx"); if (mkWait && data?.partial) loadGo = false; return; }   // on a maker's own page: tried again the next time it is needed
+  } catch { if (!data) $("#info").textContent = L("loadFail"); document.documentElement.classList.add("notx"); if (mkWait && data?.partial) loadGo = false; if (HS && data?.partial && hsTry < 6) setTimeout(() => { if (data.partial) load(); }, 4000 * 2 ** hsTry++); return; }   // on a maker's own page: tried again the next time it is needed
   document.documentElement.classList.remove("notx");
   // a newer version of the site is out and this browser showed an old copy of the page: load the new one (once)
   // but not when news.json is the older one (kept up to 5 minutes, so just after a new version the page can be newer): then reloading changes nothing
@@ -2363,10 +2372,11 @@ async function load(q = "") {
     let done = ""; try { done = sessionStorage.getItem("reloadedFor") || ""; } catch {}
     if (done !== data.v) { try { sessionStorage.setItem("reloadedFor", data.v); } catch {} location.reload(); return; }
   }
-  addPicks(data);   // the older work per maker (pickWork), the same as before this load
+  addPicks(data); hsKeep(data);   // the older work per maker (pickWork), the same as before this load
   if (mkOld.length) { const have = new Set(data.items.map((i) => i.link)), add = mkOld.filter((i) => !have.has(i.link)); if (add.length) data.items = data.items.concat(add).sort((a, b) => (b.date || "").localeCompare(a.date || "")); }
   mergeArch(); favFill(); moreIn(); if (arch && !arch.length) freshArch(data.updated);
-  render(); ownerCheck().then(myPageBar);
+  render(); fullList(); ownerCheck().then(myPageBar);
+  { const q = $("#fyQ"); if (q?.value && $("#fyR")?.firstChild) q.dispatchEvent(new Event("input", { bubbles: true })); }   // a name typed before all makers were in
   if (ownTerms().length) refreshOwn();
   if (data.busy) load("?wait");          // local server is fetching new stories: update when done
 }
@@ -2407,7 +2417,27 @@ function addPicks(d, aps = d?.aps) {
   const add = [...apPin].filter(([m, i]) => (!keep || keep.has(m)) && !have.has(ytId(i.link))).map(([, i]) => i);
   if (add.length) d.items = d.items.concat(add).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 }
+// The home page comes with a fixed amount of makers' work, not all of it (29 December 2026, home.mjs): what every block shows first, the numbers (HS), and per maker the works
+// you can meet (p, drawn by the build, every work the same chance). Those makers and works stay for the whole visit, so nothing changes when the rest comes in.
+let HS = null, hsOld = [], hsTry = 0; const wkPin = new Map(), hsPool = new Set(), hsFresh = new Set();
+function homeStart(s, items, old) {
+  HS = s; hsOld = (Array.isArray(old) ? old : []).filter((a) => a && typeof a.id === "string" && typeof a.title === "string").map(archItem);
+  for (const i of [...items, ...hsOld]) if (i?.m && i.p) (wkPin.get(i.m) || wkPin.set(i.m, new Set()).get(i.m)).add(ytId(i.link) || i.link);
+  for (const m of s.pool || []) hsPool.add(m); for (const m of s.fresh || []) hsFresh.add(m);
+  hsKeep(FIRST);
+}
+function hsKeep(d) { if (!hsOld.length || d.arched) return; const have = new Set(d.items.map((i) => i.link)), add = hsOld.filter((i) => !have.has(i.link)); if (add.length) d.items = d.items.concat(add).sort((a, b) => (b.date || "").localeCompare(a.date || "")); }
+const hsPin = (i) => !!wkPin.get(i.m)?.has(ytId(i.link) || i.link);
+const hsNum = () => (HS && data && !data.arched ? HS : null);   // the numbers of the build, until the page has everything itself; newer news can only make them higher
+const isAp = (i) => !i.fromAr || hsPin(i) || (!wkPin.has(i.m) && apPin.get(i.m)?.link === i.link);   // work of the archive only when the build sent it
+// does a maker you follow have work of this week that is still to come (3 signs per maker, home.mjs aw)
+function folSoon() {
+  if (!HS?.aw || !data?.partial || !follow.items.length) return false;
+  const B = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_", s = new Set(HS.aw.match(/.{3}/g));
+  return follow.items.some((m) => { const h = hashStr(m.toLowerCase()); return s.has(B[h & 63] + B[h >>> 6 & 63] + B[h >>> 12 & 63]); });
+}
 function pickWork(l) {
+  const pn = l.filter(hsPin); if (pn.length) return pn.map((i) => [lot(i.link + comSeed), i]).reduce((b, x) => (x[0] < b[0] ? x : b))[1];
   const m = l.find((i) => i.m)?.m, ap = m && apPin.get(m), a = ap && l.find((i) => ytId(i.link) === ytId(ap.link));
   const nl = l.filter((i) => !i.fromAr && i !== a), wi = nl.filter((i) => i.img), ls = (wi.length ? wi : nl).map((i) => [lot(i.link + comSeed), i]);
   if (a) ls.push([1 - Math.pow(1 - lot(a.link + comSeed), 1 / ap.an), a]);
@@ -2472,7 +2502,7 @@ function pickNewcomer() {
 let spotM = "";
 function pickSpot() {
   const by = new Map();
-  for (const i of data?.items || []) if (i.m && i.img && (!i.fromAr || apPin.get(i.m)?.link === i.link) && playable(i)) (by.get(i.m) || by.set(i.m, []).get(i.m)).push(i);
+  for (const i of data?.items || []) if (i.m && i.img && isAp(i) && (!HS || hsPool.has(i.m)) && playable(i)) (by.get(i.m) || by.set(i.m, []).get(i.m)).push(i);
   if (!by.has(spotM)) {
     const top = new Set([...heroList, pickNewcomer()].filter(Boolean).map((i) => i.m)), all = [...by.keys()], free = all.filter((m) => !top.has(m));
     spotM = (free.length ? free : all).map((m) => [lot(m + comSeed + "p"), m]).sort((a, b) => a[0] - b[0])[0]?.[1] || "";
@@ -2531,11 +2561,12 @@ function paintComHero(show) {
   // picked from the makers' work in the news and the one older work per maker that the build sent (pickWork: old and new the same chance), not from the rest
   // of the archive, and drawn again only when the pick itself changes: so the big picture stays the same while the page loads (18 December 2026)
   const by = new Map();
-  for (const i of data.items) if (i.m && (!i.fromAr || apPin.get(i.m)?.link === i.link) && playable(i) && (vidOf(i.link) || /^https:\/\//.test(i.img || ""))) (by.get(i.m) || by.set(i.m, []).get(i.m)).push(i);
+  for (const i of data.items) if (i.m && isAp(i) && (!HS || hsPool.has(i.m) || hsFresh.has(i.m)) && playable(i) && (vidOf(i.link) || /^https:\/\//.test(i.img || ""))) (by.get(i.m) || by.set(i.m, []).get(i.m)).push(i);
   // the first two small ones are for makers who joined in the last 3 days, with a "New" label (26 December 2026, Rodney's wish); nobody new: everyone has the same chance, as before
   const joined = (l) => { const j = l.map((i) => Date.parse(i.mj || "")).filter(Boolean); return j.length > 0 && Math.min(...j) > Date.now() - 3 * 864e5; };   // the first approval: an extra playlist does not make a maker new again
   const mix = [...by].map(([k, l]) => [hashStr(k + comSeed + "h"), pickWork(l), joined(l)]).sort((a, b) => a[0] - b[0]);
-  const nws = mix.slice(1).filter((x) => x[2]).slice(0, 2), list = [...mix.slice(0, 1), ...nws, ...mix.slice(1).filter((x) => !nws.includes(x))].slice(0, 7).map((x) => x[1]), newM = new Set(mix.filter((x) => x[2]).map((x) => x[1].m));
+  const main = HS ? mix.filter((x) => hsPool.has(x[1].m)) : mix, rest = mix.filter((x) => x !== main[0]);   // HS: the makers the build drew, the new ones in a draw of their own
+  const nws = rest.filter((x) => x[2] && (!HS || hsFresh.has(x[1].m))).slice(0, 2), list = [...main.slice(0, 1), ...nws, ...main.slice(1).filter((x) => !nws.includes(x))].slice(0, 7).map((x) => x[1]), newM = new Set(mix.filter((x) => x[2]).map((x) => x[1].m));
   const key = list.map((i) => i.link).join(" ") + "|" + lang + "|" + heroK + "|" + homeView;
   if (heroKey === key) return; heroKey = key; heroList = list;
   if (!heroList.length) { el.innerHTML = ""; return; }
@@ -2587,7 +2618,7 @@ $("#comHero")?.addEventListener("input", (e) => {
   if (q.length < 2) { r.innerHTML = ""; return; }
   const seenM = new Set(), hits = [];
   for (const i of data.items) { if (!i.m || seenM.has(i.m.toLowerCase())) continue; const name = String(i.source || "").replace(/ · (?:YouTube|Vimeo)$/, ""); if (name.toLowerCase().includes(q) || i.m.toLowerCase().includes(q)) { seenM.add(i.m.toLowerCase()); hits.push([i.m, name]); } }
-  r.innerHTML = hits.length ? hits.slice(0, 6).map(([m, n]) => `<a href="/@${encodeURIComponent(m)}">${esc(n)} <span class="ci">→</span><small>ainevia.com/@${esc(m)}</small></a>`).join("") : `<p>${esc(L("fyNo"))}</p>`;
+  r.innerHTML = hits.length ? hits.slice(0, 6).map(([m, n]) => `<a href="/@${encodeURIComponent(m)}">${esc(n)} <span class="ci">→</span><small>ainevia.com/@${esc(m)}</small></a>`).join("") : `<p>${esc(L(data.partial ? "loading" : "fyNo"))}</p>`;
 });
 $("#comHero")?.addEventListener("click", (e) => {
   const k = e.target.closest("[data-herok]"); if (k) { heroK = +k.dataset.herok; heroKey = ""; paintComHero(true); return; }
@@ -2749,11 +2780,15 @@ $("#wnHero")?.addEventListener("click", (e) => {
 
 // New from makers (December 2026, Rodney's choice "B"): the makers' newest videos of this week per day: today, yesterday, earlier.
 // Six a day on a computer, two on a phone (CSS), newest first; a click plays it here.
-let nmList = [], nmKey = "";
+let nmList = [], nmKey = "", nmH = "";
 // From makers you follow: on top of Community, their work of the last 7 days, newest first; nothing when you follow nobody
 let folList = [], folKey = "";
 function paintFolMk(show) {
   const el = $("#folMk"); if (!el) return;
+  if (folSoon()) {   // keep the room free, the row comes with the news
+    if (folKey !== "soon") { folKey = "soon"; folList = []; el.innerHTML = `<div class="nmh"><h2>${esc(L("fwH"))}</h2><a class="nmall" href="/#my-page">${esc(L("fwMy"))} →</a></div><div class="nmg" aria-hidden="true">${`<span class="nmv"><span class="nmt fwsk"></span><span class="t">\u2007<br>\u2007</span><small>\u2007</small></span>`.repeat(6)}</div>`; }
+    el.hidden = !show; return;
+  }
   const key = (data.updated || "") + "|" + data.items.length + "|" + lang + "|" + follow.items.join();
   if (folKey !== key) {
     folKey = key; const now = Date.now(), had = new Set();
@@ -2785,13 +2820,13 @@ function paintNewMk(show) {
     nmKey = key;
     const had = new Set(), age = (i) => (now - Date.parse(i.date)) / DAY;
     nmList = data.items.filter((i) => i.m && i.date && playable(i) && /^https:\/\//.test(i.img || "") && age(i) < 7 && !had.has(i.link) && had.add(i.link)).sort((a, b) => (a.date < b.date ? 1 : -1));
-    const who = (i) => String(i.source || "").replace(/ · (?:YouTube|Vimeo)$/, ""), today = nmList.filter((i) => age(i) < 1).length;
+    const who = (i) => String(i.source || "").replace(/ · (?:YouTube|Vimeo)$/, ""), today = hsNum()?.td ? (() => { let s = 0, n = 0; for (const d of HS.td) { s += d; if (now - (Date.parse(HS.at) - s * 1000) < DAY) n++; } return Math.max(n, nmList.filter((i) => age(i) < 1).length); })() : nmList.filter((i) => age(i) < 1).length;
     const card = (i) => `<a class="nmv" href="${esc(i.link)}" target="_blank" rel="noopener" data-nm="${esc(i.link)}"><span class="nmt"><img src="${esc(i.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">${isNew(i) ? `<span class="nmn">${esc(L("nmNew"))}</span>` : ""}<i aria-hidden="true">▶</i></span><span class="t" data-tt="${esc(tk(i))}">${esc(T(i))}</span><small><b>${esc(who(i))}</b> · ${ago(i.date)}</small></a>`;
     /* newcomers first (15 December 2026, Rodney's choice "A"): in the Today row a maker approved in the last 2 days goes to the front, newest approval first, so a phone or tablet that shows only 2 or 3 per day still sees them */
     const fresh = (i) => { const j = Date.parse(i.mj || ""); return now - j < 2 * DAY ? j : 0; };
     const days = [["w1", 0, 1], ["nmYest", 1, 2], ["nmWeek", 2, 7]].map(([h, a, b]) => { const one = new Set(); return [h, nmList.filter((i) => age(i) >= a && age(i) < b).sort((x, y) => (a ? 0 : fresh(y) - fresh(x))).filter((i) => !one.has(i.m.toLowerCase()) && one.add(i.m.toLowerCase())).slice(0, 6)]; })   /* one video per maker per day (15 December 2026): nobody fills the row alone */.filter(([, l]) => l.length);
-    el.innerHTML = nmList.length < 3 ? "" : `<div class="nmh"><h2>${esc(L("nmH"))}</h2>${today ? `<span class="nmc">${esc(L("nmToday", { n: today }))}</span>` : ""}<a class="nmall" href="/makers/">${esc(L("spotAll"))} →</a></div>${days.map(([h, l]) => `<div class="nmd"><h3>${esc(L(h))}</h3><div class="nmg">${l.map(card).join("")}</div></div>`).join("")}`;
-    if (show) queueTr();
+    const h9 = nmList.length < 3 ? "" : `<div class="nmh"><h2>${esc(L("nmH"))}</h2>${today ? `<span class="nmc">${esc(L("nmToday", { n: today }))}</span>` : ""}<a class="nmall" href="/makers/">${esc(L("spotAll"))} →</a></div>${days.map(([h, l]) => `<div class="nmd"><h3>${esc(L(h))}</h3><div class="nmg">${l.map(card).join("")}</div></div>`).join("")}`;
+    if (nmH !== h9) { nmH = h9; el.innerHTML = h9; if (show) queueTr(); }   // the same: leave it, so nothing blinks or moves
   }
   el.hidden = !show || nmList.length < 3;
 }
@@ -2799,13 +2834,13 @@ $("#newMk")?.addEventListener("click", (e) => {
   const a = e.target.closest("[data-nm]"); if (!a) return;
   markSeen(a.dataset.nm);
   if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
-  e.preventDefault(); openPlayer(nmList, a.dataset.nm);
+  e.preventDefault(); openPlayer(nmList, a.dataset.nm, () => nmList);
 });
 
 // By type (21 December 2026, Rodney's choice from three examples): maker work in four types, one video per maker, newest first.
 // A phone gets a row per type to swipe ("See all" opens the whole row), a computer one block with a button per type ("Show more" adds 8).
 // So the few short films and animations do not drown between the many songs, and nobody has to search for them.
-let xKey = "", xRowsL = {}, xPick = "sf", xN = 8;
+let xHtml = "", xUsed = false, xKey = "", xRowsL = {}, xPick = "sf", xN = 8;
 const XTY = [["sf", "btSf"], ["an", "btAn"], ["mv", "btMv"], ["mu", "btMu"]];
 const X_AN = /\b(?:anim(?:e|ation|ated)|cartoons?|claymation|stop[- ]?motion|pixar)\b|#ai ?animation/i, X_MV = /\bmusic ?video\b|\bofficial (?:music )?video\b|\(MV\)|\bM\/V\b/i;
 function xType(i) {   // the same rule is in worker.js (xTypeOf)
@@ -2822,10 +2857,11 @@ const MGN = ["pop", "rock", "hip", "ele", "jaz", "lof", "cla", "fol", "wor"], G_
 let xAll = {}, xGen = {};   // all work per type, and the genre you chose per type
 const xOne = (l) => { const one = new Set(); return l.filter((i) => !one.has(i.m.toLowerCase()) && one.add(i.m.toLowerCase())); };   // one video per maker
 const hasGn = (i, g) => Array.isArray(i.gn) && i.gn.includes(g);
-const xGenres = (k) => (k === "mu" || k === "mv" ? MGN.filter((g) => xOne((xAll[k] || []).filter((i) => hasGn(i, g))).length >= G_MIN) : []);
+const xGenres = (k) => (k === "mu" || k === "mv" ? hsNum()?.gn?.[k] && data.partial ? MGN.filter((g) => HS.gn[k][g]) : MGN.filter((g) => xOne((xAll[k] || []).filter((i) => hasGn(i, g))).length >= G_MIN) : []);
 function xList(k) { if (xGen[k] && !xGenres(k).includes(xGen[k])) xGen[k] = ""; xRowsL[k] = xOne(xGen[k] ? xAll[k].filter((i) => hasGn(i, xGen[k])) : xAll[k]); }
 function xGs(k) { const l = xGenres(k); return l.length ? `<div class="xgs">${["", ...l].map((g) => `<button type="button" data-xg="${g}" data-xgk="${k}" aria-pressed="${(xGen[k] || "") === g}">${esc(L(g ? "mg:" + g : "allW"))}</button>`).join("")}</div>` : ""; }
-const xRow = (k, h) => `<div class="xrow" data-xk="${k}"><div class="xrh"><h3>${esc(L(h))}</h3><span>${esc(L("btMk", { n: xRowsL[k].length }))}</span>${xRowsL[k].length > 2 ? `<button type="button" data-xall="${k}" aria-expanded="false">${esc(L("btAll"))} →</button>` : ""}</div>${xGs(k)}<div class="xsc">${xRowsL[k].slice(0, 12).map(xCard).join("")}</div></div>`;
+const xCount = (k, g) => { const s = hsNum(); return Math.max((s && (g ? s.gn?.[k]?.[g] : s.ty?.[k])) || 0, (g ? xRowsL[k] : xOne(xAll[k])).length); };
+const xRow = (k, h) => `<div class="xrow" data-xk="${k}"><div class="xrh"><h3>${esc(L(h))}</h3><span>${esc(L("btMk", { n: xCount(k, xGen[k]) }))}</span>${xRowsL[k].length > 2 ? `<button type="button" data-xall="${k}" aria-expanded="false">${esc(L("btAll"))} →</button>` : ""}</div>${xGs(k)}<div class="xsc">${xRowsL[k].slice(0, 12).map(xCard).join("")}</div></div>`;
 function xGrid() { const l = xRowsL[xPick] || []; return `${xGs(xPick)}<div class="xg">${l.slice(0, xN).map(xCard).join("")}</div>${l.length > xN ? `<button type="button" class="xmore" data-xmore="1">${esc(L("btMore"))}</button>` : ""}`; }
 function paintXRows(show) {
   const el = $("#xRows"); if (!el) return;
@@ -2837,15 +2873,26 @@ function paintXRows(show) {
     for (const [k] of XTY) xList(k);
     const ty = XTY.filter(([k]) => xRowsL[k].length);
     if (!ty.some(([k]) => k === xPick)) xPick = ty[0]?.[0] || "sf";
-    const n = (k) => xOne(xAll[k]).length;
-    el.innerHTML = ty.length < 2 ? "" : `<h2>${esc(L("btH"))}</h2><p class="xsub">${esc(L("btP"))}</p>`
+    const n = (k) => xCount(k), h9 = ty.length < 2 ? "" : `<h2>${esc(L("btH"))}</h2><p class="xsub">${esc(L("btP"))}</p>`
       + `<div class="xph">${ty.map(([k, h]) => xRow(k, h)).join("")}</div>`
       + `<div class="xpc"><div class="xchips">${ty.map(([k, h]) => `<button type="button" data-xb="${k}" aria-pressed="${k === xPick}">${esc(L(h))}<em>${n(k)}</em></button>`).join("")}</div><div class="xgw">${xGrid()}</div></div>`;
-    if (show) queueTr();
+    // the same as it is: leave it. Otherwise the rows you opened stay open and every row stays where you swiped it
+    if (xHtml !== h9 || xUsed) {
+      const was = [...el.querySelectorAll(".xrow")].map((r) => [r.dataset.xk, r.classList.contains("xopen"), r.querySelector(".xsc")?.scrollLeft || 0, r.querySelector(".xgs")?.scrollLeft || 0]);
+      xHtml = h9; xUsed = false; el.innerHTML = h9;
+      for (const [k, open, x, g] of was) { const r = el.querySelector(`.xrow[data-xk="${k}"]`); if (!r) continue; if (open) { xOpen(r, true); xUsed = true; } if (x) r.querySelector(".xsc").scrollLeft = x; if (g && r.querySelector(".xgs")) r.querySelector(".xgs").scrollLeft = g; }
+      if (show) queueTr();
+    }
   }
   el.hidden = !show || !el.innerHTML;
 }
+function xOpen(row, open) {   // "See all": the whole row, or the first twelve again
+  const k = row.dataset.xk, all = row.querySelector("[data-xall]"); row.classList.toggle("xopen", open);
+  if (all) { all.setAttribute("aria-expanded", String(open)); all.textContent = open ? L("btLess") : L("btAll") + " →"; }
+  row.querySelector(".xsc").innerHTML = xRowsL[k].slice(0, open ? 1e4 : 12).map(xCard).join("");
+}
 $("#xRows")?.addEventListener("click", (e) => {
+  if (e.target.closest("[data-xb], [data-xg], [data-xmore], [data-xall]")) xUsed = true;
   const b = e.target.closest("[data-xb]");
   if (b) { xPick = b.dataset.xb; xN = 8; document.querySelectorAll("#xRows [data-xb]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); $("#xRows .xgw").innerHTML = xGrid(); queueTr(); return; }
   const gb = e.target.closest("[data-xg]");
@@ -2860,17 +2907,14 @@ $("#xRows")?.addEventListener("click", (e) => {
   if (e.target.closest("[data-xmore]")) { xN += 8; $("#xRows .xgw").innerHTML = xGrid(); queueTr(); return; }
   const all = e.target.closest("[data-xall]");
   if (all) {
-    const row = all.closest(".xrow"), k = all.dataset.xall, open = !row.classList.contains("xopen");
-    row.classList.toggle("xopen", open); all.setAttribute("aria-expanded", String(open));
-    all.textContent = open ? L("btLess") : L("btAll") + " →";
-    row.querySelector(".xsc").innerHTML = xRowsL[k].slice(0, open ? 1e4 : 12).map(xCard).join("");
+    const row = all.closest(".xrow"), open = !row.classList.contains("xopen"); xOpen(row, open);
     if (!open) row.scrollIntoView({ block: "nearest" });
     queueTr(); return;
   }
   const a = e.target.closest("[data-xr]"); if (!a) return;
   markSeen(a.dataset.xr);
   if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
-  e.preventDefault(); const k = Object.keys(xRowsL).find((k) => xRowsL[k].some((i) => i.link === a.dataset.xr)); openPlayer(xRowsL[k] || [], a.dataset.xr);
+  e.preventDefault(); const k = Object.keys(xRowsL).find((k) => xRowsL[k].some((i) => i.link === a.dataset.xr)); openPlayer(xRowsL[k] || [], a.dataset.xr, () => xRowsL[k] || []);
 });
 
 // Community spotlight on the home page: one work large and three more, each from another maker.
@@ -3061,15 +3105,18 @@ function render() {
     const groups = new Map(); comMore = {};
     for (const i of all) { const k = who(i); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); comMore[k] = (comMore[k] || 0) + 1; }
     comGroups = groups;
+    // how many videos in all, also while the older ones are still to come (29 December 2026: "All 17 videos" became 42 a moment later)
+    const plain = !q && !f.craft && !f.tool && !f.topic && !f.tech, hn = hsNum();
+    if (plain && !data.arched) for (const [k, l] of groups) { const an = apPin.get(l.find((i) => i.m)?.m)?.an; comMore[k] = data.partial && HS ? HS.cn[k] || 0 : Math.max(hn?.cn[k] || 0, l.filter((i) => !i.fromAr).length + (an || l.filter((i) => i.fromAr).length)); }
     const nw = (i) => Date.parse(i.date) || 0;   // only the date of the video (26 December 2026, Rodney: "newest moet op nieuwst blijven"); makers who just joined get their place in paintComHero
     // equal makers keep the order of their newest work in the news, so a newer work in the archive does not move them up when it comes in
     const ord = new Map(); for (const i of all) if (!i.fromAr) { const k = who(i); if (!ord.has(k)) ord.set(k, ord.size); }
     // votes for older work that is still to come (apv, server.mjs), so the order is right from the start; not with a filter on, that work may not belong here then
-    const early = new Map(); if (sc && !data.arched && !q && !f.craft && !f.tool && !f.topic && !f.tech) for (const [id, m] of Object.entries(data.apv || {})) if (typeof m === "string") early.set(m.toLowerCase(), Math.max(early.get(m.toLowerCase()) || 0, sc[id] || 0));
+    const early = new Map(); if (sc && !data.arched && plain) for (const [id, m] of Object.entries((data.partial && HS ? HS.apv : data.apv) || {})) if (typeof m === "string") early.set(m.toLowerCase(), Math.max(early.get(m.toLowerCase()) || 0, sc[id] || 0));
     all = [...groups].map(([k, l], n) => {
       // the work you see: pickWork, like the big picture (old and new the same chance; the same while the page loads and when the archive comes in, 18 December 2026)
       // newest: from their work in the news (or the older work the build sent), so the order holds too when the archive comes in
-      const nl = l.filter((i) => !i.fromAr), apL = apPin.get(l.find((i) => i.m)?.m)?.link, al = l.filter((i) => i.link === apL), base = nl.length ? nl : al.length ? al : l;
+      const nl = l.filter((i) => !i.fromAr), apL = apPin.get(l.find((i) => i.m)?.m)?.link, al = l.filter((i) => i.link === apL), base = nl.length ? nl : al.length && !HS ? al : l;
       // Newest shows the newest work itself: a random older one there made the list look mixed up (26 December 2026)
       const top = comSort === "new" ? base.reduce((a, b) => (nw(b) > nw(a) ? b : a)) : pickWork(l);
       return [top, ord.has(k) ? ord.get(k) : 1e6 + n, sc ? Math.max(early.get(k) || 0, ...l.map(score)) : Math.max(...base.map(nw))];
@@ -3142,8 +3189,8 @@ function render() {
 $("#motwBox")?.addEventListener("click", (e) => {
   const a = e.target.closest("[data-mwp],[data-ncp]"), it = a?.hasAttribute("data-ncp") ? ncItem : motwItem; if (!a || !it || !playable(it) || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
   e.preventDefault(); e.stopPropagation(); markSeen(it.link);
-  const who = (i) => (i.m || i.source).toLowerCase(), k = who(it), own = (comGroups?.get(k) || []).filter((i) => i.link !== it.link).sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
-  openPlayer([it, ...own, ...lastList.filter((i) => who(i) !== k)], it.link);
+  const who = (i) => (i.m || i.source).toLowerCase(), k = who(it), list = () => [it, ...(comGroups?.get(k) || []).filter((i) => i.link !== it.link).sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0)), ...lastList.filter((i) => who(i) !== k)];
+  openPlayer(list(), it.link, list);
 });
 function comPlay(link) {
   if (!comGroups) return null;
@@ -3174,7 +3221,7 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-play],[data-cluster],[data-pk],[data-fav],[data-addmine],[data-mine],[data-scope],[data-nav],[data-kind],[data-begs],[data-stepplay],[data-pick],[data-begc],[data-tech],[data-step],[data-steptech],#hideSeen,#filtTog,[data-rate],[data-csort],[data-craft],[data-topic],[data-tool],#moreTools,#mineEditBtn,#mineDone,#moreBtn,#clearBtn,[data-wn]");
   if (!b) return;
   // a video picture: play it here (with Ctrl, Cmd or Shift it still opens YouTube)
-  if (b.dataset.play) { markSeen(b.dataset.play); b.closest(".item")?.classList.add("seen"); if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); return openPlayer(comPlay(b.dataset.play) || lastList, b.dataset.play); }
+  if (b.dataset.play) { markSeen(b.dataset.play); b.closest(".item")?.classList.add("seen"); if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); return openPlayer(comPlay(b.dataset.play) || lastList, b.dataset.play, () => comPlay(b.dataset.play) || lastList); }
   if (b.dataset.cluster) return openSheet(b.dataset.cluster);
   if (b.dataset.pk) return playAt(+b.dataset.pk, true);
   if (b.dataset.pick) { const [pk, pn] = b.dataset.pick.split(":"), v = pickList(pk)[+pn || 0]; if (!v) return; markSeen(v.link); if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); return openPlayer([{ ...v, yt: true }], v.link); }
@@ -3426,7 +3473,8 @@ const add0 = [...(Array.isArray(PD) ? PD : []), ...(Array.isArray(MK0) ? MK0 : [
 if (FIRST && add0.length) { const have = new Set(FIRST.items.map((i) => i.link)); FIRST.items = FIRST.items.concat(add0.filter((i) => i && i.link && !have.has(i.link) && have.add(i.link))).sort((a, b) => (b.date || "").localeCompare(a.date || "")); }
 // and on / and /community/ the older work per maker (ap0, seo.mjs): the first pick is already fair (pickWork)
 let AP0 = null; try { AP0 = JSON.parse($("#ap0")?.textContent || "null"); } catch {}
-if (FIRST && Array.isArray(AP0)) addPicks(FIRST, AP0);
+let HS0 = null; try { HS0 = JSON.parse($("#hs0")?.textContent || "null"); } catch {}
+if (FIRST && HS0?.at && Array.isArray(MK0)) homeStart(HS0, MK0, AP0); else if (FIRST && Array.isArray(AP0)) addPicks(FIRST, AP0);
 // news.json (every story, about 1 MB) and the archive: on the home page they wait until the big picture is in (or the whole page), you do something, or 6 seconds,
 // so on a phone the pictures get the connection first. Everywhere else they load at once, as before.
 const wait0 = !!(FIRST && Array.isArray(MK0) && MK0.length && homeHx());
@@ -3439,6 +3487,7 @@ if (wait0) {
   const big = $("#comHero .mkpic img"); if (big && !big.complete) { big.addEventListener("load", () => setTimeout(go, 50), { once: true }); big.addEventListener("error", () => setTimeout(go, 50), { once: true }); } else setTimeout(go, 50);
   if (document.readyState === "complete") setTimeout(go, 50); else addEventListener("load", () => setTimeout(go, 50), { once: true });
   // on letting go (not on pressing) or scrolling: if news.json came in while you still pressed, the list would be drawn anew under your finger and the click lost
+  if (folSoon()) go();   // the row "From makers you follow" waits for the news
   setTimeout(go, 6000); for (const t of ["pointerup", "keydown", "scroll", "wheel"]) addEventListener(t, go, { once: true, passive: true });
 }
 // a maker's own page: at your first tap, click or key (not on scrolling); what load() also does right away

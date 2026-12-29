@@ -36,7 +36,7 @@ def run(cmd, inp=None):
     return subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT, input=inp)
 
 
-MODULES = ["worker.js", "server.mjs", "seo.mjs", "archive.mjs", "langs.mjs", "feeds.mjs"]   # ES modules (import/export)
+MODULES = ["worker.js", "server.mjs", "seo.mjs", "archive.mjs", "home.mjs", "langs.mjs", "feeds.mjs"]   # ES modules (import/export)
 SCRIPTS = ["public/page.js", "public/submit.js", "public/soon.js", "public/sw.js"]   # plain scripts
 
 

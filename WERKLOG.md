@@ -12,6 +12,7 @@ Google loopt achter: een wijziging zie je vaak pas na een paar dagen tot weken t
 - **[Google]** Makerpagina's zijn veel lichter: ze halen alleen nog het werk van die ene maker op, tot 2 MB minder per bezoek. De rest komt pas als je iets aantikt.
 - Community, zoeken en Learn: het archief met oudere video's is bijna vier keer zo klein om op te halen.
 - Community: de lijst met makers staat meteen in de goede volgorde; er schuift geen maker meer omhoog tijdens het laden.
+- **[Google]** De startpagina is opnieuw een derde lichter en groeit bijna niet meer mee als er makers bijkomen. Ook de aantallen (makers per soort, video's per maker) kloppen nu meteen en verspringen niet meer.
 
 **28 december**
 - **[Google]** De startpagina is bijna de helft lichter en opent daardoor sneller, vooral op een telefoon. De korte beschrijving onder een titel verschijnt een tel na het plaatje.

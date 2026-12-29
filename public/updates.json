@@ -1,5 +1,6 @@
 [
  ["upd_261226g", "2026-12-26", "150 makers. Thank you!", "On 8 December the first maker sent in their work. Today there are 150 of you, and I still can't quite believe it. I look at every channel myself, so I've seen the songs, the films and the little experiments you make. Some of you have been doing this for years, others just started, and you all belong here. Thank you for trusting me with your work. Ainevia is nothing without you. Rodney", "/", "me"],
+ ["upd_261229c", "2026-12-29", "The home page got lighter again", "The home page is now a third smaller, and it stays that way however many makers join. The numbers no longer change while the page is loading.", "/"],
  ["upd_261229b", "2026-12-29", "Older videos load faster", "Search and the Community now need far less data to show older work. Makers also stay in their place while the page is loading.", "/community/"],
  ["upd_261229a", "2026-12-29", "Maker pages open lighter", "The page of a maker now only loads the work of that maker, instead of everything on Ainevia. That saves up to 2 MB per visit, which matters most on a phone or a slow connection.", "/makers/"],
  ["upd_261228f", "2026-12-28", "A lighter home page", "The home page is now almost half the size, so it opens faster, most of all on a phone or a slow connection. The short text under a title appears a moment after the picture.", "/"],

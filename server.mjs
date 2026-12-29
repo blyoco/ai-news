@@ -8,6 +8,7 @@ import crypto from "node:crypto";
 import zlib from "node:zlib";
 import path from "node:path";
 import { buildSeo, slug } from "./seo.mjs";
+import { homeFirst } from "./home.mjs";
 import { AI, CR, GEN, T, loadFeeds } from "./feeds.mjs";
 import { guessLangs } from "./langs.mjs";
 import { ARCH_CHECK, CH_ASK, mergeArchive, toCheck, applyChecks, chToAsk, chDue, applySteps, tooSmall, slim } from "./archive.mjs";
@@ -627,7 +628,7 @@ const uiCheck = (pages) => {
 const page = () => {
   let c = 0;
   const firstItems = cache ? cache.items.filter((i, n) => (i.cr && c++ < 16) || n < 16) : [];
-  const { status: _st, hold: _ho, mkN: _mn, mkLow: _ml, pls: _pl, vty: _vt, mgn: _mg, vl: _vl, chAt: _ca, ...pubC } = cache || {};   // the same as news.json leaves out
+  const { status: _st, hold: _ho, mkN: _mn, mkLow: _ml, pls: _pl, vty: _vt, mgn: _mg, vl: _vl, chAt: _ca, chans: _cs, mty: _mt, ...pubC } = cache || {};   // the same as news.json leaves out
   const first = cache ? JSON.stringify({ ...pubC, items: firstItems, partial: true }).replace(/</g, "\\u003c") : "null";
   const tools = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, "public", "tools.json"), "utf8"))).replace(/</g, "\\u003c");
   // always replace with a function: with a plain string, JavaScript would treat $` $' $& in a headline as "paste a piece of the page here"
@@ -864,9 +865,10 @@ if (process.argv.includes("--build")) {
   console.log(`stappen: ${stepIds.size} video's, waarvan ${pubArch.filter((r) => r.st).length} in het archief`);
   // Makers of the week (worker.js motw, 18 December 2026): every winner with their maker, title and picture, for the hall of fame on /makers/ and the badge on their page.
   // Not readable now: the list of the previous build stays. A winner whose video is no longer on the site (gone, held, maker removed) is left out.
-  let votes = null;   // the videos with a vote (apv, below)
+  let top = null, votes = null;   // the videos with a vote (apv, below)
   try {
     const r = await fetch(SITE_URL + "/api/top", { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(20000) }), t = r.ok ? await r.json() : null;
+    if (t) top = t;
     if (t) votes = new Set([t.week, t.all].flatMap((x) => Object.keys(x || {})));
     if (Array.isArray(t?.fame)) {
       const by = new Map(); for (const i of pubArch) if (i.m) by.set(i.id, { m: i.m, t: i.title, src: i.source, img: i.img });
@@ -899,7 +901,7 @@ if (process.argv.includes("--build")) {
   if (votes) cache.apv = Object.fromEntries([...apBy.values()].flat().filter((r) => votes.has(r.id)).map((r) => [r.id, r.m]));
   // before news.json is made: vl stays in cache.json only
   try { fs.writeFileSync(path.join(out, "langs.json"), JSON.stringify({ items: await makerLangs([...cache.items, ...pubArch], Date.now()) })); } catch (e) { console.error("talen niet gelukt, de bouw gaat door:", e.message); }
-  const { status, hold: _hold, mkN: _mkN, mkLow: _mkLow, pls: _pls, vty: _vty, mgn: _mgn, vl: _vl, chAt: _chAt, ...pub } = cache;
+  const { status, hold: _hold, mkN: _mkN, mkLow: _mkLow, pls: _pls, vty: _vty, mgn: _mgn, vl: _vl, chAt: _chAt, chans: _chans, mty: _mty, ...pub } = cache;
   fs.writeFileSync(path.join(out, "news.json"), JSON.stringify({ ...pub, aps, ar: arch.items.length, v: pageVersion() }));
   fs.writeFileSync(path.join(out, "archive.json"), JSON.stringify({ at: arch.at, items: pubArch }));
   // what the page downloads (29 December 2026): only the videos that are not in news.json, a quarter of the size. archive.json stays complete: the next build and the Worker read it.
@@ -933,7 +935,9 @@ if (process.argv.includes("--build")) {
     const guides = JSON.parse(fs.readFileSync(path.join(ROOT, "guides.json"), "utf8"));   // gratis officiële uitleg per tool, voor /learn-ai-video/
     // the words of the pages in another language (/ko/, /ja/ ...), so those pages are in that language in the HTML too
     const uiOf = {}; for (const l of ["ja", "ko", "zh-CN", "es", "pt", "de", "fr", "hi"]) uiOf[l] = JSON.parse(fs.readFileSync(path.join(ROOT, "public", `ui-${l}.json`), "utf8"));
-    const seo = buildSeo(html, { ...cache, aps }, tools, [...GENERAL], guides, await hlTrans(cache.items), uiOf, pubArch);
+    // the makers' work the home page starts with (home.mjs). Not possible now (no votes, or a rule in index.html changed): all of it, as before 29 December 2026
+    let first = null; try { first = homeFirst(html, cache, pubArch, top); console.log(`startpagina begint met ${first.items.length + first.old.length} werken van makers`); } catch (e) { console.error("startpagina: alle werken mee, de korte lijst lukte niet:", e.message); }
+    const seo = buildSeo(html, { ...cache, aps }, tools, [...GENERAL], guides, await hlTrans(cache.items), uiOf, pubArch, first);
     uiPages = seo.pages.map((p) => p.html);
     for (const p of seo.pages) {
       if (!p.path || p.file) { fs.writeFileSync(path.join(out, p.file || "index.html"), p.html); continue; }

@@ -682,7 +682,7 @@ function inLang(h, ui) {
   return h;
 }
 
-export function buildSeo(html, news, tools, general, guides = [], hl = {}, ui = {}, archive = []) {
+export function buildSeo(html, news, tools, general, guides = [], hl = {}, ui = {}, archive = [], first = null) {
   const items = [...(news.items || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   // a maker's older work from the archive (archive.json: kept a year), so their page shows everything, not only what is in the news now
   const seenLink = new Set(items.map((i) => i.link));
@@ -729,10 +729,11 @@ export function buildSeo(html, news, tools, general, guides = [], hl = {}, ui = 
       // the home page opens on the Community: all makers' work as data too, so it is complete at once and does not wait for news.json
       // (18 December 2026, Rodney: "binnen 0.5 sec laden zonder de pagina kapot te maken"; index.html MK0). The same fields as news.json, so cards and translations match,
       // except the intro: only its length (tl), the text comes with news.json (28 December 2026: 523 to 291 KB packed; index.html "bare")
-      const mk0 = !p.path ? `<script type="application/json" id="mk0">${JSON.stringify((news.items || []).filter((i) => i.m).map(({ text, ...i }) => (text ? { ...i, tl: text.length } : i))).replace(/</g, "\\u003c")}</script>` : "";
+      const mk0 = !p.path ? `<script type="application/json" id="mk0">${JSON.stringify((first?.items || (news.items || []).filter((i) => i.m)).map(({ text, ...i }) => (text ? { ...i, tl: text.length } : i))).replace(/</g, "\\u003c")}</script>` : "";
       // per maker one older work and how many there are (server.mjs aps, index.html pickWork): the pages that open on the Community choose fairly at once
-      const ap0 = !p.path || p.path === "community" ? `<script type="application/json" id="ap0">${JSON.stringify(Array.isArray(news.aps) ? news.aps : []).replace(/</g, "\\u003c")}</script>` : "";
-      if (!p.path) return mk0 + ap0;
+      const ap0 = !p.path || p.path === "community" ? `<script type="application/json" id="ap0">${JSON.stringify(!p.path && first ? first.old : Array.isArray(news.aps) ? news.aps : []).replace(/</g, "\\u003c")}</script>` : "";
+      // a fixed amount instead of all makers' work (home.mjs, 29 December 2026): hs0 has the numbers and the makers it drew. Without first (it did not work out): everything, as before
+      if (!p.path) return mk0 + ap0 + (first ? `<script type="application/json" id="hs0">${JSON.stringify(first.sum).replace(/</g, "\\u003c")}</script>` : "");
       // a page in another language: its translations as data, so the cards are in that language at once (index.html, loadTr)
       if (p.hl) return `<script type="application/json" id="hl" data-l="${p.hl.l}">${JSON.stringify(Object.entries(p.tr)).replace(/</g, "\\u003c")}</script>`;
       const now = Date.parse(news.updated) || Date.now(), last = (days) => p.items.filter((i) => !days || Date.parse(i.date) >= now - days * 864e5);
