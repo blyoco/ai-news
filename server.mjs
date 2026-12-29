@@ -464,6 +464,10 @@ const GN_OK = new Set(GENRES.map(([k]) => k)), gnOk = (o) => (o && typeof o === 
 let MGN = gnOk(cache?.mgn);
 const isMusic = (i) => (i.crafts || []).includes("Audio & Music") || i.ty === "mu" || i.ty === "mv" || /\bmusic ?video\b/i.test(i.title || "");
 const genresIn = (t) => GENRES.filter(([, re]) => re.test(t)).map(([k]) => k);
+// makers with a link to their own channel on their page (29 December 2026: only who asked for it, Rodney switches it on; links in /api/approved, kept in cache.json chl, not in news.json): yl on their work
+const chlOk = (l) => (Array.isArray(l) ? l.filter((m) => typeof m === "string" && /^[\w.-]{1,100}$/.test(m)).map((m) => m.toLowerCase()) : []);
+let CHL = new Set(chlOk(cache?.chl));
+const setYl = (i) => { if (i?.m && CHL.has(String(i.m).toLowerCase())) i.yl = 1; else delete i.yl; return i; };
 const setGn = (i) => { delete i.gn; if (!i?.m || !isMusic(i)) return i; const t = genresIn(i.title || "").slice(0, 2), l = t.length ? t : MGN[String(i.m).toLowerCase()] || []; if (l.length) i.gn = l; return i; };
 // for the review page (dist/genres.json): every maker with music, how many works, and a proposal from their own titles and texts (the genre they name most, and a second one when it is named at least 40% as often)
 function genreGuess(items) {
@@ -511,6 +515,7 @@ async function load() {
     if (hj.types && typeof hj.types === "object" && !Array.isArray(hj.types)) MTY = Object.fromEntries(Object.entries(hj.types).filter(([k, v]) => /^[\w.-]{1,100}$/.test(k) && TY_OK.has(v)).map(([k, v]) => [k.toLowerCase(), v]));
     if (hj.vtypes) VTY = vtOk(hj.vtypes);
     if (hj.genres) MGN = gnOk(hj.genres);
+    if (Array.isArray(hj.links)) CHL = new Set(chlOk(hj.links));
     const fromCh = (await channels(JSON.parse(text).items, chans)).filter((i) => !have.has(vid(i)));
     for (const i of fromCh) have.add(vid(i));
     news.push(...fromCh, ...own.filter((i) => !have.has(vid(i))));
@@ -518,7 +523,7 @@ async function load() {
     const joined = new Map();
     for (const i of JSON.parse(text).items) if (i.done > 0 && i.author) { const k = makerKey(i.handle, String(i.author)).toLowerCase(); joined.set(k, Math.min(joined.get(k) || Infinity, i.done)); }
     for (const i of news) if (i.m && joined.has(i.m.toLowerCase())) i.mj = new Date(joined.get(i.m.toLowerCase())).toISOString();
-    for (const i of news) if (i.m) setGn(setTy(i));
+    for (const i of news) if (i.m) setYl(setGn(setTy(i)));
     status.push({ name: "Submitted by makers", ok: true, n: own.length + fromCh.length }); chanIds = chans;
   }
   catch (e) { status.push({ name: "Submitted by makers", ok: false, error: String(e.message || e) }); news.push(...(cache?.items || []).filter((i) => i.feed === "Submitted" && !have.has(vid(i)))); }
@@ -541,7 +546,7 @@ async function load() {
   items.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
   cluster(items);
   if (items.length < 50 && cache) return cache;   // mislukte ronde: oude houden
-  cache = { updated: new Date().toISOString(), ms: Date.now() - t0, count: items.length, items, status, chans: chanIds || cache?.chans || {}, chAt: CH_AT || cache?.chAt || {}, mty: MTY, vty: VTY, mgn: MGN, mkN: MK_N ?? cache?.mkN ?? 0, mkLow: MK_LOW ?? cache?.mkLow ?? 0, vl: cache?.vl || {} }; cacheAt = Date.now();
+  cache = { updated: new Date().toISOString(), ms: Date.now() - t0, count: items.length, items, status, chans: chanIds || cache?.chans || {}, chAt: CH_AT || cache?.chAt || {}, mty: MTY, vty: VTY, mgn: MGN, chl: [...CHL], mkN: MK_N ?? cache?.mkN ?? 0, mkLow: MK_LOW ?? cache?.mkLow ?? 0, vl: cache?.vl || {} }; cacheAt = Date.now();
   console.log(`${items.length} berichten uit ${status.filter((s) => s.ok).length}/${FEEDS.length} bronnen (${cache.ms} ms)`);
   fs.writeFileSync(CACHE_FILE, JSON.stringify(cache));
   return cache;
@@ -628,7 +633,7 @@ const uiCheck = (pages) => {
 const page = () => {
   let c = 0;
   const firstItems = cache ? cache.items.filter((i, n) => (i.cr && c++ < 16) || n < 16) : [];
-  const { status: _st, hold: _ho, mkN: _mn, mkLow: _ml, pls: _pl, vty: _vt, mgn: _mg, vl: _vl, chAt: _ca, chans: _cs, mty: _mt, ...pubC } = cache || {};   // the same as news.json leaves out
+  const { status: _st, hold: _ho, mkN: _mn, mkLow: _ml, pls: _pl, vty: _vt, mgn: _mg, chl: _cl, vl: _vl, chAt: _ca, chans: _cs, mty: _mt, ...pubC } = cache || {};   // the same as news.json leaves out
   const first = cache ? JSON.stringify({ ...pubC, items: firstItems, partial: true }).replace(/</g, "\\u003c") : "null";
   const tools = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, "public", "tools.json"), "utf8"))).replace(/</g, "\\u003c");
   // always replace with a function: with a plain string, JavaScript would treat $` $' $& in a headline as "paste a piece of the page here"
@@ -833,7 +838,7 @@ if (process.argv.includes("--build")) {
   const goneNow = new Set(arch.items.filter((r) => r.g && r.m).map((r) => r.m)), goneLeft = Object.fromEntries([...goneNow].map((m) => [m, arch.items.filter((r) => r.m === m && !r.g).length]));   // how many of their videos can still be seen
   const goneMk = arch.items.filter((r) => r.g && r.m).map((r) => ({ id: r.id, m: r.m, t: r.title.slice(0, 100) }));
   // tijdelijk opzij: niet op de site, wel in het archief van cache.json (zodat terugzetten niets kwijtraakt)
-  for (const i of arch.items) { if (i.text) i.text = noMail(i.text); if (i.m) setGn(setTy(i)); }   // the type (and genre) per maker also for older work (and gone again after "Vanzelf")
+  for (const i of arch.items) { if (i.text) i.text = noMail(i.text); if (i.m) setYl(setGn(setTy(i))); }   // the type (and genre) per maker also for older work (and gone again after "Vanzelf")
   let pubArch = arch.items.filter((i) => !held(i) && !i.g);
   if (HOLD.size) { const n = cache.items.length; cache.items = cache.items.filter((i) => !held(i)); console.log(`opzij: ${HOLD.size} maker(s), ${n - cache.items.length} berichten en ${arch.items.length - pubArch.length} archiefvideo's niet op de site`); }
   // de bronnenlijst blijft van ons: bij elk bericht staan de naam en de link van de maker, maar de lijst met feeds gaat niet mee naar de site
@@ -901,7 +906,7 @@ if (process.argv.includes("--build")) {
   if (votes) cache.apv = Object.fromEntries([...apBy.values()].flat().filter((r) => votes.has(r.id)).map((r) => [r.id, r.m]));
   // before news.json is made: vl stays in cache.json only
   try { fs.writeFileSync(path.join(out, "langs.json"), JSON.stringify({ items: await makerLangs([...cache.items, ...pubArch], Date.now()) })); } catch (e) { console.error("talen niet gelukt, de bouw gaat door:", e.message); }
-  const { status, hold: _hold, mkN: _mkN, mkLow: _mkLow, pls: _pls, vty: _vty, mgn: _mgn, vl: _vl, chAt: _chAt, chans: _chans, mty: _mty, ...pub } = cache;
+  const { status, hold: _hold, mkN: _mkN, mkLow: _mkLow, pls: _pls, vty: _vty, mgn: _mgn, chl: _chl, vl: _vl, chAt: _chAt, chans: _chans, mty: _mty, ...pub } = cache;
   fs.writeFileSync(path.join(out, "news.json"), JSON.stringify({ ...pub, aps, ar: arch.items.length, v: pageVersion() }));
   fs.writeFileSync(path.join(out, "archive.json"), JSON.stringify({ at: arch.at, items: pubArch }));
   // what the page downloads (29 December 2026): only the videos that are not in news.json, a quarter of the size. archive.json stays complete: the next build and the Worker read it.

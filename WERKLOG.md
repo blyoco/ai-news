@@ -9,6 +9,7 @@ Google loopt achter: een wijziging zie je vaak pas na een paar dagen tot weken t
 ## December 2026
 
 **29 december**
+- Makerpagina: een maker die erom vraagt, krijgt onder de naam een link naar het eigen kanaal ("More on YouTube" of "More on Vimeo").
 - **[Google]** Makerpagina's zijn veel lichter: ze halen alleen nog het werk van die ene maker op, tot 2 MB minder per bezoek. De rest komt pas als je iets aantikt.
 - Community, zoeken en Learn: het archief met oudere video's is bijna vier keer zo klein om op te halen.
 - Community: de lijst met makers staat meteen in de goede volgorde; er schuift geen maker meer omhoog tijdens het laden.
