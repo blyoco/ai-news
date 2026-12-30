@@ -13,6 +13,9 @@ function rules(html) {
   return new Function(src + "return { playable, ytId, vidOf, archItem, themeOf, hashStr, lot, xType, MGN, G_MIN, hasGn };")();
 }
 
+// the video Rodney chose for the poster (SPOT in index.html), as long as it runs; otherwise ""
+export const spotId = (html, now) => { const m = /\nconst SPOT = \["([\w-]{11}|vm:\d{5,12})", "([^"]+)"\]/.exec(html); return m && now < Date.parse(m[2]) ? m[1] : ""; };
+
 // news: the news of this build (updated, items, fame, ncw); archive: the archive as it is published; top: /api/top. Gives { items, old, sum }: work from the news, work from the archive, the numbers
 export function homeFirst(html, news, archive, top, n = HOME) {
   const R = rules(html), T0 = Date.parse(news.updated); if (!T0 || !top || typeof top !== "object") throw new Error("home: no time or no votes");
@@ -59,7 +62,7 @@ export function homeFirst(html, news, archive, top, n = HOME) {
   // the theme of the month, Maker of the week, newcomer, and the best-rated work (a new week may just have begun)
   for (const m of new Set([T0, T0 + 6 * H].map((t) => new Date(t).toISOString().slice(0, 7)))) { const TH = R.themeOf(m); if (TH) take(uniq(all.filter((i) => i.img && String(i.date).slice(0, 7) === m && TH.re.test(i.title))).slice(0, 4)); }
   const best = (o) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([id]) => id), code = new Map(all.map((i) => [R.ytId(i.link), i]));
-  take([top.motw?.vid, news.ncw?.id, ...(news.fame || []).slice(0, 2).map((x) => x.id), ...best(top.last), ...best(top.week)].map((id) => code.get(id)));
+  take([spotId(html, T0), top.motw?.vid, news.ncw?.id, ...(news.fame || []).slice(0, 2).map((x) => x.id), ...best(top.last), ...best(top.week)].map((id) => code.get(id)));
 
   // whose the rated works are (the order of the list), and who made something this week (3 signs per maker: is there a row "From makers you follow" to come)
   const apv = {}; for (const id of new Set([...Object.keys(top.week || {}), ...Object.keys(top.all || {})])) { const i = code.get(id); if (i && shown.has(who(i))) apv[id] = i.m; }

@@ -2445,7 +2445,7 @@ function pickWork(l) {
   if (!ls.length) { const wl = l.filter((i) => i.img); for (const i of wl.length ? wl : l) ls.push([lot(i.link + comSeed), i]); }   // only older work, none of it sent by the build: as before
   return ls.reduce((b, x) => (x[0] < b[0] ? x : b))[1];
 }
-let comMore = {}, comGroups = null, topList = null, topAt = 0, comSort = "week", motwItem = null, ncItem = null; try { comSort = ["week", "all", "new"].find((x) => x === localStorage.getItem("comSort")) || "week"; } catch {}
+let comMore = {}, comGroups = null, topList = null, topAt = 0, comSort = "week", motwItem = null, spotItem = null, ncItem = null; try { comSort = ["week", "all", "new"].find((x) => x === localStorage.getItem("comSort")) || "week"; } catch {}
 let fanOf = ""; try { fanOf = sessionStorage.getItem("fan") || ""; } catch {}   // came in through a maker's own page: a rating for that maker counts half
 const rateKey = () => { let k = ""; try { k = localStorage.getItem("rk") || ""; } catch {} if (!/^[0-9a-f]{32}$/.test(k)) { k = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join(""); try { localStorage.setItem("rk", k); } catch {} } return k; };
 const rateBtn = (i) => { const on = rated.has(ytId(i.link)); return `<button class="rate ${on ? "on" : ""}" data-rate="${esc(i.link)}" data-rm="${esc(i.m)}" aria-pressed="${on}" title="${esc(L("rateTitle"))}">✦ ${esc(L(on ? "rated" : "rate"))}</button>`; };
@@ -2498,6 +2498,10 @@ function pickNewcomer() {
   const nl = topList.last && Object.keys(topList.last).length ? topList.last : topList.week || {}, w0 = (() => { const d = new Date(); d.setUTCHours(0, 0, 0, 0); return d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); })();
   return data.items.filter((i) => i.m && i.m !== star?.m && i.mj && Date.parse(i.mj) > w0 - 37 * 864e5 && (nl[ytId(i.link)] || 0) >= 1 && playable(i)).sort((a, b) => nl[ytId(b.link)] - nl[ytId(a.link)])[0] || null;
 }
+// A video Rodney chooses himself for a while (30 December 2026, his wish: one week): its code and until when; after that a random maker again. The build sends it along
+// everywhere the poster is (home.mjs spotId). It stays the whole time: a Maker of the week in those days gets the first poster, this one comes right under it
+const SPOT = ["lQuARTtVfvU", "2027-01-06T12:00:00Z"];
+const spotFix = () => (Date.now() < Date.parse(SPOT[1]) && (data?.items || []).find((i) => i.m && ytId(i.link) === SPOT[0] && playable(i))) || null;
 // No Maker of the week (too few votes): the poster shows a maker picked at random, another one on every visit and the same one while you stay (27 December 2026, Rodney:
 // "dan hebben we gewoon een extra plek voor mensen om te showcasen"). Its own label, no gold, no badge and not in the hall of fame. Not a maker who is already at the top.
 let spotM = "";
@@ -2561,8 +2565,8 @@ function paintComHero(show) {
   const el = $("#comHero"); el.hidden = !show; if (!show) return;
   // picked from the makers' work in the news and the one older work per maker that the build sent (pickWork: old and new the same chance), not from the rest
   // of the archive, and drawn again only when the pick itself changes: so the big picture stays the same while the page loads (18 December 2026)
-  const by = new Map();
-  for (const i of data.items) if (i.m && isAp(i) && (!HS || hsPool.has(i.m) || hsFresh.has(i.m)) && playable(i) && (vidOf(i.link) || /^https:\/\//.test(i.img || ""))) (by.get(i.m) || by.set(i.m, []).get(i.m)).push(i);
+  const by = new Map(), fx = spotFix()?.m;   // fx: already on the poster, so not here too
+  for (const i of data.items) if (i.m && i.m !== fx && isAp(i) && (!HS || hsPool.has(i.m) || hsFresh.has(i.m)) && playable(i) && (vidOf(i.link) || /^https:\/\//.test(i.img || ""))) (by.get(i.m) || by.set(i.m, []).get(i.m)).push(i);
   // the first two small ones are for makers who joined in the last 3 days, with a "New" label (26 December 2026, Rodney's wish); nobody new: everyone has the same chance, as before
   const joined = (l) => { const j = l.map((i) => Date.parse(i.mj || "")).filter(Boolean); return j.length > 0 && Math.min(...j) > Date.now() - 3 * 864e5; };   // the first approval: an extra playlist does not make a maker new again
   const mix = [...by].map(([k, l]) => [hashStr(k + comSeed + "h"), pickWork(l), joined(l)]).sort((a, b) => a[0] - b[0]);
@@ -3092,12 +3096,13 @@ function render() {
     const TH = themeOf(new Date().toISOString().slice(0, 7)), thm = TH ? all.filter((i) => i.m && i.img && String(i.date).slice(0, 7) === TH.m && TH.re.test(i.title)).filter((i, n, l) => l.findIndex((x) => x.m === i.m) === n).slice(0, 4) : null;
     // the poster: the big YouTube image (maxresdefault, as WebP) when there is one, otherwise the normal one (bigImg). No extra priority: on a phone it is below the first
     // screen and would slow down the big picture at the top; on a computer, where it is in view, the browser gives it priority itself
-    const spot = star ? null : pickSpot(), pst = star || spot;   // no winner: a maker at random (pickSpot)
-    const mh = pst ? `<div class="motw${spot ? " sp" : ""}"><a class="mwbg" href="${esc(linkOf(pst))}" target="_blank" rel="noopener" data-mwp tabindex="-1" aria-hidden="true">${pst.img ? `<img src="${esc(pst.img.replace(/^https:\/\/i\.ytimg\.com\/vi\/([\w-]{11})\/(?:hq|mq|sd)default\.jpg$/, "https://i.ytimg.com/vi_webp/$1/maxresdefault.webp"))}" data-f="${esc(pst.img)}" alt="" referrerpolicy="no-referrer">` : ""}${playable(pst) ? `<span class="mwpl">▶</span>` : ""}</a><span><small>${spot ? esc(L("spkH")) : `✦ ${esc(L("motw"))}`}</small><b>${esc(pst.source.replace(/ · (?:YouTube|Vimeo)$/, ""))}</b><span class="mt" dir="auto">${esc(T(pst))}</span><i>${esc(L(spot ? "spkWhy" : "motwWhy"))}</i><span class="mwb"><a class="go" href="${esc(linkOf(pst))}" target="_blank" rel="noopener" data-mwp>▶ ${esc(L("playHere"))}</a><a class="go pg" href="/@${encodeURIComponent(pst.m)}">${esc(L("motwGo"))}</a></span></span></div>` : "";
+    const fix = spotFix(), spot = fix || (star ? null : pickSpot());   // no winner: a maker at random (pickSpot); spotFix: chosen by Rodney
+    const poster = (pst, spot) => pst ? `<div class="motw${spot ? " sp" : ""}"><a class="mwbg" href="${esc(linkOf(pst))}" target="_blank" rel="noopener" data-mwp="${spot ? "s" : ""}" tabindex="-1" aria-hidden="true">${pst.img ? `<img src="${esc(pst.img.replace(/^https:\/\/i\.ytimg\.com\/vi\/([\w-]{11})\/(?:hq|mq|sd)default\.jpg$/, "https://i.ytimg.com/vi_webp/$1/maxresdefault.webp"))}" data-f="${esc(pst.img)}" alt="" referrerpolicy="no-referrer">` : ""}${playable(pst) ? `<span class="mwpl">▶</span>` : ""}</a><span><small>${spot ? esc(L("spkH")) : `✦ ${esc(L("motw"))}`}</small><b>${esc(pst.source.replace(/ · (?:YouTube|Vimeo)$/, ""))}</b><span class="mt" dir="auto">${esc(T(pst))}</span><i>${esc(L(!spot ? "motwWhy" : fix ? "pickBy" : "spkWhy"))}</i><span class="mwb"><a class="go" href="${esc(linkOf(pst))}" target="_blank" rel="noopener" data-mwp="${spot ? "s" : ""}">▶ ${esc(L("playHere"))}</a><a class="go pg" href="/@${encodeURIComponent(pst.m)}">${esc(L("motwGo"))}</a></span></span></div>` : "";
+    const mh = poster(star, false) + poster(spot, true);
     const nc = pickNewcomer();   // Newcomer of the week: pickNewcomer (also used by the player)
     const ncH = nc ? `<div class="ncw"><a class="ncpic chp" href="${esc(linkOf(nc))}" target="_blank" rel="noopener" data-ncp tabindex="-1" aria-hidden="true">${nc.img ? `<img src="${esc(nc.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<i class="chplay">▶</i></a><div><small>🌱 ${esc(L("newW"))}</small><b>${esc(nc.source.replace(/ · (?:YouTube|Vimeo)$/, ""))}</b><span class="mt" dir="auto">${esc(T(nc))}</span><i>${esc(L("newWhy"))}</i><span class="mwb"><a class="go" href="${esc(linkOf(nc))}" target="_blank" rel="noopener" data-ncp>▶ ${esc(L("playHere"))}</a><a class="go pg" href="/@${encodeURIComponent(nc.m)}">${esc(L("motwGo"))}</a></span></div></div>` : "";
-    motwItem = pst || null; ncItem = nc || null;
-    if (mw.dataset.h !== mh + ncH) { mw.innerHTML = mh + ncH; mw.dataset.h = mh + ncH; bigImg(mw.querySelector(".motw img")); }
+    motwItem = star || null; spotItem = spot || null; ncItem = nc || null;
+    if (mw.dataset.h !== mh + ncH) { mw.innerHTML = mh + ncH; mw.dataset.h = mh + ncH; mw.querySelectorAll(".motw img").forEach(bigImg); }
     mw.hidden = !(mh + ncH);
     const extra = ""
       + (thm ? `<div class="theme"><p><b>${esc(L(TH.h))}</b> ${TH.w ? `${esc(L("thP"))} ${TH.w.map((x) => `<span class="thw">${esc(x)}</span>`).join(" ")}` : esc(L("themeP"))}</p>${thm.length ? `<div class="thl">${thm.map((i) => `<a href="/@${encodeURIComponent(i.m)}"><img src="${esc(i.img)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span dir="auto">${esc(T(i))}</span></a>`).join("")}</div>` : ""}</div>` : "");
@@ -3190,7 +3195,7 @@ function render() {
 // Community shows one card per maker: playing one plays that maker's other videos next (newest first), then the other makers
 // Maker of the week: ▶ or the picture plays their video in the player here; with Ctrl or the middle button the link opens YouTube as usual
 $("#motwBox")?.addEventListener("click", (e) => {
-  const a = e.target.closest("[data-mwp],[data-ncp]"), it = a?.hasAttribute("data-ncp") ? ncItem : motwItem; if (!a || !it || !playable(it) || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+  const a = e.target.closest("[data-mwp],[data-ncp]"), it = a?.hasAttribute("data-ncp") ? ncItem : a?.dataset.mwp ? spotItem : motwItem; if (!a || !it || !playable(it) || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
   e.preventDefault(); e.stopPropagation(); markSeen(it.link);
   const who = (i) => (i.m || i.source).toLowerCase(), k = who(it), list = () => [it, ...(comGroups?.get(k) || []).filter((i) => i.link !== it.link).sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0)), ...lastList.filter((i) => who(i) !== k)];
   openPlayer(list(), it.link, list);

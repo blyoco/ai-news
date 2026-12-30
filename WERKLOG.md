@@ -8,6 +8,9 @@ Google loopt achter: een wijziging zie je vaak pas na een paar dagen tot weken t
 
 ## December 2026
 
+**30 december**
+- Community: de poster bovenaan toont een week lang (tot en met 6 januari) één video die Rodney zelf koos, in plaats van bij elk bezoek een willekeurige maker.
+
 **29 december**
 - Makerpagina: een maker die erom vraagt, krijgt onder de naam een link naar het eigen kanaal ("More on YouTube" of "More on Vimeo").
 - **[Google]** Makerpagina's zijn veel lichter: ze halen alleen nog het werk van die ene maker op, tot 2 MB minder per bezoek. De rest komt pas als je iets aantikt.

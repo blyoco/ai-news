@@ -8,7 +8,7 @@ import crypto from "node:crypto";
 import zlib from "node:zlib";
 import path from "node:path";
 import { buildSeo, slug } from "./seo.mjs";
-import { homeFirst } from "./home.mjs";
+import { homeFirst, spotId } from "./home.mjs";
 import { AI, CR, GEN, T, loadFeeds } from "./feeds.mjs";
 import { guessLangs } from "./langs.mjs";
 import { ARCH_CHECK, CH_ASK, mergeArchive, toCheck, applyChecks, chToAsk, chDue, applySteps, tooSmall, slim } from "./archive.mjs";
@@ -900,7 +900,8 @@ if (process.argv.includes("--build")) {
   const newsIds = new Set(cache.items.map((i) => slim(i)?.id).filter(Boolean)), apBy = new Map();
   for (const r of pubArch) if (r.m && !newsIds.has(r.id) && (!r.id.startsWith("vm:") || r.img)) (apBy.get(r.m) || apBy.set(r.m, []).get(r.m)).push(r);
   const apLot = (r) => crypto.createHash("sha256").update(String(cache.updated) + r.id).digest().readUInt32BE(0);
-  const aps = [...apBy.values()].map((l) => ({ ...l.reduce((b, r) => (apLot(r) < apLot(b) ? r : b)), an: l.length }));
+  const spot = spotId(fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), Date.now());   // the video Rodney chose for the poster: once it is only in the archive, it is the one that goes along
+  const aps = [...apBy.values()].map((l) => ({ ...(l.find((r) => r.id === spot) || l.reduce((b, r) => (apLot(r) < apLot(b) ? r : b))), an: l.length }));
   console.log(`ouder werk op de Community: ${aps.length} makers, ${aps.reduce((n, r) => n + r.an, 0)} werken alleen in het archief`);
   // older work with a vote: whose it is, so the best-rated makers are in their place on the Community at once and nobody moves up when older.json comes in (29 December 2026)
   if (votes) cache.apv = Object.fromEntries([...apBy.values()].flat().filter((r) => votes.has(r.id)).map((r) => [r.id, r.m]));
