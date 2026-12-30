@@ -553,6 +553,20 @@ export class Translations extends DurableObject {
     this.sql.exec("DELETE FROM vids WHERE vid = ? AND st = 'new'", vid);
     return r;
   }
+  // one playlist of a maker away, the rest of the page stays (30 December 2026, a maker sent in the wrong playlist and asked to swap it). Only for a maker with at least
+  // two different YouTube playlists on the site and nothing else; the last one goes with "Van de site halen". Nothing stays behind, so the same list may be sent in again.
+  // How long this maker is with us (at, done) moves to the oldest list that stays: a swap must not make someone a new maker again
+  subCut(vid) {
+    const r = this.sql.exec("SELECT author, handle, title, pl, at, done FROM vids WHERE vid = ? AND st = 'ok'", vid).toArray()[0]; if (!r || !r.handle || !PL.test(r.pl)) return null;
+    const rows = this.sql.exec("SELECT vid, pl, at, done FROM vids WHERE lower(handle) = lower(?) AND st = 'ok' ORDER BY done", r.handle).toArray(), stay = rows.filter((x) => x.pl !== r.pl);
+    if (!stay.length || !rows.every((x) => PL.test(x.pl))) return null;
+    const out = rows.filter((x) => x.pl === r.pl);
+    for (const x of out) this.sql.exec("DELETE FROM vids WHERE vid = ? AND st = 'ok'", x.vid);
+    this.sql.exec("UPDATE vids SET at = ?, done = ? WHERE vid = ?", Math.min(+stay[0].at, ...out.map((x) => +x.at)), Math.min(+stay[0].done, ...out.map((x) => +x.done)), stay[0].vid);
+    return { author: r.author, handle: r.handle, title: r.title, left: new Set(stay.map((x) => x.pl)).size };
+  }
+  // the makers Rodney took a playlist from in the last 3 days (from the Logboek): the build then knows that many videos going at once is meant (server.mjs, plVideos)
+  cutMakers() { return [...new Set(this.sql.exec("SELECT who FROM alog WHERE act = 'cut' AND at > ?", Date.now() - 3 * 864e5).toArray().map((r) => (/\(@([\w.-]{1,100})\)$/.exec(r.who) || [])[1]).filter(Boolean).map((m) => m.toLowerCase()))]; }
   // "Wissen" (25 December 2026): a turned down or kept out maker is forgotten, every such row of that maker, so they can send in again right away.
   // Rows that wait or are on the site stay as they are
   subWipe(vid) {
@@ -1699,7 +1713,7 @@ async function approved(request, env) {
   if (request.method !== "GET") return json({ error: "method not allowed" }, 405);
   if (env.APPROVED_KEY && !(await sameKey(request.headers.get("x-approved-key") || "", String(env.APPROVED_KEY)))) return json({ error: "not found" }, 404);
   const kinds = await trStore(env).mkAll();
-  return json({ items: await trStore(env).subLive(), hold: Object.keys(await watchHold(env)), types: await mTypes(env, kinds), links: kinds.filter((r) => r.ch === 1).map((r) => r.m), genres: Object.fromEntries(kinds.map((r) => [r.m, gnOf(r.g)]).filter(([, g]) => g.length)), vtypes: await trStore(env).tyTypes() });
+  return json({ items: await trStore(env).subLive(), hold: Object.keys(await watchHold(env)), cut: await trStore(env).cutMakers(), types: await mTypes(env, kinds), links: kinds.filter((r) => r.ch === 1).map((r) => r.m), genres: Object.fromEntries(kinds.map((r) => [r.m, gnOf(r.g)]).filter(([, g]) => g.length)), vtypes: await trStore(env).tyTypes() });
 }
 
 // Login with GitHub: GitHub says who is there (its own login, with two-step verification), and only the account OWNER_GH gets in.
@@ -1750,7 +1764,7 @@ const TR_NL = { nl: "Nederlands", fr: "Frans", de: "Duits", es: "Spaans", it: "I
   ja: "Japans", ko: "Koreaans", "zh-CN": "Chinees (China)", "zh-TW": "Chinees (Taiwan)", vi: "Vietnamees", th: "Thai" };
 // the kinds of site a visit can come from (VISIT_SRC), as Rodney sees them on the review page
 const VS_NAME = { di: "Direct", yt: "YouTube", ig: "Instagram", tt: "TikTok", fb: "Facebook, Threads", x: "X", se: "Zoekmachine", ai: "AI-chat", ot: "Andere site" };
-const LOG_ACT = { drop: "Ingetrokken (kan opnieuw insturen)", ok: "Goedgekeurd", okafter: "Toch goedgekeurd", no: "Afgewezen", ban: "Van de site gehaald", unban: "Weer toegelaten", hold: "Tijdelijk eruit gehaald", "hold-auto": "Tijdelijk eruit gezet door de wachter",
+const LOG_ACT = { drop: "Ingetrokken (kan opnieuw insturen)", ok: "Goedgekeurd", okafter: "Toch goedgekeurd", no: "Afgewezen", cut: "Eén afspeellijst weggehaald", ban: "Van de site gehaald", unban: "Weer toegelaten", hold: "Tijdelijk eruit gehaald", "hold-auto": "Tijdelijk eruit gezet door de wachter",
   unhold: "Teruggezet", why: "Reden aangepast", reset: "Stemmen op nul gezet", told: "Bericht verstuurd", untold: "Terug in Makers laten weten", toldl: "Bedankt voor extra afspeellijst", untoldl: "Extra afspeellijst terug in Makers laten weten", watchok: "In orde gevonden", wipe: "Gewist, mag opnieuw insturen", mkon: "Makergroet aangezet", mkoff: "Makergroet uitgezet",
   eyeon: "In de gaten houden", eyeoff: "Van de lijst In de gaten", chon: "Link naar kanaal aangezet", choff: "Link naar kanaal uitgezet", ytfol: "Gevolgd op YouTube", ytun: "Terug in Volgen op YouTube", kind: "Soort of genre gekozen", lang: "Taal gekozen", vtype: "Soort van een video gekozen", vkeep: "Soort van een video zo gelaten", vundo: "Soort van een video teruggedraaid", motw: "Maker van de week gekozen", "motw-none": "Geen maker van de week deze week" };
 // extra playlists Rodney already thanked the maker for (KV "told:list", the video that stands for the list); from 23 December 2026 on, older ones do not come up
@@ -2005,6 +2019,8 @@ async function review(request, env, url) {
       if (r && r.was !== st) { if (st === "ban") await store.subWhy(id, why); if (st === "no") { await store.subWhy(id, why, true); await store.subRs(id, rs); } await log(st === "ok" ? (r.was === "ban" ? "unban" : r.was === "no" ? "okafter" : "ok") : st, who(r), st === "ok" ? "" : st === "no" ? [rsT(rs), why].filter(Boolean).join(". ") : why); }
     }
     if (okId && st === "drop") { const r = await store.subDrop(id); if (r) await log("drop", who(r)); }
+    let cut = null;
+    if (okId && st === "cut") { cut = await store.subCut(id); if (cut) await log("cut", who(cut), cut.title); }
     if (okId && st === "wipe") { const r = await store.subWipe(id); if (r) await log("wipe", who(r)); }
     if (okId && st === "rs") { const r = await store.subRs(id, rs); if (r) await log("why", who(r), rsT(rs) || "geen reden voor de maker"); }
     if (okId && st === "why") { const r = await store.subWhy(id, why); if (r) await log("why", who(r), why); }
@@ -2087,7 +2103,7 @@ async function review(request, env, url) {
       if (h) { h.note = why; await env.FAVS.put("watch:hold", JSON.stringify(hold)); await log("why", (h.name || h.m) + " (@" + h.m + ")", why); }
     }
     // Goedkeuren, Afwijzen, Intrekken: the page that follows says what was saved (it reads that from the list itself, see "saved" below)
-    const sv = okId && (st === "ok" || st === "no" || st === "drop") ? (back ? "&" : "?") + "did=" + st + "&v=" + encodeURIComponent(id) : "";
+    const sv = okId && (st === "ok" || st === "no" || st === "drop" || st === "cut") ? (back ? "&" : "?") + "did=" + st + "&v=" + encodeURIComponent(id) + (cut ? "&q=" + encodeURIComponent(cut.handle) : "") : "";
     return new Response(null, { status: 303, headers: { location: "/api/review" + back + sv, "cache-control": "no-store" } });
   }
   if (request.method !== "GET") return new Response(null, { status: 405, headers: head });
@@ -2179,11 +2195,12 @@ async function review(request, env, url) {
   let body = "";
   // "saved": after a click on Goedkeuren, Afwijzen or Intrekken. Not what was clicked but what the list says now, so a click that got lost is never called saved
   const did = url.searchParams.get("did") || "", dv = url.searchParams.get("v") || "";
-  if (/^(ok|no|drop)$/.test(did) && (VID.test(dv) || VM_VID.test(dv))) {
+  if (/^(ok|no|drop|cut)$/.test(did) && (VID.test(dv) || VM_VID.test(dv))) {
     const at = (l) => l.find((i) => i.vid === dv), w = at(wait), a = at(live), n = at(no), nm = (i) => `<b dir="auto">${esc(i.author)}</b>`;
-    const okT = did === "ok" && a ? `${nm(a)} is goedgekeurd en opgeslagen (${day(a.done)}).${a.handle ? ` Over ongeveer 20 minuten staat het op ${page(a.handle)}.` : " Over ongeveer 20 minuten staat het op de site."}` : did === "no" && n ? `${nm(n)} is afgewezen en opgeslagen.${n.rs ? ` De maker leest: ${esc(rsT(n.rs))}.` : ""}${n.why ? ` Jouw notitie: <span dir="auto">${esc(n.why)}</span>` : ""}` : did === "drop" && !w && !a && !n ? "De inzending is ingetrokken en opgeslagen." : "";
+    const okT = did === "ok" && a ? `${nm(a)} is goedgekeurd en opgeslagen (${day(a.done)}).${a.handle ? ` Over ongeveer 20 minuten staat het op ${page(a.handle)}.` : " Over ongeveer 20 minuten staat het op de site."}` : did === "no" && n ? `${nm(n)} is afgewezen en opgeslagen.${n.rs ? ` De maker leest: ${esc(rsT(n.rs))}.` : ""}${n.why ? ` Jouw notitie: <span dir="auto">${esc(n.why)}</span>` : ""}` : did === "drop" && !w && !a && !n ? "De inzending is ingetrokken en opgeslagen." : did === "cut" && !a ? "De afspeellijst is weggehaald en dat is opgeslagen. Over ongeveer 20 minuten is hij van de site. De rest van de maker blijft staan." : "";
     const hiA = did === "ok" && a?.handle && tell.some((i) => i.vid === a.vid);
     if (okT) body += `<div class="card saved" role="status">✓ ${okT}${hiA ? ` <a href="/api/review?tab=let#welkom">Heet welkom →</a>` : ""}</div>`;
+    else if (did === "cut") body += `<div class="card danger" role="alert"><b>Niet weggehaald.</b> De afspeellijst staat nog op de site. Probeer het hieronder nog een keer.</div>`;
     else if (w) body += `<div class="card danger" role="alert"><b>Niet opgeslagen:</b> ${nm(w)} wacht nog op jou. Probeer het hieronder nog een keer.</div>`;
   }
   if (tab === "") {
@@ -2261,15 +2278,19 @@ async function review(request, env, url) {
     if (toldList.length) body += `<details class="card tell"><summary>Al verstuurd (${toldList.length})</summary>${toldList.map((i) => `<p style="margin-top:12px"><b dir="auto">${esc(i.author)}</b> · @${esc(i.handle)}</p>${mbtn(i.handle, "untold", "Terug in de lijst")}`).join("")}</details>`;
   } else if (tab === "site") {
     // the makers on the site; the check before taking one away (for good, or for now) comes first, with a reason
-    const ask = live.find((i) => i.vid === url.searchParams.get("ask")), askDo = url.searchParams.get("do") === "hold" && ask?.handle ? "hold" : "ban";
-    if (ask) body += askDo === "hold"
+    const ask = live.find((i) => i.vid === url.searchParams.get("ask")), askG = ask && makers.find((g) => g.lists.includes(ask)), askW = url.searchParams.get("do"), askDo = askW === "hold" && ask?.handle ? "hold" : askW === "list" ? "list" : "ban";
+    // a maker with at least two different YouTube playlists and nothing else: one list can go, the rest stays (subCut)
+    const cuts = (g) => !!g?.handle && g.lists.every((x) => PL.test(x.pl || "")) && new Set(g.lists.map((x) => x.pl)).size > 1;
+    const listA = (x, t) => `<a href="https://www.youtube.com/playlist?list=${esc(x.pl)}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+    if (askDo === "list") { if (cuts(askG)) body += `<section class="card danger" id="ask"><h2>Deze afspeellijst weghalen?</h2><p style="margin-top:6px">De lijst met <b dir="auto">${esc(ask.title)}</b> van <b dir="auto">${esc(ask.author)}</b> (${listA(ask, "bekijk de lijst ↗")}) verdwijnt binnen ongeveer 20 minuten van Ainevia. De rest van de pagina blijft staan. De maker mag deze lijst later gewoon weer insturen.</p><div class="b">${btn(ask, "cut", "Ja, deze lijst weghalen", "bad")}<a class="btn" href="/api/review?tab=site&amp;q=${esc(ask.handle)}">Nee, laat staan</a></div></section>`; }
+    else if (ask) body += askDo === "hold"
       ? `<section class="card danger" id="ask"><h2>Tijdelijk eruit halen?</h2><p style="margin-top:6px"><b dir="auto">${what(ask)}</b> staat binnen ongeveer 20 minuten niet meer op Ainevia: niet bij Community en niet op de eigen pagina. Er gaat niets verloren. Met "Terugzetten" (onder Tijdelijk eruit) staat alles weer terug.</p><form method="post" action="/api/review"><input type="hidden" name="m" value="${esc(ask.handle)}"><input type="hidden" name="back" value="eruit"><textarea name="why" maxlength="300" rows="3" placeholder="Waarom? Bijvoorbeeld: wacht op antwoord van de maker, even nakijken (alleen jij ziet dit)"></textarea><div class="b"><button name="st" value="hold" class="bad">Ja, tijdelijk eruit</button><a class="btn" href="/api/review?tab=site">Nee, laat staan</a></div></form></section>`
       : `<section class="card danger" id="ask"><h2>Weet je het zeker?</h2><p style="margin-top:6px"><b dir="auto">${what(ask)}</b> verdwijnt binnen ongeveer 20 minuten helemaal van Ainevia: uit Community, Showcases en van de eigen pagina${ask.handle ? " ainevia.com/@" + esc(ask.handle) : ""}. Daarna kan deze maker zich niet opnieuw aanmelden. (Vergist? Dan laat je hem onder Geweerd weer toe.)</p><form method="post" action="/api/review"><input type="hidden" name="id" value="${esc(ask.vid)}"><input type="hidden" name="back" value="geweerd"><textarea name="why" maxlength="300" rows="3" placeholder="Waarom? Bijvoorbeeld: geen AI-werk, video's van anderen, spam (alleen jij ziet dit)"></textarea><div class="b"><button name="st" value="ban" class="bad">Ja, van de site halen</button><a class="btn" href="/api/review?tab=site">Nee, laat staan</a></div></form></section>`;
     const qs = (url.searchParams.get("q") || "").trim().toLowerCase().slice(0, 60), shown = qs ? makers.filter((i) => (i.author + " " + i.handle).toLowerCase().includes(qs)) : makers;
     body += H("Op de site", `${makers.length} ${makers.length === 1 ? "maker" : "makers"}`) + `<p class="m">Eén regel per maker. Weghalen is alleen nodig als er iets mis is, bijvoorbeeld als er ander werk dan AI op het kanaal komt; opruimen hoeft niet.</p>`;
     body += `<form method="get" action="/api/review" style="margin:0 0 14px"><input type="hidden" name="tab" value="site"><input type="search" name="q" value="${esc(qs)}" placeholder="Zoek een maker" aria-label="Zoek een maker"></form>`;
     body += shown.length ? `<ul>${shown.slice(0, 150).map((i) => { const k = String(i.handle || "").toLowerCase(), out = k && hold[k];
-      return `<li class="card mrow">${pic(i)}<div><b dir="auto">${esc(i.author)}</b>${i.handle ? ` · ${page(i.handle)}` : ""}<p class="meta">${esc(i.craft)}${+i.done ? " · goedgekeurd " + day(i.done) : ""}${i.lists.length > 1 || i.pl ? ` · ${i.lists.length === 1 ? "1 afspeellijst" : i.lists.length + " lijsten"}` : ""}${out ? " · <b>staat tijdelijk eruit</b>" : ""}</p><div class="b">${!k ? "" : eyeOn.has(k) ? `<a class="btn" href="/api/review?tab=oog">👀 Staat op je lijst</a>` : mbtn(i.handle, "eyeon", "In de gaten houden")}${!k || /^m-[0-9a-f]{8}$/.test(k) ? "" : chOn.has(k) ? mbtn(i.handle, "choff", "🔗 Link naar kanaal staat aan, uitzetten") : mbtn(i.handle, "chon", "Link naar kanaal aanzetten")}${i.handle && !out ? `<a class="btn" href="/api/review?tab=site&amp;ask=${esc(i.vid)}&amp;do=hold#ask">Tijdelijk eruit…</a>` : ""}<a class="btn" href="/api/review?tab=site&amp;ask=${esc(i.vid)}#ask">Van de site halen…</a></div>${i.handle ? `<details class="edit"><summary>Soort en genre: ${esc([M_TY[kTy[k]] || "Vanzelf", ...kOn(k).map((x) => M_GN[x])].join(" · "))}</summary><form method="post" action="/api/review"><input type="hidden" name="m" value="${esc(i.handle)}"><input type="hidden" name="back" value="site">${tyF(k)}${gnF(kOn(k))}<div class="b"><button name="st" value="kind" class="ok">Bewaren</button></div></form></details>` : ""}</div></li>`; }).join("")}</ul>` : empty(qs ? "Geen maker gevonden met die naam." : "Nog niets goedgekeurd.");
+      return `<li class="card mrow">${pic(i)}<div><b dir="auto">${esc(i.author)}</b>${i.handle ? ` · ${page(i.handle)}` : ""}<p class="meta">${esc(i.craft)}${+i.done ? " · goedgekeurd " + day(i.done) : ""}${i.lists.length > 1 || i.pl ? ` · ${i.lists.length === 1 ? "1 afspeellijst" : i.lists.length + " lijsten"}` : ""}${out ? " · <b>staat tijdelijk eruit</b>" : ""}</p><div class="b">${!k ? "" : eyeOn.has(k) ? `<a class="btn" href="/api/review?tab=oog">👀 Staat op je lijst</a>` : mbtn(i.handle, "eyeon", "In de gaten houden")}${!k || /^m-[0-9a-f]{8}$/.test(k) ? "" : chOn.has(k) ? mbtn(i.handle, "choff", "🔗 Link naar kanaal staat aan, uitzetten") : mbtn(i.handle, "chon", "Link naar kanaal aanzetten")}${i.handle && !out ? `<a class="btn" href="/api/review?tab=site&amp;ask=${esc(i.vid)}&amp;do=hold#ask">Tijdelijk eruit…</a>` : ""}<a class="btn" href="/api/review?tab=site&amp;ask=${esc(i.vid)}#ask">Van de site halen…</a></div>${cuts(i) ? `<details class="edit"${qs ? " open" : ""}><summary>Afspeellijsten (${i.lists.length})</summary>${i.lists.map((x) => `<p style="margin-top:12px"><b dir="auto">${esc(x.title)}</b><br><span class="meta">goedgekeurd ${day(x.done)} · ${listA(x, "bekijk de lijst ↗")}</span></p><div class="b"><a class="btn" href="/api/review?tab=site&amp;ask=${esc(x.vid)}&amp;do=list#ask">Deze lijst weghalen…</a></div>`).join("")}</details>` : ""}${i.handle ? `<details class="edit"><summary>Soort en genre: ${esc([M_TY[kTy[k]] || "Vanzelf", ...kOn(k).map((x) => M_GN[x])].join(" · "))}</summary><form method="post" action="/api/review"><input type="hidden" name="m" value="${esc(i.handle)}"><input type="hidden" name="back" value="site">${tyF(k)}${gnF(kOn(k))}<div class="b"><button name="st" value="kind" class="ok">Bewaren</button></div></form></details>` : ""}</div></li>`; }).join("")}</ul>` : empty(qs ? "Geen maker gevonden met die naam." : "Nog niets goedgekeurd.");
     if (shown.length > 150) body += `<p class="m">En nog ${shown.length - 150} makers. Zoek een maker om de rest te zien.</p>`;
     if (tys.done.length) body += `<details class="card tell"><summary>Soort per video gekozen (${tys.done.length})</summary>${tys.done.slice(0, 100).map((r) => `<p style="margin-top:12px"><b dir="auto">${esc(r.title)}</b> · ${atLink(r.m)} · ${M_TY[r.ty]}</p>${btn(r, "vt-undo", "Terugdraaien")}`).join("")}</details>`;
   } else if (tab === "genre") {

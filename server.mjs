@@ -819,10 +819,11 @@ if (process.argv.includes("--build")) {
   const arch = await buildArchive(cache.items);
   // a video a maker took out of their playlist leaves the site, also from the archive (plVideos). A brake: a maker who would lose more than half of their work at once (and more than 3) is skipped this round
   try {
-    const plOk = await plVideos(), idA = (r) => r.id, idC = (i) => slim(i)?.id, off = new Set();
+    // cut (30 December 2026): Rodney took a playlist of this maker away himself, so for them the brake is off for a few days
+    const plOk = await plVideos(), cut = new Set(((APPROVED?.j.cut) || []).map((m) => String(m).toLowerCase())), idA = (r) => r.id, idC = (i) => slim(i)?.id, off = new Set();
     for (const [k, ids] of plOk) {
       const mine = [...arch.items.filter((r) => r.m === k).map(idA), ...cache.items.filter((i) => i.m === k).map(idC)].filter(Boolean), out = new Set(mine.filter((id) => !ids.has(id)));
-      if (out.size > 3 && out.size > new Set(mine).size / 2) { console.error(`afspeellijsten: een maker zou ${out.size} video's ineens verliezen; deze ronde niet`); continue; }
+      if (!cut.has(k.toLowerCase()) && out.size > 3 && out.size > new Set(mine).size / 2) { console.error(`afspeellijsten: een maker zou ${out.size} video's ineens verliezen; deze ronde niet`); continue; }
       for (const id of out) off.add(k + "|" + id);
     }
     if (off.size) {
