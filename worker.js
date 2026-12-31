@@ -1181,9 +1181,35 @@ const WATCH_YEL = [
   [/\b(monetiz\w*|monetis\w*|business(?:es)?|entrepreneur\w*|side hustles?|passive income|make money|making money|dropshipping|marketing|affiliate|ecommerce|e-commerce|startups?|mindset|millionaires?)\b/i, "zakelijk of geld verdienen, geen AI-werk"]];
 const WATCH_DAY = 8;   // hooguit zoveel mailtjes van de wachter per dag
 const watchKey = (m, t) => String(m).toLowerCase() + "\n" + String(t).slice(0, 200);
+// A name that only looks wrong (31 December 2026, Rodney's yes): an artist's name can hold a red word, so every new title set the maker aside again.
+// Rodney says with one button that these two words are a name, for that one maker (KV watch:names: { maker: ["two words"] }). Only the name itself is skipped,
+// the rest of the title is still checked, and nothing changes for other makers. The proposal comes from the titles (nameIn), never typed.
+const NAME_NO = /^(?:the|and|for|with|from|that|this|her|his|she|you|your|who|are|was|not|girls?|boys?|guys?|kids?|child|children|wom[ae]n|m[ae]n|babes?|bab(?:y|ies)|models?|photos?|pics?|pictures?|selfies?|videos?|slideshow|girlfriends?|boyfriends?|sisters?|brothers?|daughters?|sons?|students?|body|bodies|dance|dancing|dancers?|hot|cute|pretty|young|beach|swim\w*|dress\w*|outfits?|fashion)$/i;
+const nameRe = (n) => new RegExp("(?<![\\p{L}\\p{N}])" + String(n).split(" ").map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[\\s_-]+") + "(?![\\p{L}\\p{N}])", "giu");
+const noNames = (t, names) => (Array.isArray(names) ? names : []).reduce((x, n) => x.replace(nameRe(n), " | "), t);
+// the red word with the word next to it, the pair that is in most of the titles; null when there is none that can be a name
+function nameIn(titles, names) {
+  const n = new Map();
+  for (const raw of titles) {
+    const t = noNames(String(raw), names), had = new Set();
+    for (const [re, , skip, soft] of WATCH_RED) {
+      if (soft || skip?.test(t)) continue;
+      for (const m of t.matchAll(new RegExp(re.source, "gi"))) {
+        const next = t.slice(m.index + m[0].length).match(/^[\s_-]+([\p{L}\p{N}]{3,30})(?![\p{L}\p{N}])/u)?.[1], prev = t.slice(0, m.index).match(/(?<![\p{L}\p{N}])([\p{L}\p{N}]{3,30})[\s_-]+$/u)?.[1];
+        for (const [w, show, plus] of [[next, m[0] + " " + next, 0.5], [prev, prev + " " + m[0], 0]]) {
+          if (!w || /\s/.test(m[0]) || NAME_NO.test(w) || [...WATCH_RED, ...WATCH_YEL].some(([x]) => x.test(w))) continue;
+          const k = show.toLowerCase(), o = n.get(k) || { k, show, n: plus }; if (!had.has(k)) { had.add(k); o.n++; } n.set(k, o);
+        }
+      }
+    }
+  }
+  return [...n.values()].sort((a, b) => b.n - a.n)[0] || null;
+}
+const watchNames = async (env) => (env.FAVS ? (await env.FAVS.get("watch:names", { type: "json" })) || {} : {});
+const namesOf = (all, m) => { const k = String(m || "").toLowerCase(); return Object.hasOwn(all, k) && Array.isArray(all[k]) ? all[k].filter((x) => typeof x === "string" && x) : []; };
 // per maker: rood/geel, de redenen en de opvallende titels (nieuwste eerst). ok: Set van watchKey's die Rodney "in orde" vond
 // sub: nieuwe inzendingen, dan telt een "mail"-regel ook als rood
-function watchFlags(items, ok = new Set(), sub = false) {
+function watchFlags(items, ok = new Set(), sub = false, names = {}) {
   const per = new Map(), seen = new Set();
   for (const i of items) {
     if (!i?.m || typeof i.title !== "string" || seen.has(watchKey(i.m, i.title))) continue;
@@ -1192,7 +1218,8 @@ function watchFlags(items, ok = new Set(), sub = false) {
     per.set(i.m.toLowerCase(), p); p.n++;
     if (Date.now() - Date.parse(i.date) < 864e5) p.day++;
     if (ok.has(watchKey(i.m, i.title))) continue;
-    const hit = WATCH_RED.filter(([re, , skip]) => re.test(i.title) && !skip?.test(i.title)), red = hit.map(([, why]) => why), hard = hit.some(([, , , soft]) => sub || !soft), yel = WATCH_YEL.filter(([re]) => re.test(i.title)).map(([, why]) => why);
+    const t = noNames(i.title, namesOf(names, i.m));
+    const hit = WATCH_RED.filter(([re, , skip]) => re.test(t) && !skip?.test(t)), red = hit.map(([, why]) => why), hard = hit.some(([, , , soft]) => sub || !soft), yel = WATCH_YEL.filter(([re]) => re.test(t)).map(([, why]) => why);
     if (red.length || yel.length) p.hits.push({ t: i.title, d: i.date || "", red: hard, why: [...red, ...yel] });
   }
   const out = [];
@@ -1280,6 +1307,9 @@ const lgWhy = (w) => {
   return t ? { t, ex: String(ex || "").slice(0, 90) } : null;
 };
 const watchHold = async (env) => (env.FAVS ? (await env.FAVS.get("watch:hold", { type: "json" })) || {} : {});
+// the words the watcher stumbles over at this maker, if they can be a name: from the titles that set him aside, that stand under "Let op", or that Rodney put back before
+const nameFrom = (k, hold, flags, ok, names) => nameIn([...new Set([...(Object.hasOwn(hold, k) ? [...(hold[k].titles || []), ...(hold[k].keys || []).map((x) => String(x).split("\n")[1] || "")] : []), ...flags.filter((f) => String(f.m).toLowerCase() === k).flatMap((f) => f.titles || []), ...[...ok].filter((x) => x.startsWith(k + "\n") && x !== k + "\n#day").map((x) => x.slice(k.length + 1))])], namesOf(names, k));
+const askName = async (env, k) => nameFrom(k, await watchHold(env), (await env.FAVS.get("watch:now", { type: "json" }))?.flags || [], await watchOk(env), await watchNames(env));
 const watchOk = async (env) => new Set(((await env.FAVS.get("watch:ok", { type: "json" })) || []).filter((k) => typeof k === "string"));
 // the channel code (UC...) of a submission on YouTube, or ""
 async function subChan(i, yt) {
@@ -1310,7 +1340,7 @@ async function subTitles(i) {
 }
 // wait: de wachtende inzendingen; max: hoeveel nieuwe er nu nagekeken mogen worden. Geeft { vid: { red, why, titles } } terug, plus welke net nagekeken zijn
 async function watchSubs(env, wait, max) {
-  const was = (await env.FAVS.get("watch:sub", { type: "json" })) || {}, now = {}, fresh = [];
+  const was = (await env.FAVS.get("watch:sub", { type: "json" })) || {}, now = {}, fresh = [], names = await watchNames(env);
   for (const i of wait) {
     const old = was[i.vid];
     if (old?.v === 4) { now[i.vid] = old; continue; }   // v4: ook de nieuwste video's zelf (vids, voor de speler bij Aanmeldingen) en de kanaalcode (ch, voor het abonneerknopje); oudere uitkomsten worden één keer opnieuw nagekeken
@@ -1318,7 +1348,7 @@ async function watchSubs(env, wait, max) {
     const got = await subTitles(i).catch(() => null), vids = got?.vids, ch = got?.ch || "";
     if (!vids) { if (old) now[i.vid] = old; continue; }   // YouTube gaf niets: volgende ronde opnieuw
     const all = [i.title, ...vids.map((x) => x.t)], show = vids.filter((x) => x.v !== i.vid).slice(0, 12), m = i.handle || i.vid;
-    const f = watchFlags(all.map((t) => ({ m, title: t, source: i.author, date: "" })), undefined, true)[0];
+    const f = watchFlags(all.map((t) => ({ m, title: t, source: i.author, date: "" })), undefined, true, names)[0];
     now[i.vid] = f ? { v: 4, ch, vids: show, red: f.red, why: f.why, titles: f.titles.slice(0, 60), n: f.titles.length } : { v: 4, ch, vids: show, red: false, why: [], titles: [], n: 0 };
     if (f && !old?.why?.length) fresh.push({ ...f, name: i.author, sub: true });
   }
@@ -1332,7 +1362,7 @@ async function watch(env) {
   if (!items.length && !subNew.length) return;   // news.json niet te lezen: niets veranderen (de dagelijkse controle meldt dat al)
   if (env.TR) await tyNames(env, items).catch((e) => (console.error("soort:", e), errLog(env, "cron: soort van video's", e)));
   if (env.TR && items.length) await eyeWatch(env, items).catch((e) => (console.error("in de gaten:", e), errLog(env, "cron: in de gaten", e)));
-  const flags = watchFlags(items, await watchOk(env));
+  const flags = watchFlags(items, await watchOk(env), false, await watchNames(env));
   await env.FAVS.put("watch:now", JSON.stringify({ at: Date.now(), flags }));
   const hold = await watchHold(env), held = flags.filter((f) => f.red && !hold[f.m.toLowerCase()]);
   for (const f of held) hold[f.m.toLowerCase()] = { m: f.m, name: f.name, at: Date.now(), why: f.why, titles: f.titles.slice(0, 8), keys: f.keys.slice(0, 300) };
@@ -1765,7 +1795,7 @@ const TR_NL = { nl: "Nederlands", fr: "Frans", de: "Duits", es: "Spaans", it: "I
 // the kinds of site a visit can come from (VISIT_SRC), as Rodney sees them on the review page
 const VS_NAME = { di: "Direct", yt: "YouTube", ig: "Instagram", tt: "TikTok", fb: "Facebook, Threads", x: "X", se: "Zoekmachine", ai: "AI-chat", ot: "Andere site" };
 const LOG_ACT = { drop: "Ingetrokken (kan opnieuw insturen)", ok: "Goedgekeurd", okafter: "Toch goedgekeurd", no: "Afgewezen", cut: "Eén afspeellijst weggehaald", ban: "Van de site gehaald", unban: "Weer toegelaten", hold: "Tijdelijk eruit gehaald", "hold-auto": "Tijdelijk eruit gezet door de wachter",
-  unhold: "Teruggezet", why: "Reden aangepast", reset: "Stemmen op nul gezet", told: "Bericht verstuurd", untold: "Terug in Makers laten weten", toldl: "Bedankt voor extra afspeellijst", untoldl: "Extra afspeellijst terug in Makers laten weten", watchok: "In orde gevonden", wipe: "Gewist, mag opnieuw insturen", mkon: "Makergroet aangezet", mkoff: "Makergroet uitgezet",
+  unhold: "Teruggezet", why: "Reden aangepast", reset: "Stemmen op nul gezet", told: "Bericht verstuurd", untold: "Terug in Makers laten weten", toldl: "Bedankt voor extra afspeellijst", untoldl: "Extra afspeellijst terug in Makers laten weten", watchok: "In orde gevonden", nameok: "Wachter: dit is een naam", nameoff: "Wachter: let weer op deze naam", wipe: "Gewist, mag opnieuw insturen", mkon: "Makergroet aangezet", mkoff: "Makergroet uitgezet",
   eyeon: "In de gaten houden", eyeoff: "Van de lijst In de gaten", chon: "Link naar kanaal aangezet", choff: "Link naar kanaal uitgezet", ytfol: "Gevolgd op YouTube", ytun: "Terug in Volgen op YouTube", kind: "Soort of genre gekozen", lang: "Taal gekozen", vtype: "Soort van een video gekozen", vkeep: "Soort van een video zo gelaten", vundo: "Soort van een video teruggedraaid", motw: "Maker van de week gekozen", "motw-none": "Geen maker van de week deze week" };
 // extra playlists Rodney already thanked the maker for (KV "told:list", the video that stands for the list); from 23 December 2026 on, older ones do not come up
 const toldLists = async (env) => ((await env.FAVS?.get("told:list", { type: "json" })) || []).filter((x) => typeof x === "string"), TOLD_FROM = Date.UTC(2026, 11, 23);
@@ -2053,8 +2083,18 @@ async function review(request, env, url) {
       const t = new Set(await toldLists(env)); if (st === "toldl") t.add(id); else t.delete(id);
       await env.FAVS.put("told:list", JSON.stringify([...t].slice(-3000))); const i = (await store.subList()).live.find((x) => x.vid === id); await log(st, i?.handle ? "@" + i.handle : id);
     }
+    // wachter: "dit is een naam" (31 december 2026). Alleen de woorden die de site zelf voorstelde (askName) of al bewaarde, nooit vrije tekst. Zet de maker meteen terug
+    let named = false;
+    if ((st === "nameok" || st === "nameoff") && okM && env.FAVS) {
+      const all = await watchNames(env), k = wm.toLowerCase(), l = namesOf(all, k), n = String(q.get("name") || "").slice(0, 100);
+      if (st === "nameoff" ? l.includes(n) : (await askName(env, k))?.k === n) {
+        const to = st === "nameoff" ? l.filter((x) => x !== n) : [...new Set([...l, n])].slice(-10);
+        if (to.length) all[k] = to; else delete all[k];
+        await env.FAVS.put("watch:names", JSON.stringify(all)); await log(st, "@" + wm, n); named = st === "nameok";
+      }
+    }
     // wachter: "Is in orde" onthoudt de titels die nu opvallen bij deze maker, zodat ze niet opnieuw melden (nieuwe titels wel)
-    if (st === "watchok" && okM && env.FAVS) {
+    if ((st === "watchok" || named) && okM && env.FAVS) {
       const now = (await env.FAVS.get("watch:now", { type: "json" }))?.flags || [], f = now.find((x) => String(x.m).toLowerCase() === wm.toLowerCase());
       if (f) {
         const ok = [...(await watchOk(env)), ...f.keys, watchKey(f.m, "#day")].slice(-5000);
@@ -2064,7 +2104,7 @@ async function review(request, env, url) {
       }
     }
     // "Terugzetten": de maker komt bij de volgende bouw weer op de site, en deze titels tellen voortaan als in orde
-    if (st === "unhold" && okM && env.FAVS) {
+    if ((st === "unhold" || named) && okM && env.FAVS) {
       const hold = await watchHold(env), h = hold[wm.toLowerCase()];
       if (h) {
         await env.FAVS.put("watch:ok", JSON.stringify([...new Set([...(await watchOk(env)), ...(h.keys || []), watchKey(h.m || wm, "#day")])].slice(-5000)));
@@ -2165,6 +2205,11 @@ async function review(request, env, url) {
   const ago = (ms) => { const m = Math.max(0, Math.round((Date.now() - ms) / 6e4)); return m < 1 ? "net" : m < 60 ? m + " min geleden" : m < 1440 ? Math.round(m / 60) + " uur geleden" : (Math.round(m / 1440) === 1 ? "1 dag" : Math.round(m / 1440) + " dagen") + " geleden"; };
   const H = (t, small = "") => `<div class="h"><h2>${t}</h2>${small ? `<small>${small}</small>` : ""}</div>`;
   const btn = (i, st, text, cls = "") => `<form method="post" action="/api/review"><input type="hidden" name="id" value="${esc(i.vid)}"><input type="hidden" name="back" value="${tab}"><button name="st" value="${st}" class="${cls}">${text}</button></form>`;
+  // "this is a name": the button where the watcher's warning is, and at "Op de site" for a maker who is back already
+  const wNames = await watchNames(env), wOk = env.FAVS ? await watchOk(env) : new Set();
+  const nbtn = (m, st, name, text, cls = "") => `<form method="post" action="/api/review"><input type="hidden" name="m" value="${esc(m)}"><input type="hidden" name="name" value="${esc(name)}"><input type="hidden" name="back" value="${tab}"><button name="st" value="${st}" class="${cls}">${text}</button></form>`;
+  const nameBox = (m, text) => { const n = nameFrom(String(m).toLowerCase(), hold, watchNow?.flags || [], wOk, wNames); return n ? `<div class="pbox"><p>Is <b dir="auto">“${esc(n.show)}”</b> gewoon de naam van een artiest of band? Dan slaat de wachter die naam voortaan over, alleen bij deze maker. Op de rest van de titel blijft hij letten.</p><div class="b">${nbtn(m, "nameok", n.k, text, "ok")}</div></div>` : ""; };
+  const nameHad = (m) => namesOf(wNames, m).map((n) => `<div class="pbox"><p>De wachter slaat bij deze maker de naam <b dir="auto">“${esc(n)}”</b> over.</p><div class="b">${nbtn(m, "nameoff", n, "Weer op letten")}</div></div>`).join("");
   const mbtn = (m, st, text, cls = "") => `<form method="post" action="/api/review"><input type="hidden" name="m" value="${esc(m)}"><input type="hidden" name="back" value="${tab}"><button name="st" value="${st}" class="${cls}">${text}</button></form>`;
   const vLink = (v) => (VM_VID.test(v) ? "https://vimeo.com/" + v.slice(3) : "https://www.youtube.com/watch?v=" + v), vImg = (i) => (VM_VID.test(i.vid) ? vmImg(i.img) : `https://i.ytimg.com/vi/${i.vid}/mqdefault.jpg`);
   const pic = (i) => `<a href="${esc(vLink(i.vid))}" target="_blank" rel="noopener noreferrer">${vImg(i) ? `<img src="${esc(vImg(i))}" alt="" width="320" height="180" loading="lazy" referrerpolicy="no-referrer">` : "▶ Vimeo"}</a>`;
@@ -2252,7 +2297,7 @@ async function review(request, env, url) {
     if (autoHeld.length) body += `<div class="card alert soft"><span>⏸</span><span><b>${autoHeld.length === 1 ? "1 maker" : autoHeld.length + " makers"}</b> tijdelijk eruit gezet door de wachter. Kijk of ${autoHeld.length === 1 ? "hij" : "ze"} terug mag${autoHeld.length === 1 ? "" : "en"}.</span><a href="/api/review?tab=eruit">Bekijken →</a></div>`;
     if (flags.length) body += H("Kijk deze makers na", (flags.length === 1 ? "1 maker" : flags.length + " makers") + " · laatst nagekeken " + ago(watchNow.at)) + flags.map((f) => {
       const li = liveOf(f.m);
-      return `<div class="card alert"><p><span class="lab ${f.red ? "red" : ""}">${f.red ? "Rood" : "Geel"}</span><b dir="auto">${esc(f.name)}</b> · ${atLink(f.m)} · ${ext(f.m)}</p><p class="meta">Waarom: ${esc(f.why.join(", "))}. ${f.n} ${f.n === 1 ? "video" : "video's"} op de site, tik op @${esc(f.m)} om ze te bekijken. Geel gaat nooit vanzelf weg, jij beslist. Rood zet de wachter bij de volgende ronde vanzelf tijdelijk eruit.</p><ul class="tt">${f.titles.slice(0, 5).map((t) => `<li dir="auto">${esc(t)}</li>`).join("")}${f.titles.length > 5 ? `<li>en nog ${f.titles.length - 5}</li>` : ""}</ul><div class="b">${mbtn(f.m, "watchok", "Is in orde")}${li ? `<a class="btn" href="/api/review?tab=site&amp;ask=${esc(li.vid)}&amp;do=hold#ask">Tijdelijk eruit…</a><a class="btn bad" href="/api/review?tab=site&amp;ask=${esc(li.vid)}#ask">Van de site halen…</a>` : ""}</div></div>`;
+      return `<div class="card alert"><p><span class="lab ${f.red ? "red" : ""}">${f.red ? "Rood" : "Geel"}</span><b dir="auto">${esc(f.name)}</b> · ${atLink(f.m)} · ${ext(f.m)}</p><p class="meta">Waarom: ${esc(f.why.join(", "))}. ${f.n} ${f.n === 1 ? "video" : "video's"} op de site, tik op @${esc(f.m)} om ze te bekijken. Geel gaat nooit vanzelf weg, jij beslist. Rood zet de wachter bij de volgende ronde vanzelf tijdelijk eruit.</p><ul class="tt">${f.titles.slice(0, 5).map((t) => `<li dir="auto">${esc(t)}</li>`).join("")}${f.titles.length > 5 ? `<li>en nog ${f.titles.length - 5}</li>` : ""}</ul>${f.red ? nameBox(f.m, "Ja, een naam: in orde") : ""}<div class="b">${mbtn(f.m, "watchok", "Is in orde")}${li ? `<a class="btn" href="/api/review?tab=site&amp;ask=${esc(li.vid)}&amp;do=hold#ask">Tijdelijk eruit…</a><a class="btn bad" href="/api/review?tab=site&amp;ask=${esc(li.vid)}#ask">Van de site halen…</a>` : ""}</div></div>`;
     }).join("");
     const top = body;
     // just approved: the welcome for under their video is ready right here (26 December 2026); the rest is under Makers laten weten
@@ -2294,7 +2339,7 @@ async function review(request, env, url) {
     body += H("Op de site", `${makers.length} ${makers.length === 1 ? "maker" : "makers"}`) + `<p class="m">Eén regel per maker. Weghalen is alleen nodig als er iets mis is, bijvoorbeeld als er ander werk dan AI op het kanaal komt; opruimen hoeft niet.</p>`;
     body += `<form method="get" action="/api/review" style="margin:0 0 14px"><input type="hidden" name="tab" value="site"><input type="search" name="q" value="${esc(qs)}" placeholder="Zoek een maker" aria-label="Zoek een maker"></form>`;
     body += shown.length ? `<ul>${shown.slice(0, 150).map((i) => { const k = String(i.handle || "").toLowerCase(), out = k && hold[k];
-      return `<li class="card mrow">${pic(i)}<div><b dir="auto">${esc(i.author)}</b>${i.handle ? ` · ${page(i.handle)}` : ""}<p class="meta">${esc(i.craft)}${+i.done ? " · goedgekeurd " + day(i.done) : ""}${i.lists.length > 1 || i.pl ? ` · ${i.lists.length === 1 ? "1 afspeellijst" : i.lists.length + " lijsten"}` : ""}${out ? " · <b>staat tijdelijk eruit</b>" : ""}</p>${cuts(i) ? `<details class="edit"${qs ? " open" : ""}><summary>Afspeellijsten (${i.lists.length})</summary>${i.lists.map((x, n) => `<div class="pbox"><p class="meta">Lijst ${n + 1} van ${i.lists.length} · goedgekeurd ${day(x.done)}</p><p><b dir="auto">${esc(x.title)}</b></p><p>${listA(x, "Bekijk deze lijst op YouTube ↗")}</p><a class="btn out" href="/api/review?tab=site&amp;ask=${esc(x.vid)}&amp;do=list#ask">🗑 Lijst ${n + 1} weghalen…</a></div>`).join("")}</details>` : ""}${i.handle ? `<details class="edit"><summary>Soort en genre: ${esc([M_TY[kTy[k]] || "Vanzelf", ...kOn(k).map((x) => M_GN[x])].join(" · "))}</summary><form method="post" action="/api/review"><input type="hidden" name="m" value="${esc(i.handle)}"><input type="hidden" name="back" value="site">${tyF(k)}${gnF(kOn(k))}<div class="b"><button name="st" value="kind" class="ok">Bewaren</button></div></form></details>` : ""}<details class="edit"${qs && shown.length < 4 ? " open" : ""}><summary>${cuts(i) ? "De hele maker weghalen of in de gaten houden" : "Weghalen of in de gaten houden"}</summary><div class="b">${!k ? "" : eyeOn.has(k) ? `<a class="btn" href="/api/review?tab=oog">👀 Staat op je lijst</a>` : mbtn(i.handle, "eyeon", "In de gaten houden")}${!k || /^m-[0-9a-f]{8}$/.test(k) ? "" : chOn.has(k) ? mbtn(i.handle, "choff", "🔗 Link naar kanaal staat aan, uitzetten") : mbtn(i.handle, "chon", "Link naar kanaal aanzetten")}${i.handle && !out ? `<a class="btn" href="/api/review?tab=site&amp;ask=${esc(i.vid)}&amp;do=hold#ask">Tijdelijk eruit…</a>` : ""}<a class="btn out" href="/api/review?tab=site&amp;ask=${esc(i.vid)}#ask">${cuts(i) ? "De hele maker van de site halen…" : "Van de site halen…"}</a></div></details></div></li>`; }).join("")}</ul>` : empty(qs ? "Geen maker gevonden met die naam." : "Nog niets goedgekeurd.");
+      return `<li class="card mrow">${pic(i)}<div><b dir="auto">${esc(i.author)}</b>${i.handle ? ` · ${page(i.handle)}` : ""}<p class="meta">${esc(i.craft)}${+i.done ? " · goedgekeurd " + day(i.done) : ""}${i.lists.length > 1 || i.pl ? ` · ${i.lists.length === 1 ? "1 afspeellijst" : i.lists.length + " lijsten"}` : ""}${out ? " · <b>staat tijdelijk eruit</b>" : ""}</p>${cuts(i) ? `<details class="edit"${qs ? " open" : ""}><summary>Afspeellijsten (${i.lists.length})</summary>${i.lists.map((x, n) => `<div class="pbox"><p class="meta">Lijst ${n + 1} van ${i.lists.length} · goedgekeurd ${day(x.done)}</p><p><b dir="auto">${esc(x.title)}</b></p><p>${listA(x, "Bekijk deze lijst op YouTube ↗")}</p><a class="btn out" href="/api/review?tab=site&amp;ask=${esc(x.vid)}&amp;do=list#ask">🗑 Lijst ${n + 1} weghalen…</a></div>`).join("")}</details>` : ""}${i.handle ? `<details class="edit"><summary>Soort en genre: ${esc([M_TY[kTy[k]] || "Vanzelf", ...kOn(k).map((x) => M_GN[x])].join(" · "))}</summary><form method="post" action="/api/review"><input type="hidden" name="m" value="${esc(i.handle)}"><input type="hidden" name="back" value="site">${tyF(k)}${gnF(kOn(k))}<div class="b"><button name="st" value="kind" class="ok">Bewaren</button></div></form></details>` : ""}<details class="edit"${qs && shown.length < 4 ? " open" : ""}><summary>${cuts(i) ? "De hele maker weghalen of in de gaten houden" : "Weghalen of in de gaten houden"}</summary>${k ? nameHad(i.handle) + (out ? "" : nameBox(i.handle, "Ja, dit is een naam")) : ""}<div class="b">${!k ? "" : eyeOn.has(k) ? `<a class="btn" href="/api/review?tab=oog">👀 Staat op je lijst</a>` : mbtn(i.handle, "eyeon", "In de gaten houden")}${!k || /^m-[0-9a-f]{8}$/.test(k) ? "" : chOn.has(k) ? mbtn(i.handle, "choff", "🔗 Link naar kanaal staat aan, uitzetten") : mbtn(i.handle, "chon", "Link naar kanaal aanzetten")}${i.handle && !out ? `<a class="btn" href="/api/review?tab=site&amp;ask=${esc(i.vid)}&amp;do=hold#ask">Tijdelijk eruit…</a>` : ""}<a class="btn out" href="/api/review?tab=site&amp;ask=${esc(i.vid)}#ask">${cuts(i) ? "De hele maker van de site halen…" : "Van de site halen…"}</a></div></details></div></li>`; }).join("")}</ul>` : empty(qs ? "Geen maker gevonden met die naam." : "Nog niets goedgekeurd.");
     if (shown.length > 150) body += `<p class="m">En nog ${shown.length - 150} makers. Zoek een maker om de rest te zien.</p>`;
     if (tys.done.length) body += `<details class="card tell"><summary>Soort per video gekozen (${tys.done.length})</summary>${tys.done.slice(0, 100).map((r) => `<p style="margin-top:12px"><b dir="auto">${esc(r.title)}</b> · ${atLink(r.m)} · ${M_TY[r.ty]}</p>${btn(r, "vt-undo", "Terugdraaien")}`).join("")}</details>`;
   } else if (tab === "genre") {
@@ -2331,7 +2376,7 @@ async function review(request, env, url) {
   } else if (tab === "eruit") {
     body += H("Tijdelijk eruit", held.length ? (held.length === 1 ? "1 maker" : held.length + " makers") : "") + `<p class="m">Staat niet op de site, maar er is niets weggehaald. Terugzetten zet alles binnen ongeveer 20 minuten weer terug.</p>`;
     body += held.length ? held.map((h) => { const li = liveOf(h.m), me = h.by === "jij";
-      return `<div class="card${me ? "" : " alert"}"><p><span class="lab ${me ? "me" : "red"}">${me ? "Door jou" : "Door de wachter"}</span><b dir="auto">${esc(h.name)}</b> · <a href="${chan(h.m)}" target="_blank" rel="noopener noreferrer">@${esc(h.m)}</a> · ${page(h.m)}</p><p class="meta">Sinds ${day(h.at)}${(h.why || []).length ? ". Wat de wachter zag: " + esc(h.why.join(", ")) : ""}.</p>${(h.titles || []).length ? `<ul class="tt">${h.titles.slice(0, 5).map((t) => `<li dir="auto">${esc(t)}</li>`).join("")}</ul>` : ""}${rbox(h.note)}${wform(`<input type="hidden" name="m" value="${esc(h.m)}">`, "holdwhy", h.note)}<div class="b">${mbtn(h.m, "unhold", "Terugzetten", "ok")}${li ? `<a class="btn bad" href="/api/review?tab=site&amp;ask=${esc(li.vid)}#ask">Van de site halen…</a>` : ""}</div></div>`; }).join("") : empty("Niemand staat tijdelijk eruit.");
+      return `<div class="card${me ? "" : " alert"}"><p><span class="lab ${me ? "me" : "red"}">${me ? "Door jou" : "Door de wachter"}</span><b dir="auto">${esc(h.name)}</b> · <a href="${chan(h.m)}" target="_blank" rel="noopener noreferrer">@${esc(h.m)}</a> · ${page(h.m)}</p><p class="meta">Sinds ${day(h.at)}${(h.why || []).length ? ". Wat de wachter zag: " + esc(h.why.join(", ")) : ""}.</p>${(h.titles || []).length ? `<ul class="tt">${h.titles.slice(0, 5).map((t) => `<li dir="auto">${esc(t)}</li>`).join("")}</ul>` : ""}${rbox(h.note)}${wform(`<input type="hidden" name="m" value="${esc(h.m)}">`, "holdwhy", h.note)}${me ? "" : nameBox(h.m, "Ja, een naam: terugzetten")}<div class="b">${!me && nameFrom(String(h.m).toLowerCase(), hold, watchNow?.flags || [], wOk, wNames) ? mbtn(h.m, "unhold", "Geen naam, alleen nu terugzetten") : mbtn(h.m, "unhold", "Terugzetten", "ok")}${li ? `<a class="btn bad" href="/api/review?tab=site&amp;ask=${esc(li.vid)}#ask">Van de site halen…</a>` : ""}</div></div>`; }).join("") : empty("Niemand staat tijdelijk eruit.");
     body += H("Video's niet meer te zien", goneBy.size ? `${gone.length} video's van ${goneBy.size === 1 ? "1 maker" : goneBy.size + " makers"}` : "") + `<p class="m">Deze makers hebben video's privé gezet of verwijderd. Dat is hun keuze: de site laat ze tijdelijk niet zien, maar bewaart alles. Zetten ze het weer openbaar, dan staat het binnen ongeveer een uur vanzelf terug. Is er niets meer te zien, dan is ook hun pagina tijdelijk uit de lucht. Je hoeft hier niets te doen.</p>`;
     body += goneBy.size ? `<div class="card"><ul class="list">${[...goneBy].sort((a, b) => (gLeft[a[0]] === 0 ? 0 : 1) - (gLeft[b[0]] === 0 ? 0 : 1)).map(([m, n]) => `<li><a href="${chan(m)}" target="_blank" rel="noopener noreferrer">@${esc(m)}</a><span class="meta">${page(m)}</span><span class="meta">${n} video${n === 1 ? "" : "'s"} niet te zien${gLeft[m] === 0 ? ", <b>niets meer over: pagina tijdelijk dicht</b>" : gLeft[m] > 0 ? `, nog ${+gLeft[m]} wel` : ""}</span></li>`).join("")}</ul></div>` : empty("Alle video's zijn te zien. ✓");
   } else if (tab === "af") {
