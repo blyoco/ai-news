@@ -887,7 +887,7 @@ async function translate(request, env) {
   const body = await readText(request, 60000);
   let j; try { j = JSON.parse(body); } catch { throw new BadRequest("no json"); }
   const lang = str(j?.lang, 8); if (!TR_LANGS.has(lang)) throw new BadRequest("unknown language");
-  const items = (Array.isArray(j?.items) ? j.items : []).slice(0, TR_ASK).map((x) => [str(x?.[0], 400), str(x?.[1], 400)]);
+  const items = (Array.isArray(j?.items) ? j.items : []).slice(0, TR_ASK).map((x) => [str(x?.[0], 400), str(x?.[1], 700)]);
   const r = await env.ASSETS.fetch(new Request("https://assets.local/tk.txt"));
   if (!r.ok) return json({ error: "translation is not set up" }, 503);
   const list = await r.text(), to = lang.slice(0, 2);
@@ -914,7 +914,9 @@ async function translate(request, env) {
     const todo = ask.filter((k) => !done.has(k)).slice(0, allowed);
     // from another language than English or Dutch: first into English, then on. The model is far better at that (Korean straight into Dutch often made no sense)
     const viaEn = todo.filter((k) => to !== "en" && !["en", "nl"].includes(from[keys.indexOf(k)])), en = new Map(viaEn.length ? (await store.have("en", viaEn)).map(([k, t, x]) => [k, [t, x]]) : []), enNew = [];
-    const both = async (t, x, a, b) => { const [tt, tx] = await Promise.all([translateText(env, t, a, b), translateText(env, shorten(x, 200), a, b)]); return tt && tx !== null && !stuck(tt) ? [tt, stuck(tx) ? "" : tx] : null; };
+    // a news intro is at most 280 characters, and its first 200 are enough. Longer is a message from Rodney (updates.json): that one whole, sentence by sentence
+    const intro = async (x, a, b) => (x.length > 280 ? await trLines(env, x, a, b) : null) ?? (await translateText(env, shorten(x, 200), a, b));
+    const both = async (t, x, a, b) => { const [tt, tx] = await Promise.all([translateText(env, t, a, b), intro(x, a, b)]); return tt && tx !== null && !stuck(tt) ? [tt, stuck(tx) ? "" : tx] : null; };
     const made = await Promise.all(todo.map(async (k) => {
       const n = keys.indexOf(k); let [t, x] = items[n], a = from[n];
       if (viaEn.includes(k)) {

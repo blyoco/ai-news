@@ -9,6 +9,7 @@ Google loopt achter: een wijziging zie je vaak pas na een paar dagen tot weken t
 ## Januari 2027
 
 **1 januari**
+- Site updates: een bericht van Rodney aan de eerste 300 makers. Zo'n langer bericht staat nu ook in een vertaling helemaal op de site, in plaats van alleen het begin.
 - Insturen: wordt werk niet toegevoegd, dan kan Rodney er nu zelf een bericht bij schrijven. Alleen de maker leest het, in de eigen taal. De standaardtekst noemt geen massaproductie meer.
 - Learn: het plaatje bij "Cartoon" was weg omdat de maker die video op privé zette. Er staat een ander plaatje. Valt zo'n video later weer weg, dan komt er vanzelf een eigen plaatje voor in de plaats en verdwijnt een verwijderde tutorial uit de stappen.
 
