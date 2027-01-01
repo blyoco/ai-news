@@ -6,6 +6,11 @@ Wat er per dag aan de site veranderde, om naast de grafieken van Google Search C
 
 Google loopt achter: een wijziging zie je vaak pas na een paar dagen tot weken terug. Valt een piek of dip samen met een regel hieronder, dan is dat een aanwijzing, geen bewijs.
 
+## Januari 2027
+
+**1 januari**
+- Learn: het plaatje bij "Cartoon" was weg omdat de maker die video op privé zette. Er staat een ander plaatje. Valt zo'n video later weer weg, dan komt er vanzelf een eigen plaatje voor in de plaats en verdwijnt een verwijderde tutorial uit de stappen.
+
 ## December 2026
 
 **30 december**
