@@ -2488,6 +2488,12 @@ export default {
       const soon = await env.ASSETS.fetch(new Request(new URL("/maker-soon/", url), request));
       return soon.ok ? new Response(soon.body, { status: 404, headers: soon.headers }) : res;
     }
+    // the temporary design demo (public/pcrdemo/, CLAUDE.md): the same strict rules as every page, only its radio and moving pictures may play too. Nothing changes for the rest of the site
+    if (p === "/pcrdemo/") {
+      const res = await env.ASSETS.fetch(request), h = new Headers(res.headers), csp = h.get("content-security-policy");
+      if (csp) h.set("content-security-policy", csp.replace("media-src 'self'", "media-src 'self' https://pcrfm.radiocult.fm https://pcr.fm"));
+      return new Response(res.body, { status: res.status, headers: h });
+    }
     const fail = (e) => { const w = errLog(env, p, e); if (w) ctx?.waitUntil?.(w); return failRes(e); }, failRes = (e) => (e instanceof BadRequest ? json({ error: "bad request" }, 400) : e instanceof TooBig ? json({ error: "too big" }, 413)
       : e instanceof TooMany ? json({ error: "daily limit reached, try again tomorrow" }, 429) : json({ error: "busy, try again later" }, 503));
     // schrijven (sync, meldingen) hooguit 30 keer per minuut per bezoeker, tegen volspammen (binding LIMIT in wrangler.jsonc);
