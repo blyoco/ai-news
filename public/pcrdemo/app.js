@@ -3,7 +3,7 @@
   const $ = (s) => document.querySelector(s), app = $("#app"), REAL = "https://pcr.fm/";
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const safe = (u) => (/^https?:\/\//i.test(u) ? esc(u) : "#/");
-  let A, S, W, H, M, by, off = 0, tick, limit = 30;
+  let A, S, W, H, M, by, key = "", off = 0, tick, limit = 30;
   const now = () => Date.now() + off;
 
   async function unlock(code) {
@@ -14,13 +14,14 @@
     return JSON.parse(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
   }
   async function open(code) {
-    code = code.trim().toLowerCase();
+    // a link from the calendar: #code/<start of the show in seconds>
+    const [c, start] = code.trim().toLowerCase().split("/"); code = c;
     try { ({ A, S, W, H, M } = await unlock(code)); } catch (e) { $("#err").textContent = e.name === "OperationError" ? "That code is not right. Please check it." : "This did not load. Please try again."; return; }
-    try { sessionStorage.setItem("demoCode", code); } catch {}
+    key = code; try { sessionStorage.setItem("demoCode", code); } catch {}
     by = new Map(A.map((a) => [a.s, a]));
     // a show ends when the next one starts; after a gap of more than two hours we do not know
     S = S.map(([t, title, dj, slug], i, all) => ({ i, t: t * 1000, e: Math.min((all[i + 1]?.[0] ?? t + 3600) * 1000, (t + 7200) * 1000), title, dj, slug }));
-    if (!/^#\//.test(location.hash)) history.replaceState(null, "", location.pathname + "#/");
+    if (!/^#\//.test(location.hash)) { const s = start && S.find((x) => x.t === +start * 1000); history.replaceState(null, "", location.pathname + (s ? showA(s) : "#/")); }
     shell(); route();
   }
 
@@ -119,9 +120,9 @@ ${a ? `<a class="by" href="#/dj/${esc(a.s)}">${im(a.s, a.n)}<span><b>${esc(a.n)}
     d.showModal();
   }
   function cal(s) {
-    const z = (t) => new Date(t).toISOString().replace(/[-:]|\.\d+/g, ""), tx = (x) => x.replace(/[\\;,]/g, "\\$&");
+    const link = `${location.origin}/pcrdemo/#${key}/${s.t / 1000}`, z = (t) => new Date(t).toISOString().replace(/[-:]|\.\d+/g, ""), tx = (x) => x.replace(/[\\;,]/g, "\\$&");
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//demo//EN", "BEGIN:VEVENT", `UID:demo-${s.t}@demo`, `DTSTAMP:${z(Date.now())}`, `DTSTART:${z(s.t)}`, `DTEND:${z(s.e)}`, `SUMMARY:${tx(who(s) + " on PCR.fm")}`, `DESCRIPTION:${tx(s.title)} ${REAL}`, "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:PCR.fm", "TRIGGER:-PT10M", "END:VALARM", "END:VEVENT", "END:VCALENDAR", ""].join("\r\n")], { type: "text/calendar" }));
+    a.href = URL.createObjectURL(new Blob([["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//demo//EN", "BEGIN:VEVENT", `UID:demo-${s.t}@demo`, `DTSTAMP:${z(Date.now())}`, `DTSTART:${z(s.t)}`, `DTEND:${z(s.e)}`, `SUMMARY:${tx(who(s) + " on PCR.fm")}`, `DESCRIPTION:${tx(s.title)}\\n\\nShow: ${link}\\nListen: ${REAL}`, `URL:${link}`, "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:PCR.fm", "TRIGGER:-PT10M", "END:VALARM", "END:VEVENT", "END:VCALENDAR", ""].join("\r\n")], { type: "text/calendar" }));
     a.download = "pcr-show.ics"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
 
@@ -142,7 +143,7 @@ ${a ? `<a class="by" href="#/dj/${esc(a.s)}">${im(a.s, a.n)}<span><b>${esc(a.n)}
     else if (t.id === "ti" && t.value) { off = new Date(t.value).getTime() - Date.now(); $("#tb").textContent = "Testing: " + D(now(), { weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }); route(1); }
   });
   document.addEventListener("error", (e) => { const i = e.target; if (i.tagName === "IMG") { const s = document.createElement("span"); s.className = i.className + " ph"; s.textContent = i.dataset.n || ""; i.replaceWith(s); } }, true);
-  addEventListener("hashchange", () => { if (A) route(); else { const c = location.hash.slice(1); if (c && c[0] !== "/") open(c); } });
+  addEventListener("hashchange", () => { const c = location.hash.slice(1); if (!c || c[0] === "/") route(); else if (A) { const s = S.find((x) => x.t === +c.split("/")[1] * 1000); history.replaceState(null, "", location.pathname + (s ? showA(s) : "#/")); route(); } else open(c); });
   $("#gate").addEventListener("submit", (e) => { e.preventDefault(); $("#err").textContent = "One moment…"; open($("#code").value); });
   let c = location.hash.slice(1); if (c[0] === "/" || !c) { try { c = sessionStorage.getItem("demoCode") || ""; } catch { c = ""; } }
   if (c) { $("#err").textContent = "One moment…"; open(c); }
