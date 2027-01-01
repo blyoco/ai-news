@@ -128,23 +128,25 @@
     if (!mp || typeof mp.p !== "string" || mp.p.toLowerCase() !== m[1].toLowerCase()) return;
     // with its code this browser hears why (27 December 2026, Rodney's wish); a no of more than 14 days ago, or withdrawn: just "page not found"
     if (/^[0-9a-f]{32}$/.test(mp.r || "")) {
-      no ||= fetch("/api/sent", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ r: [mp.r] }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      return no.then((j) => { const st = j?.st?.[0]; if (!j || st === "no") tell(h, (Array.isArray(j?.rs?.[0]) ? j.rs[0] : []).filter((k) => Object.hasOwn(NR, k)), j?.ag?.[0] === true); });
+      no ||= fetch("/api/sent", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ r: [mp.r], l: lang || "en" }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      return no.then((j) => { const st = j?.st?.[0]; if (!j || st === "no") tell(h, (Array.isArray(j?.rs?.[0]) ? j.rs[0] : []).filter((k) => Object.hasOwn(NR, k)), j?.ag?.[0] === true, String(j?.ms?.[0] || "").slice(0, 800), String(j?.mt?.[0] || "").slice(0, 2500)); });
     }
     if (Date.now() - (+mp.at || 0) < 90 * 864e5) tell(h, [], false);
   }
   let no = null;
   const NR = {"noai": "I could not see AI in it. The images or the music have to be made with AI, completely or partly. Only an AI voice is not enough.", "little": "Only a small part of this channel is made with AI.", "clips": "It shows clips made by others, for example from films, TV, sports or music. Ainevia is for your own work.", "mass": "It looks like automatic mass production. Ainevia is for people who make something themselves with AI, big or small.", "ads": "It is there to advertise or sell something. Ainevia has no ads and no sponsored work.", "harm": "It shows violence for its own sake, or it encourages people to hurt someone.", "hate": "It puts other people down. Everyone should feel welcome on Ainevia.", "adult": "It shows sex or nudity. That does not belong on Ainevia."};   // the same words as in index.html ("nr:<code>")
-  function tell(h, rs, ag) {
+  function tell(h, rs, ag, ms = "", mt = "") {
     h.id = "loH"; h.removeAttribute("data-i"); h.textContent = aiT("mpNoH", "Your work was not added this time");
     const box = document.createElement("div"), ad = ["info", "bassfactor.com"].join("@"), link = (href, s) => { const a = document.createElement("a"); a.href = href; a.textContent = s; return a; }, p = (...x) => { const e = document.createElement("p"); e.style.margin = "0 0 14px"; e.append(...x); box.append(e); };
     box.id = "noBox"; box.style.cssText = "column-span:all; max-width:62ch; font-size:17px; line-height:1.6;";
-    if (rs.length) {
+    if (rs.length || ms) {
       p(aiT("nrP", "Thank you for sending in your work. I looked at it by hand, and this time it was not added to Ainevia. This is why:"));
-      const ul = document.createElement("ul"); ul.style.cssText = "margin:0 0 14px; padding-inline-start:22px;"; for (const k of rs) { const li = document.createElement("li"); li.textContent = window.aiT("nr:" + k, NR[k]); ul.append(li); } box.append(ul);
+      if (rs.length) { const ul = document.createElement("ul"); ul.style.cssText = "margin:0 0 14px; padding-inline-start:22px;"; for (const k of rs) { const li = document.createElement("li"); li.textContent = window.aiT("nr:" + k, NR[k]); ul.append(li); } box.append(ul); }
+      // Rodney's own message (1 January 2027): only ever as text; a translation has his English under it
+      if (ms) for (const [t, en] of mt ? [[mt, 0], [ms, 1]] : [[ms, 1]]) { const e = document.createElement("p"); e.dir = "auto"; if (en) e.lang = "en"; e.style.cssText = "margin:0 0 14px; padding-inline-start:14px; border-inline-start:3px solid #e96b22; overflow-wrap:anywhere;" + (en && mt ? " font-size:14px; opacity:.75;" : ""); e.textContent = t; box.append(e); }
       if (ag) p(aiT("nrOk", "Do you have other work made with AI? You are welcome to send it in right away. Put only that work in a playlist on YouTube, or in a showcase on Vimeo, and send in that link.") + " ", link("/submit/", aiT("nrGo", "Send in a playlist") + " →"));
       p(aiT("nrQ", "Do you have a question, or do you think this is a mistake? Mail me:") + " ", link("mailto:" + ad, ad));
-    } else p(aiT("mpNo", "Thank you for sending in your work. This time it was not added to Ainevia: we only show work that is made with AI, and every channel is checked by hand. Ainevia is for people who create with AI themselves, big or small, not for channels full of automatically mass-produced videos. Questions? Just mail me:") + " ", link("mailto:" + ad, ad));
+    } else p(aiT("mpNo", "Thank you for sending in your work. This time it was not added to Ainevia. I look at every channel by hand. Do you have a question, or do you think this is a mistake? Just mail me:") + " ", link("mailto:" + ad, ad));
     const old = h.nextElementSibling; if (old && (old.tagName === "P" || old.id === "noBox")) old.replaceWith(box); else h.after(box);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", notAdded); else notAdded();   // page.js runs in the <head>, before the page is there
