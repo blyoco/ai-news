@@ -1511,7 +1511,9 @@ const tk = (i) => i.link + "#" + i.title.length + "#" + ((i.text || "").length |
 // the card keeps the room free (wtx: blank figures, about as wide as the text), nothing is sent to be translated, and a favorite gets its intro afterwards (favFill).
 const bare = (i) => !!i.tl && !i.text;
 const wtx = (n) => "\u2007\u2007\u2007\u2007\u200b".repeat(Math.min(60, Math.ceil(n * 0.9 / 4)));
-const trOf = (i) => (lang || i.ol ? tr.get(tk(i)) : null);
+// a message from Rodney himself may have its translation written by hand in ui-<language>.json ("me:<id>:t" and ":x", 1 January 2027): the model called makers "workers"
+const meTr = (i) => (lang && i.act === "me" && typeof UI[`me:${i.id}:t`] === "string" && typeof UI[`me:${i.id}:x`] === "string" ? [UI[`me:${i.id}:t`], UI[`me:${i.id}:x`]] : null);
+const trOf = (i) => meTr(i) || (lang || i.ol ? tr.get(tk(i)) : null);
 const T = (i) => trOf(i)?.[0] || i.title;
 const X = (i) => (trOf(i)?.[1] || i.text || "").replace(/(?:https?:\/\/|www\.)\S+/gi, " ").replace(/\s+/g, " ").trim();   // older stories (archive) may still hold links: never shown
 const isDutch = (i) => topicsOf(i).includes("Dutch");

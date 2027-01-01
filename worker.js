@@ -916,7 +916,7 @@ async function translate(request, env) {
     const viaEn = todo.filter((k) => to !== "en" && !["en", "nl"].includes(from[keys.indexOf(k)])), en = new Map(viaEn.length ? (await store.have("en", viaEn)).map(([k, t, x]) => [k, [t, x]]) : []), enNew = [];
     // a news intro is at most 280 characters, and its first 200 are enough. Longer is a message from Rodney (updates.json): that one whole, sentence by sentence
     const intro = async (x, a, b) => (x.length > 280 ? await trLines(env, x, a, b) : null) ?? (await translateText(env, shorten(x, 200), a, b));
-    const both = async (t, x, a, b) => { const [tt, tx] = await Promise.all([(x.length > 280 ? await trLines(env, t, a, b) : null) ?? translateText(env, t, a, b), intro(x, a, b)]); return tt && tx !== null && !stuck(tt) ? [tt, stuck(tx) ? "" : tx] : null; };
+    const both = async (t, x, a, b) => { const [tt, tx] = await Promise.all([translateText(env, t, a, b), intro(x, a, b)]); return tt && tx !== null && !stuck(tt) ? [tt, stuck(tx) ? "" : tx] : null; };
     const made = await Promise.all(todo.map(async (k) => {
       const n = keys.indexOf(k); let [t, x] = items[n], a = from[n];
       if (viaEn.includes(k)) {
