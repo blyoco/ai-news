@@ -403,6 +403,8 @@ export class Translations extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS ytfol (m TEXT PRIMARY KEY, at INTEGER NOT NULL)");
     // makers who are on the site, but Rodney keeps an eye on them (26 December 2026, his idea): since when, his own note, and what the cron counted (st, JSON). Only for the admin page
     this.sql.exec("CREATE TABLE IF NOT EXISTS eye (m TEXT PRIMARY KEY, at INTEGER NOT NULL, note TEXT NOT NULL, st TEXT NOT NULL)");
+    // Onthouden (2 January 2027, Rodney: "Ik raak mail dingen kwijt. Bv interview akkoords, potcasts"): his own notes with a day to be reminded. Only for the admin page and his own reminder mail
+    this.sql.exec("CREATE TABLE IF NOT EXISTS memo (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, who TEXT NOT NULL, txt TEXT NOT NULL, due TEXT NOT NULL, at INTEGER NOT NULL, done INTEGER NOT NULL DEFAULT 0, sent INTEGER NOT NULL DEFAULT 0)");
     // "Not right?" under a video (24 December 2026): what visitors say a video is (only the scrambled code of the browser), and per video what is known and what Rodney decided:
     // ty '?' = waits for him, '' = it stays as it is, or the type he chose
     this.sql.exec("CREATE TABLE IF NOT EXISTS tysay (vid TEXT NOT NULL, who TEXT NOT NULL, ty TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (vid, who))");
@@ -738,6 +740,13 @@ export class Translations extends DurableObject {
   ytDel(m) { this.sql.exec("DELETE FROM ytfol WHERE m = ?", m); }
   ytDay() { return this.sql.exec("SELECT COUNT(*) AS n FROM ytfol WHERE at > ?", Date.now() - 864e5).one().n; }   // ticked off in the last 24 hours
   ytAll() { return this.sql.exec("SELECT m FROM ytfol ORDER BY at DESC").toArray().map((r) => r.m); }
+  memoAdd(x) { if (this.sql.exec("SELECT COUNT(*) AS n FROM memo").one().n >= 1000) return 0; this.sql.exec("INSERT INTO memo (kind, who, txt, due, at) VALUES (?, ?, ?, ?, ?)", x.kind, x.who, x.txt, x.due, Date.now()); return this.sql.exec("SELECT MAX(id) AS n FROM memo").one().n; }
+  memoSet(id, x) { this.sql.exec("UPDATE memo SET sent = CASE WHEN due = ? THEN sent ELSE 0 END, kind = ?, who = ?, txt = ?, due = ? WHERE id = ?", x.due, x.kind, x.who, x.txt, x.due, id); }
+  memoDone(id, on) { this.sql.exec("UPDATE memo SET done = ? WHERE id = ?", on ? Date.now() : 0, id); }
+  memoDel(id) { this.sql.exec("DELETE FROM memo WHERE id = ? AND done > 0", id); }   // only what is ticked off already
+  memoAll() { return this.sql.exec("SELECT id, kind, who, txt, due, at, done FROM memo ORDER BY id DESC").toArray(); }
+  memoDue(day) { return this.sql.exec("SELECT id, kind, who, txt, due FROM memo WHERE done = 0 AND sent = 0 AND due != '' AND due <= ? ORDER BY due, id", day).toArray(); }
+  memoSent(ids, v) { for (const id of ids) this.sql.exec("UPDATE memo SET sent = ? WHERE id = ?", v, id); }
   eyeAdd(m) { const had = this.sql.exec("SELECT m FROM eye WHERE m = ?", m).toArray().length; if (!had) this.sql.exec("INSERT INTO eye (m, at, note, st) VALUES (?, ?, '', '')", m, Date.now()); return !had; }
   eyeDel(m) { const had = this.sql.exec("SELECT m FROM eye WHERE m = ?", m).toArray().length; if (had) this.sql.exec("DELETE FROM eye WHERE m = ?", m); return !!had; }
   eyeNote(m, note) { this.sql.exec("UPDATE eye SET note = ? WHERE m = ?", note, m); }
@@ -1194,6 +1203,32 @@ async function mailNew(env) {
     await note("mislukt: " + String(e?.code || e?.name || "fout").slice(0, 40));
     throw new Error("mail niet verstuurd: " + (e?.code || e?.name || "fout"));   // de melding van Cloudflare zelf kan het adres noemen
   }
+}
+// ---- Onthouden: Rodney's own notes (interviews, podcasts, mails to answer), with a reminder by mail on the day he chose, from 9:00 Dutch time ----
+const MEMO = { int: "Interview", pod: "Podcast", mail: "Mail beantwoorden", and: "Iets anders" };
+const nlNow = (ms = Date.now()) => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date(ms)).map((x) => [x.type, x.value])); return { day: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) }; };
+const dayPlus = (day, n) => new Date(Date.parse(day + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+const isDay = (d) => /^20\d\d-\d\d-\d\d$/.test(d || "") && !isNaN(Date.parse(d + "T12:00:00Z")) && dayPlus(d, 0) === d;
+const dayNl = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+// what he filled in. The day he picked wins over the buttons; "keep" = leave the day as it was
+function memoOf(q, was) {
+  const clean = (v, n) => String(v || "").replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, " ").trim().slice(0, n), w = q.get("when") || "", d = q.get("date") || "";
+  return { kind: Object.hasOwn(MEMO, q.get("kind") || "") ? q.get("kind") : "and", who: clean(q.get("who"), 100).replace(/\s+/g, " "), txt: clean(q.get("txt"), 1000),
+    due: isDay(d) ? d : /^(1|3|7|14|30)$/.test(w) ? dayPlus(nlNow().day, +w) : w === "keep" && was ? was.due : "" };
+}
+async function memoMail(env) {
+  if (!env.EMAIL || !env.MAIL_TO || !env.TR) return;
+  const now = nlNow(); if (now.hour < 9) return;
+  const store = trStore(env), list = await store.memoDue(now.day); if (!list.length) return;
+  const ids = list.map((x) => x.id);
+  await store.memoSent(ids, 1);   // first remember, then send (like mailNew): never the same mail every 15 minutes
+  try {
+    await env.EMAIL.send({
+      to: env.MAIL_TO, from: { email: "melding@ainevia.com", name: "Ainevia" },
+      subject: list.length === 1 ? "Herinnering: 1 ding om te doen" : `Herinnering: ${list.length} dingen om te doen`,
+      text: `Dit wilde je onthouden:\n\n${list.slice(0, 20).map((x) => `- ${MEMO[x.kind] || MEMO.and}${x.who ? ", " + x.who : ""}: ${x.txt}`).join("\n\n")}\n\nAfstrepen of later doen:\n${env.SITE}/api/review?tab=onth\n`,
+    });
+  } catch (e) { await store.memoSent(ids, 0); throw new Error("mail niet verstuurd: " + (e?.code || e?.name || "fout")); }
 }
 // ---- Wachter op goedgekeurde makers (15 december 2026, Rodneys wens na twee kanalen die nagekeken moesten worden) ----
 // Elke 15 minuten, met het startsein, kijkt de Worker naar de titels van al het werk van makers op de site (news.json en archive.json).
@@ -1837,7 +1872,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeA
 // Everything about the site in one place: what waits for him, the makers (on the site, temporarily out, turned down, kept out, each with his own reason),
 // the health of the site, notices (errors, the daily check, the watcher, mails), a log of what happened, and the numbers. Links, forms and <details> only; the one script is the copy button (REV_JS).
 const YT_SOFT = 40;   // from here the page says: enough for today (YouTube allows about 75 new subscriptions a day)
-const REV_TABS = [["", "Aanmeldingen", "Werk"], ["let", "Let op", "Werk"], ["laten", "Makers laten weten", "Werk"], ["site", "Op de site", "Makers"], ["genre", "Genres", "Makers"], ["taal", "Talen", "Makers"], ["volg", "Volgen op YouTube", "Makers"], ["oog", "In de gaten", "Makers"], ["eruit", "Tijdelijk eruit", "Makers"], ["af", "Afgewezen", "Makers"], ["geweerd", "Geweerd", "Makers"],
+const REV_TABS = [["", "Aanmeldingen", "Werk"], ["let", "Let op", "Werk"], ["onth", "Onthouden", "Werk"], ["laten", "Makers laten weten", "Werk"], ["site", "Op de site", "Makers"], ["genre", "Genres", "Makers"], ["taal", "Talen", "Makers"], ["volg", "Volgen op YouTube", "Makers"], ["oog", "In de gaten", "Makers"], ["eruit", "Tijdelijk eruit", "Makers"], ["af", "Afgewezen", "Makers"], ["geweerd", "Geweerd", "Makers"],
   ["groei", "Groei", "Groei"], ["gezond", "Gezondheid", "Site"], ["meld", "Meldingen", "Site"], ["log", "Logboek", "Site"], ["cijfers", "Cijfers", "Site"], ["inst", "Instellingen", "Instellingen"]];
 const REV_KEYS = new Set(REV_TABS.map((t) => t[0]));
 // the languages of the site (TR_LANGS) in Dutch, for the review page
@@ -2023,6 +2058,7 @@ form { margin:0; } button, .btn { font:inherit; font-weight:600; font-size:15px;
 .nowhy summary { list-style:none; font-weight:600; font-size:15px; padding:9px 16px; border-radius:10px; border:1px solid #c9cdd6; cursor:pointer; } .nowhy summary::-webkit-details-marker { display:none; } .nowhy[open] { flex-basis:100%; } .nowhy[open] summary { display:inline-block; margin-bottom:12px; } .nowhy > label { display:block; font-size:14.5px; margin-top:14px; } @media (prefers-color-scheme:dark) { .nowhy summary { border-color:#3a3f4a; } }
 details.edit { margin-top:10px; } details.edit summary { cursor:pointer; color:var(--mute); font-size:14px; font-weight:600; }
 textarea { width:100%; font:inherit; font-size:15px; border:1px solid #c9cdd6; border-radius:10px; padding:10px; margin:8px 0; background:var(--card); color:var(--text); } input[type=search] { font:inherit; font-size:15px; width:100%; max-width:360px; padding:9px 14px; border-radius:999px; border:1px solid #c9cdd6; background:var(--card); color:var(--text); }
+.mf { display:block; margin-top:14px; color:var(--mute); font-size:14px; } .mf input { display:block; width:100%; max-width:420px; font:inherit; font-size:16px; padding:10px 12px; margin-top:6px; border:1px solid #c9cdd6; border-radius:10px; background:var(--card); color:var(--text); } .mf input[type=date] { max-width:220px; color-scheme:light dark; } .mf textarea { font-size:16px; } .memt { white-space:pre-wrap; overflow-wrap:anywhere; margin-top:6px; } .memn > summary { cursor:pointer; font-weight:700; } .memd { margin-top:14px; padding-top:14px; border-top:1px solid var(--line); }
 .soft { display:flex; align-items:center; gap:10px; flex-wrap:wrap; color:var(--body); } .soft a { margin-left:auto; color:var(--or); font-weight:700; text-decoration:none; }
 .cptxt { white-space:pre-wrap; overflow-wrap:anywhere; -webkit-user-select:all; user-select:all; border:1px solid #c9cdd6; border-radius:10px; padding:12px; margin:8px 0; font-size:15px; line-height:1.45; cursor:copy; } .cp { background:var(--or); border-color:var(--or); color:#fff; min-width:9.5em; } .cp.done { background:var(--ok); border-color:var(--ok); } .tell summary { cursor:pointer; } .tell textarea { font:15px/1.45 system-ui, sans-serif; }
 .hl { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:2px 14px; align-items:center; padding:12px 0; border-top:1px solid var(--line); } .hl:first-child { border-top:0; padding-top:0; } .hl:last-child { padding-bottom:0; }
@@ -2189,6 +2225,16 @@ async function review(request, env, url) {
     // the link to their own channel on the maker page, on or off (a maker with a code for a name, m-..., has no address of their own to link to)
     if ((st === "chon" || st === "choff") && okM && !/^m-[0-9a-f]{8}$/.test(wm) && (st === "choff" || (await store.subList()).live.some((x) => String(x.handle || "").toLowerCase() === wm.toLowerCase())) && (await store.chSet(wm.toLowerCase(), st === "chon" ? 1 : 0))) await log(st, "@" + wm);
     // in de gaten houden: op de lijst, eraf, of een notitie erbij (de maker blijft gewoon op de site)
+    // Onthouden: his own notes
+    if (st === "memoadd" || st === "memoset" || st === "memodone" || st === "memoundo" || st === "memodel") {
+      const mid = Number(q.get("mid")), was = st === "memoadd" ? null : (await store.memoAll()).find((x) => x.id === mid), x = memoOf(q, was);
+      let res = "";
+      if (st === "memoadd") res = (x.txt || x.who) && (await store.memoAdd(x)) ? "new" : "none";
+      else if (was && st === "memoset") { if (x.txt || x.who) { await store.memoSet(mid, x); res = "set"; } else res = "none"; }
+      else if (was && st === "memodel") await store.memoDel(mid);
+      else if (was) { await store.memoDone(mid, st === "memodone"); res = st === "memodone" ? "done" : ""; }
+      return new Response(null, { status: 303, headers: { location: "/api/review?tab=onth" + (res ? "&mm=" + res : ""), "cache-control": "no-store" } });
+    }
     if (st === "eyeon" && okM && (await store.subList()).live.some((x) => String(x.handle || "").toLowerCase() === wm.toLowerCase()) && (await store.eyeAdd(wm.toLowerCase()))) await log("eyeon", "@" + wm);
     if (st === "eyeoff" && okM && (await store.eyeDel(wm.toLowerCase()))) await log("eyeoff", "@" + wm);
     if (st === "eyenote" && okM) await store.eyeNote(wm.toLowerCase(), why);
@@ -2247,11 +2293,12 @@ async function review(request, env, url) {
   // growth (18 December 2026, Fable's report): the limits of the build (makers it fetches, rows of approved work) and the 10 minutes a build may take
   const gMk = (+site?.mk || 0) / (+site?.cm || 2000), gRows = live.length / SUB_LIVE, gRun = +site?.run || 0, grow = gMk > 0.9 || gRows > 0.9 || gRun > 480 ? 2 : gMk > 0.7 || gRows > 0.7 || gRun > 360 ? 1 : 0;
   const szW = Math.max(0, ...szLevels(site?.sz)), level = Math.max(grow, szW, ageMin > 120 || hlBad ? 2 : ageMin > 45 || err24.length || (site && site.bad > Math.max(5, site.ok * 0.15)) ? 1 : 0);
-  const cnt = { "": wait.length, let: flags.length + autoHeld.length + tys.wait.length, laten: tell.length + tellX.length, site: makers.length, oog: eyes.length, eruit: held.length + goneBy.size, af: no.length, genre: gOpen.length, taal: lOpen.length, volg: ytOpen.length, geweerd: bans.length, meld: err24.length + hlBad };
-  const badge = (k) => (k === "gezond" ? `<span class="dot l${level}" aria-label="${["alles in orde", "even kijken", "er is iets mis"][level]}"></span>` : cnt[k] ? `<span class="cnt${k === "" || k === "let" || k === "meld" ? "" : " g"}">${cnt[k]}</span>` : "");
+  const memos = await store.memoAll().catch(() => []), mToday = nlNow().day, mOpen = memos.filter((x) => !x.done).sort((a, b) => (a.due || "9").localeCompare(b.due || "9") || b.id - a.id), mHad = memos.filter((x) => x.done).sort((a, b) => b.done - a.done), mDue = mOpen.filter((x) => x.due && x.due <= mToday);
+  const cnt = { onth: mDue.length || mOpen.length, "": wait.length, let: flags.length + autoHeld.length + tys.wait.length, laten: tell.length + tellX.length, site: makers.length, oog: eyes.length, eruit: held.length + goneBy.size, af: no.length, genre: gOpen.length, taal: lOpen.length, volg: ytOpen.length, geweerd: bans.length, meld: err24.length + hlBad };
+  const badge = (k) => (k === "gezond" ? `<span class="dot l${level}" aria-label="${["alles in orde", "even kijken", "er is iets mis"][level]}"></span>` : cnt[k] ? `<span class="cnt${k === "" || k === "let" || k === "meld" || (k === "onth" && mDue.length) ? "" : " g"}">${cnt[k]}</span>` : "");
   const groups = []; for (const [k, , grp] of REV_TABS) { let g = groups.find((x) => x.name === grp); if (!g) groups.push((g = { name: grp, tabs: [] })); g.tabs.push(k); }
   const href = (k) => "/api/review" + (k ? "?tab=" + k : ""), cur = groups.find((g) => g.tabs.includes(tab));
-  const gbadge = (g) => (g.name === "Site" ? badge("gezond") : g.name === "Werk" ? badge("") + badge("let") : "");
+  const gbadge = (g) => (g.name === "Site" ? badge("gezond") : g.name === "Werk" ? badge("") + badge("let") + (mDue.length ? badge("onth") : "") : "");
   const gnav = groups.map((g) => `<a href="${href(g.tabs[0])}"${g === cur ? ` class="on" aria-current="${g.tabs.length === 1 ? "page" : "true"}"` : ""}><span>${g.name}</span>${gbadge(g)}</a>`).join("");
   const snav = cur.tabs.length > 1 ? cur.tabs.map((k) => `<a href="${href(k)}"${k === tab ? ' class="on" aria-current="page"' : ""}><span>${REV_TABS.find((t) => t[0] === k)[1]}</span>${badge(k)}</a>`).join("") : "";
   const title = REV_TABS.find((t) => t[0] === tab)[1];
@@ -2372,6 +2419,7 @@ async function review(request, env, url) {
     if (eyes.length) { const n = eyes.reduce((a, e) => a + (+e.c?.add || 0), 0); body += `<div class="card soft"><span>👀</span><span><b>${eyes.length === 1 ? "1 maker" : eyes.length + " makers"}</b> houd je in de gaten${n ? `, met ${n === 1 ? "1 nieuwe video" : n + " nieuwe video's"} sinds je begon` : ""}.</span><a href="/api/review?tab=oog">Bekijken →</a></div>`; }
     if (tellX.length) body += `<div class="card soft"><span>💛</span><span><b>${tellX.length === 1 ? "1 maker" : tellX.length + " makers"}</b> bedanken voor een extra afspeellijst.</span><a href="/api/review?tab=laten">Bekijken →</a></div>`;
     if (tell.length) body += `<div class="card soft"><span>📣</span><span><b>${tell.length === 1 ? "1 maker weet" : tell.length + " makers weten"}</b> nog niet dat ${tell.length === 1 ? "hij" : "ze"} een eigen pagina ${tell.length === 1 ? "heeft" : "hebben"}.</span><a href="/api/review?tab=laten">Bekijken →</a></div>`;
+    if (mDue.length) body += `<div class="card soft"><span>📌</span><span><b>${mDue.length === 1 ? "1 ding" : mDue.length + " dingen"}</b> wilde je nu doen.</span><a href="/api/review?tab=onth">Bekijken →</a></div>`;
     if (body === top && !flags.length && !autoHeld.length) body += empty("Niets te doen hier. ✓");
   } else if (tab === "laten") {
     // pas goedgekeurd (15 december 2026, Rodneys wens: makers weten niet dat ze een pagina hebben): per maker een kant-en-klaar bericht om zelf te sturen
@@ -2430,6 +2478,21 @@ async function review(request, env, url) {
     body += ytOpen.length ? `<div class="card">${ytRows(ytOpen.slice(0, 10), "volg")}</div>` : empty("Je hebt ze allemaal gehad. ✓");
     if (ytOpen.length > 10) body += `<p class="m">Hierna nog ${ytOpen.length - 10}.</p>`;
     if (ytHad.length) body += `<details class="card tell"><summary>Al gedaan (${ytHad.length})</summary>${ytHad.map((i) => `<p style="margin-top:12px"><b dir="auto">${esc(i.author)}</b> · ${ext(i.handle)}</p>${mbtn(i.handle, "ytun", "Terug in de lijst")}`).join("")}</details>`;
+  } else if (tab === "onth") {
+    const mm = url.searchParams.get("mm") || "", box = (name, val, t, on) => `<label><input type="radio" name="${name}" value="${val}"${on ? " checked" : ""}><span>${t}</span></label>`;
+    const say = { new: "Bewaard. Het staat hieronder in je lijst.", set: "Aangepast en bewaard.", done: "Afgestreept. Het staat nu onderaan bij Gedaan." };
+    const fields = (x) => `<fieldset class="kf"><legend>Wat is het?</legend><div>${Object.entries(MEMO).map(([k, t]) => box("kind", k, t, k === (x?.kind || "int"))).join("")}</div></fieldset>
+      <label class="mf">Van of met wie<input type="text" name="who" maxlength="100" autocomplete="off" dir="auto" value="${esc(x?.who || "")}" placeholder="Naam van de maker"></label>
+      <label class="mf">Wat moet je onthouden<textarea name="txt" maxlength="1000" rows="3" dir="auto" placeholder="Bijvoorbeeld: zei ja op een interview, ik stuur de vragen">${esc(x?.txt || "")}</textarea></label>
+      <fieldset class="kf"><legend>Wanneer herinneren? (je krijgt die dag na 9 uur een mailtje)</legend><div>${x ? box("when", "keep", x.due ? "Zo laten" : "Geen dag", true) : ""}${[["1", "Morgen"], ["3", "Over 3 dagen"], ["7", "Over een week"], ["14", "Over 2 weken"], ["30", "Over een maand"]].map(([v, t]) => box("when", v, t, !x && v === "7")).join("")}${x && !x.due ? "" : box("when", "no", "Niet", false)}</div></fieldset>
+      <label class="mf">Of kies zelf een dag<input type="date" name="date" min="${mToday}"></label>`;
+    if (Object.hasOwn(say, mm)) body += `<div class="card saved" role="status">✓ ${say[mm]}</div>`;
+    else if (mm === "none") body += `<div class="card danger" role="alert"><b>Niet bewaard.</b> Vul in wie het is of wat je wilt onthouden.</div>`;
+    body += H("Onthouden", mOpen.length ? (mOpen.length === 1 ? "1 ding" : mOpen.length + " dingen") : "") + `<p class="m">Jouw eigen lijstje. Alleen jij ziet dit.</p>`;
+    body += `<details class="card memn"${mOpen.length && mm !== "none" ? "" : " open"}><summary>＋ Iets toevoegen</summary><form method="post" action="/api/review">${fields(null)}<div class="b"><button name="st" value="memoadd" class="ok">Bewaren</button></div></form></details>`;
+    const mid = (x) => `<input type="hidden" name="mid" value="${+x.id}">`, mb = (x, st, t, cls = "") => `<form method="post" action="/api/review">${mid(x)}<button name="st" value="${st}" class="${cls}">${t}</button></form>`;
+    body += mOpen.map((x) => { const late = x.due && x.due <= mToday; return `<div class="card${late ? " alert" : ""}"><p><span class="lab ${late ? "" : "me"}">${MEMO[x.kind] || MEMO.and}</span><b dir="auto">${esc(x.who)}</b></p>${x.txt ? `<p class="memt" dir="auto">${esc(x.txt)}</p>` : ""}<p class="meta">${!x.due ? "Zonder herinnering" : x.due === mToday ? "<b>Vandaag</b>" : late ? `<b>Was voor ${dayNl(x.due)}</b>` : "Herinnering " + dayNl(x.due)} · opgeschreven ${day(x.at)}</p><div class="b">${mb(x, "memodone", "Gedaan ✓", "ok")}</div><details class="edit"><summary>Aanpassen of later herinneren</summary><form method="post" action="/api/review">${mid(x)}${fields(x)}<div class="b"><button name="st" value="memoset">Bewaren</button></div></form></details></div>`; }).join("");
+    if (mHad.length) body += `<details class="card tell"><summary>Gedaan (${mHad.length})</summary>${mHad.slice(0, 200).map((x) => `<div class="memd"><p><b dir="auto">${esc(x.who || MEMO[x.kind] || MEMO.and)}</b> <span class="meta">${MEMO[x.kind] || MEMO.and} · gedaan ${day(x.done)}</span></p>${x.txt ? `<p class="memt" dir="auto">${esc(x.txt)}</p>` : ""}<div class="b">${mb(x, "memoundo", "Terug in de lijst")}</div><details class="edit"><summary>Wissen…</summary>${mb(x, "memodel", "Ja, voorgoed wissen")}</details></div>`).join("")}</details>`;
   } else if (tab === "oog") {
     body += H("In de gaten", eyes.length ? (eyes.length === 1 ? "1 maker" : eyes.length + " makers") : "") + `<p class="m">Deze makers staan gewoon op de site. Ze staan hier omdat jij nog even wilt zien hoe het gaat. De maker en bezoekers merken er niets van, en er gebeurt niets vanzelf. Gaat het goed, tik dan op "Is goed, van de lijst".</p>`;
     body += eyes.length ? `<ul>${eyes.map((e) => { const i = e.i, c = e.c, vids = (n) => (n === 1 ? "1 video" : n + " video's"), all = c ? c.had + c.add : 0;
@@ -2595,6 +2658,7 @@ export default {
     ctx.waitUntil(alerts(env).catch((e) => (console.error("alerts:", e), errLog(env, "cron: meldingen", e))));
     ctx.waitUntil(indexNow(env).catch((e) => (console.error("indexnow:", e), errLog(env, "cron: indexnow", e))));
     ctx.waitUntil(mailNew(env).catch((e) => (console.error("mail:", e), errLog(env, "cron: mail", e))));
+    ctx.waitUntil(memoMail(env).catch((e) => (console.error("memo:", e), errLog(env, "cron: herinnering", e))));
     ctx.waitUntil(watch(env).catch((e) => (console.error("watch:", e), errLog(env, "cron: wachter", e))));
     // Maker of the week: on Monday the cron chooses too (the proven path for reading news.json and archive.json), so the poster is there before the hourly build asks /api/top
     if (env.TR) ctx.waitUntil(motwPick(env, trStore(env)).catch((e) => (console.error("motw:", e), errLog(env, "cron: maker van de week", e))));
